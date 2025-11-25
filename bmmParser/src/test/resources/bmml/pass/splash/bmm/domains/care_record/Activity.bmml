@@ -1,0 +1,28 @@
+|
+|    description:: Part of an Order specifying a specific activity.
+|    keywords::    SPLASH representation model
+|    author::      Thomas Beale <thomas.beale@splash-lang.org>
+|    support::     https://splash-lang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
+|
+
+import org.splash-lang.foundation ;
+
+abstract class Activity
+    is_a Locatable
+
+feature_group ("access")
+
+    |
+    | Structured description of the Activity.
+    |
+    prop description : list<Node> ;
+	
+    |
+    | Computable representation of timing information.
+    |
+    prop timing :? Timing ;
+
+end
+

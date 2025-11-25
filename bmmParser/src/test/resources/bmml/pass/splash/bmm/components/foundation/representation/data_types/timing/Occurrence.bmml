@@ -1,0 +1,28 @@
+| 
+|    description:: Occurrence class
+|    keywords::    SPLASH data value model
+|    author::      Thomas Beale <thomas.beale@splash-lang.org>
+|    support::     https://splash-lang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
+|
+
+import org.splash-lang.foundation.representation.base_types ;
+
+|
+| Single occurrence of an event expressed as date, optional time(s) of day,
+| and possibly an upper date, to indicate duration
+|
+class Occurrence
+    is_a Any
+
+feature_group("access")
+
+    prop date : Date;
+
+    prop date_upper :? Date;
+
+    prop times_of_day :? list<Hour_specifier>;
+
+end
+

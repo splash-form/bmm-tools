@@ -1,0 +1,41 @@
+package buildsrc.convention
+
+import org.gradle.api.Plugin
+import org.gradle.api.Project
+import org.gradle.api.tasks.testing.Test
+import org.gradle.kotlin.dsl.dependencies
+import org.gradle.internal.extensions.core.extra
+
+class BuildConvention : Plugin<Project> {
+    override fun apply(target: Project) {
+
+        val slf4jVersion = target.extra["slf4jVersion"]
+        val reflectionsVersion = target.extra["reflectionsVersion"]
+        val jUnitVersion = target.extra["jUnitVersion"]
+        val commonsIoVersion = target.extra["commonsIoVersion"]
+
+        with (target) {
+            group = "org.splashform"
+            version = "0.2.0"
+
+            dependencies {
+                "implementation"("org.jetbrains.kotlin:kotlin-stdlib")
+
+                "api"("org.slf4j:slf4j-api:$slf4jVersion")
+                "implementation"("org.slf4j:slf4j-simple:$slf4jVersion")
+
+                "implementation"("org.reflections:reflections:$reflectionsVersion")
+                "implementation"("commons-io:commons-io:$commonsIoVersion")
+
+                "testImplementation"("org.junit.jupiter:junit-jupiter-api:${jUnitVersion}")
+                "testImplementation"("org.junit.jupiter:junit-jupiter:${jUnitVersion}")
+                "testRuntimeOnly"("org.junit.jupiter:junit-jupiter-engine:${jUnitVersion}")
+            }
+            val testTask = tasks.getByName("test") as Test
+            testTask.useJUnitPlatform()
+        }
+
+        //target.dependencies.add("testImplementation", kotlin("test"))
+        //target.kotlin.jvmToolchain(17)
+    }
+}
