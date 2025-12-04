@@ -5,6 +5,7 @@ import org.splashform.antlr4.ReaderTestUtil
 import org.splashform.bmmParser.BmmlReader
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+import org.splashform.bmmParser.generated.BmmlParserBaseListener
 import java.io.IOException
 
 class BmmlReaderTest {
@@ -16,7 +17,13 @@ class BmmlReaderTest {
     @kotlin.Throws(IOException::class)
     fun testAllBmml() {
         val testRunner = ReaderTestUtil()
-        testRunner.runTest("bmml", "bmml", BmmlReader(false, false), this::class.java)
+        testRunner.runTest(
+            "bmml",
+            "bmml",
+            BmmlReader(false, false),
+            BmmlParserBaseListener(),
+            this::class.java
+        )
     }
 
     companion object {

@@ -1,6 +1,7 @@
 package org.splashform.elParser.elReader
 
 import org.antlr.v4.kotlinruntime.*
+import org.antlr.v4.kotlinruntime.tree.ParseTreeListener
 import org.antlr.v4.kotlinruntime.tree.ParseTreeWalker
 import org.splashform.elParser.common.SyntaxReader
 import org.splashform.elParser.generated.ElLexer
@@ -17,14 +18,13 @@ class ElReader  // ---------------------- Creation ----------------------
         parser = ElParser(CommonTokenStream(newLexer))
     }
 
-    override fun doParse(lineOffset: Int) {
+    override fun doParse(lineOffset: Int, listener: ParseTreeListener) {
         val stmtBlock = parser!!.statementBlock()
 
         // don't bother with traversal if artefact not well-formed
-        if (errors?.hasNoErrors() ?: false) {
+        if (errors.hasNoErrors()) {
             val walker = ParseTreeWalker()
-            val reader = ElParserBaseListener()
-            walker.walk(reader, stmtBlock)
+            walker.walk(listener, stmtBlock)
         }
     }
 }

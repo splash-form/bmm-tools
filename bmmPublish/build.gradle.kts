@@ -1,15 +1,22 @@
+import org.gradle.internal.extensions.core.extra
+
 plugins {
-    // Apply the shared build logic from a convention plugin.
-    // The shared code is located in `buildSrc/src/main/kotlin/kotlin-jvm.gradle.kts`.
-    id("buildsrc.convention.kotlin-jvm")
+    kotlin("jvm")
+    id("com.strumenta.antlr-kotlin") version "1.0.8"
+    id("convention.build-convention")
 
     // Apply the Application plugin to add support for building an executable JVM application.
     application
 }
 
+val antlrKotlinVersion = extra["antlrKotlinVersion"]
+
 dependencies {
-    // Project "app" depends on project "utils". (Project paths are separated with ":", so ":utils" refers to the top-level "utils" project.)
+    implementation(project(":bmmParser"))
     implementation(project(":utils"))
+
+    implementation("com.strumenta:antlr-kotlin-runtime:${antlrKotlinVersion}")
+    testImplementation(kotlin("test"))
 }
 
 application {

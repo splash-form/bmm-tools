@@ -1,11 +1,13 @@
 package org.splashform.bmmParser
 
 import org.antlr.v4.kotlinruntime.*
+import org.antlr.v4.kotlinruntime.tree.ParseTreeListener
 import org.antlr.v4.kotlinruntime.tree.ParseTreeWalker
 import org.splashform.elParser.common.SyntaxReader
 import org.splashform.bmmParser.generated.BmmlLexer
 import org.splashform.bmmParser.generated.BmmlParser
 import org.splashform.bmmParser.generated.BmmlParserBaseListener
+import org.splashform.bmmParser.generated.BmmlParserListener
 
 
 class BmmlReader  // ---------------------- Creation ----------------------
@@ -17,14 +19,13 @@ class BmmlReader  // ---------------------- Creation ----------------------
         parser = BmmlParser(CommonTokenStream(newLexer))
     }
 
-    override fun doParse(lineOffset: Int) {
+    override fun doParse(lineOffset: Int, listener: ParseTreeListener) {
         val moduleDef = parser!!.bmmModuleDef()
 
         // don't bother with traversal if artefact not well-formed
-        if (errors!!.hasNoErrors()) {
+        if (errors.hasNoErrors()) {
             val walker = ParseTreeWalker()
-            val reader = BmmlParserBaseListener()
-            walker.walk(reader, moduleDef)
+            walker.walk(listener, moduleDef)
         }
     }
 }
