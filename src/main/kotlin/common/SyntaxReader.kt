@@ -1,17 +1,22 @@
 package org.splashform.elParser.common
 
 import org.antlr.v4.kotlinruntime.*
+import org.antlr.v4.kotlinruntime.tree.ParseTreeListener
 import org.splashform.antlr.ANTLRParserErrors
 import org.splashform.antlr.CommonErrorListener
 
 abstract class SyntaxReader<L : Lexer, P : Parser>
-    (protected val logging: Boolean, protected val keepAntlrErrors: Boolean) {
+    (logging: Boolean, keepAntlrErrors: Boolean) {
+
+    protected val logging: Boolean = logging
+    protected val keepAntlrErrors: Boolean = keepAntlrErrors
+
     // ---------------------- Commands ----------------------
     /**
      * Read an archetype, with a locally created error listener and a linenumber offset
      * @param textStream source text
      */
-    fun read(textStream: CharStream, tag: String, lineOffset: Int) {
+    fun read(textStream: CharStream, tag: String, lineOffset: Int, listener: ParseTreeListener) {
         // set up error listener
         errors = ANTLRParserErrors()
         val errorListener = CommonErrorListener(errors, tag, lineOffset)
@@ -32,7 +37,7 @@ abstract class SyntaxReader<L : Lexer, P : Parser>
         parser!!.addErrorListener(errorListener)
 
         // do any specific processing of the parse result
-        doParse(lineOffset)
+        doParse(lineOffset, listener)
     }
 
 
@@ -41,7 +46,7 @@ abstract class SyntaxReader<L : Lexer, P : Parser>
     protected abstract fun createLexerParser(textStream: CharStream)
 
     // template routine for Parser-specific processing
-    protected abstract fun doParse(lineOffset: Int)
+    protected abstract fun doParse(lineOffset: Int, listener: ParseTreeListener)
 
     // This error collector just records errors from one kind of syntax
     // i.e. of the current artefact. For Artefacts that can have their own
