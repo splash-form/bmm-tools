@@ -23,7 +23,7 @@ abstract class SyntaxReader<L : Lexer, P : Parser>
         errorListener.isLogEnabled = logging
 
         // Create lexer and parser
-        createLexerParser(textStream)
+        createLexerParser(textStream, listener)
 
         // hook up error listeners
         if (!keepAntlrErrors)
@@ -43,7 +43,7 @@ abstract class SyntaxReader<L : Lexer, P : Parser>
 
     // ---------------------- Implementation ----------------------
     // template routine for descendants to implement
-    protected abstract fun createLexerParser(textStream: CharStream)
+    protected abstract fun createLexerParser(textStream: CharStream, listener: ParseTreeListener)
 
     // template routine for Parser-specific processing
     protected abstract fun doParse(lineOffset: Int, listener: ParseTreeListener)
@@ -54,6 +54,6 @@ abstract class SyntaxReader<L : Lexer, P : Parser>
     // error collector will additionally be needed.
     var errors: ANTLRParserErrors = ANTLRParserErrors()
 
-    protected var lexer: L? = null
-    protected var parser: P? = null
+    public var lexer: L? = null
+    public var parser: P? = null
 }
