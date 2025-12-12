@@ -11,7 +11,7 @@ class Cadl2Reader  // -------------- Creation ------------------
     (logging: Boolean, keepAntlrErrors: Boolean) : SyntaxReader<Cadl2Lexer, Cadl2Parser>(logging, keepAntlrErrors) {
 
     // -------------- Implementation ------------------
-    override fun createLexerParser(textStream: CharStream) {
+    override fun createLexerParser(textStream: CharStream, listener: ParseTreeListener) {
         val newLexer = Cadl2Lexer(textStream)
         lexer = newLexer
         parser = Cadl2Parser(CommonTokenStream(newLexer))

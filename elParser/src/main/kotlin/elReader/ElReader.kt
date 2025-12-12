@@ -12,7 +12,7 @@ class ElReader  // ---------------------- Creation ----------------------
     (logging: Boolean, keepAntlrErrors: Boolean) : SyntaxReader<ElLexer, ElParser>(logging, keepAntlrErrors) {
 
     // ---------------------- Implementation ----------------------
-    override fun createLexerParser(textStream: CharStream) {
+    override fun createLexerParser(textStream: CharStream, listener: ParseTreeListener) {
         val newLexer = ElLexer(textStream)
         lexer = newLexer
         parser = ElParser(CommonTokenStream(newLexer))

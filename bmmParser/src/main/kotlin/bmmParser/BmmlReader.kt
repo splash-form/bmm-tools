@@ -13,10 +13,13 @@ import org.splashform.bmmParser.generated.BmmlParserListener
 class BmmlReader  // ---------------------- Creation ----------------------
     (logging: Boolean, keepAntlrErrors: Boolean) : SyntaxReader<BmmlLexer, BmmlParser>(logging, keepAntlrErrors) {
     // ---------------------- Implementation ----------------------
-    override fun createLexerParser(textStream: CharStream) {
+    override fun createLexerParser(textStream: CharStream, listener: ParseTreeListener) {
         val newLexer = BmmlLexer(textStream)
         lexer = newLexer
-        parser = BmmlParser(CommonTokenStream(newLexer))
+        val tokens = CommonTokenStream(newLexer)
+        parser = BmmlParser(tokens)
+        if (listener is BmmlListener)
+            listener.setTokenStream (tokens)
     }
 
     override fun doParse(lineOffset: Int, listener: ParseTreeListener) {

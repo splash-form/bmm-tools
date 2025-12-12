@@ -35,11 +35,9 @@ bmmEnumFeatureGroup: bmmFeatureGroupDecl bmmEnumFeatureDecl+ ;
 
 bmmEnumFeatureDecl: ( bmmIntegerDecl | bmmStringEnumDecl ) ';' ;
 
-bmmIntegerDecl: bmmEnumId '(' INTEGER ')' ;
+bmmIntegerDecl: bmmNormalId '(' INTEGER ')' ;
 
-bmmStringEnumDecl: bmmEnumId '(' STRING ')' ;
-
-bmmEnumId: LC_ID ;
+bmmStringEnumDecl: bmmNormalId '(' STRING ')' ;
 
 // -------------------- constants, singletons, properties -------------------
 
@@ -53,27 +51,32 @@ bmmInstantiableFeatureDecl: bmmStaticDecl | bmmPropertyDecl ;
 
 bmmStaticDecl: constantDecl | bmmSingletonDecl ;
 
-bmmSingletonDecl: UC_ID ':' typeSpecifier SYM_EQ statementBlock ;
+bmmSingletonDecl: bmmStaticId ':' typeSpecifier SYM_EQ statementBlock ;
 
-bmmPropertyDecl: SYM_PROPERTY LC_ID ( ':' | ':?' ) typeSpecifier ;
+bmmPropertyDecl: SYM_PROPERTY bmmNormalId ( ':' | ':?' ) typeSpecifier ;
 
 
 // ------------------------------ routines -----------------------------------
 
 bmmRoutineDecl: SYM_ABSTRACT? ( bmmProcedureDecl | bmmFunctionDecl ) bmmPrecondBlock? bmmStatementBlock? bmmPostcondBlock? ;
 
-bmmProcedureDecl: SYM_PROCEDURE LC_ID bmmArgsDecl? ;
+bmmProcedureDecl: SYM_PROCEDURE bmmNormalId bmmArgsDecl? ;
 
-bmmFunctionDecl: SYM_FUNCTION LC_ID bmmArgsDecl? ( ':' | ':?' ) typeSpecifier ;
+bmmFunctionDecl: SYM_FUNCTION bmmNormalId bmmArgsDecl? ( ':' | ':?' ) typeSpecifier ;
 
 // nullable args not allowed - use overloads
 bmmArgsDecl: '(' bmmArgDecl ( ',' bmmArgDecl )* ')' ;
-bmmArgDecl: LC_ID ':' typeSpecifier ;
+bmmArgDecl: bmmNormalId ':' typeSpecifier ;
 
 bmmPrecondBlock: SYM_PRECOND ( elBooleanExpr ';' )+ ;
 bmmPostcondBlock: SYM_POSTCOND ( elBooleanExpr ';' )+ ;
 
 bmmStatementBlock: SYM_DO statement+;
+
+// ------------------------------ Identifiers ----------------------------------
+
+bmmNormalId: LC_ID ;
+bmmStaticId: UC_ID ;
 
 // ------------------------------ invariants -----------------------------------
 

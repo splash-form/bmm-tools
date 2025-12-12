@@ -13,6 +13,8 @@ val antlrKotlinVersion = extra["antlrKotlinVersion"]
 
 dependencies {
     implementation(project(":bmmParser"))
+    implementation(project(":elParser"))
+
     implementation(project(":utils"))
 
     implementation("com.strumenta:antlr-kotlin-runtime:${antlrKotlinVersion}")
