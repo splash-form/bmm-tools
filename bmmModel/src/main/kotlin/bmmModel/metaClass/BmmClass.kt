@@ -1,219 +1,266 @@
 package bmmModel.metaClass
 
-import bmmModel.module.BmmModel
-import bmmModel.module.BmmModule
-import bmmModel.module.BmmPackage
-import bmmModel.metaType.BmmModelType
-import java.io.Serializable
-import kotlin.invoke
+import bmmModel.model.BmmModelElement
+import bmmModel.definitions.BmmDefinitions
+import bmmModel.feature.BmmProperty
+import bmmModel.model.BmmModel
+import bmmModel.model.BmmPackage
+import bmmModel.type.BmmModelType
 
 /**
- * Meta-type corresponding a class definition in an object model. Inheritance is specified by the ancestors
- * attribute, which contains a list of types rather than classes. Inheritance is thus understood in BMM as
- * a stated relationship between classes. The equivalent relationship between types is conformance.
+ * Definition of a class in an object model. A class is type that may be open
+ * or closed in terms of other types mentioned within.
+ *
+ * Converted from Eiffel BMM_CLASS class.
  */
-abstract class BmmClass (name: String, abstractFlag: Boolean, primitiveFlag: Boolean) : BmmModule(name), Serializable {
+abstract class BmmClass(name: String, documentation: String, abstractFlag: Boolean) :
+    BmmModelElement(name, documentation), BmmEntity
+{
+    // ------------ Access ------------
 
     /**
-     * True if this class is abstract in its model.
-     */
-    var isAbstract: Boolean = abstractFlag
-
-    /**
-     * True if this class is designated a primitive type within the overall type system of the schema.
-     */
-    var isPrimitive: Boolean = primitiveFlag
-
-    /**
-     * List of immediate inheritance parents.
-     */
-    var ancestors: MutableMap<String, BmmModelType> = LinkedHashMap<String, BmmModelType>()
-
-    /**
-     * Package this class belongs to.
-     */
-    var `package`: BmmPackage? = null
-
-    /**
-     * The BMM Model containing this class
+     * Reverse reference to parent model
      */
     var bmmModel: BmmModel? = null
+        private set
 
     /**
-     * List of properties defined in this class.
+     * List of directly inheritance parent types, keyed by type name
      */
-    var properties: MutableMap<String, BmmProperty<*>> = HashMap<String, BmmProperty<*>>()
+    val ancestors: MutableMap<String, BmmModelType> = mutableMapOf()
 
     /**
-     * Reference to original source schema defining this class. Useful for UI tools to determine which original
-     * file to open for a given class for manual editing.
-     * TODO: Rename to sourceFilePath
+     * List of attributes defined in this class
+     */
+    override val properties: MutableMap<String, BmmProperty> = mutableMapOf()
+
+    /**
+     * Package this class belongs to
+     */
+    var bmmPackage: BmmPackage? = null
+        private set
+
+    /**
+     * Reference to original source schema defining this class
      */
     var sourceSchemaId: String = ""
+        private set
 
     /**
-     * List of immediate inheritance descendants.
+     * List of all inheritance parent class names
      */
-    var immediateDescendants: MutableList<BmmClass> = ArrayList<BmmClass>()
+    val allAncestorClasses: Set<String>
+        get() {
+            if (_allAncestorClassesCache == null) {
+                val result = mutableSetOf<String>()
+                for ((_, ancType) in ancestors) {
+                    result.add(ancType.definingClass.name)
+                    result.addAll(ancType.definingClass.allAncestorClasses)
+                    result.remove(name) // remove own class name
+                }
+                _allAncestorClassesCache = result
+            }
+            return _allAncestorClassesCache!!
+        }
 
     /**
-     * True if this definition overrides a class of the same name in an included schema.
+     * List of all inheritance parent type names
+     */
+    val allAncestorTypes: Set<String>
+        get() {
+            if (_allAncestorTypesCache == null) {
+                val result = mutableSetOf<String>()
+                for ((key, ancType) in ancestors) {
+                    result.add(key)
+                    result.addAll(ancType.definingClass.allAncestorTypes)
+                }
+                _allAncestorTypesCache = result
+            }
+            return _allAncestorTypesCache!!
+        }
+
+    /**
+     * List of immediate inheritance descendants
+     */
+    val immediateDescendants: MutableList<BmmClass> = mutableListOf()
+
+    /**
+     * Type names of all descendant classes of this class
+     */
+    val allDescendants: Set<String>
+        get() {
+            if (_allDescendantsCache == null) {
+                val result = mutableSetOf<String>()
+                for (desc in immediateDescendants) {
+                    result.add(desc.name)
+                    result.addAll(desc.allDescendants)
+                }
+                _allDescendantsCache = result
+            }
+            return _allDescendantsCache!!
+        }
+
+    /**
+     * Fully qualified package name, of form: 'package.package'
+     */
+    val packagePath: String
+        get() {
+            require(bmmPackage != null) { "attached package" }
+            return bmmPackage!!.path
+        }
+
+    /**
+     * Fully qualified class name, of form: 'package.package.CLASS'
+     */
+    val classPath: String
+        get() = "$packagePath${BmmDefinitions.PACKAGE_NAME_DELIMITER}$name"
+
+    /**
+     * Fully qualified class name prepended with schema id
+     */
+    val globallyQualifiedPath: String
+        get() = "${bmmModel?.modelId ?: ""}${BmmDefinitions.SCHEMA_NAME_DELIMITER}$classPath"
+
+    /**
+     * List of all properties due to current and ancestor classes
+     */
+    override val flatProperties: Map<String, BmmProperty>
+        get() {
+            if (_flatPropertiesCache == null) {
+                val result = mutableMapOf<String, BmmProperty>()
+                // Merge ancestor properties
+                for ((_, ancType) in ancestors) {
+                    result.putAll(ancType.definingClass.flatProperties)
+                }
+                // Merge current properties (will override ancestor properties of same name)
+                result.putAll(properties)
+                _flatPropertiesCache = result
+            }
+            return _flatPropertiesCache!!
+        }
+
+    // ------------ Status Report ------------
+
+    /**
+     * True if this class is designated an abstract type.
+     * Uses a backing property because the val is treateed as part of the
+     * interface inherited from BmmEntity.
+     */
+    private var _isAbstract: Boolean = abstractFlag
+    override val isAbstract: Boolean
+        get() = _isAbstract
+
+    /**
+     * True if this class is designated a primitive type
+     * Uses a backing property because the val is treateed as part of the
+     * interface inherited from BmmEntity.
+     */
+    private var _isPrimitive: Boolean = false
+    override val isPrimitive: Boolean
+        get() = _isPrimitive
+
+    /**
+     * True if this definition overrides a class of the same name in an included schema
      */
     var isOverride: Boolean = false
+        private set
 
     /**
-     * Returns a type object corresponding to this class.
+     * True if this class has descendants
      */
-    abstract fun type(): BmmModelType
+    val hasDescendants: Boolean
+        get() = immediateDescendants.isNotEmpty()
 
     /**
-     * Add ancestor to class. Ancestor must have a name.
+     * True if [aClassName] is the name of an ancestor class
      */
-    fun addAncestor(ancestor: BmmModelType) {
-        ancestors.put(ancestor.typeName(), ancestor)
+    fun hasAncestor(aClassName: String): Boolean = allAncestorClasses.contains(aClassName)
+
+    /**
+     * True if [aPropName] valid in this type
+     */
+    fun hasProperty(aPropName: String): Boolean {
+        require(aPropName.isNotEmpty()) { "Attr_name_valid" }
+        return flatProperties.containsKey(aPropName)
     }
 
     /**
-     * Flat list of properties defined in this class and ancestors
+     * Determine the property type for [aPropName] in type corresponding to this class
      */
-    fun flatProperties(): MutableMap<String, BmmProperty<*>> {
-        val result: MutableMap<String, BmmProperty<*>> = LinkedHashMap()
-        this.ancestors.forEach { (ancestorName: String, ancestor: BmmModelType) ->
-            result.putAll(ancestor.baseClass.flatProperties())
+    fun effectivePropertyType(aPropName: String): String {
+        require(hasProperty(aPropName)) { "Property_valid" }
+        return flatProperties[aPropName]?.bmmType?.typeName ?: BmmDefinitions.UNKNOWN_TYPE_NAME
+    }
+
+    /**
+     * True if [aClassName] is among the ancestor classes
+     */
+    fun hasAncestorClass(aClassName: String): Boolean {
+        require(aClassName.isNotEmpty()) { "Class_name_valid" }
+        return aClassName.equals(BmmDefinitions.ANY_TYPE_NAME, ignoreCase = true) ||
+                allAncestorClasses.contains(aClassName)
+    }
+
+    // ------------ Modification ------------
+
+    fun setBmmModel(aBmmModel: BmmModel) {
+        bmmModel = aBmmModel
+    }
+
+    fun setPackage(aPackage: BmmPackage) {
+        bmmPackage = aPackage
+    }
+
+    fun setSourceSchemaId(anId: String) {
+        sourceSchemaId = anId
+    }
+
+    fun addAncestor(anAncType: BmmModelType) {
+        require(!ancestors.containsValue(anAncType)) { "New_ancestor" }
+
+        ancestors[anAncType.typeName] = anAncType
+        anAncType.definingClass.addImmediateDescendant(this)
+
+        // Clear caches
+        _allAncestorTypesCache = null
+        _allAncestorClassesCache = null
+        resetFlatPropertiesCache()
+
+        check(ancestors[anAncType.typeName] == anAncType) { "Ancestor_added" }
+    }
+
+    fun setIsOverride() {
+        isOverride = true
+    }
+
+    fun addProperty(aPropDef: BmmProperty) {
+        properties[aPropDef.name] = aPropDef
+        resetFlatPropertiesCache()
+    }
+
+    // ------------ Factory ------------
+
+    /**
+     * Type related to this class
+     */
+    abstract val type: BmmModelType
+
+    // ------------ Implementation ------------
+
+    internal fun addImmediateDescendant(aClass: BmmClass) {
+        if (!immediateDescendants.contains(aClass)) {
+            immediateDescendants.add(aClass)
+            _allDescendantsCache = null
         }
-        result.putAll(properties)
-        return result
     }
 
-    /**
-     * Method adds property to class.
-     */
-    fun addProperty(property: BmmProperty<*>) {
-        properties.put(property.name, property)
-    }
+    private var _flatPropertiesCache: MutableMap<String, BmmProperty>? = null
+    private var _allAncestorTypesCache: MutableSet<String>? = null
+    private var _allAncestorClassesCache: MutableSet<String>? = null
+    private var _allDescendantsCache: MutableSet<String>? = null
 
-    /**
-     * Method adds immediate descendant for this class.
-     */
-    fun addImmediateDescendant(immediateDescendant: BmmClass) {
-        this.immediateDescendants.add(immediateDescendant)
-    }
-
-    /**
-     * Returns list of all inheritance parent class names, recursively.
-     */
-    fun findAllAncestors(): MutableList<String?> {
-        val ancestors = this.ancestors
-        val result: MutableList<String?> = ArrayList<String?>(ancestors.keys)
-        for (ancestor in ancestors.values) {
-            result.addAll(ancestor.baseClass.findAllAncestors())
-        }
-        return result
-    }
-
-    /**
-     * Compute all descendants by following immediate_descendants.
-     *
-     * @return
-     */
-    fun findAllDescendants(): MutableList<String?> {
-        val descendants = this.immediateDescendants
-        val result: MutableList<String> = ArrayList<String>(descendants)
-        for (descendant in descendants) {
-            val classDefinition = this.bmmModel!!.getClassDefinition(descendant)
-            if (classDefinition != null) {
-                result.addAll(classDefinition.findAllDescendants())
-            }
-        }
-        return result
-    }
-
-    /**
-     * List of names of immediate supplier classes, including concrete generic parameters, concrete descendants of
-     * abstract statically defined types, and inherited suppliers. (Where generics are unconstrained, no class name is
-     * added, since logically it would be 'ANY' and this can always be assumed anyway). This list includes primitive types.
-     */
-    fun findSuppliers(): MutableList<String> {
-        throw UnsupportedOperationException("Not implemented yet")
-    }
-
-    /**
-     * Same as `suppliers' minus primitive types, as defined in input schema.
-     */
-    fun findSuppliersNonPrimitive(): MutableList<String> {
-        throw UnsupportedOperationException("Not implemented yet")
-    }
-
-    /**
-     * List of names of all classes in full supplier closure, including concrete generic parameters; (where generics
-     * are unconstrained, no class name is added, since logically it would be 'ANY' and this can always be assumed
-     * anyway). This list includes primitive types.
-     */
-    fun findSupplierClosure(): MutableList<String> {
-        throw UnsupportedOperationException("Not implemented yet")
-    }
-
-    val packagePath: String?
-        /**
-         * Fully qualified package name, of form: 'package.package'.
-         */
-        get() = if (this.`package` == null) null else `package`!!.getPath()
-
-    val classPath: String?
-        /**
-         * Fully qualified class name, of form: 'package.package.CLASS' with package path in lower-case and class in
-         * original case.
-         */
-        get() {
-            throw UnsupportedOperationException("Not implemented yet")
-        }
-
-    fun effectivePropertyType(propertyName: String?): String? {
-        val property = this.flatProperties().get(propertyName)
-        return if (property == null) bmmModel.BmmDefinitions.UNKNOWN_TYPE_NAME else property.type().typeName
-    }
-
-    /**
-     * Creates a shallow clone of the class.
-     */
-    open fun duplicate(): BmmClass? {
-        val result: BmmClass?
-        if (this is BmmGenericClass)
-            result = BmmGenericClass(this.name, this.documentation, this.isAbstract)
-        else
-            result = BmmSimpleClass(this.name, this.documentation, this.isAbstract)
-
-
-        result.properties.putAll(this.properties)
-        result.sourceSchemaId = this.sourceSchemaId
-        result.ancestors.putAll(this.ancestors)
-        result.immediateDescendants = this.immediateDescendants
-        result.isOverride = this.isOverride
-        result.isPrimitive = this.isPrimitive
-        result.`package` = this.`package`
-        result.bmmModel = this.bmmModel
-        return result
-    }
-
-    /**
-     * Return true if there is a property with the name propertyName
-     * @param propertyName
-     * @return
-     */
-    fun hasPropertyWithName(propertyName: String?): Boolean {
-        return properties.containsKey(propertyName)
-    }
-
-    /**
-     * Return true if there is a property with the name propertyName
-     * @param propertyName
-     * @return
-     */
-    fun hasFlatPropertyWithName(propertyName: String?): Boolean {
-        return this.flatProperties().containsKey(propertyName)
-    }
-
-    override fun toString(): String {
-        return name
+    internal fun resetFlatPropertiesCache() {
+        _flatPropertiesCache = null
+        immediateDescendants.forEach { it.resetFlatPropertiesCache() }
     }
 }

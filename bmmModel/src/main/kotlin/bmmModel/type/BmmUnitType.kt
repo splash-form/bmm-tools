@@ -1,0 +1,30 @@
+package bmmModel.type
+
+import bmmModel.metaType.BmmBuiltinType
+
+class BmmUnitType : BmmBuiltinType() {
+
+    override val typeBaseName: String
+        get() = UNIT_META_TYPE_NAME
+
+    override val typeName: String
+        get() = UNIT_META_TYPE_NAME
+
+    override val flattenedTypeList: List<String>
+        get() = mutableListOf(UNIT_META_TYPE_NAME)
+
+
+    override val hasSubtypes: Boolean
+        get() = false
+
+    override fun createDuplicate(): BmmType {
+        return this
+    }
+
+    override val entityMetatype: String
+        get() = UNIT_META_TYPE_NAME
+
+    companion object {
+        const val UNIT_META_TYPE_NAME = "Unit"
+    }
+}

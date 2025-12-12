@@ -1,18 +1,26 @@
 package bmmModel.metaClass
 
-import bmmModel.metaType.BmmSimpleType
+import bmmModel.type.BmmSimpleType
 
 /**
- * Parent of meta-types that may be used as the type of any instantiated object that is not a container object.
+ * Definition of a simple (non-generic) class in an object model.
+ *
+ * Converted from Eiffel BMM_SIMPLE_CLASS class.
  */
-open class BmmSimpleClass (name: String, abstractFlag: Boolean, primitiveFlag: Boolean):
-    BmmClass(name, abstractFlag, primitiveFlag)
-{
+open class BmmSimpleClass(name: String, documentation: String, abstractFlag: Boolean) :
+    BmmClass(name, documentation, abstractFlag) {
+
+    // ------------ Identification ------------
+
+    override val entityMetatype: String
+        get() = BmmEntity.ENTITY_METATYPE_SIMPLE
+
+    // ------------ Factory ------------
 
     /**
-     * Returns a type object corresponding to this class.
+     * Type related to this class
      */
-    override fun type(): BmmSimpleType {
-        return BmmSimpleType(this)
+    override val type: BmmSimpleType by lazy {
+        BmmSimpleType(this)
     }
 }

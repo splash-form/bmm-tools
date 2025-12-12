@@ -1,0 +1,73 @@
+package bmmModel.type
+
+import bmmModel.metaClass.BmmEntity
+
+/**
+ * Abstract idea of specifying a type in some context. This is not the same as 'defining' a class.
+ * A type specification is essentially a reference of some kind, that defines the type of an
+ * attribute, or function result or argument. It may include generic parameters that might or might
+ * not be bound.
+ *
+ * Converted from Eiffel BMM_TYPE class.
+ */
+abstract class BmmType : BmmEntity {
+
+    // ------------ Identification ------------
+
+    /**
+     * Formal string form of the type as per UML
+     */
+    abstract val typeName: String
+
+    /**
+     * Signature form of the type, which for generics includes generic parameter constrainer types
+     * E.g. Interval<T:Ordered>
+     */
+    open val typeSignature: String
+        get() = typeName
+
+    // ------------ Access ------------
+
+    /**
+     * Effective unitary type, excluding container
+     */
+    abstract val unitaryType: BmmUnitaryType
+
+    /**
+     * Effective conformance type, taking into account formal parameter types
+     */
+    abstract val effectiveType: BmmEffectiveType
+
+    /**
+     * Completely flattened list of type names, flattening out all generic parameters
+     */
+    abstract val flattenedTypeList: List<String>
+
+    // ------------ Status Report ------------
+
+    /**
+     * Determine if there are any type substitutions.
+     */
+    abstract val hasSubtypes: Boolean
+
+    /**
+     * True if there is any occurrence of [aGenTypeName] in the type structure
+     */
+    open fun hasFormalGenericType(aGenTypeName: String): Boolean = false
+
+    // ------------ Factory ------------
+
+    /**
+     * Create a copy of this type object, with common references to BMM_CLASS objects
+     */
+    abstract fun createDuplicate(): BmmType
+
+    // ------------ Modification ------------
+
+    /**
+     * Substitute any occurrence of [aGenTypeName] in the type structure with [aSubType]
+     */
+    open fun substituteFormalGenericType(aGenTypeName: String, aSubType: BmmType) {
+        // default: nothing to do
+    }
+}

@@ -1,0 +1,119 @@
+package bmmModel.definitions
+
+import bmmModel.metaClass.BmmSimpleClass
+import bmmModel.type.BmmSimpleType
+import bmmModel.model.BmmPackage
+import bmmModel.type.BmmUnitType
+import util.BasicDefinitions
+
+/**
+ * Definition concepts for built-in types in the basic meta-model.
+ *
+ * Converted from Eiffel BMM_BUILTINS class.
+ * Uses delegation to BasicDefinitions instead of inheritance.
+ */
+object BmmBuiltins {
+
+    // ------------ Definitions ------------
+
+    val DEFAULT_ANY_PACKAGE_PATH: String = "org.openehr.base.foundation_types"
+
+    /**
+     * A default package for Any if Any class not provided in Model
+     */
+    val defaultAnyPackage: BmmPackage by lazy {
+        BmmPackage.makeFromPath(DEFAULT_ANY_PACKAGE_PATH, "openEHR BASE component foundation_types package")
+    }
+
+    /**
+     * Built-in class definition corresponding to the top 'Any' class
+     */
+    val anyClass: BmmSimpleClass by lazy {
+        BmmSimpleClass(BasicDefinitions.ANY_TYPE_NAME, "Built-in Any class (root of type system)", true).apply {
+            setPackage(defaultAnyPackage)
+        }
+    }
+
+    /**
+     * Built-in type definition corresponding to the top 'Any' class
+     */
+    val anyType: BmmSimpleType by lazy {
+        BmmSimpleType(anyClass)
+    }
+
+    /**
+     * Built-in type definition corresponding to the 'Unit' class (used
+     * to represent pseudo-return type of procedure calls)
+     */
+    val unitType: BmmUnitType by lazy {
+        BmmUnitType()
+    }
+
+    /**
+     * Built-in class definition corresponding to the top 'None' class
+     */
+    val noneClass: BmmSimpleClass by lazy {
+        BmmSimpleClass(BasicDefinitions.NONE_TYPE_NAME, "Built-in None class (non-conforming type)", true)
+    }
+
+    /**
+     * Built-in type definition corresponding to the top 'None' class
+     */
+    val noneType: BmmSimpleType by lazy {
+        BmmSimpleType(noneClass)
+    }
+
+    // ------------ String Type ------------
+
+    const val STRING_TYPE_NAME: String = "String"
+
+    /**
+     * Built-in class definition corresponding to the 'String' class
+     */
+    val stringClass: BmmSimpleClass by lazy {
+        BmmSimpleClass(STRING_TYPE_NAME, "Built-in String class", false)
+    }
+
+    /**
+     * Built-in type definition corresponding to the 'String' class
+     */
+    val stringType: BmmSimpleType by lazy {
+        BmmSimpleType(stringClass)
+    }
+
+    // ------------ Integer Type ------------
+
+    const val INTEGER_TYPE_NAME: String = "Integer"
+
+    /**
+     * Built-in class definition corresponding to the 'Integer' class
+     */
+    val integerClass: BmmSimpleClass by lazy {
+        BmmSimpleClass(INTEGER_TYPE_NAME, "Built-in Integer class", false)
+    }
+
+    /**
+     * Built-in type definition corresponding to the 'Integer' class
+     */
+    val integerType: BmmSimpleType by lazy {
+        BmmSimpleType(integerClass)
+    }
+
+    // ------------ Boolean Type ------------
+
+    const val BOOLEAN_TYPE_NAME: String = "Boolean"
+
+    /**
+     * Built-in class definition corresponding to the 'Boolean' class
+     */
+    val booleanClass: BmmSimpleClass by lazy {
+        BmmSimpleClass(BOOLEAN_TYPE_NAME, "Built-in Boolean class", false)
+    }
+
+    /**
+     * Built-in type definition corresponding to the 'Boolean' class
+     */
+    val booleanType: BmmSimpleType by lazy {
+        BmmSimpleType(booleanClass)
+    }
+}
