@@ -2,7 +2,7 @@ package bmmModel.feature
 
 import bmmModel.definitions.BmmDefinitions
 import bmmModel.type.BmmContainerType
-import util.MultiplicityInterval
+import utils.MultiplicityInterval
 
 /**
  * Subtype of BMM_PROPERTY that represents a container type based on one of the

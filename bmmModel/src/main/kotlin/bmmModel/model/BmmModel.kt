@@ -1,19 +1,13 @@
 package bmmModel.model
 
+import bmmModel.BasicDefinitions
 import bmmModel.definitions.BmmBuiltins
 import bmmModel.definitions.BmmDefinitions
 import bmmModel.definitions.BmmTypeName
 import bmmModel.metaClass.*
 import bmmModel.feature.BmmProperty
-import bmmModel.type.BmmContainerType
-import bmmModel.type.BmmEffectiveType
-import bmmModel.type.BmmGenericType
-import bmmModel.type.BmmIndexedContainerType
-import bmmModel.type.BmmModelType
-import bmmModel.type.BmmParameterType
-import bmmModel.type.BmmSimpleType
-import bmmModel.type.BmmType
-import util.MultiplicityInterval
+import bmmModel.type.*
+import utils.MultiplicityInterval
 
 /**
  * Root of a BMM model, containing packages and class definitions.
@@ -76,7 +70,7 @@ class BmmModel : BmmModelElement, BmmPackageContainer, BmmModelMetadata {
      * Derived name of model, based on model publisher, model name, model release
      */
     val modelId: String
-        get() = BmmDefinitions.createSchemaId(publisher, modelName, release)
+        get() = BmmDefinitions.createModelId(publisher, modelName, release)
 
     // ------------ Access ------------
 
@@ -129,7 +123,7 @@ class BmmModel : BmmModelElement, BmmPackageContainer, BmmModelMetadata {
      */
     val anyClassDefinition: BmmSimpleClass
         get() {
-            val classDef = classDefinition(BmmDefinitions.ANY_TYPE_NAME)
+            val classDef = classDefinition(BasicDefinitions.ANY_TYPE_NAME)
             return if (classDef is BmmSimpleClass) {
                 classDef
             } else {

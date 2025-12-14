@@ -8,7 +8,7 @@ import bmmModel.type.BmmSimpleType
  *
  * Converted from Eiffel BMM_STRING_VALUE class.
  */
-class BmmStringValue(aValue: String) : BmmPrimitiveValue(aValue) {
+class BmmStringValue(aValueLiteral: String) : BmmPrimitiveValue(aValueLiteral) {
 
     // ------------ Access ------------
 
@@ -17,4 +17,8 @@ class BmmStringValue(aValue: String) : BmmPrimitiveValue(aValue) {
      */
     override var bmmType: BmmSimpleType = BmmBuiltins.stringType
 
+    /**
+     * The actual value
+     */
+    override val value: String = aValueLiteral
 }

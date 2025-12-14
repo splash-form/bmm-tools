@@ -3,9 +3,8 @@ package bmmModel.feature
 import bmmModel.definitions.BmmDefinitions
 import bmmModel.type.BmmContainerType
 import bmmModel.type.BmmPropertySignature
-import bmmModel.type.BmmSignature
 import bmmModel.type.BmmType
-import util.MultiplicityInterval
+import utils.MultiplicityInterval
 
 /**
  * Abstract idea of a property definition within a class definition.

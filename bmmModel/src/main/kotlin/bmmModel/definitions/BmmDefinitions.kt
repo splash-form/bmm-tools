@@ -1,6 +1,7 @@
 package bmmModel.definitions
 
-import util.BasicDefinitions
+import bmmModel.BasicDefinitions
+
 
 /**
  * Definition concepts for the basic meta-model.
@@ -10,29 +11,21 @@ import util.BasicDefinitions
  */
 object BmmDefinitions {
 
-    // ------------ Delegation to BasicDefinitions ------------
-
-    val ANY_TYPE_NAME: String = BasicDefinitions.ANY_TYPE_NAME
-    val NONE_TYPE_NAME: String = BasicDefinitions.NONE_TYPE_NAME
-    fun bareTypeName(typeStr: String) = BasicDefinitions.bareTypeName(typeStr)
-    fun validStandardVersion(aVer: String) = BasicDefinitions.validStandardVersion(aVer)
-    fun validFullVersion(aVer: String) = BasicDefinitions.validFullVersion(aVer)
-    fun versionLessThan(lver: String, rver: String) = BasicDefinitions.versionLessThan(lver, rver)
 
     // ------------ Software-dependent definitions ------------
 
     /**
-     * Current notional version of the BMM_SCHEMA class model used in this software;
-     * used for comparison with the BMM version recorded in schema files.
+     * Current notional version of the BMM_MODEL class model used in this software;
+     * used for comparison with the BMM version recorded in model files.
      */
     const val BMM_INTERNAL_VERSION: String = "2.3"
 
     // ------------ Definitions ------------
 
-    /** Delimiter between parts of schema_id */
-    const val SCHEMA_ID_DELIMITER: Char = '_'
+    /** Delimiter between parts of model_id */
+    const val MODEL_ID_DELIMITER: Char = '_'
 
-    const val SCHEMA_NAME_DELIMITER: String = "::"
+    const val MODEL_NAME_DELIMITER: String = "::"
 
     const val PACKAGE_NAME_DELIMITER: Char = '.'
 
@@ -60,69 +53,69 @@ object BmmDefinitions {
 
     const val UNKNOWN_PACKAGE_NAME: String = "(uninitialised)"
 
-    const val UNKNOWN_SCHEMA_ID: String = "(uninitialised)"
+    const val UNKNOWN_MODEL_ID: String = "(uninitialised)"
 
-    const val UNKNOWN_SCHEMA_NAME: String = "(uninitialised)"
+    const val UNKNOWN_MODEL_NAME: String = "(uninitialised)"
 
     const val UNKNOWN_TYPE_NAME: String = "UNKNOWN"
 
-    const val BMM2_SCHEMA_FILE_EXTENSION: String = ".bmm"
+    const val BMM2_MODEL_FILE_EXTENSION: String = ".bmm"
 
-    val bmm2SchemaFileMatchRegex: String by lazy {
-        ".*\\$BMM2_SCHEMA_FILE_EXTENSION$"
+    val bmm2ModelFileMatchRegex: String by lazy {
+        ".*\\$BMM2_MODEL_FILE_EXTENSION$"
     }
 
     // ------------ Metadata Attribute Names ------------
 
-    /** ODIN attribute name of logical attribute 'bmm_version' in schema file */
+    /** ODIN attribute name of logical attribute 'bmm_version' in model file */
     const val METADATA_BMM_VERSION: String = "bmm_version"
 
-    /** ODIN attribute name of logical attribute 'model_publisher' in schema file */
-    const val METADATA_RM_PUBLISHER: String = "rm_publisher"
+    /** ODIN attribute name of logical attribute 'model_publisher' in model file */
+    const val METADATA_RM_PUBLISHER: String = "model_publisher"
 
-    /** ODIN attribute name of logical attribute 'schema_name' in schema file */
-    const val METADATA_SCHEMA_NAME: String = "schema_name"
+    /** ODIN attribute name of logical attribute 'model_name' in model file */
+    const val METADATA_MODEL_NAME: String = "model_name"
 
-    /** ODIN attribute name of logical attribute 'model_release' in schema file */
-    const val METADATA_RM_RELEASE: String = "rm_release"
+    /** ODIN attribute name of logical attribute 'model_release' in model file */
+    const val METADATA_RM_RELEASE: String = "model_release"
 
-    /** ODIN attribute name of logical attribute 'schema_revision' in schema file */
-    const val METADATA_SCHEMA_REVISION: String = "schema_revision"
+    /** ODIN attribute name of logical attribute 'model_revision' in model file */
+    const val METADATA_MODEL_REVISION: String = "model_revision"
 
-    /** ODIN attribute name of logical attribute 'schema_lifecycle_state' in schema file */
-    const val METADATA_SCHEMA_LIFECYCLE_STATE: String = "schema_lifecycle_state"
+    /** ODIN attribute name of logical attribute 'model_lifecycle_state' in model file */
+    const val METADATA_MODEL_LIFECYCLE_STATE: String = "model_lifecycle_state"
 
-    /** ODIN attribute name of logical attribute 'schema_description' in schema file */
-    const val METADATA_SCHEMA_DESCRIPTION: String = "schema_description"
+    /** ODIN attribute name of logical attribute 'model_description' in model file */
+    const val METADATA_MODEL_DESCRIPTION: String = "model_description"
 
-    /** Path of schema file */
-    const val METADATA_SCHEMA_PATH: String = "schema_path"
+    /** Path of model file */
+    const val METADATA_MODEL_PATH: String = "model_path"
 
-    /** Attributes to retrieve for initial fast parse on schemas */
-    val schemaFastParseAttrs: List<String> by lazy {
+    /** Attributes to retrieve for initial fast parse on models */
+    val modelFastParseAttrs: List<String> by lazy {
         listOf(
             METADATA_BMM_VERSION,
-            METADATA_SCHEMA_REVISION,
-            METADATA_SCHEMA_LIFECYCLE_STATE,
+            METADATA_MODEL_REVISION,
+            METADATA_MODEL_LIFECYCLE_STATE,
             METADATA_RM_PUBLISHER,
-            METADATA_SCHEMA_NAME,
+            METADATA_MODEL_NAME,
             METADATA_RM_RELEASE
         )
     }
 
-    /** Version of BMM to assume for a schema that doesn't have the bmm_version attribute */
+    /** Version of BMM to assume for a model that doesn't have the bmm_version attribute */
     const val ASSUMED_BMM_VERSION: String = "1.0"
 
     // ------------ Validation ------------
 
     /**
-     * True if [aMetaData] is valid for creation of a SCHEMA_DESCRIPTOR
+     * True if [aMetaData] is valid for creation of a MODEL_DESCRIPTOR
      */
     fun validBmmMetaData(aMetaData: Map<String, String>): Boolean {
         return aMetaData.containsKey(METADATA_RM_PUBLISHER) &&
-                aMetaData.containsKey(METADATA_SCHEMA_NAME) &&
+                aMetaData.containsKey(METADATA_MODEL_NAME) &&
                 aMetaData.containsKey(METADATA_RM_RELEASE) &&
-                aMetaData.containsKey(METADATA_SCHEMA_PATH)
+                aMetaData.containsKey(METADATA_MODEL_PATH)
     }
 
     /**
@@ -151,14 +144,14 @@ object BmmDefinitions {
     }
 
     /**
-     * Is the software version of the BMM compatible with that found in the schema?
+     * Is the software version of the BMM compatible with that found in the model?
      * Returns True if the two versions have the same major version number
      */
-    fun bmmVersionCompatible(schemaBmmVer: String): Boolean {
-        require(schemaBmmVer.count { it == '.' } >= 1) { "Well_formed_version: version must contain at least one '.'" }
-        val schemaMajor = schemaBmmVer.substringBefore('.')
+    fun bmmVersionCompatible(modelBmmVer: String): Boolean {
+        require(modelBmmVer.count { it == '.' } >= 1) { "Well_formed_version: version must contain at least one '.'" }
+        val modelMajor = modelBmmVer.substringBefore('.')
         val internalMajor = BMM_INTERNAL_VERSION.substringBefore('.')
-        return schemaMajor == internalMajor
+        return modelMajor == internalMajor
     }
 
     /**
@@ -180,35 +173,35 @@ object BmmDefinitions {
     // ------------ Conversion ------------
 
     /**
-     * Derived name of schema in 3 part form model_publisher '_' a_schema_name '_' model_release.
+     * Derived name of model in 3 part form model_publisher '_' a_model_name '_' model_release.
      * Any or all arguments can be empty; for each missing element,
      * result contains "unknown", e.g. "unknown_test_1.0"
      * Result is lower case
      */
-    fun createSchemaId(aModelPublisher: String, aSchemaName: String, aModelRelease: String): String {
+    fun createModelId(aModelPublisher: String, aModelName: String, aModelRelease: String): String {
         val result = buildString {
             append(aModelPublisher.ifEmpty { "unknown" })
-            append(SCHEMA_ID_DELIMITER)
-            append(aSchemaName.ifEmpty { "unknown" })
-            append(SCHEMA_ID_DELIMITER)
+            append(MODEL_ID_DELIMITER)
+            append(aModelName.ifEmpty { "unknown" })
+            append(MODEL_ID_DELIMITER)
             append(aModelRelease.ifEmpty { "0.0.0" })
         }.lowercase()
 
-        check(validFullVersion(schemaIdVersion(result))) { "Result_valid" }
+        check(BasicDefinitions.validFullVersion(modelIdVersion(result))) { "Result_valid" }
         check(result == result.lowercase()) { "Result_lower_case" }
         return result
     }
 
     /**
-     * Extract version string from 3-part schema_id as created by `createSchemaId`,
+     * Extract version string from 3-part model_id as created by `createModelId`,
      * otherwise an empty string
      */
-    fun schemaIdVersion(aSchemaId: String): String {
+    fun modelIdVersion(aModelId: String): String {
         // if there is any version part at all, then we extract it
-        return if (aSchemaId.isNotEmpty() && aSchemaId.last().isDigit()) {
-            val lastDelimIndex = aSchemaId.lastIndexOf(SCHEMA_ID_DELIMITER)
+        return if (aModelId.isNotEmpty() && aModelId.last().isDigit()) {
+            val lastDelimIndex = aModelId.lastIndexOf(MODEL_ID_DELIMITER)
             if (lastDelimIndex >= 0) {
-                aSchemaId.substring(lastDelimIndex + 1)
+                aModelId.substring(lastDelimIndex + 1)
             } else {
                 ""
             }

@@ -1,5 +1,7 @@
 package bmmModel.metaClass
 
+import bmmModel.BasicDefinitions
+import bmmModel.definitions.BmmBuiltins
 import bmmModel.model.BmmModelElement
 import bmmModel.definitions.BmmDefinitions
 import bmmModel.feature.BmmProperty
@@ -119,7 +121,7 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
      * Fully qualified class name prepended with schema id
      */
     val globallyQualifiedPath: String
-        get() = "${bmmModel?.modelId ?: ""}${BmmDefinitions.SCHEMA_NAME_DELIMITER}$classPath"
+        get() = "${bmmModel?.modelId ?: ""}${BmmDefinitions.MODEL_NAME_DELIMITER}$classPath"
 
     /**
      * List of all properties due to current and ancestor classes
@@ -197,7 +199,7 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
      */
     fun hasAncestorClass(aClassName: String): Boolean {
         require(aClassName.isNotEmpty()) { "Class_name_valid" }
-        return aClassName.equals(BmmDefinitions.ANY_TYPE_NAME, ignoreCase = true) ||
+        return aClassName.equals(BasicDefinitions.ANY_TYPE_NAME, ignoreCase = true) ||
                 allAncestorClasses.contains(aClassName)
     }
 

@@ -28,10 +28,10 @@ class BmmValueSetSpec private constructor() {
          */
         fun makeFromString(aConstraintStr: String): BmmValueSetSpec {
             val spec = BmmValueSetSpec()
-            val sepPos = aConstraintStr.indexOf(BmmDefinitions.SCHEMA_NAME_DELIMITER)
+            val sepPos = aConstraintStr.indexOf(BmmDefinitions.MODEL_NAME_DELIMITER)
             if (sepPos >= 0) {
                 spec.resourceId = aConstraintStr.substring(0, sepPos)
-                spec.valueSetId = aConstraintStr.substring(sepPos + BmmDefinitions.SCHEMA_NAME_DELIMITER.length)
+                spec.valueSetId = aConstraintStr.substring(sepPos + BmmDefinitions.MODEL_NAME_DELIMITER.length)
             } else {
                 spec.valueSetId = aConstraintStr
             }
@@ -41,7 +41,7 @@ class BmmValueSetSpec private constructor() {
 
     fun asString(): String {
         return if (resourceId.isNotEmpty()) {
-            "$resourceId${BmmDefinitions.SCHEMA_NAME_DELIMITER}$valueSetId"
+            "$resourceId${BmmDefinitions.MODEL_NAME_DELIMITER}$valueSetId"
         } else {
             valueSetId
         }

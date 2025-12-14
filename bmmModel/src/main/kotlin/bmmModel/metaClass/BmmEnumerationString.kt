@@ -49,7 +49,7 @@ class BmmEnumerationString(name: String, documentation: String, abstractFlag: Bo
     override fun setItemNames(aNames: List<String>) {
         super.setItemNames(aNames)
         itemNames.forEach { name ->
-            stringItemValues.add(BmmStringValue.makeValue(name))
+            stringItemValues.add(BmmStringValue(name))
         }
     }
 

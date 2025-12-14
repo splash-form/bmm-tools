@@ -8,7 +8,7 @@ import bmmModel.type.BmmSimpleType
  *
  * Converted from Eiffel BMM_INTEGER_VALUE class.
  */
-class BmmIntegerValue(aValue: Integer)  : BmmPrimitiveValue(aValue) {
+class BmmIntegerValue(aValueLiteral: String)  : BmmPrimitiveValue(aValueLiteral) {
 
     // ------------ Access ------------
 
@@ -16,4 +16,10 @@ class BmmIntegerValue(aValue: Integer)  : BmmPrimitiveValue(aValue) {
      * Declared or inferred static type of the entity
      */
     override var bmmType: BmmSimpleType = BmmBuiltins.integerType
+
+    /**
+     * The actual value
+     */
+    override val value: Int
+        get() =  valueLiteral.toInt()
 }

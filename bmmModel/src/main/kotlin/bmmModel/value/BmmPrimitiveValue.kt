@@ -7,7 +7,7 @@ import bmmModel.type.BmmSimpleType
  *
  * Converted from Eiffel BMM_PRIMITIVE_VALUE class.
  */
-abstract class BmmPrimitiveValue(aValue: Any) : BmmLiteralValue<BmmSimpleType>(aValue) {
+abstract class BmmPrimitiveValue(aValueLiteral: String) : BmmLiteralValue<BmmSimpleType>(aValueLiteral) {
 
 
 }

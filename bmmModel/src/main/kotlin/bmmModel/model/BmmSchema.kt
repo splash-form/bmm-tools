@@ -14,12 +14,12 @@ abstract class BmmSchema : BmmModelMetadata {
     // ------------ Definitions ------------
 
     companion object {
-        const val DEFAULT_SCHEMA_OPTION_CLASS_NAME = "Any"
-        const val DEFAULT_SCHEMA_LIFECYCLE_STATE = "Initial"
-        const val DEFAULT_SCHEMA_NAME = "Unknown"
-        const val DEFAULT_SCHEMA_REVISION = "Unknown"
-        const val DEFAULT_SCHEMA_AUTHOR = "Unknown"
-        const val DEFAULT_SCHEMA_DESCRIPTION = "(none)"
+        const val DEFAULT_MODEL_OPTION_CLASS_NAME = "Any"
+        const val DEFAULT_MODEL_LIFECYCLE_STATE = "Initial"
+        const val DEFAULT_MODEL_NAME = "Unknown"
+        const val DEFAULT_MODEL_REVISION = "Unknown"
+        const val DEFAULT_MODEL_AUTHOR = "Unknown"
+        const val DEFAULT_MODEL_DESCRIPTION = "(none)"
 
         const val STATE_CREATED = 1
         const val STATE_VALIDATED_CREATED = 2
@@ -28,67 +28,63 @@ abstract class BmmSchema : BmmModelMetadata {
         const val MAX_ADD_ATTEMPTS = 10
     }
 
-    // ------------ Access (attributes from schema) ------------
+    // ------------ Access (attributes from model) ------------
 
     /**
-     * Name of model expressed in schema; a 'schema' usually contains all of the packages of one 'model' of a publisher.
+     * Name of model expressed in model; a 'model' usually contains all of the packages of one 'model' of a publisher.
      */
-    var schemaName: String = DEFAULT_SCHEMA_NAME
+    var modelName: String = DEFAULT_MODEL_NAME
 
     /**
-     * Derived name of schema, based on model publisher, model name, model release.
+     * Derived name of model, based on model publisher, model name, model release.
      */
-    val schemaId: String
-        get() = BmmDefinitions.createSchemaId(publisher, schemaName, release)
+    val modelId: String
+        get() = BmmDefinitions.createModelId(publisher, modelName, release)
 
     /**
-     * Revision of schema.
+     * Revision of model.
      */
-    var schemaRevision: String = DEFAULT_SCHEMA_REVISION
+    var modelRevision: String = DEFAULT_MODEL_REVISION
         private set
 
     /**
-     * Lifecycle state of schema.
+     * Lifecycle state of model.
      */
-    var schemaLifecycleState: String = DEFAULT_SCHEMA_LIFECYCLE_STATE
+    var modelLifecycleState: String = DEFAULT_MODEL_LIFECYCLE_STATE
         private set
 
     /**
-     * Primary author of schema.
+     * Primary author of model.
      */
-    var schemaAuthor: String = DEFAULT_SCHEMA_AUTHOR
+    var modelAuthor: String = DEFAULT_MODEL_AUTHOR
         private set
 
     /**
-     * Contributing authors of schema.
+     * Contributing authors of model.
      */
-    val schemaContributors: MutableList<String> = mutableListOf()
+    val modelContributors: MutableList<String> = mutableListOf()
 
     /**
-     * Description of schema.
+     * Description of model.
      */
-    var schemaDescription: String = DEFAULT_SCHEMA_DESCRIPTION
+    var modelDescription: String = DEFAULT_MODEL_DESCRIPTION
         private set
 
     /**
-     * Version of BMM model, enabling schema evolution reasoning.
+     * Version of BMM model, enabling model evolution reasoning.
      */
     var bmmVersion: String? = null
 
-    /**
-     * Name of model - only set on model root point.
-     */
-    var modelName: String? = null
 
     /**
      * Inclusion list, in the form of a hash of individual include specifications.
      */
     val includes: MutableMap<String, BmmIncludeSpec> = mutableMapOf()
 
-    // ------------ Access (Attributes from schema load post-processing) ------------
+    // ------------ Access (Attributes from model load post-processing) ------------
 
     /**
-     * State machine state for this schema.
+     * State machine state for this model.
      */
     var state: Int = 0
         protected set
@@ -108,7 +104,7 @@ abstract class BmmSchema : BmmModelMetadata {
         }
 
     /**
-     * True if the bmm_version attribute was actually set in the schema.
+     * True if the bmm_version attribute was actually set in the model.
      */
     var bmmVersionFromSchema: Boolean = false
         protected set
@@ -132,7 +128,7 @@ abstract class BmmSchema : BmmModelMetadata {
 
     fun hasSchemaContributor(aContributor: String): Boolean {
         require(aContributor.isNotEmpty()) { "valid_contributor" }
-        return schemaContributors.contains(aContributor)
+        return modelContributors.contains(aContributor)
     }
 
     fun readyToValidate(): Boolean {
@@ -143,33 +139,33 @@ abstract class BmmSchema : BmmModelMetadata {
 
     fun setSchemaRevision(aRevision: String) {
         require(aRevision.isNotEmpty()) { "valid_revision" }
-        schemaRevision = aRevision
+        modelRevision = aRevision
     }
 
     fun setSchemaLifecycleState(aLifecycleState: String) {
         require(aLifecycleState.isNotEmpty()) { "valid_lifecycle_state" }
-        schemaLifecycleState = aLifecycleState
+        modelLifecycleState = aLifecycleState
     }
 
     fun setSchemaAuthor(anAuthor: String) {
         require(anAuthor.isNotEmpty()) { "valid_author" }
-        schemaAuthor = anAuthor
+        modelAuthor = anAuthor
     }
 
     fun addSchemaContributor(aContributor: String) {
         require(aContributor.isNotEmpty() && !hasSchemaContributor(aContributor)) { "valid_contributor" }
-        schemaContributors.add(aContributor)
+        modelContributors.add(aContributor)
     }
 
     fun setSchemaContributors(aContributors: List<String>) {
         require(aContributors.isNotEmpty()) { "valid_contributor" }
-        schemaContributors.clear()
-        schemaContributors.addAll(aContributors)
+        modelContributors.clear()
+        modelContributors.addAll(aContributors)
     }
 
     fun setSchemaDescription(aDescription: String) {
         require(aDescription.isNotEmpty()) { "valid_description" }
-        schemaDescription = aDescription
+        modelDescription = aDescription
     }
 
     // ------------ Schema Processing ------------

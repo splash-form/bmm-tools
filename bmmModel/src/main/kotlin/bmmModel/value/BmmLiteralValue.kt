@@ -9,7 +9,7 @@ import bmmModel.type.BmmType
  *
  * Converted from Eiffel BMM_LITERAL_VALUE class.
  */
-abstract class BmmLiteralValue<T : BmmType>(aValue: Any) {
+abstract class BmmLiteralValue<T : BmmType>(aValueLiteral: String) {
 
 
     // ------------ Access ------------
@@ -22,22 +22,12 @@ abstract class BmmLiteralValue<T : BmmType>(aValue: Any) {
     /**
      * String representation of the value
      */
-    open var valueLiteral: String = aValue.toString()
+    open var valueLiteral: String = aValueLiteral
         protected set
 
     /**
      * The actual value
      */
-    open var value: Any = aValue
-        protected set
-
-
-    // ------------ Modification ------------
-
-    /**
-     * Set the BMM type
-     */
-    fun setBmmType(aBmmType: T) {
-        bmmType = aBmmType
-    }
+    abstract val value: Any
+    
 }

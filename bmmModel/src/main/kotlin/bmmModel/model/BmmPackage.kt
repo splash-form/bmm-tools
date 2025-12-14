@@ -74,7 +74,7 @@ class BmmPackage : BmmModelElement, BmmPackageContainer {
      * Fully qualified package name prepended with schema name
      */
     val globallyQualifiedPath: String
-        get() = bmmModel?.let { "${it.modelId}${BmmDefinitions.SCHEMA_NAME_DELIMITER}$path" } ?: ""
+        get() = bmmModel?.let { "${it.modelId}${BmmDefinitions.MODEL_NAME_DELIMITER}$path" } ?: ""
 
     // ------------ Status Report ------------
 

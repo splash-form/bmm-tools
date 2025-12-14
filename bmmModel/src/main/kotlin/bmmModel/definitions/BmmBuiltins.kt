@@ -1,10 +1,13 @@
 package bmmModel.definitions
 
+import bmmModel.BasicDefinitions
+import bmmModel.metaClass.BmmGenericClass
 import bmmModel.metaClass.BmmSimpleClass
 import bmmModel.type.BmmSimpleType
 import bmmModel.model.BmmPackage
+import bmmModel.type.BmmContainerType
+import bmmModel.type.BmmGenericType
 import bmmModel.type.BmmUnitType
-import util.BasicDefinitions
 
 /**
  * Definition concepts for built-in types in the basic meta-model.
@@ -16,13 +19,13 @@ object BmmBuiltins {
 
     // ------------ Definitions ------------
 
-    val DEFAULT_ANY_PACKAGE_PATH: String = "org.openehr.base.foundation_types"
+    val DEFAULT_ANY_PACKAGE_PATH: String = "org.splashform.representation.primitive_types"
 
     /**
      * A default package for Any if Any class not provided in Model
      */
     val defaultAnyPackage: BmmPackage by lazy {
-        BmmPackage.makeFromPath(DEFAULT_ANY_PACKAGE_PATH, "openEHR BASE component foundation_types package")
+        BmmPackage.makeFromPath(DEFAULT_ANY_PACKAGE_PATH, "SPLASH representation.primitive_types package")
     }
 
     /**
@@ -115,5 +118,41 @@ object BmmBuiltins {
      */
     val booleanType: BmmSimpleType by lazy {
         BmmSimpleType(booleanClass)
+    }
+
+    // ------------ List<Any> Type ------------
+
+    const val LIST_TYPE_NAME: String = "List"
+
+    /**
+     * Built-in class definition corresponding to the 'list<>' class
+     */
+    val listClass: BmmGenericClass by lazy {
+        BmmGenericClass(LIST_TYPE_NAME, "Built-in List class", false)
+    }
+
+    /**
+     * Built-in type definition corresponding to the 'list<T>' class
+     */
+    val listType: BmmContainerType by lazy {
+        BmmContainerType(anyType, listClass)
+    }
+
+    // ------------ List<Any> Type ------------
+
+    const val INTERVAL_TYPE_NAME: String = "Interval"
+
+    /**
+     * Built-in class definition corresponding to the 'list<>' class
+     */
+    val intervalClass: BmmGenericClass by lazy {
+        BmmGenericClass(INTERVAL_TYPE_NAME, "Built-in Interval<T> class", false)
+    }
+
+    /**
+     * Built-in type definition corresponding to the 'list<T>' class
+     */
+    val intervalType: BmmGenericType by lazy {
+        BmmGenericType(intervalClass)
     }
 }

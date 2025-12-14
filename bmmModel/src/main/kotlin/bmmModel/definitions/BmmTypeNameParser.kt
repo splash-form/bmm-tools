@@ -12,8 +12,6 @@ object BmmTypeNameParser {
      * Parse a type string and return a BmmTypeName, or null if invalid
      */
     fun execute(aTypeString: String): BmmTypeName? {
-        if (aTypeString.isEmpty()) return null
-
         val trimmed = aTypeString.trim()
         if (trimmed.isEmpty()) return null
 
@@ -43,11 +41,10 @@ object BmmTypeNameParser {
             val paramsStr = trimmed.substring(genericStart + 1, genericEnd)
             val params = splitGenericParams(paramsStr)
 
-            val typeName = if (name.length == 1) {
+            val typeName = if (name.length == 1)
                 BmmTypeName.makeFormalParameter(name)
-            } else {
+            else
                 BmmTypeName.makeSimple(name)
-            }
 
             params.forEach { paramStr ->
                 val param = parseTypeName(paramStr.trim())
@@ -66,19 +63,17 @@ object BmmTypeNameParser {
             val constrainerStr = trimmed.substring(constraintPos + 1).trim()
             val constrainer = parseTypeName(constrainerStr)
 
-            return if (constrainer != null) {
+            return if (constrainer != null)
                 BmmTypeName.makeFormalParameterConstrained(paramName, constrainer)
-            } else {
+            else
                 BmmTypeName.makeFormalParameter(paramName)
-            }
         }
 
         // Simple type or formal parameter
-        return if (trimmed.length == 1) {
+        return if (trimmed.length == 1)
             BmmTypeName.makeFormalParameter(trimmed)
-        } else {
+        else
             BmmTypeName.makeSimple(trimmed)
-        }
     }
 
     /**
@@ -120,9 +115,8 @@ object BmmTypeNameParser {
         }
 
         // Add the last parameter
-        if (currentStart < paramsStr.length) {
+        if (currentStart < paramsStr.length)
             result.add(paramsStr.substring(currentStart))
-        }
 
         return result
     }

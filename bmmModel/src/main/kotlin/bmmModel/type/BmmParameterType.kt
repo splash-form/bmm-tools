@@ -1,5 +1,6 @@
 package bmmModel.type
 
+import bmmModel.BasicDefinitions
 import bmmModel.definitions.BmmDefinitions
 import bmmModel.metaClass.BmmEntity
 import bmmModel.feature.BmmProperty
@@ -91,7 +92,7 @@ class BmmParameterType : BmmUnitaryType {
      * Completely flattened list of type names
      */
     override val flattenedTypeList: List<String>
-        get() = flattenedConformsToType?.flattenedTypeList ?: listOf(BmmDefinitions.ANY_TYPE_NAME)
+        get() = flattenedConformsToType?.flattenedTypeList ?: listOf(BasicDefinitions.ANY_TYPE_NAME)
 
     /**
      * List of all properties defined by this entity

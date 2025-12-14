@@ -4,6 +4,7 @@ import java.util.*
 import java.util.regex.Pattern
 
 object BasicDefinitions {
+    const val NONE_TYPE_NAME: String = "None"
     const val ANY_TYPE_NAME: String = "Any"
     const val TERMINOLOGY_SEPARATOR: String = "::"
     const val REGEX_ANY_PATTERN: String = ".*"
@@ -28,14 +29,10 @@ object BasicDefinitions {
     const val STANDARD_VERSION_REGEX: String = "[0-9]+(\\.[0-9]+){0,2}"
     val STANDARD_VERSION_REGEX_PATTERN: Pattern = Pattern.compile(STANDARD_VERSION_REGEX)
 
-    fun bareTypeName(typeString: String): String {
-        //remove any leading ! from broken TYPE.name
-        return if (typeString.get(0) == '!') typeString.substring(1) else typeString
-    }
+    //Regex for 1, 2, or 3-part version string string of form N.M.P
+    const val FULL_VERSION_REGEX: String = "[0-9]+\\.[0-9]+\\.[0-9]+"
+    val FULL_VERSION_REGEX_PATTERN: Pattern = Pattern.compile(FULL_VERSION_REGEX)
 
-    fun formatReal(real: Double): String {
-        return real.toString()
-    }
 
     /**
      * Is `lver'' logically earlier than `rver' in a standard scheme of dot-separated version numbers?
@@ -45,7 +42,7 @@ object BasicDefinitions {
      * @return
      */
     fun versionLessThan(lver: String, rver: String): Boolean {
-        require(!(!isValidStandardVersion(lver) || !isValidStandardVersion(rver))) { "Invalid version argument " + lver + "," + rver }
+        require(!(!validStandardVersion(lver) || !validStandardVersion(rver))) { "Invalid version argument " + lver + "," + rver }
         val lverString: Array<String?> = lver.split("\\.".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
         val rverString: Array<String?> = rver.split("\\.".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
 
@@ -66,7 +63,11 @@ object BasicDefinitions {
 
     //True if `a_ver' fits the pattern of a 1, 2 or 3 part numeric version string
     //with '.' separators
-    fun isValidStandardVersion(version: String): Boolean {
+    fun validStandardVersion(version: String): Boolean {
         return STANDARD_VERSION_REGEX_PATTERN.matcher(version).matches()
+    }
+
+    fun validFullVersion(version: String): Boolean {
+        return FULL_VERSION_REGEX_PATTERN.matcher(version).matches()
     }
 }

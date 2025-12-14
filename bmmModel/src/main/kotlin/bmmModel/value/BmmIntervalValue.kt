@@ -1,5 +1,6 @@
 package bmmModel.value
 
+import bmmModel.definitions.BmmBuiltins
 import bmmModel.type.BmmGenericType
 
 /**
@@ -7,19 +8,20 @@ import bmmModel.type.BmmGenericType
  *
  * Converted from Eiffel BMM_INTERVAL_VALUE class.
  */
-class BmmIntervalValue : BmmLiteralValue<BmmGenericType> {
+class BmmIntervalValue(aValueLiteral: String) : BmmLiteralValue<BmmGenericType>(aValueLiteral) {
 
-    constructor()
+    // ------------ Access ------------
 
-    constructor(aValueLiteral: String, aBmmType: BmmGenericType) {
-        initialize(aValueLiteral, aBmmType)
-    }
+    /**
+     * Declared or inferred static type of the entity
+     */
+    override var bmmType: BmmGenericType = BmmBuiltins.intervalType
 
-    companion object {
-        fun makeValue(aValue: Any): BmmIntervalValue {
-            return BmmIntervalValue().apply {
-                initializeValue(aValue)
-            }
+    /**
+     * The actual value
+     */
+    override val value: Any
+        get() {
+            TODO()
         }
-    }
 }

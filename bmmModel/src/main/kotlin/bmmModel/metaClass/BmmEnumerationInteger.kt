@@ -37,7 +37,7 @@ class BmmEnumerationInteger(name: String, documentation: String, abstractFlag: B
         super.setItemNames(aNames)
         var i = 0
         itemNames.forEach { _ ->
-            integerItemValues.add(BmmIntegerValue.makeValue(i))
+            integerItemValues.add(BmmIntegerValue(i.toString()))
             i++
         }
     }
