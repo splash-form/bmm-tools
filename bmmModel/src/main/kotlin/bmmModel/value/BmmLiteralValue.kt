@@ -29,5 +29,5 @@ abstract class BmmLiteralValue<T : BmmType>(aValueLiteral: String) {
      * The actual value
      */
     abstract val value: Any
-    
+
 }

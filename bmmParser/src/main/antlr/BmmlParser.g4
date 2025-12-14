@@ -35,9 +35,9 @@ bmmEnumFeatureGroup: bmmFeatureGroupDecl bmmEnumFeatureDecl+ ;
 
 bmmEnumFeatureDecl: ( bmmIntegerDecl | bmmStringEnumDecl ) ';' ;
 
-bmmIntegerDecl: bmmNormalId '(' INTEGER ')' ;
+bmmIntegerDecl: bmmVarId '(' INTEGER ')' ;
 
-bmmStringEnumDecl: bmmNormalId '(' STRING ')' ;
+bmmStringEnumDecl: bmmVarId '(' STRING ')' ;
 
 // -------------------- constants, singletons, properties -------------------
 
@@ -53,20 +53,20 @@ bmmStaticDecl: constantDecl | bmmSingletonDecl ;
 
 bmmSingletonDecl: bmmStaticId ':' typeSpecifier SYM_EQ statementBlock ;
 
-bmmPropertyDecl: SYM_PROPERTY bmmNormalId ( ':' | ':?' ) typeSpecifier ;
+bmmPropertyDecl: SYM_PROPERTY bmmVarId ( ':' | ':?' ) typeSpecifier ;
 
 
 // ------------------------------ routines -----------------------------------
 
 bmmRoutineDecl: SYM_ABSTRACT? ( bmmProcedureDecl | bmmFunctionDecl ) bmmPrecondBlock? bmmStatementBlock? bmmPostcondBlock? ;
 
-bmmProcedureDecl: SYM_PROCEDURE bmmNormalId bmmArgsDecl? ;
+bmmProcedureDecl: SYM_PROCEDURE bmmVarId bmmArgsDecl? ;
 
-bmmFunctionDecl: SYM_FUNCTION bmmNormalId bmmArgsDecl? ( ':' | ':?' ) typeSpecifier ;
+bmmFunctionDecl: SYM_FUNCTION bmmVarId bmmArgsDecl? ( ':' | ':?' ) typeSpecifier ;
 
 // nullable args not allowed - use overloads
 bmmArgsDecl: '(' bmmArgDecl ( ',' bmmArgDecl )* ')' ;
-bmmArgDecl: bmmNormalId ':' typeSpecifier ;
+bmmArgDecl: bmmVarId ':' typeSpecifier ;
 
 bmmPrecondBlock: SYM_PRECOND ( elBooleanExpr ';' )+ ;
 bmmPostcondBlock: SYM_POSTCOND ( elBooleanExpr ';' )+ ;
@@ -75,7 +75,7 @@ bmmStatementBlock: SYM_DO statement+;
 
 // ------------------------------ Identifiers ----------------------------------
 
-bmmNormalId: LC_ID ;
+bmmVarId: LC_ID ;
 bmmStaticId: UC_ID ;
 
 // ------------------------------ invariants -----------------------------------
@@ -93,8 +93,8 @@ typePlusMultiplicityMap: SYM_MULTIPLICITY_MAP typeValueConstrained ',' typeValue
 
 bmmValueConstraint: SYM_LEFT_GUILLEMET bmmNamespaceId SYM_RIGHT_GUILLEMET ;
 
-typeDecl: UC_ID ( '<' typeConstrained ( ',' typeConstrained )* '>' )? ;
-typeConstrained: UC_ID ( ':' typeId )? ;
-
+typeDecl: typeRootName ( '<' typeConstrained ( ',' typeConstrained )* '>' )? ;
+typeConstrained: typeRootName ( ':' typeId )? ;
+typeRootName: UC_ID ;
 
 
