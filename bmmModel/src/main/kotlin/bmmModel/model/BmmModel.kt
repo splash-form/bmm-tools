@@ -14,70 +14,10 @@ import utils.MultiplicityInterval
  *
  * Converted from Eiffel BMM_MODEL class.
  */
-class BmmModel : BmmModelElement, BmmPackageContainer, BmmModelMetadata {
+class BmmModel(name: String, documentation: String) : BmmModelElement(name, documentation), BmmPackageContainer {
 
-    // ------------ Definitions ------------
-
-    companion object {
-        const val DEFAULT_MODEL_NAME: String = "Unknown"
-        const val DEFAULT_PUBLISHER: String = "Unknown"
-        const val DEFAULT_MODEL_RELEASE: String = "Unknown"
-    }
-
-    // ------------ Initialisation ------------
-
-    /**
-     * Default creation
-     */
-    constructor() : super(DEFAULT_MODEL_NAME, "") {
-        publisher = DEFAULT_PUBLISHER
-        release = DEFAULT_MODEL_RELEASE
-        _modelName = DEFAULT_MODEL_NAME
-    }
-
-    /**
-     * Make with publisher, release, model name and source schema
-     */
-    constructor(aRmPublisher: String, aRmRelease: String, aModelName: String, aSourceSchema: BmmSchema)
-            : super(aModelName, "") {
-        require(aRmPublisher.isNotEmpty()) { "valid_rm_publisher" }
-        require(aRmRelease.isNotEmpty()) { "valid_rm_release" }
-        require(aModelName.isNotEmpty()) { "valid_model_name" }
-        publisher = aRmPublisher
-        release = aRmRelease
-        _modelName = aModelName
-        sourceSchema = aSourceSchema
-    }
-
-    // ------------ Identification ------------
-
-    private var _modelName: String = DEFAULT_MODEL_NAME
-
-    // ------------ Identification (BmmModelMetadata) ------------
-
-    override var publisher: String = DEFAULT_PUBLISHER
-
-    override var release: String = DEFAULT_MODEL_RELEASE
-
-    /**
-     * Name of this model
-     */
-    var modelName: String
-        get() = _modelName
-        set(value) { _modelName = value }
-
-    /**
-     * Derived name of model, based on model publisher, model name, model release
-     */
-    val modelId: String
-        get() = BmmDefinitions.createModelId(publisher, modelName, release)
 
     // ------------ Access ------------
-
-    /**
-     * Source serialised form of model, usually a file(s)
-     */
-    var sourceSchema: BmmSchema? = null
 
     /**
      * All classes in this model, including for used generic types,
@@ -132,7 +72,7 @@ class BmmModel : BmmModelElement, BmmPackageContainer, BmmModelMetadata {
         }
 
     /**
-     * Generate a BMM_SIMPLE_TYPE instance corresponding to the top 'Any' class
+     * Generate a BmmSimpleType instance corresponding to the top 'Any' class
      */
     val anyTypeDefinition: BmmSimpleType
         get() = BmmSimpleType(anyClassDefinition)
@@ -542,10 +482,8 @@ class BmmModel : BmmModelElement, BmmPackageContainer, BmmModelMetadata {
 
         classDefinitions[typeNameToClassKey(aClassDef.name)] = aClassDef
         aPackageDef.addClass(aClassDef)
-        aClassDef.setBmmModel(this)
 
         check(classDefinition(aClassDef.name) === aClassDef) { "Class_added" }
-        check(aClassDef.bmmModel === this) { "Schema_set_in_class" }
     }
 
     /**
@@ -556,11 +494,8 @@ class BmmModel : BmmModelElement, BmmPackageContainer, BmmModelMetadata {
             "Valid_package"
         }
         packages[aPkg.name.uppercase()] = aPkg
-        aPkg.setBmmSchema(this)
-        aPkg.doRecursivePackages { pkg -> pkg.setBmmSchema(this) }
 
         check(packages[aPkg.name.uppercase()] === aPkg) { "Package_added" }
-        check(aPkg.bmmModel === this) { "Schema_set_in_package" }
     }
 
     // ------------ Statistics ------------

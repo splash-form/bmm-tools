@@ -44,6 +44,6 @@ class BmmModelAccess {
      * Add a model to the access layer.
      */
     fun addModel(model: BmmModel) {
-        bmmModels[model.modelId.uppercase()] = model
+        bmmModels[model.name.uppercase()] = model
     }
 }

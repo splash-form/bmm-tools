@@ -21,12 +21,6 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
     // ------------ Access ------------
 
     /**
-     * Reverse reference to parent model
-     */
-    var bmmModel: BmmModel? = null
-        private set
-
-    /**
      * List of directly inheritance parent types, keyed by type name
      */
     val ancestors: MutableMap<String, BmmModelType> = mutableMapOf()
@@ -40,12 +34,6 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
      * Package this class belongs to
      */
     var bmmPackage: BmmPackage? = null
-        private set
-
-    /**
-     * Reference to original source schema defining this class
-     */
-    var sourceSchemaId: String = ""
         private set
 
     /**
@@ -121,7 +109,7 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
      * Fully qualified class name prepended with schema id
      */
     val globallyQualifiedPath: String
-        get() = "${bmmModel?.modelId ?: ""}${BmmDefinitions.MODEL_NAME_DELIMITER}$classPath"
+        get() = "${BmmDefinitions.MODEL_NAME_DELIMITER}$classPath"
 
     /**
      * List of all properties due to current and ancestor classes
@@ -205,16 +193,8 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
 
     // ------------ Modification ------------
 
-    fun setBmmModel(aBmmModel: BmmModel) {
-        bmmModel = aBmmModel
-    }
-
     fun setPackage(aPackage: BmmPackage) {
         bmmPackage = aPackage
-    }
-
-    fun setSourceSchemaId(anId: String) {
-        sourceSchemaId = anId
     }
 
     fun addAncestor(anAncType: BmmModelType) {

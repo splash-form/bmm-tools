@@ -8,12 +8,7 @@ import bmmModel.metaClass.BmmClass
  *
  * Converted from Eiffel BMM_PACKAGE class.
  */
-class BmmPackage : BmmModelElement, BmmPackageContainer {
-
-    /**
-     * Reverse reference to parent model
-     */
-    var bmmModel: BmmModel? = null
+class BmmPackage(name: String, documentation: String) : BmmModelElement(name, documentation), BmmPackageContainer {
 
     /**
      * Child packages
@@ -34,16 +29,11 @@ class BmmPackage : BmmModelElement, BmmPackageContainer {
     // ------------ Initialisation ------------
 
     /**
-     * Make from a simple name
-     */
-    constructor(aName: String, aDoc: String? = null) : super(aName, aDoc ?: "")
-
-    /**
      * Make from a path; will cause creation of a chain of child packages
      */
-    constructor(aPath: String, aDoc: String?, fromPath: Boolean) : super(
+    constructor(aPath: String, aDoc: String, fromPath: Boolean) : this(
         if (fromPath) aPath.split(BmmDefinitions.PACKAGE_NAME_DELIMITER).first() else aPath,
-        aDoc ?: ""
+        aDoc
     ) {
         if (fromPath) {
             val pkgNames = aPath.split(BmmDefinitions.PACKAGE_NAME_DELIMITER)
@@ -69,12 +59,6 @@ class BmmPackage : BmmModelElement, BmmPackageContainer {
             }
             return parts.joinToString(BmmDefinitions.PACKAGE_NAME_DELIMITER.toString())
         }
-
-    /**
-     * Fully qualified package name prepended with schema name
-     */
-    val globallyQualifiedPath: String
-        get() = bmmModel?.let { "${it.modelId}${BmmDefinitions.MODEL_NAME_DELIMITER}$path" } ?: ""
 
     // ------------ Status Report ------------
 
@@ -113,16 +97,4 @@ class BmmPackage : BmmModelElement, BmmPackageContainer {
         parent = aParent
     }
 
-    fun setBmmSchema(aBmmSchema: BmmModel) {
-        bmmModel = aBmmSchema
-    }
-
-    companion object {
-        /**
-         * Make from a path string
-         */
-        fun makeFromPath(aPath: String, aDoc: String? = null): BmmPackage {
-            return BmmPackage(aPath, aDoc, fromPath = true)
-        }
-    }
 }
