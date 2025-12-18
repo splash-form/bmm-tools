@@ -1,10 +1,10 @@
 package org.splashform.app
 
-import org.splashform.utils.Printer
 import java.io.File
 
+
 fun main(args: Array<String>) {
-    val programName = "BmmPublish"  // hardcoded application name
+    val programName = "BmmBuilder"  // hardcoded application name
 
     if (args.size < 3) {
         println("Usage: $programName <directory> <extension>")

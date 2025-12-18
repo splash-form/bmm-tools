@@ -88,8 +88,10 @@ interface BmmPackageContainer {
      * Recursively execute [action] procedure, taking package as argument.
      */
     fun doRecursivePackages(action: (BmmPackage) -> Unit) {
+        if (this is BmmPackage)
+            action(this)
+
         for (pkg in packages.values) {
-            action(pkg)
             pkg.doRecursivePackages(action)
         }
     }

@@ -97,4 +97,19 @@ class BmmPackage(name: String, documentation: String) : BmmModelElement(name, do
         parent = aParent
     }
 
+    fun packageDepth(): Int {
+        var Result = 1
+        var csr: BmmPackage = this
+        while (csr.parent != null) {
+            Result++
+            csr = csr.parent!!
+        }
+        return Result
+    }
+
+    override fun toString(): String {
+        val indent: String = "----".repeat(packageDepth())
+        return "$indent '$name'"
+    }
+
 }

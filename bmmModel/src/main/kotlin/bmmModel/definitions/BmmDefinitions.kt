@@ -59,7 +59,9 @@ object BmmDefinitions {
 
     const val UNKNOWN_TYPE_NAME: String = "UNKNOWN"
 
-    const val BMM2_MODEL_FILE_EXTENSION: String = ".bmm"
+    const val BMM2_MODEL_FILE_EXTENSION: String = "bmm"
+
+    const val BMM3_MODEL_FILE_EXTENSION: String = "bmml"
 
     val bmm2ModelFileMatchRegex: String by lazy {
         ".*\\$BMM2_MODEL_FILE_EXTENSION$"
