@@ -126,7 +126,7 @@ class BmmParameterType : BmmUnitaryType {
     /**
      * Generic parameters are not considered primitive
      */
-    override val isPrimitive: Boolean
+    override val isBuiltin: Boolean
         get() = false
 
     // ------------ Implementation ------------

@@ -146,7 +146,7 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
      * interface inherited from BmmEntity.
      */
     private var _isPrimitive: Boolean = false
-    override val isPrimitive: Boolean
+    override val isBuiltin: Boolean
         get() = _isPrimitive
 
     /**

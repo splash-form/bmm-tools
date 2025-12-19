@@ -34,7 +34,13 @@ assertion: LC_ID ':' elBooleanExpr ;
 
 // ========================== Type names ==========================
 
-typeId: UC_ID ( '<' typeId ( ',' typeId )* '>' )? ;
+typeId: simpleTypeId | genericTypeId ;
+
+simpleTypeId: simpleTypeName ;
+
+genericTypeId: simpleTypeName '<' typeId ( ',' typeId )* '>' ;
+
+simpleTypeName: UC_ID ;
 
 // ========================== EL Expressions ==========================
 

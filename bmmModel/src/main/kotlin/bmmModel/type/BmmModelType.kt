@@ -3,7 +3,6 @@ package bmmModel.type
 import bmmModel.metaClass.BmmClass
 import bmmModel.metaClass.BmmValueSetSpec
 import bmmModel.feature.BmmProperty
-import bmmModel.metaClass.BmmSimpleClass
 
 /**
  * A type that is defined by a class (or classes) in the model.
@@ -58,8 +57,8 @@ abstract class BmmModelType(aClass: BmmClass) : BmmEffectiveType() {
     /**
      * True if this entity corresponds to a primitive type
      */
-    override val isPrimitive: Boolean
-        get() = definingClass.isPrimitive
+    override val isBuiltin: Boolean
+        get() = definingClass.isBuiltin
 
     // ------------ Modification ------------
 

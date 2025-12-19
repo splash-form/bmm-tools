@@ -37,7 +37,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
         get() {
             val result = mutableSetOf<String>()
             for ((_, classDef) in classDefinitions) {
-                if (classDef.isPrimitive) {
+                if (classDef.isBuiltin) {
                     result.add(classDef.name)
                 }
             }
@@ -310,7 +310,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
      */
     fun isPrimitiveType(aClassName: String): Boolean {
         require(hasClassDefinition(aClassName)) { "has_class_definition" }
-        return classDefinition(typeNameToClassKey(aClassName)).isPrimitive
+        return classDefinition(typeNameToClassKey(aClassName)).isBuiltin
     }
 
     /**
@@ -530,7 +530,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
         for ((_, classDef) in classDefinitions) {
             statisticsTable[classCountKey] = (statisticsTable[classCountKey] ?: 0) + 1
 
-            if (classDef.isPrimitive) {
+            if (classDef.isBuiltin) {
                 statisticsTable[primitiveKey] = (statisticsTable[primitiveKey] ?: 0) + 1
             }
             if (classDef.isAbstract) {

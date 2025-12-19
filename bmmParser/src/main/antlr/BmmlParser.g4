@@ -21,13 +21,13 @@ bmmNamespaceId: bmmNamespaceSegmentId ( '.' bmmNamespaceSegmentId )+ ;
 
 bmmNamespaceSegmentId: LC_ID | UC_ID | WEB_ID ;
 
-bmmClassDecl: SYM_ABSTRACT? SYM_CLASS typeDecl bmmClassInheritDecl? bmmFeatureGroup* bmmInvariantDecl? ;
+bmmClassDecl: SYM_BUILTIN? SYM_ABSTRACT? SYM_CLASS typeDecl bmmClassInheritDecl? bmmFeatureGroup* bmmInvariantDecl? ;
 
 bmmClassInheritDecl: SYM_INHERIT typeId ( ',' typeId )* ;
 
 bmmEnumDecl: SYM_ENUMERATION typeDecl bmmEnumBaseDecl bmmEnumFeatureGroup ;
 
-bmmEnumBaseDecl: SYM_BASE_TYPE typeId ;
+bmmEnumBaseDecl: SYM_BASE_TYPE simpleTypeId ;
 
 // -------------------- enumerations -----------------------
 
@@ -84,12 +84,11 @@ bmmInvariantDecl: SYM_INVARIANT ( assertion ';' ) + ;
 
 // ------------------------------ types -----------------------------------
 
-typeSpecifier: ( typeValueConstrained | typePlusMultiplicity ) ;
-typeValueConstrained: typeId bmmValueConstraint? ;
-typePlusMultiplicity: typePlusMultiplicitySingle | typePlusMultiplicityMap ;
-
-typePlusMultiplicitySingle: ( SYM_MULTIPLICITY_SET | SYM_MULTIPLICITY_ARRAY | SYM_MULTIPLICITY_LIST ) typeValueConstrained '>' ;
-typePlusMultiplicityMap: SYM_MULTIPLICITY_MAP typeValueConstrained ',' typeValueConstrained '>' ;
+typeSpecifier: ( containerTypeSpecifier | indexedContainerTypeSpecifier | modelTypeSpecifier  ) ;
+modelTypeSpecifier: typeId bmmValueConstraint? ;
+containerTypeSpecifier: containerType modelTypeSpecifier '>' ;
+containerType: SYM_MULTIPLICITY_SET | SYM_MULTIPLICITY_ARRAY | SYM_MULTIPLICITY_LIST;
+indexedContainerTypeSpecifier: SYM_MULTIPLICITY_MAP modelTypeSpecifier ',' modelTypeSpecifier '>' ;
 
 bmmValueConstraint: SYM_LEFT_GUILLEMET bmmNamespaceId SYM_RIGHT_GUILLEMET ;
 

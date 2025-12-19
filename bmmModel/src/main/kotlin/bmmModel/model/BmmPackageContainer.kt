@@ -78,7 +78,9 @@ interface BmmPackageContainer {
         require(!packages.containsValue(aPkg) && !packages.containsKey(aPkg.name.uppercase())) {
             "Valid_package: not packages.has_item (a_pkg) and not packages.has (a_pkg.name.as_upper)"
         }
+
         packages[aPkg.name.uppercase()] = aPkg
+
         check(packages[aPkg.name.uppercase()] === aPkg) { "Package_added" }
     }
 

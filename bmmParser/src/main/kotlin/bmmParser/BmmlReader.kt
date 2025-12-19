@@ -10,8 +10,10 @@ import org.splashform.bmmParser.generated.BmmlParserBaseListener
 import org.splashform.bmmParser.generated.BmmlParserListener
 
 
-class BmmlReader  // ---------------------- Creation ----------------------
-    (logging: Boolean, keepAntlrErrors: Boolean) : SyntaxReader<BmmlLexer, BmmlParser>(logging, keepAntlrErrors) {
+class BmmlReader(logging: Boolean, keepAntlrErrors: Boolean) :
+    SyntaxReader<BmmlLexer, BmmlParser>(logging, keepAntlrErrors)
+{
+
     // ---------------------- Implementation ----------------------
     override fun createLexerParser(textStream: CharStream, listener: ParseTreeListener) {
         val newLexer = BmmlLexer(textStream)

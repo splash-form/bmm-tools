@@ -109,7 +109,7 @@ class BmmPackage(name: String, documentation: String) : BmmModelElement(name, do
 
     override fun toString(): String {
         val indent: String = "----".repeat(packageDepth())
-        return "$indent '$name'"
+        return "$indent $name"
     }
 
 }

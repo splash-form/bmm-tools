@@ -83,8 +83,8 @@ open class BmmContainerType(aBaseType: BmmUnitaryType, aContainerClass: BmmGener
     /**
      * True if this entity corresponds to a primitive type
      */
-    override val isPrimitive: Boolean
-        get() = itemType.isPrimitive
+    override val isBuiltin: Boolean
+        get() = itemType.isBuiltin
 
     override val hasSubtypes: Boolean
         get() = containerClass.hasDescendants || itemType.hasSubtypes

@@ -39,6 +39,7 @@ SYM_PROCEDURE : 'proc' ;
 SYM_DEFERRED  : 'deferred' ;
 SYM_PRECOND   : 'pre_cond' ;
 SYM_POSTCOND  : 'post_cond' ;
+SYM_BUILTIN   : 'builtin' ;
 SYM_DO        : 'do' ;
 
 SYM_FEATURE_GROUP : 'feature_group' ;

@@ -24,7 +24,14 @@ class BmmScannerTest {
 
             scanner.bmmModelAccess.bmmModels.forEach { name, model ->
                 println("============== MODEL ${model.documentation} ===============")
-                model.packages.forEach { name, pkg -> pkg.doRecursivePackages { it -> println(it.toString()) }}
+                model.packages.forEach { name, pkg -> pkg.doRecursivePackages { it ->
+                        println(it.toString())
+                        it.classes.forEach { cl ->
+                            val indent: String = "....".repeat(it.packageDepth() + 1)
+                            println("$indent ${cl.name}")
+                        }
+                    }
+                }
             }
         }
     }

@@ -56,7 +56,7 @@ interface BmmEntity {
      * e.g. "simple", "generic-abstract", "container-primitive" etc.
      */
     val entityCategory: String
-        get() = entityCategoryGenerator(entityMetatype, isAbstract, isPrimitive)
+        get() = entityCategoryGenerator(entityMetatype, isAbstract, isBuiltin)
 
     /**
      * The meta-type of this entity
@@ -81,7 +81,7 @@ interface BmmEntity {
     val isAbstract: Boolean
 
     /**
-     * True if this class or type represents a primitive type
+     * True if this class or type represents a builtin type
      */
-    val isPrimitive: Boolean
+    val isBuiltin: Boolean
 }

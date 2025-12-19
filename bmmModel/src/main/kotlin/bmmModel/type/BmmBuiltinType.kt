@@ -24,7 +24,7 @@ abstract class BmmBuiltinType(): BmmEffectiveType() {
     override val isAbstract: Boolean
         get() = false
 
-    override val isPrimitive: Boolean
+    override val isBuiltin: Boolean
         get() = false
 
 
