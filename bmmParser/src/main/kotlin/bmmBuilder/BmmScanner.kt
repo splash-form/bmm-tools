@@ -1,11 +1,11 @@
 package org.splashform.bmmBuilder
 
 import bmmModel.definitions.BmmDefinitions
-import bmmModel.metaClass.BmmClass
-import bmmModel.metaClass.BmmSimpleClass
 import bmmModel.model.BmmModel
 import bmmModel.model.BmmModelAccess
 import bmmModel.model.BmmPackage
+import org.antlr.v4.kotlinruntime.CharStreams
+import org.splashform.bmmParser.BmmlReader
 import java.io.File
 
 /**
@@ -52,6 +52,8 @@ import java.io.File
  *     |           +--- etc
  */
 class BmmScanner {
+
+    var bmmAstClasses: MutableMap<String, BmmClassAstContext> = mutableMapOf()
 
     val bmmModelAccess: BmmModelAccess = BmmModelAccess()
     
@@ -100,27 +102,40 @@ class BmmScanner {
         File("$publisherDir/$modelId").listFiles()!!
             .filter { it.isFile && it.extension == BmmDefinitions.BMM3_MODEL_FILE_EXTENSION || it.isDirectory }
             .forEach { file ->
-                processBmmPackageNode(rootPackage,file)
+                processBmmFile(rootPackage,file)
             }
     }
 
-    fun processBmmPackageNode (parentPkg: BmmPackage, childFile: File) {
+    fun processBmmFile (parentPkg: BmmPackage, childFile: File) {
         if (childFile.isDirectory) {
             val newChildPackage = BmmPackage(childFile.name, childFile.name)
             parentPkg.addPackage(newChildPackage)
             childFile.listFiles()
                 ?.filter { it.isFile && it.extension == BmmDefinitions.BMM3_MODEL_FILE_EXTENSION || it.isDirectory }
                 ?.forEach { file ->
-                    processBmmPackageNode(newChildPackage,file)
+                    processBmmFile(newChildPackage,file)
                 }
         }
-        else
-            parentPkg.addClass(createBmmClass(childFile))
-    }
+        else {
+            var reader = BmmlReader(false, false)
+            val classGenerator = BmmClassGenerator(bmmAstClasses)
+            reader.read(CharStreams.fromFileName(childFile.path, Charsets.UTF_8),
+                "bmml", 0, classGenerator)
 
-    fun createBmmClass(childFile: File): BmmClass {
-        return BmmSimpleClass(childFile.nameWithoutExtension, childFile.nameWithoutExtension, false)
-        TODO()
+            // report results
+            if (reader.errors.hasErrors()) {
+                println("ERRORS: ----------------- $childFile.pathName ----------------")
+                println(reader.errors.errors()[0].qualifiedMessage()) // first error only
+                println()
+            } else {
+                if (reader.errors.hasWarnings()) {
+                    println("WARNINGS:  ----------------- $childFile.pathName ----------------");
+                    println(reader.errors.warnings()[0].qualifiedMessage()); // first error only
+                    println();
+                }
+                parentPkg.addClass(bmmAstClasses[classGenerator.classBaseName]!!.bmmClass)
+            }
+        }
     }
 
     companion object {

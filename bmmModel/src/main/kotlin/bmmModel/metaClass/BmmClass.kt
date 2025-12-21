@@ -21,7 +21,7 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
     // ------------ Access ------------
 
     /**
-     * List of directly inheritance parent types, keyed by type name
+     * List of directly inherited parent types, keyed by type name
      */
     val ancestors: MutableMap<String, BmmModelType> = mutableMapOf()
 

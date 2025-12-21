@@ -21,11 +21,11 @@ bmmNamespaceId: bmmNamespaceSegmentId ( '.' bmmNamespaceSegmentId )+ ;
 
 bmmNamespaceSegmentId: LC_ID | UC_ID | WEB_ID ;
 
-bmmClassDecl: SYM_BUILTIN? SYM_ABSTRACT? SYM_CLASS typeDecl bmmClassInheritDecl? bmmFeatureGroup* bmmInvariantDecl? ;
+bmmClassDecl: SYM_BUILTIN? SYM_ABSTRACT? SYM_CLASS classNameDecl bmmClassInheritDecl? bmmFeatureGroup* bmmInvariantDecl? ;
 
 bmmClassInheritDecl: SYM_INHERIT typeId ( ',' typeId )* ;
 
-bmmEnumDecl: SYM_ENUMERATION typeDecl bmmEnumBaseDecl bmmEnumFeatureGroup ;
+bmmEnumDecl: SYM_ENUMERATION classNameDecl bmmEnumBaseDecl bmmEnumFeatureGroup ;
 
 bmmEnumBaseDecl: SYM_BASE_TYPE simpleTypeId ;
 
@@ -92,8 +92,5 @@ indexedContainerTypeSpecifier: SYM_MULTIPLICITY_MAP modelTypeSpecifier ',' model
 
 bmmValueConstraint: SYM_LEFT_GUILLEMET bmmNamespaceId SYM_RIGHT_GUILLEMET ;
 
-typeDecl: typeRootName ( '<' typeConstrained ( ',' typeConstrained )* '>' )? ;
-typeConstrained: typeRootName ( ':' typeId )? ;
-typeRootName: UC_ID ;
-
-
+classNameDecl: simpleTypeName ( '<' classGenParmName ( ',' classGenParmName )* '>' )? ;
+classGenParmName: simpleTypeName ( ':' typeId )? ;
