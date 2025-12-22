@@ -13,7 +13,7 @@ import ElParser;
 
 // ========================== BMML Classes ==========================
 
-bmmModuleDef: bmmModuleImport* ( bmmClassDecl | bmmEnumDecl ) SYM_END EOF ;
+bmmModuleDef: bmmModuleImport* bmmModuleDecl SYM_END EOF ;
 
 bmmModuleImport: SYM_IMPORT bmmNamespaceId ';' ;
 
@@ -21,7 +21,9 @@ bmmNamespaceId: bmmNamespaceSegmentId ( '.' bmmNamespaceSegmentId )+ ;
 
 bmmNamespaceSegmentId: LC_ID | UC_ID | WEB_ID ;
 
-bmmClassDecl: SYM_BUILTIN? SYM_ABSTRACT? SYM_CLASS classNameDecl bmmClassInheritDecl? bmmFeatureGroup* bmmInvariantDecl? ;
+bmmModuleDecl: bmmClassDecl | bmmEnumDecl ;
+
+bmmClassDecl: SYM_ABSTRACT? SYM_BUILTIN? SYM_CLASS classNameDecl bmmClassInheritDecl? bmmFeatureGroup* bmmInvariantDecl? ;
 
 bmmClassInheritDecl: SYM_INHERIT typeId ( ',' typeId )* ;
 
@@ -71,7 +73,7 @@ bmmArgDecl: bmmVarId ':' typeSpecifier ;
 bmmPrecondBlock: SYM_PRECOND ( elBooleanExpr ';' )+ ;
 bmmPostcondBlock: SYM_POSTCOND ( elBooleanExpr ';' )+ ;
 
-bmmStatementBlock: SYM_DO statement+;
+bmmStatementBlock: SYM_DO statement+ ;
 
 // ------------------------------ Identifiers ----------------------------------
 

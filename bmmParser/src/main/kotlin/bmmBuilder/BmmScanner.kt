@@ -50,13 +50,17 @@ import java.io.File
  *     |     |     +--- <package>
  *     |     +--- representation
  *     |           +--- etc
+ *
+ * This scanner performs phase 1 of BMM model generation, because BMM generation requires a
+ * multi-pass strategy. In the first phase, the initial form of BmmClass objects is created so
+ * that later phases can create *_TYPE objects with something to point to.
  */
-class BmmScanner {
+class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
 
-    var bmmAstClasses: MutableMap<String, BmmClassAstContext> = mutableMapOf()
+    val bmmBuilderManager: BmmBuilderManager = bmmBuilderManager
 
-    val bmmModelAccess: BmmModelAccess = BmmModelAccess()
-    
+    var bmmModelBuilderController = BmmModelBuilderController("test")
+
     fun dirExists (dir: String) = File(dir).exists()
 
     /**
@@ -87,13 +91,17 @@ class BmmScanner {
         // Create a BmmModel object
         publisherDir.listFiles()
             ?.filter { it.isDirectory }
-            ?.forEach { createBmmModel ( publisherDir,it.name) }
+            ?.forEach { createBmmModelBuilder ( publisherDir,it.name) }
     }
 
 
-    fun createBmmModel (publisherDir: File, modelId: String) {
+    fun createBmmModelBuilder (publisherDir: File, modelId: String) {
+        // create a BmmModelBuilderController for this model
+        bmmModelBuilderController = BmmModelBuilderController(modelId)
+        bmmBuilderManager.addModelBuilder(bmmModelBuilderController)
+
         val newModel: BmmModel = BmmModel(modelId, "${publisherDir.name}-$modelId model")
-        bmmModelAccess.addModel(newModel)
+        bmmBuilderManager.bmmModelAccess.addModel(newModel)
 
         // add the root package of the model
         val rootPackage = BmmPackage(modelId, "$modelId package")
@@ -118,9 +126,9 @@ class BmmScanner {
         }
         else {
             var reader = BmmlReader(false, false)
-            val classGenerator = BmmClassGenerator(bmmAstClasses)
+            val listener = BmmClassGenerator(bmmModelBuilderController.bmmModelAstContext)
             reader.read(CharStreams.fromFileName(childFile.path, Charsets.UTF_8),
-                "bmml", 0, classGenerator)
+                "bmml", 0, listener)
 
             // report results
             if (reader.errors.hasErrors()) {
@@ -133,7 +141,7 @@ class BmmScanner {
                     println(reader.errors.warnings()[0].qualifiedMessage()); // first error only
                     println();
                 }
-                parentPkg.addClass(bmmAstClasses[classGenerator.classBaseName]!!.bmmClass)
+                parentPkg.addClass(bmmModelBuilderController.bmmModelAstContext.bmmCLass(listener.classBaseName))
             }
         }
     }

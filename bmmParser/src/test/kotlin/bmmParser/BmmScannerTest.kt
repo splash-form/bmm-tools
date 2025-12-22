@@ -1,14 +1,15 @@
 package bmmParser
 
 import org.junit.jupiter.api.Test
+import org.splashform.bmmBuilder.BmmBuilderManager
+import org.splashform.bmmBuilder.BmmModelAstContext
 import org.splashform.bmmBuilder.BmmScanner
 import java.io.File
 import java.io.IOException
 
 class BmmScannerTest {
 
-
-    private val scanner: BmmScanner = BmmScanner()
+    val bmmBuilderManager = BmmBuilderManager()
 
     /**
      * Test BmmScanner
@@ -19,10 +20,10 @@ class BmmScannerTest {
     fun testScanner() {
         val rootPath = "/home/thomas/SPLASH/splashlang/bmm"
         val rootDir = File(rootPath)
-        if (scanner.validRepository(rootDir)) {
-            scanner.scan(rootDir)
+        if (bmmBuilderManager.scanner.validRepository(rootDir)) {
+            bmmBuilderManager.scanner.scan(rootDir)
 
-            scanner.bmmModelAccess.bmmModels.forEach { name, model ->
+            bmmBuilderManager.bmmModelAccess.bmmModels.forEach { name, model ->
                 println("============== MODEL ${model.documentation} ===============")
                 model.packages.forEach { name, pkg -> pkg.doRecursivePackages { it ->
                         println(it.toString())

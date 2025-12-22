@@ -1,6 +1,9 @@
 package org.splashform.bmmBuilder
 
 import bmmModel.metaClass.BmmClass
+import bmmModel.metaClass.BmmEnumeration
+import bmmModel.metaClass.BmmEnumerationInteger
+import bmmModel.metaClass.BmmEnumerationString
 import bmmModel.metaClass.BmmGenericClass
 import bmmModel.metaClass.BmmSimpleClass
 import bmmModel.type.BmmGenericType
@@ -9,9 +12,12 @@ import bmmModel.type.BmmSimpleType
 import org.splashform.bmmParser.BmmlListener
 import org.splashform.bmmParser.generated.BmmlParser
 
-public class BmmClassGenerator (bmmAstClasses: MutableMap<String, BmmClassAstContext>): BmmlListener() {
+/**
+ * Create minimal BmmClass object, and save with associated Antlr parser AST context.
+ */
+public class BmmClassGenerator (bmmModelAstContext: BmmModelAstContext): BmmlListener() {
 
-    var bmmAstClasses: MutableMap<String, BmmClassAstContext> = bmmAstClasses
+    var bmmModelAstContext = bmmModelAstContext
     var classBaseName: String = ""
 
     override fun enterBmmModuleDef(ctx: BmmlParser.BmmModuleDefContext) {}
@@ -29,7 +35,22 @@ public class BmmClassGenerator (bmmAstClasses: MutableMap<String, BmmClassAstCon
             else
                 BmmGenericClass(classBaseName, classDoc, classAbstract)
 
-        bmmAstClasses[classBaseName] = BmmClassAstContext(bmmClass, ctx)
+        bmmModelAstContext.bmmClassAsts[classBaseName] = BmmClassAstContext(bmmClass, ctx)
+    }
+
+    override fun exitBmmEnumDecl (ctx: BmmlParser.BmmEnumDeclContext) {
+        classBaseName = ctx.classNameDecl().simpleTypeName().text
+        val classDoc: String = getCommentsBeforeNode(ctx).toString()
+
+        // initial create of the class
+        // TODO: replace this hard-wired type check
+        val bmmClass =
+            if (ctx.bmmEnumBaseDecl().simpleTypeId().text.equals("String", ignoreCase = true))
+                BmmEnumerationString(classBaseName, classDoc, false)
+            else
+                BmmEnumerationInteger(classBaseName, classDoc, false)
+
+        bmmModelAstContext.bmmEnumAsts[classBaseName] = BmmEnumAstContext(bmmClass, ctx)
     }
 
 //    override fun enterBmmPropertyDecl(ctx: BmmlParser.BmmPropertyDeclContext) {

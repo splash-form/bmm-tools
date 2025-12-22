@@ -3,6 +3,9 @@ package org.splashform.bmmBuilder
 import bmmModel.metaClass.BmmClass
 import org.splashform.bmmParser.generated.BmmlParser
 
+/**
+ * Holder for Antlr parser AST context for a BmmClass; allows multi-pass building.
+ */
 data class BmmClassAstContext(
     val bmmClass: BmmClass,
     val ctx: BmmlParser.BmmClassDeclContext
