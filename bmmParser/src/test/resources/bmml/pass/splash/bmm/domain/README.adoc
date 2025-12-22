@@ -1,0 +1,16 @@
+= Domains
+
+Models of business and other social domains, such as healthcare, scientific discovery, and so on.
+
+== Care Record
+
+TBD
+
+== Service Record
+
+TBD
+
+== Social Entity
+
+Model of key social entities such as persons, organisations etc, as Parties and relationships.
+

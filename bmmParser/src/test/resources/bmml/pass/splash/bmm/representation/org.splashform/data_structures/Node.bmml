@@ -1,0 +1,50 @@
+|
+|    description:: Node class
+|    keywords::    SPLASH representation model
+|    author::      Thomas Beale <thomas.beale@splash-lang.org>
+|    support::     https://splash-lang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
+|
+
+import org.splashform.representation ;
+
+
+|
+| Parent class of fine-grained representation of real-world phenomena. Each node is 
+| marked with an 'is-about' code by virtue of the property inherited from `Info_item`.
+|
+abstract class Node 
+    is_a Info_item
+
+feature_group("access")
+
+	|
+	| Value of this node. This is an atomic value that may be a true leaf value, or may 
+	| summarise underlying deep structure, e.g. with a coded term or string.
+	|
+    prop value : Data_value;
+
+	|
+	| Flavour of null value, e.g. `xx|unknown|`, `xx|no information|`, `xx|masked|`, 
+	| and `xx|not applicable|.
+	|
+    prop null_flavor :? Terminology_term «splash-lang.NullFlavor» ;
+
+	|
+	| Optional specific reason for null value; if set, null_flavour must be set. Null 
+	| reason may apply only to a minority of clinical data, commonly needed in reporting 
+	| contexts.
+	|
+    prop null_reason :? Text ;
+
+	|
+	| Ordered list of items containing further detailed description of this node.
+	|
+    prop items : list<Node> ;
+
+end
+
+
+
+

@@ -1,0 +1,19 @@
+|
+|    description:: Object_kind class
+|    keywords::    SPLASH representation model
+|    author::      Thomas Beale <thomas.beale@splash-lang.org>
+|    support::     https://splash-lang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
+|
+
+import org.splashform.representation;
+
+|
+| An Object (kind) that is Materially independent and self-connected. Synonym for BFO:Object.
+|
+class Object_kind
+    is_a Object_extension_kind
+
+end
+

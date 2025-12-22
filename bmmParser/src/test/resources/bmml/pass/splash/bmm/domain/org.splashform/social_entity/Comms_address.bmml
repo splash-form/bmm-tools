@@ -1,0 +1,37 @@
+|
+|    description:: Comms_address class
+|    keywords::    SPLASH representation model
+|    author::      Thomas Beale <thomas.beale@splash-lang.org>
+|    support::     https://splash-lang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
+|
+
+import org.splashform.representation ;
+import org.splashform.foundation ;
+
+|
+| Communications address.
+|
+abstract class Comms_address
+    is_a Any
+
+feature_group("access")
+
+    |
+    | Comms protocol of access, e.g. 'voice', 'email', 'chat', 'video' etc
+    |
+    prop protocol : Terminology_code «splash.Comms_protocol» ;
+
+    |
+    | Comms platform, may be a commercial technology e.g. gmail, whatsApp, etc.
+    |
+    prop platform : String ;
+
+    |
+    | Address.
+    |
+    prop address : String ;
+    
+end
+

@@ -1,0 +1,37 @@
+| 
+|    description:: Measured class
+|    keywords::    SPLASH data value model
+|    author::      Thomas Beale <thomas.beale@splash-lang.org>
+|    support::     https://splash-lang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
+|
+
+import org.splashform.representation ;
+
+
+class Measured <V: Measurable>
+    is_a Ordered_datum
+
+feature_group("access")
+
+    prop value : V;
+
+    prop reference_ranges :? list<Reference_range<V>>;
+
+feature_group("runtime")
+
+    |
+    | Accuracy of the measurement, expressed as a half-range, either with
+    | measurement units, or with '%' pseudo-units
+    | Example: 0.1V means ±0.1V; 3% means ±3%
+    |
+    prop accuracy :? Quantity;
+
+    prop value_status :? Comparison_operator;
+    
+    prop interpretation : Coded_text «splash-lang.QuantitativeInterpretation»;
+
+    prop interpretation_guide :? Text;
+
+end

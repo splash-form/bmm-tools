@@ -1,0 +1,27 @@
+|
+|    description:: Entry subtype representing an Administrative statement.
+|    keywords::    SPLASH representation model
+|    author::      Thomas Beale <thomas.beale@splash-lang.org>
+|    support::     https://splash-lang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
+|
+
+import org.splashform.representation ;
+import org.splashform.foundation ;
+
+|
+| Type of statement representing an Administrative action or note.
+|
+abstract class Admin_statement
+    is_a Statement
+
+feature_group ("access")
+
+	|
+    | Structured data of the Admin statement.
+    |
+    prop data : list<Node> ;
+
+end
+

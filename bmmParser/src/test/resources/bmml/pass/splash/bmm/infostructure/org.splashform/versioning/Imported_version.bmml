@@ -1,0 +1,47 @@
+|
+|    description:: Imported_version class
+|    keywords::    SPLASH infostructure model
+|    author::      Thomas Beale <thomas.beale@splash-lang.org>
+|    support::     https://splash-lang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
+|
+
+import org.splashform.representation ;
+
+
+|
+| Wrapper of a single concrete Version of serialised content within a Versioned object, 
+| i.e. a container of multiple versions.
+|
+class Imported_version 
+    is_a Version
+
+feature_group("access")
+
+    |
+    | Original version that was imported.
+    |
+    prop item : Original_version ;
+
+    |
+    | Version uid of imported version.
+    |
+    func uid : Object_id 
+        post_cond
+            Result = item.uid;
+        ;
+
+    |
+    | Version uid of of preceding version of imported version.
+    |
+    func preceding_version_uid : Object_id 
+        post_cond
+            Result = item.preceding_version_uid;
+        ;
+
+end
+
+
+
+

@@ -1,0 +1,49 @@
+|
+|    description:: Original_version class
+|    keywords::    SPLASH infostructure model
+|    author::      Thomas Beale <thomas.beale@splash-lang.org>
+|    support::     https://splash-lang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
+|
+
+import org.splashform.representation ;
+
+
+|
+| Wrapper of a single concrete Version of content within a Versioned object, i.e. a 
+| container of multiple versions.
+|
+class Original_version 
+    is_a Version
+
+feature_group("access")
+
+    |
+    | Unique identifier of this version, generated on creation.
+    |
+    prop uid : Object_id ;
+
+    |
+    | Version uid of preceding version.
+    |
+    prop preceding_version_uid : Object_id ;
+
+    |
+    | Data of this version, as a base64-encoded String.
+    | TODO: allow alternatives, including binary?
+    |
+    prop data: String;
+
+    |
+    | Attestation(s) of this version.
+    | TODO: potentially need custom Attestation_audit object, to accommodate
+    | more data on signer, reviewer etc.
+    |
+    prop attestations: list<Commit_audit> ;
+
+end
+
+
+
+

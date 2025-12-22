@@ -1,0 +1,81 @@
+|
+|    description:: Ehr class
+|    keywords::    SPLASH representation model
+|    author::      Thomas Beale <thomas.beale@splash-lang.org>
+|    support::     https://splash-lang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
+|
+
+import org.splashform.representation ;
+import org.splashform.foundation ;
+
+|
+| TODO: 
+|
+class Ehr
+    is_a Any
+
+feature_group("access")
+
+    |
+    | TODO: 
+    |
+    prop system_id : Internet_id ;
+
+    |
+    | Unique Uid of this EHR.
+    |
+    prop ehr_id : Uuid ;
+
+    |
+    | Change set history of this EHR.
+    |
+    prop change_sets : list<Object_ref> ;
+
+    |
+    | TODO: 
+    |
+    prop folders :? list<Object_ref> ;
+
+    |
+    | References to Compositions containing problem / diagnosis characterisations.
+    |
+    prop subject_state : list<Object_ref> ;
+
+    |
+    | References to Compositions containing Observations, including from devices.
+    |
+    prop subject_events : list<Object_ref> ;
+
+    |
+    | References to Compositions containing Orders and / or Actions.
+    |
+    prop subject_orders : list<Object_ref> ;
+
+    |
+    | References to Compositions containing Work Plans (from Task Planning).
+    |
+    prop subject_plans : list<Object_ref> ;
+
+    |
+    | Execution state of in-flight `subject_plans`.
+    |
+    | TODO: ideally we would want a separate logical bucket for each running plan.
+    |       This data will mostly consist of refs to items in the various `subject_x`
+    |       categories.
+    |
+    prop subject_processes : list<Object_ref> ;
+
+    |
+    | Status information for the EHR, including whether active, archived, etc. 
+    |
+    prop ehr_status : Object_ref ;
+
+    |
+    | Access control settings for this EHR.
+    |
+    prop ehr_access : Object_ref ;
+
+end
+

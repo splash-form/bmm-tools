@@ -1,0 +1,21 @@
+|
+|    description:: Facility class
+|    keywords::    SPLASH representation model
+|    author::      Thomas Beale <thomas.beale@splash-lang.org>
+|    support::     https://splash-lang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
+|
+
+import org.splashform.foundation;
+
+|
+| A physical edifice or part thereof, e.g. a building, theatre, ward, room etc normally 
+| with a specific business function. May have as sub-parts other Facilities, e.g. individual 
+| rooms. May contain other objects.
+|
+abstract class Facility
+    is_a Material_entity<Facility_kind>
+
+end
+

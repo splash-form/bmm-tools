@@ -1,0 +1,23 @@
+|
+|    description:: Xxxxx class
+|    keywords::    SPLASH representation model
+|    author::      Thomas Beale <thomas.beale@splash-lang.org>
+|    support::     https://splash-lang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
+|
+
+import org.splashform.foundation;
+import org.splashform.representation;
+
+|
+| Kind of Biological entity, including any organism, or tissue, fluids, waste etc from such
+| an organism; viruses; RNA, DNA or other related molecular matter; biological proteins.
+| If the biological character of an Entity is unimportant in some context, e.g. oils or food
+| items in a cafe, they may be represented as Substance kinds rather than Biological entity kinds.
+|
+class Biological_entity_kind
+    is_a Object_kind
+
+end
+

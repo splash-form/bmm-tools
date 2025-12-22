@@ -1,0 +1,39 @@
+|
+|    description:: Investigator_situation class
+|    keywords::    SPLASH representation model
+|    author::      Thomas Beale <thomas.beale@splash-lang.org>
+|    support::     https://splash-lang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
+|
+
+import org.splashform.representation ;
+import org.splashform.foundation ;
+
+
+|
+| Type representing a Situation for the purpose of investigation, in which there are two 
+| special Participations: 
+|   * subject: the subject of the investigation / activity;
+|   * investigator: the investigator, who may be observer, reporter, etc.
+|
+class Investigator_situation 
+    is_a Situation
+
+feature_group("access")
+
+    |
+    | Subject of Service event realised in this Situation
+    |
+    prop subject : Participation ;
+
+    |
+    | Reporter of this Statement.
+    |
+    prop reporter : Participation ;
+
+end
+
+
+
+

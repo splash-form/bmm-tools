@@ -1,0 +1,64 @@
+|
+|    description:: Participation class
+|    keywords::    SPLASH representation model
+|    author::      Thomas Beale <thomas.beale@splash-lang.org>
+|    support::     https://splash-lang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
+|
+
+import org.splashform.representation ;
+
+
+|
+| Participation of an Entity in a Process (per BFO).
+| See subtypes.
+|
+abstract class Participation 
+    is_a Locatable
+
+feature_group("access")
+
+    |
+    | Function of participant in the interaction, e.g. 'resuscitation/CPR' in emergency situation
+    |
+    prop function : Terminology_term «splash-lang.Participation_function» ;
+
+    |
+    | Time at which participation occurred. If `duration` is recorded, understood as start time,
+    | otherwise it is understood as an instant, or trivially short time.
+    |
+    prop time : Date_time ;
+
+    |
+    | Duration of participation.
+    |
+    prop duration :? Duration ;
+
+    |
+    | Participant, which may be any Entity type.
+    |
+    prop participant : Entity_ref_node ;
+
+    |
+    | Mode of interaction, which fall under a taxonomy like the following: 
+    |
+    | * physical presence
+    | ** sub-vategories may include subject being interactive, passive, unconscious etc
+    | * virtual 
+    | ** synchronous interaction
+    | *** video
+    | *** audio call
+    | *** chat
+    | *** etc
+    | ** asynchronous interaction
+    | *** email 
+    | *** other 
+    |
+    prop mode : Terminology_term «splash-lang.Participation_mode» ;
+
+end
+
+
+
+

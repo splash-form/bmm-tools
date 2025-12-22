@@ -1,0 +1,37 @@
+|
+|    description:: Score class, representing a true score, e.g. Apgar, GCS, Barthel etc.
+|    keywords::    SPLASH representation model
+|    author::      Thomas Beale <thomas.beale@splash-lang.org>
+|    support::     https://splash-lang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
+|
+
+import org.splashform.representation ;
+import org.splashform.foundation ;
+
+|
+| A structured representation of a 'score', such as Apgar, GCS in medicine.
+|
+class Score
+    is_a Observation
+
+feature_group ("access")
+
+    |
+    | Input data items for the score.
+    |
+    prop input_items: list<Node> ;
+
+    |
+    | Output total(s) for the score.
+    |
+    prop totals: list<Node> ;
+
+    |
+    | Other items related to the score.
+    |
+    prop other: list<Node> ;
+
+end
+

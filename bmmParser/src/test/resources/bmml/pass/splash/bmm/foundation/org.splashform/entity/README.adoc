@@ -1,0 +1,22 @@
+= Entity
+
+Model of real world material and temporal entities, primarily following BFO2, with some
+modifications.
+
+== Continuant Kind
+
+TBD
+
+== Process Kind
+
+TBD
+
+== Continuant
+
+TBD
+
+== Occurrent
+
+TBD
+
+

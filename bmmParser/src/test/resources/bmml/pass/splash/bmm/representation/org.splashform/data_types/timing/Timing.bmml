@@ -1,0 +1,34 @@
+| 
+|    description:: Timing class
+|    keywords::    SPLASH data value model
+|    author::      Thomas Beale <thomas.beale@splash-lang.org>
+|    support::     https://splash-lang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
+|
+
+import org.splashform.representation ;
+
+class Timing 
+    is_a Data_value
+
+feature_group("access")
+
+    |
+    | History of specific occurrences
+    |
+    prop history :? list<Occurrence>;
+
+    |
+    | Pattern representation of occurrences
+    |
+    prop pattern :? Occurrence_pattern;
+
+    prop event_duration :? Duration;
+    
+    prop event_duration_upper :? Duration;
+
+invariant
+    value_validity: assert ∃history and !history.empty or ∃pattern;
+
+end

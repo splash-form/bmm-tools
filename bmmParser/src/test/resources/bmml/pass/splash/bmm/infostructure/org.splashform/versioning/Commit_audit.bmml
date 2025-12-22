@@ -1,0 +1,58 @@
+|
+|    description:: Commit_audit class
+|    keywords::    SPLASH infostructure model
+|    author::      Thomas Beale <thomas.beale@splash-lang.org>
+|    support::     https://splash-lang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
+|
+
+import org.splashform.representation ;
+
+|
+| Audit information for a commit of data to a versioned repository.
+|
+class Commit_audit 
+    is_a Any
+
+feature_group("infrastructure")
+
+    |
+    | Identifier of source IT system; generally a domain name.
+    |
+    prop system_id : String ;
+
+    |
+    | Name of organisation where commit was made; commits by the subject
+    | have the organisation "self".
+    |
+    prop organisation : String ;
+
+    |
+    | Time the commit was made as determined by the repository.
+    |
+    prop time_committed :? Date_time ;
+
+    |
+    | Change type.
+    |
+    prop change_type : Audit_change_type ;
+
+    |
+    | Description / reason of commit.
+    |
+    prop description : String ;
+
+
+    |
+    | Identity of committer in the form "name <email>", where the email is
+    | usually from the `organisation`. Commits by the subject have "self" 
+    | in this field.
+    |
+    prop committer : String ;
+
+end
+
+
+
+

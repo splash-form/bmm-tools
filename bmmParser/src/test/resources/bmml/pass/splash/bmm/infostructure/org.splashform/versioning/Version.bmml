@@ -1,0 +1,55 @@
+|
+|    description:: Version class
+|    keywords::    SPLASH infostructure model
+|    author::      Thomas Beale <thomas.beale@splash-lang.org>
+|    support::     https://splash-lang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
+|
+
+import org.splashform.representation ;
+
+
+|
+| Abstract model of a single Version of content available from a Versioned object,
+| i.e. a container of multiple versions.
+|
+abstract class Version 
+    is_a Any
+
+feature_group("access")
+
+    |
+    | Change set that caused this version to be added to the versioned repository.
+    |
+    prop change_set : Object_ref ;
+
+    |
+    | Commit audit.
+    |
+    prop commit_audit : Commit_audit ;
+
+    |
+    | SSH signature of serialised form of the content of this Version, generated with 
+    | a command like:
+    | `ssh-keygen -Y sign -n git -f ~/.ssh/id_ed25519.pub -U xxx`, where xxx is 
+    | the filename of the serial form of the content. The signature string has the
+    | form:
+    |
+    | ```
+    | -----BEGIN SSH SIGNATURE-----
+    | blahblahblah
+    | -----END SSH SIGNATURE-----
+    | ```
+    |
+    prop signature String;
+
+    |
+    | TODO: represent the data
+    |
+
+end
+
+
+
+
