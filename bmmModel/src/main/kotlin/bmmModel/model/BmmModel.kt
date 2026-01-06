@@ -31,9 +31,9 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
     override val packages: MutableMap<String, BmmPackage> = mutableMapOf()
 
     /**
-     * List of keys in `classDefinitions` of items marked as primitive types
+     * List of keys in `classDefinitions` of items marked as built-in types
      */
-    val primitiveTypes: Set<String>
+    val builtinTypes: Set<String>
         get() {
             val result = mutableSetOf<String>()
             for ((_, classDef) in classDefinitions) {
@@ -219,7 +219,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
         bmmClass.suppliersNonPrimitiveCache?.let { return it }
 
         val result = suppliers(aTypeName).toMutableSet()
-        result.removeAll(primitiveTypes)
+        result.removeAll(builtinTypes)
         bmmClass.suppliersNonPrimitiveCache = result
         return result
     }
@@ -306,9 +306,9 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
     }
 
     /**
-     * True if `aClassName` is a primitive type
+     * True if `aClassName` is a builtin type
      */
-    fun isPrimitiveType(aClassName: String): Boolean {
+    fun isBuiltinType(aClassName: String): Boolean {
         require(hasClassDefinition(aClassName)) { "has_class_definition" }
         return classDefinition(typeNameToClassKey(aClassName)).isBuiltin
     }
@@ -454,7 +454,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
     // ------------ Factory ------------
 
     /**
-     * Create a new BMM_TYPE from a valid type name string
+     * Create a new BmmType from a valid type name string
      */
     fun createBmmTypeFromName(aTypeString: String): BmmType {
         require(hasTypeClassDefinition(aTypeString)) { "Valid_name" }
@@ -463,7 +463,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
     }
 
     /**
-     * Create a new BMM_GENERIC_TYPE from a valid type name string
+     * Create a new BmmGenericType from a valid type name string
      */
     fun createBmmGenericTypeFromName(aTypeString: String): BmmGenericType {
         require(candidateGenericTypeName(aTypeString)) { "Valid_name" }
@@ -572,11 +572,11 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
      */
     private fun typeNameToClassKey(aTypeName: String): String {
         require(aTypeName.isNotEmpty()) { "Type_valid" }
-        var result = if (aTypeName.contains(BmmDefinitions.GENERIC_LEFT_DELIM)) {
+        var result = if (aTypeName.contains(BmmDefinitions.GENERIC_LEFT_DELIM))
             aTypeName.substring(0, aTypeName.indexOf(BmmDefinitions.GENERIC_LEFT_DELIM))
-        } else {
+        else
             aTypeName
-        }
+
         result = result.replace(" ", "")
         return result
     }

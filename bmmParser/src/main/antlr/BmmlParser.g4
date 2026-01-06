@@ -35,9 +35,9 @@ bmmEnumBaseDecl: SYM_BASE_TYPE simpleTypeId ;
 
 bmmEnumFeatureGroup: bmmFeatureGroupDecl bmmEnumFeatureDecl+ ;
 
-bmmEnumFeatureDecl: ( bmmIntegerDecl | bmmStringEnumDecl ) ';' ;
+bmmEnumFeatureDecl: ( bmmIntegerEnumDecl | bmmStringEnumDecl ) ';' ;
 
-bmmIntegerDecl: bmmVarId '(' INTEGER ')' ;
+bmmIntegerEnumDecl: bmmVarId '(' INTEGER ')' ;
 
 bmmStringEnumDecl: bmmVarId '(' STRING ')' ;
 

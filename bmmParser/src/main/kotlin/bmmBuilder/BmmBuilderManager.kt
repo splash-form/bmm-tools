@@ -8,15 +8,18 @@ import bmmModel.model.BmmModelAccess
  */
 class BmmBuilderManager {
 
+    /**
+     * BmmModels table
+     */
     val bmmModelAccess = BmmModelAccess()
 
     /**
      * BmmModel builders table
      */
-    private val bmmModelBuilders: MutableMap<String, BmmModelBuilderController> = mutableMapOf()
+    val bmmModelBuilders: MutableMap<String, BmmModelBuilderController> = mutableMapOf()
 
     fun addModelBuilder(modelBuilder: BmmModelBuilderController) {
-        bmmModelBuilders[modelBuilder.modelId] = modelBuilder
+        bmmModelBuilders[modelBuilder.modelId()] = modelBuilder
     }
 
     /**

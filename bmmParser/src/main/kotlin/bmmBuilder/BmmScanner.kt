@@ -59,7 +59,7 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
 
     val bmmBuilderManager: BmmBuilderManager = bmmBuilderManager
 
-    var bmmModelBuilderController = BmmModelBuilderController("test")
+    var bmmModelBuilderController = BmmModelBuilderController(BmmModel("test", "test"))
 
     fun dirExists (dir: String) = File(dir).exists()
 
@@ -96,12 +96,13 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
 
 
     fun createBmmModelBuilder (publisherDir: File, modelId: String) {
-        // create a BmmModelBuilderController for this model
-        bmmModelBuilderController = BmmModelBuilderController(modelId)
-        bmmBuilderManager.addModelBuilder(bmmModelBuilderController)
-
+        // create a new model
         val newModel: BmmModel = BmmModel(modelId, "${publisherDir.name}-$modelId model")
         bmmBuilderManager.bmmModelAccess.addModel(newModel)
+
+        // create a BmmModelBuilderController for this model
+        bmmModelBuilderController = BmmModelBuilderController(newModel)
+        bmmBuilderManager.addModelBuilder(bmmModelBuilderController)
 
         // add the root package of the model
         val rootPackage = BmmPackage(modelId, "$modelId package")
@@ -125,7 +126,7 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
                 }
         }
         else {
-            var reader = BmmlReader(false, false)
+            var reader = BmmlReader(true, true)
             val listener = BmmClassGenerator(bmmModelBuilderController.bmmModelAstContext)
             reader.read(CharStreams.fromFileName(childFile.path, Charsets.UTF_8),
                 "bmml", 0, listener)
@@ -141,7 +142,7 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
                     println(reader.errors.warnings()[0].qualifiedMessage()); // first error only
                     println();
                 }
-                parentPkg.addClass(bmmModelBuilderController.bmmModelAstContext.bmmCLass(listener.classBaseName))
+                parentPkg.addClass(bmmModelBuilderController.bmmModelAstContext.bmmCLass(listener.classBaseName)!!)
             }
         }
     }

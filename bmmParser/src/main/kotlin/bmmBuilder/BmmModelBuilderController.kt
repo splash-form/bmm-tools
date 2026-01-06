@@ -1,13 +1,18 @@
 package org.splashform.bmmBuilder
 
-class BmmModelBuilderController(modelId: String) {
+import bmmModel.model.BmmModel
 
-    val modelId: String = modelId
+class BmmModelBuilderController(bmmModel: BmmModel) {
+
+
+    val bmmModel: BmmModel = bmmModel;
+
+    fun modelId(): String = bmmModel.name
 
     var bmmModelAstContext: BmmModelAstContext = BmmModelAstContext()
 
     /**
      * Phase-1 BmmModel builder
      */
-    private val phase1builder: BmmModelBuilderPhase1 = BmmModelBuilderPhase1(bmmModelAstContext)
+    val phase1builder: BmmModelBuilderPhase1 = BmmModelBuilderPhase1(bmmModelAstContext)
 }

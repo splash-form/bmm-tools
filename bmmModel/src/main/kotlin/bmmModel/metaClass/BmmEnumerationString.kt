@@ -33,11 +33,10 @@ class BmmEnumerationString(name: String, documentation: String, abstractFlag: Bo
      * Performs case-insensitive string comparison.
      */
     override fun hasValue(v: Any): Boolean {
-        return if (v is String) {
+        return if (v is String)
             stringItemValues.any { (it.value as String).equals(v, ignoreCase = true) }
-        } else {
+        else
             false
-        }
     }
 
     // ------------ Modification ------------
@@ -60,5 +59,9 @@ class BmmEnumerationString(name: String, documentation: String, abstractFlag: Bo
         require(aValues.size == itemNames.size) { "a_values.count = item_names.count" }
         stringItemValues.clear()
         stringItemValues.addAll(aValues)
+    }
+
+    companion object {
+        const val STRING_ENUM_TYPE_NAME = "String"
     }
 }

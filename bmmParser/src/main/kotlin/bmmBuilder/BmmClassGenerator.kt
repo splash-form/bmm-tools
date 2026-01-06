@@ -45,7 +45,9 @@ public class BmmClassGenerator (bmmModelAstContext: BmmModelAstContext): BmmlLis
         // initial create of the class
         // TODO: replace this hard-wired type check
         val bmmClass =
-            if (ctx.bmmEnumBaseDecl().simpleTypeId().text.equals("String", ignoreCase = true))
+            if (ctx.bmmEnumBaseDecl().simpleTypeId().text.equals(
+                    BmmEnumerationString.STRING_ENUM_TYPE_NAME, ignoreCase = true)
+            )
                 BmmEnumerationString(classBaseName, classDoc, false)
             else
                 BmmEnumerationInteger(classBaseName, classDoc, false)

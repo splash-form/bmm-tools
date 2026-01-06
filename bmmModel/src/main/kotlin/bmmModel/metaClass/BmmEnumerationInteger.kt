@@ -50,4 +50,8 @@ class BmmEnumerationInteger(name: String, documentation: String, abstractFlag: B
         integerItemValues.clear()
         integerItemValues.addAll(aValues)
     }
+
+    companion object {
+        const val INTEGER_ENUM_TYPE_NAME = "Integer"
+    }
 }

@@ -86,4 +86,14 @@ open class BmmEnumeration(name: String, documentation: String, abstractFlag: Boo
         itemValues.clear()
         itemValues.addAll(aValues)
     }
+
+    /**
+     * set one item name / value pair
+     */
+    fun setItem(aName: String, aValue: BmmPrimitiveValue) {
+        require(!itemNames.contains(aName)) {"Item_name_not_already_used: $aName"}
+        itemNames.add(aName)
+        itemValues.add(aValue)
+    }
+
 }

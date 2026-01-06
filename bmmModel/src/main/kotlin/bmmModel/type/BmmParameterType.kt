@@ -1,6 +1,7 @@
 package bmmModel.type
 
 import bmmModel.BasicDefinitions
+import bmmModel.definitions.BmmBuiltins
 import bmmModel.definitions.BmmDefinitions
 import bmmModel.metaClass.BmmEntity
 import bmmModel.feature.BmmProperty
@@ -10,23 +11,21 @@ import bmmModel.feature.BmmProperty
  *
  * Converted from Eiffel BMM_PARAMETER_TYPE class.
  */
-class BmmParameterType : BmmUnitaryType {
+class BmmParameterType(aName: String) : BmmUnitaryType() {
 
     // ------------ Initialisation ------------
 
     /**
      * Make an unconstrained parameter type
      */
-    constructor(aName: String, anAnyType: BmmEffectiveType) {
-        name = aName
+    constructor(aName: String, anAnyType: BmmEffectiveType) : this(aName) {
         anyTypeDefinition = anAnyType
     }
 
     /**
      * Make a constrained parameter type
      */
-    constructor(aName: String, aTypeConstraint: BmmEffectiveType, anAnyType: BmmEffectiveType) {
-        name = aName
+    constructor(aName: String, aTypeConstraint: BmmEffectiveType, anAnyType: BmmEffectiveType) : this(aName) {
         typeConstraint = aTypeConstraint
         anyTypeDefinition = anAnyType
     }
@@ -36,7 +35,7 @@ class BmmParameterType : BmmUnitaryType {
     /**
      * Name of the parameter, e.g. 'T' etc
      */
-    val name: String
+    val name: String = aName
 
     /**
      * Name of the type; if constrained, in the form "T"
@@ -131,7 +130,7 @@ class BmmParameterType : BmmUnitaryType {
 
     // ------------ Implementation ------------
 
-    private val anyTypeDefinition: BmmEffectiveType
+    private var anyTypeDefinition: BmmEffectiveType = BmmBuiltins.anyType
 
 
     // ------------ Factory ------------

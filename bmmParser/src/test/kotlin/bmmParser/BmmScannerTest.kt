@@ -34,6 +34,11 @@ class BmmScannerTest {
                     }
                 }
             }
+
+            bmmBuilderManager.bmmModelBuilders.forEach { modelId, builder ->
+                println("============== Process Enums for ${modelId} ===============")
+                builder.phase1builder.processBmmEnums()
+            }
         }
     }
 }
