@@ -1,21 +1,17 @@
 package org.splashform.bmmBuilder
 
-import bmmModel.BasicDefinitions
-import bmmModel.definitions.BmmDefinitions
 import bmmModel.metaClass.BmmClass
-import bmmModel.metaClass.BmmSimpleClass
 import bmmModel.type.BmmType
 import org.splashform.bmmParser.generated.BmmlParser
 
 data class BmmModelAstContext(
     var bmmClassAsts: MutableMap<String, BmmClassAstContext> = mutableMapOf(),
     var bmmEnumAsts: MutableMap<String, BmmEnumAstContext> = mutableMapOf(),
-    var bmmTypes: MutableMap<String, BmmType> = mutableMapOf()
-
+    var bmmTypes: MutableMap<String, BmmType> = mutableMapOf(),
+    var bmmImports: MutableMap<String, BmmlParser.BmmModuleImportIdContext> = mutableMapOf()
 )
 {
-    fun bmmCLass(className: String): BmmClass? {
-
+    fun bmmClass(className: String): BmmClass? {
         if (bmmClassAsts.containsKey(className))
             return bmmClassAsts[className]!!.bmmClass
         else if (bmmEnumAsts.containsKey(className))
@@ -29,6 +25,19 @@ data class BmmModelAstContext(
     }
 
     fun addType(type: BmmType) {
-        bmmTypes[type.typeName] = type
+        if (!bmmTypes.containsKey(type.typeName)) {
+            bmmTypes[type.typeName] = type
+            println("Added type ${type.typeName}")
+        }
+    }
+
+    /**
+     * Add an import in the form 'namespace', 'component', e.g.
+     * 'org.splashform', 'foundation'
+     */
+    fun addImport(ctx: BmmlParser.BmmModuleImportIdContext) {
+        val importPath: String = ctx.text
+        if (!bmmImports.containsKey(importPath))
+            bmmImports[importPath] = ctx
     }
 }

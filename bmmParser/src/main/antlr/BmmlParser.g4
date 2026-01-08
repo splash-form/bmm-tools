@@ -15,11 +15,15 @@ import ElParser;
 
 bmmModuleDef: bmmModuleImport* bmmModuleDecl SYM_END EOF ;
 
-bmmModuleImport: SYM_IMPORT bmmNamespaceId ';' ;
+bmmModuleImport: SYM_IMPORT bmmModuleImportId ';' ;
+
+bmmModuleImportId: bmmNamespaceId ':' bmmModelComponent ;
 
 bmmNamespaceId: bmmNamespaceSegmentId ( '.' bmmNamespaceSegmentId )+ ;
 
 bmmNamespaceSegmentId: LC_ID | UC_ID | WEB_ID ;
+
+bmmModelComponent: LC_ID ;
 
 bmmModuleDecl: bmmClassDecl | bmmEnumDecl ;
 
@@ -43,15 +47,11 @@ bmmStringEnumDecl: bmmVarId '(' STRING ')' ;
 
 // -------------------- constants, singletons, properties -------------------
 
-bmmFeatureGroup: bmmFeatureGroupDecl bmmFeatureDecl+ ;
+bmmFeatureGroup: bmmFeatureGroupDecl ( bmmFeatureDecl ';' )+ ;
 
 bmmFeatureGroupDecl: SYM_FEATURE_GROUP '(' STRING ')' ;
 
-bmmFeatureDecl: ( bmmInstantiableFeatureDecl | bmmRoutineDecl ) ';' ;
-
-bmmInstantiableFeatureDecl: bmmStaticDecl | bmmPropertyDecl ;
-
-bmmStaticDecl: constantDecl | bmmSingletonDecl ;
+bmmFeatureDecl: constantDecl | bmmSingletonDecl | bmmPropertyDecl | bmmRoutineDecl ;
 
 bmmSingletonDecl: bmmStaticId ':' typeSpecifier SYM_EQ statementBlock ;
 
@@ -94,5 +94,5 @@ indexedContainerTypeSpecifier: SYM_MULTIPLICITY_MAP modelTypeSpecifier ',' model
 
 bmmValueConstraint: SYM_LEFT_GUILLEMET bmmNamespaceId SYM_RIGHT_GUILLEMET ;
 
-classNameDecl: simpleTypeName ( '<' classGenParmName ( ',' classGenParmName )* '>' )? ;
-classGenParmName: simpleTypeName ( ':' typeId )? ;
+classNameDecl: simpleTypeId ( '<' classGenParmName ( ',' classGenParmName )* '>' )? ;
+classGenParmName: simpleTypeId ( ':' typeId )? ;

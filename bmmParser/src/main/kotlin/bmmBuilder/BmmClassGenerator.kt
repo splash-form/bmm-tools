@@ -15,16 +15,17 @@ import org.splashform.bmmParser.generated.BmmlParser
 /**
  * Create minimal BmmClass object, and save with associated Antlr parser AST context.
  */
-public class BmmClassGenerator (bmmModelAstContext: BmmModelAstContext): BmmlListener() {
+class BmmClassGenerator (bmmModelAstContext: BmmModelAstContext): BmmlListener() {
 
     var bmmModelAstContext = bmmModelAstContext
     var classBaseName: String = ""
 
-    override fun enterBmmModuleDef(ctx: BmmlParser.BmmModuleDefContext) {}
-    override fun exitBmmModuleDef(ctx: BmmlParser.BmmModuleDefContext) {}
+    override fun exitBmmModuleImportId(ctx: BmmlParser.BmmModuleImportIdContext) {
+        bmmModelAstContext.addImport(ctx)
+    }
 
     override fun exitBmmClassDecl (ctx: BmmlParser.BmmClassDeclContext) {
-        classBaseName = ctx.classNameDecl().simpleTypeName().text
+        classBaseName = ctx.classNameDecl().simpleTypeId().text
         val classDoc: String = getCommentsBeforeNode(ctx).toString()
         val classAbstract: Boolean = ctx.SYM_ABSTRACT() != null
 
@@ -39,7 +40,7 @@ public class BmmClassGenerator (bmmModelAstContext: BmmModelAstContext): BmmlLis
     }
 
     override fun exitBmmEnumDecl (ctx: BmmlParser.BmmEnumDeclContext) {
-        classBaseName = ctx.classNameDecl().simpleTypeName().text
+        classBaseName = ctx.classNameDecl().simpleTypeId().text
         val classDoc: String = getCommentsBeforeNode(ctx).toString()
 
         // initial create of the class

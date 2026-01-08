@@ -4,14 +4,20 @@ import bmmModel.definitions.BmmBuiltins
 import bmmModel.metaClass.BmmClass
 import bmmModel.metaClass.BmmEnumerationString
 import bmmModel.metaClass.BmmEnumerationInteger
+import bmmModel.metaClass.BmmFeatureGroup
+import bmmModel.metaClass.BmmGenericClass
 import bmmModel.metaClass.BmmSimpleClass
+import bmmModel.type.BmmGenericType
+import bmmModel.type.BmmModelType
 import bmmModel.type.BmmParameterType
 import bmmModel.type.BmmSimpleType
 import bmmModel.type.BmmType
+import bmmModel.type.BmmUnitaryType
 
 import bmmModel.value.BmmIntegerValue
 import bmmModel.value.BmmStringValue
 import org.splashform.bmmParser.generated.BmmlParser
+import org.splashform.util.BmmBuilderException
 
 class BmmModelBuilderPhase1(bmmModelAstContext: BmmModelAstContext) {
 
@@ -28,8 +34,8 @@ class BmmModelBuilderPhase1(bmmModelAstContext: BmmModelAstContext) {
             else
                 enumCtx.bmmEnumeration.addAncestor(bmmModelAstContext.bmmClassAsts[BmmEnumerationInteger.INTEGER_ENUM_TYPE_NAME]!!.bmmClass.type)
 
-            // add the types to the type table
-
+            // add the type to the type table
+            bmmModelAstContext.addType(enumCtx.bmmEnumeration.type)
 
             // process the enumerations
             enumCtx.ctx.bmmEnumFeatureGroup().bmmEnumFeatureDecl().forEach { ctx ->
@@ -51,16 +57,35 @@ class BmmModelBuilderPhase1(bmmModelAstContext: BmmModelAstContext) {
         bmmModelAstContext.bmmClassAsts.values.forEach { classCtx ->
             // inheritance
             val bmmClassInheritDecl = classCtx.ctx.bmmClassInheritDecl()
-            if (bmmClassInheritDecl != null)
-                // process the inherited types
-                bmmClassInheritDecl.typeId().forEach { inhTypeIdCtx ->
-                    classCtx.bmmClass.addAncestor(bmmModelAstContext.bmmClassAsts[BmmEnumerationString.STRING_ENUM_TYPE_NAME]!!.bmmClass.type)
-
+            bmmClassInheritDecl?.typeId()?.forEach { inhTypeIdCtx ->
+                val inhType = createBmmType(inhTypeIdCtx)
+                if (inhType is BmmModelType) {
+                    if (!inhType.definingClass.hasAncestor(classCtx.bmmClass.name))
+                        classCtx.bmmClass.addAncestor(inhType)
+                    else
+                        throw BmmBuilderException(
+                            "Error: adding type ${inhType.definingClass.name} as ancestor of ${classCtx.bmmClass.name} will create a cycle")
                 }
+                else
+                    throw BmmBuilderException("Error: could not create type for inherited type ${inhTypeIdCtx.text}")
+            }
 
             // features
-            classCtx.ctx.bmmFeatureGroup().forEach {
+            classCtx.ctx.bmmFeatureGroup().forEach { featureGroupCtx ->
+                val bmmFeatureGroup = BmmFeatureGroup(featureGroupCtx.bmmFeatureGroupDecl().STRING().text)
+                classCtx.bmmClass.addFeatureGroup(bmmFeatureGroup)
 
+                // do the features
+                featureGroupCtx.bmmFeatureDecl().forEach { featureCtx ->
+                    when {
+                        featureCtx.constantDecl() != null -> {}
+                        featureCtx.bmmPropertyDecl() != null -> {
+
+                        }
+                        featureCtx.bmmSingletonDecl() != null -> {}
+                        featureCtx.bmmRoutineDecl() != null -> {}
+                    }
+                }
             }
         }
     }
@@ -80,28 +105,40 @@ class BmmModelBuilderPhase1(bmmModelAstContext: BmmModelAstContext) {
      */
     fun createBmmType(typeIdCtx:  BmmlParser.TypeIdContext): BmmType {
         var simpleTypeId = typeIdCtx.simpleTypeId()
-        var baseClassName: String = ""
-        var result: BmmType?
+        var result: BmmType = BmmBuiltins.noneType
 
         if (simpleTypeId != null) {
             if (simpleTypeId.text.length > 1) {
-                val bmmClass: BmmClass? = bmmModelAstContext.bmmCLass(simpleTypeId.text)
+                val bmmClass: BmmClass? = bmmModelAstContext.bmmClass(simpleTypeId.text)
                 if (bmmClass != null && bmmClass is BmmSimpleClass) {
                     result = BmmSimpleType(bmmClass)
                     bmmModelAstContext.addType(result)
                     return result
-                }
-            // it's a bare generic parameter type, e.g. 'T'
-            } else {
+                } else
+                    return result  // should never happen
+            } else { // it's a bare generic parameter type, e.g. 'T'
                 return BmmParameterType(simpleTypeId.text)
             }
-        } else {
+        } else { // it's a generic type name like 'Xxxx<T>'
             val genericTypeId = typeIdCtx.genericTypeId()
             simpleTypeId = genericTypeId!!.simpleTypeId()
-        //    baseClassName = genericTypeId!!.
-            return BmmBuiltins.noneType  // FIXME
+
+            val bmmClass: BmmClass? = bmmModelAstContext.bmmClass(simpleTypeId.text)
+            if (bmmClass != null && bmmClass is BmmGenericClass) {
+                result = BmmGenericType(bmmClass)
+                bmmModelAstContext.addType(result)
+
+                // now do all the parameters
+                genericTypeId.typeId().forEach { paramTypeId ->
+                    val parmType = createBmmType(paramTypeId)
+                    if (parmType is BmmUnitaryType)
+                        result.addGenericParameter(parmType)
+                }
+            } else
+                return result  // should never happen
         }
-        return BmmBuiltins.noneType  // FIXME
+        return result
 
     }
+
 }

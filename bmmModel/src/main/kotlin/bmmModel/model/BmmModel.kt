@@ -477,8 +477,8 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
      * Add `aClassDef` to this schema, in package `aPackageDef`, which must exist in the schema
      */
     fun addClassDefinition(aClassDef: BmmClass, aPackageDef: BmmPackage) {
-        require(!hasClassDefinition(aClassDef.name)) { "Valid_class" }
-        require(recursiveHasPackage(aPackageDef)) { "Valid_package" }
+        require(!hasClassDefinition(aClassDef.name)) { "Valid_class: ${aClassDef.name} already exists in model $name" }
+        require(recursiveHasPackage(aPackageDef)) { "Valid_package: ${aPackageDef.name} not found in model $name" }
 
         classDefinitions[typeNameToClassKey(aClassDef.name)] = aClassDef
         aPackageDef.addClass(aClassDef)
@@ -490,9 +490,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
      * Add a package
      */
     override fun addPackage(aPkg: BmmPackage) {
-        require(!packages.containsValue(aPkg) && !packages.containsKey(aPkg.name.uppercase())) {
-            "Valid_package"
-        }
+        require(!packages.containsValue(aPkg) && !packages.containsKey(aPkg.name.uppercase())) {"Valid_package"}
         packages[aPkg.name.uppercase()] = aPkg
 
         check(packages[aPkg.name.uppercase()] === aPkg) { "Package_added" }

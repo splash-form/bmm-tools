@@ -18,7 +18,7 @@ class BmmScannerTest {
     @Test
     @kotlin.Throws(IOException::class)
     fun testScanner() {
-        val rootPath = "/home/thomas/SPLASH/splashlang/bmm"
+        val rootPath = "/home/thomas/SPLASH/splashlang/splashlang-bmm/bmm"
         val rootDir = File(rootPath)
         if (bmmBuilderManager.scanner.validRepository(rootDir)) {
             bmmBuilderManager.scanner.scan(rootDir)
@@ -39,6 +39,12 @@ class BmmScannerTest {
                 println("============== Process Enums for ${modelId} ===============")
                 builder.phase1builder.processBmmEnums()
             }
+
+            bmmBuilderManager.bmmModelBuilders.forEach { modelId, builder ->
+                println("============== Process Classes for ${modelId} ===============")
+                builder.phase1builder.processBmmClasses()
+            }
+            println("============== Done ===============")
         }
     }
 }

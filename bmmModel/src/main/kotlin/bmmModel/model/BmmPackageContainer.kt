@@ -51,14 +51,10 @@ interface BmmPackageContainer {
      * Returns true if any package satisfies the test.
      */
     fun thereExistsRecursivePackages(test: (BmmPackage) -> Boolean): Boolean {
-        for (pkg in packages.values) {
-            if (test(pkg)) {
+        for (pkg in packages.values)
+            if (test(pkg) || pkg.thereExistsRecursivePackages(test))
                 return true
-            }
-            if (pkg.thereExistsRecursivePackages(test)) {
-                return true
-            }
-        }
+
         return false
     }
 

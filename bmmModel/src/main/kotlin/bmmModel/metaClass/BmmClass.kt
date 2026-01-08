@@ -1,11 +1,10 @@
 package bmmModel.metaClass
 
 import bmmModel.BasicDefinitions
-import bmmModel.definitions.BmmBuiltins
 import bmmModel.model.BmmModelElement
 import bmmModel.definitions.BmmDefinitions
+import bmmModel.feature.BmmFunction
 import bmmModel.feature.BmmProperty
-import bmmModel.model.BmmModel
 import bmmModel.model.BmmPackage
 import bmmModel.type.BmmModelType
 
@@ -29,6 +28,16 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
      * List of attributes defined in this class
      */
     override val properties: MutableMap<String, BmmProperty> = mutableMapOf()
+
+    /**
+     * List of functions defined in this class
+     */
+    val functions: MutableMap<String, BmmFunction> = mutableMapOf()
+
+    /**
+     * List of all feature groups defined in this class
+     */
+    val featureGroups: MutableMap<String, BmmFeatureGroup> = mutableMapOf()
 
     /**
      * Package this class belongs to
@@ -129,6 +138,24 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
             return _flatPropertiesCache!!
         }
 
+    /**
+     * List of all functions due to current and ancestor classes
+     */
+    val flatFunctions: Map<String, BmmFunction>
+        get() {
+            if (_flatFunctionsCache == null) {
+                val result = mutableMapOf<String, BmmFunction>()
+                // Merge ancestor properties
+                for ((_, ancType) in ancestors) {
+                    result.putAll(ancType.definingClass.flatFunctions)
+                }
+                // Merge current properties (will override ancestor properties of same name)
+                result.putAll(functions)
+                _flatFunctionsCache = result
+            }
+            return _flatFunctionsCache!!
+        }
+
     // ------------ Status Report ------------
 
     /**
@@ -141,13 +168,13 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
         get() = _isAbstract
 
     /**
-     * True if this class is designated a primitive type
-     * Uses a backing property because the val is treateed as part of the
+     * True if this class is designated a built-in type
+     * Uses a backing property because the val is treated as part of the
      * interface inherited from BmmEntity.
      */
-    private var _isPrimitive: Boolean = false
+    private var _isBuiltin: Boolean = false
     override val isBuiltin: Boolean
-        get() = _isPrimitive
+        get() = _isBuiltin
 
     /**
      * True if this definition overrides a class of the same name in an included schema
@@ -199,6 +226,8 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
 
     fun addAncestor(anAncType: BmmModelType) {
         require(!ancestors.containsValue(anAncType)) { "New_ancestor" }
+        require(!anAncType.definingClass.hasAncestor(name)) {
+            "No_cycles: adding inheritance from $name to ${anAncType.definingClass.name} will create a cycle" }
 
         ancestors[anAncType.typeName] = anAncType
         anAncType.definingClass.addImmediateDescendant(this)
@@ -220,6 +249,15 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
         resetFlatPropertiesCache()
     }
 
+    fun addFunction(aFuncDef: BmmFunction) {
+        functions[aFuncDef.name] = aFuncDef
+        resetFlatFunctionsCache()
+    }
+
+    fun addFeatureGroup(aFeatureGroup: BmmFeatureGroup) {
+        featureGroups[aFeatureGroup.name] = aFeatureGroup
+    }
+
     // ------------ Factory ------------
 
     /**
@@ -237,6 +275,8 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
     }
 
     private var _flatPropertiesCache: MutableMap<String, BmmProperty>? = null
+    private var _flatFunctionsCache: MutableMap<String, BmmFunction>? = null
+
     private var _allAncestorTypesCache: MutableSet<String>? = null
     private var _allAncestorClassesCache: MutableSet<String>? = null
     private var _allDescendantsCache: MutableSet<String>? = null
@@ -244,5 +284,10 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
     internal fun resetFlatPropertiesCache() {
         _flatPropertiesCache = null
         immediateDescendants.forEach { it.resetFlatPropertiesCache() }
+    }
+
+    internal fun resetFlatFunctionsCache() {
+        _flatFunctionsCache = null
+        immediateDescendants.forEach { it.resetFlatFunctionsCache() }
     }
 }
