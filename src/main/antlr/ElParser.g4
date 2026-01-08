@@ -17,20 +17,26 @@ import Cadl2Parser;
 
 statementBlock: statement+ EOF? ;
 
-statement: ( declaration | assignment | assertion ) ';' ;
+statement: declaration | assignment | assertion ;
 
 declaration:
       variableDecl
     | constantDecl
     ;
 
-variableDecl: elInstantiableRef ':' typeId ( SYM_ASSIGNMENT elExpression )? ;
+variableDecl: elInstantiableRef ':' typeId ( SYM_ASSIGNMENT elExpression )? ';' ;
 
-constantDecl: UC_ID ':' typeId SYM_EQ elExpression ;
+constantDecl: UC_ID ':' typeId SYM_EQ elExpression ';' ;
 
-assignment: elValueGenerator SYM_ASSIGNMENT elExpression ;
+assignment: elValueGenerator SYM_ASSIGNMENT elExpression ';' ;
 
-assertion: LC_ID ':' elBooleanExpr ;
+//
+// An assertion is understood as a argument-less Boolean-returning function
+// consisting of just one Boolean expression.
+// So we don't declare the return Type, nor do we use the 'do' keyword, or allow
+// any pre- or post-conditions.
+//
+assertion: LC_ID ':' elBooleanExpr ';' ;
 
 // ========================== Type names ==========================
 
