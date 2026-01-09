@@ -56,9 +56,6 @@ SYM_THERE_EXISTS: 'there_exists' | '∃' ;
 SYM_MATCHES  : 'matches' | 'is_in' | '∈' ;
 SYM_ASSERT   : 'assert' ;
 
-// Non-null assertion operator; we allow the box symbol from modal logic here
-SYM_EXISTS   : 'exists' | '□' ;
-
 BOUND_VARIABLE_ID: '$' LC_ID ;
 
 // ---------- local code that are not ADL codes -------

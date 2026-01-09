@@ -73,7 +73,7 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
         val dirList: List<String> = rootDir.listFiles()!!
             .filter { it.isDirectory }
             .map { it.name }
-        return dirList.containsAll(modelLevels)
+        return dirList.containsAll(modelComponents)
     }
 
     /**
@@ -84,7 +84,7 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
         require(validRepository(rootDir)) {"Root directory must contain 'domain', 'foundation' and 'representation' directories: ${rootDir.path}"}
 
         // look in /directory, and for each package found there, create a separate model
-        val domainDir: File = File("${rootDir.path}/$DOMAIN_CATEGORY_NAME")
+        val domainDir: File = File("${rootDir.path}/$DOMAIN_COMPONENT_NAME")
         val publisherDir: File = domainDir.listFiles()
             ?.filter { it.isDirectory }!!.first()
 
@@ -100,10 +100,10 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
             builder.bmmImports().forEach { it ->
                 println("    Importing ${it.text}")
                 val modelComponent = it.bmmModelComponent().text
-                if (!modelLevels.contains(it.bmmModelComponent().text))
+                if (!modelComponents.contains(it.bmmModelComponent().text))
                     throw BmmBuilderException("ERROR: Imported component $modelComponent is not a valid model level")
                 else {
-                    val importPath = "$rootDir/$modelComponent/${it.bmmNamespaceId().text}"
+                    val importPath = "$rootDir/$modelComponent/${it.namespaceId().text}"
                     val importDir = File (importPath)
                     if(!importDir.exists())
                         throw BmmBuilderException("ERROR: Imported component ${importPath} does not exist")
@@ -135,7 +135,7 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
         bmmBuilderManager.addModelBuilder(builder)
 
         // add the root package of the model: 'domain'
-        val topPkg = BmmPackage(DOMAIN_CATEGORY_NAME, "$DOMAIN_CATEGORY_NAME package")
+        val topPkg = BmmPackage(DOMAIN_COMPONENT_NAME, "$DOMAIN_COMPONENT_NAME package")
         bmmModel.addPackage(topPkg)
 
         // add the root package of the model, which will be something like 'care_record'
@@ -182,10 +182,16 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
     }
 
     companion object {
-        const val DOMAIN_CATEGORY_NAME = "domain"
-        const val REPRESENTATION_CATEGORY_NAME = "representation"
-        const val FOUNDATION_CATEGORY_NAME = "foundation"
-        
-        val modelLevels: List<String> = listOf(DOMAIN_CATEGORY_NAME, REPRESENTATION_CATEGORY_NAME, FOUNDATION_CATEGORY_NAME)
+        const val DOMAIN_COMPONENT_NAME = "domain"
+        const val REPRESENTATION_COMPONENT_NAME = "representation"
+        const val FOUNDATION_COMPONENT_NAME = "foundation"
+        const val INFOSTRUCTURE_COMPONENT_NAME = "infostructure"
+
+        val modelComponents: List<String> = listOf(
+            DOMAIN_COMPONENT_NAME,
+            REPRESENTATION_COMPONENT_NAME,
+            FOUNDATION_COMPONENT_NAME,
+            INFOSTRUCTURE_COMPONENT_NAME
+        )
     }
 }

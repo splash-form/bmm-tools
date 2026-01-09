@@ -7,7 +7,9 @@ import bmmModel.metaClass.BmmEnumerationInteger
 import bmmModel.metaClass.BmmFeatureGroup
 import bmmModel.metaClass.BmmGenericClass
 import bmmModel.metaClass.BmmSimpleClass
+import bmmModel.type.BmmContainerType
 import bmmModel.type.BmmGenericType
+import bmmModel.type.BmmIndexedContainerType
 import bmmModel.type.BmmModelType
 import bmmModel.type.BmmParameterType
 import bmmModel.type.BmmSimpleType
@@ -96,49 +98,126 @@ class BmmModelBuilderPhase1(bmmModelAstContext: BmmModelAstContext) {
      * Thus, the type `map<String, list<Person>>` will create the following types in the
      * table:
      *
-     * - "map<String, list<Person>>"
-     * - "map"
-     * - "String"
-     * - "list<Person>"
-     * - "Person"
-     * - "list"
+     * - "MAP<String, list<Person>>"    -> BmmIndexedContainerType
+     * - "MAP"                          -> BmmGenericType
+     * - "String"                       -> BmmSimpleType
+     * - "LIST<Person>"                 -> BmmContainerType
+     * - "Person"                       -> BmmSimpleType
+     * - "LIST"                         -> BmmGenericType
      */
     fun createBmmType(typeIdCtx:  BmmlParser.TypeIdContext): BmmType {
-        var simpleTypeId = typeIdCtx.simpleTypeId()
         var result: BmmType = BmmBuiltins.noneType
 
-        if (simpleTypeId != null) {
-            if (simpleTypeId.text.length > 1) {
-                val bmmClass: BmmClass? = bmmModelAstContext.bmmClass(simpleTypeId.text)
-                if (bmmClass != null && bmmClass is BmmSimpleClass) {
-                    result = BmmSimpleType(bmmClass)
-                    bmmModelAstContext.addType(result)
-                    return result
-                } else
-                    return result  // should never happen
-            } else { // it's a bare generic parameter type, e.g. 'T'
-                return BmmParameterType(simpleTypeId.text)
+        when {
+            // it's a simple type name like 'Xxxx'
+            (typeIdCtx.simpleTypeId() != null) -> {
+                val simpleTypeId = typeIdCtx.simpleTypeId()
+
+                if (simpleTypeId!!.text.length > 1) {
+                    val bmmClass: BmmClass? = bmmModelAstContext.bmmClass(simpleTypeId.text)
+                    when {
+                        (bmmClass == null) ->
+                            BmmBuilderException("No class found for type ${simpleTypeId.text}")
+
+                        (bmmClass !is BmmSimpleClass) ->
+                            BmmBuilderException("Class found for type ${simpleTypeId.text} should be BmmSimpleClass")
+
+                        else -> {
+                            result = BmmSimpleType(bmmClass)
+                            bmmModelAstContext.addType(result)
+                        }
+                    }
+                } else  // it's a bare generic parameter type, e.g. 'T'
+                    result = BmmParameterType(simpleTypeId.text)
             }
-        } else { // it's a generic type name like 'Xxxx<T>'
-            val genericTypeId = typeIdCtx.genericTypeId()
-            simpleTypeId = genericTypeId!!.simpleTypeId()
 
-            val bmmClass: BmmClass? = bmmModelAstContext.bmmClass(simpleTypeId.text)
-            if (bmmClass != null && bmmClass is BmmGenericClass) {
-                result = BmmGenericType(bmmClass)
-                bmmModelAstContext.addType(result)
+            // it's a generic type name like 'Xxxx<T>'
+            (typeIdCtx.genericTypeId() != null) -> {
+                val genericTypeId = typeIdCtx.genericTypeId()
+                val simpleTypeName = genericTypeId!!.simpleTypeName().text
 
-                // now do all the parameters
-                genericTypeId.typeId().forEach { paramTypeId ->
-                    val parmType = createBmmType(paramTypeId)
-                    if (parmType is BmmUnitaryType)
-                        result.addGenericParameter(parmType)
-                }
-            } else
-                return result  // should never happen
+                val bmmClass: BmmClass? = bmmModelAstContext.bmmClass(simpleTypeName)
+                if (bmmClass != null) {
+                    when {
+                        // type is Map<String, Thing> or similar
+                        (simpleTypeName.equals(BmmBuiltins.BUILTIN_MAP_TYPE_NAME)) -> {
+                            when {
+                                (bmmClass !is BmmGenericClass) ->
+                                    throw BmmBuilderException("Class $simpleTypeName should be generic")
+
+                                (genericTypeId.typeId().size != 2) ->
+                                    throw BmmBuilderException("Class $simpleTypeName should have two parameters")
+
+                                else -> {
+                                    val bmmBaseType: BmmUnitaryType =
+                                        createBmmType(genericTypeId.typeId(1)!!) as BmmUnitaryType
+                                    val indexTypeName = genericTypeId.typeId(0)!!.text
+                                    val bmmIndexClass: BmmSimpleClass? =
+                                        bmmModelAstContext.bmmClass(indexTypeName) as BmmSimpleClass?
+
+                                    if (bmmIndexClass != null) {
+                                        val bmmIndexType = BmmSimpleType(bmmIndexClass)
+
+                                        result = BmmIndexedContainerType(bmmBaseType, bmmIndexType, bmmClass)
+                                        bmmModelAstContext.addType(bmmIndexType)
+                                        bmmModelAstContext.addType(result)
+                                    } else
+                                        throw BmmBuilderException("Index type param $indexTypeName of class Map<> doesn't exist")
+                                }
+                            }
+                        }
+
+                        // type is List<String> or Set<> or Array<>
+                        (BmmBuiltins.builtinContainerTypes.contains(simpleTypeName)) -> {
+                            when {
+                                (bmmClass !is BmmGenericClass) ->
+                                    throw BmmBuilderException("Class $simpleTypeName should be generic")
+
+                                (genericTypeId.typeId().size != 1) ->
+                                    throw BmmBuilderException("Class $simpleTypeName should have one parameter")
+
+                                else -> {
+                                    val bmmBaseType: BmmUnitaryType =
+                                        createBmmType(genericTypeId.typeId(0)!!) as BmmUnitaryType
+                                    result = BmmContainerType(bmmBaseType, bmmClass)
+                                    bmmModelAstContext.addType(result)
+                                }
+                            }
+                        }
+
+                        // it's not a built-in container type - treat as normal generic type
+                        else -> {
+                            if (bmmClass is BmmGenericClass) {
+                                result = BmmGenericType( bmmClass)
+
+                                // now do all the parameters
+                                genericTypeId.typeId().forEach { paramTypeId ->
+                                    val parmType = createBmmType(paramTypeId)
+                                    if (parmType is BmmUnitaryType)
+                                        result.addGenericParameter(parmType)
+                                    else
+                                        throw BmmBuilderException("FIXME: class $simpleTypeName has non-Unitary paramater type ${parmType.typeName}")
+                                }
+                                bmmModelAstContext.addType(result)
+                            }
+                            else
+                                throw BmmBuilderException("Class $simpleTypeName should be generic but is not")
+                        }
+                    }
+                } else
+                    throw BmmBuilderException("No class found for type $simpleTypeName")
+            }
+
+            // it's a function type like '(String) -> Integer'
+            (typeIdCtx.functionalTypeId() != null) -> {
+
+            }
+
+            // unknown type error
+            else ->
+                throw BmmBuilderException("Unknown type error for type ${typeIdCtx.text}")
         }
         return result
-
     }
 
 }

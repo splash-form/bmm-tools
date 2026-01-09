@@ -19,7 +19,7 @@ public class AdocRewriter: BmmlListener() {
     override fun enterBmmFunctionDecl(ctx: BmmlParser.BmmFunctionDeclContext) {
         val precedingComments = getCommentsBeforeNode(ctx)
         precedingComments?.forEach { token ->
-            println("Doc comment for ${ctx.bmmVarId().text}: ${token.text}")
+            println("Doc comment for ${ctx.bmmFeatureName().text}: ${token.text}")
         }
     }
 

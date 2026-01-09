@@ -17,6 +17,18 @@ import bmmModel.type.BmmUnitType
  */
 object BmmBuiltins {
 
+    // ------------ Built-in Type names ------------
+
+    const val BUILTIN_LIST_TYPE_NAME: String = "List"
+    const val BUILTIN_SET_TYPE_NAME: String = "Set"
+    const val BUILTIN_ARRAY_TYPE_NAME: String = "Array"
+    const val BUILTIN_CONTAINER_TYPE_NAME: String = "Container"
+
+    val builtinContainerTypes = arrayOf(BUILTIN_LIST_TYPE_NAME, BUILTIN_SET_TYPE_NAME, BUILTIN_ARRAY_TYPE_NAME)
+
+    const val BUILTIN_MAP_TYPE_NAME: String = "Map"
+
+
     // ------------ Definitions ------------
 
     val DEFAULT_ANY_PACKAGE_PATH: String = "org.splashform.representation.primitive_types"
@@ -122,13 +134,11 @@ object BmmBuiltins {
 
     // ------------ List<Any> Type ------------
 
-    const val LIST_TYPE_NAME: String = "List"
-
     /**
      * Built-in class definition corresponding to the 'list<>' class
      */
     val listClass: BmmGenericClass by lazy {
-        BmmGenericClass(LIST_TYPE_NAME, "Built-in List class", false)
+        BmmGenericClass(BUILTIN_LIST_TYPE_NAME, "Built-in List class", false)
     }
 
     /**

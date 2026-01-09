@@ -17,11 +17,7 @@ bmmModuleDef: bmmModuleImport* bmmModuleDecl SYM_END EOF ;
 
 bmmModuleImport: SYM_IMPORT bmmModuleImportId ';' ;
 
-bmmModuleImportId: bmmNamespaceId ':' bmmModelComponent ;
-
-bmmNamespaceId: bmmNamespaceSegmentId ( '.' bmmNamespaceSegmentId )+ ;
-
-bmmNamespaceSegmentId: LC_ID | UC_ID | WEB_ID ;
+bmmModuleImportId: namespaceId ':' bmmModelComponent ;
 
 bmmModelComponent: LC_ID ;
 
@@ -53,25 +49,30 @@ bmmFeatureGroupDecl: SYM_FEATURE_GROUP '(' STRING ')' ;
 
 bmmFeatureDecl: constantDecl | bmmSingletonDecl | bmmPropertyDecl | bmmRoutineDecl ;
 
-bmmSingletonDecl: bmmStaticId ':' typeSpecifier SYM_EQ statementBlock ;
+bmmSingletonDecl: bmmStaticId ':' typeId SYM_EQ statementBlock ;
 
-bmmPropertyDecl: SYM_PROPERTY bmmVarId ( ':' | ':?' ) typeSpecifier ;
+bmmPropertyDecl: SYM_PROPERTY bmmVarId ( ':' | ':?' ) typeId ;
 
 
 // ------------------------------ routines -----------------------------------
 
-bmmRoutineDecl: SYM_ABSTRACT? ( bmmProcedureDecl | bmmFunctionDecl ) bmmPrecondBlock? bmmStatementBlock? bmmPostcondBlock? ;
+bmmRoutineDecl: SYM_ABSTRACT? ( bmmProcedureDecl | bmmFunctionDecl ) bmmAliasBlock? bmmPrecondBlock? bmmStatementBlock? bmmPostcondBlock? ;
 
-bmmProcedureDecl: SYM_PROCEDURE bmmVarId bmmArgsDecl? ;
+bmmProcedureDecl: SYM_PROCEDURE bmmFeatureName bmmArgsDecl? ;
 
-bmmFunctionDecl: SYM_FUNCTION bmmVarId bmmArgsDecl? ( ':' | ':?' ) typeSpecifier ;
+bmmFunctionDecl: SYM_FUNCTION bmmFeatureName bmmArgsDecl? ( ':' | ':?' ) typeId ;
+
+// A bit ugly, but we need to allow certain keywords as routine names
+bmmFeatureName: LC_ID | SYM_FOR_ALL | SYM_THERE_EXISTS | SYM_MATCHES | SYM_ASSERT ;
 
 // nullable args not allowed - use overloads
 bmmArgsDecl: '(' bmmArgDecl ( ',' bmmArgDecl )* ')' ;
-bmmArgDecl: bmmVarId ':' typeSpecifier ;
+bmmArgDecl: bmmVarId ':' typeId ;
 
-bmmPrecondBlock: SYM_PRECOND ( elBooleanExpr ';' )+ ;
-bmmPostcondBlock: SYM_POSTCOND ( elBooleanExpr ';' )+ ;
+bmmAliasBlock: SYM_ALIAS bmmAliasId ( ',' bmmAliasId )* ';' ;
+bmmAliasId: STRING ;
+bmmPrecondBlock: SYM_PRECOND assertion+ ;
+bmmPostcondBlock: SYM_POSTCOND assertion+ ;
 
 bmmStatementBlock: SYM_DO statement+ ;
 
@@ -80,19 +81,11 @@ bmmStatementBlock: SYM_DO statement+ ;
 bmmVarId: LC_ID ;
 bmmStaticId: UC_ID ;
 
-// ------------------------------ invariants -----------------------------------
-
-bmmInvariantDecl: SYM_INVARIANT ( assertion ';' ) + ;
-
-// ------------------------------ types -----------------------------------
-
-typeSpecifier: ( containerTypeSpecifier | indexedContainerTypeSpecifier | modelTypeSpecifier  ) ;
-modelTypeSpecifier: typeId bmmValueConstraint? ;
-containerTypeSpecifier: containerType modelTypeSpecifier '>' ;
-containerType: SYM_MULTIPLICITY_SET | SYM_MULTIPLICITY_ARRAY | SYM_MULTIPLICITY_LIST;
-indexedContainerTypeSpecifier: SYM_MULTIPLICITY_MAP modelTypeSpecifier ',' modelTypeSpecifier '>' ;
-
-bmmValueConstraint: SYM_LEFT_GUILLEMET bmmNamespaceId SYM_RIGHT_GUILLEMET ;
-
 classNameDecl: simpleTypeId ( '<' classGenParmName ( ',' classGenParmName )* '>' )? ;
 classGenParmName: simpleTypeId ( ':' typeId )? ;
+
+// ------------------------------ invariants -----------------------------------
+
+bmmInvariantDecl: SYM_INVARIANT assertion+ ;
+
+
