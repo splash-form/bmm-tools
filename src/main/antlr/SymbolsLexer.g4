@@ -12,6 +12,7 @@ lexer grammar SymbolsLexer;
 // -------------------- special symbols ------------------------
 SYM_NAMESPACE_SEP: '::' ;
 SYM_DOUBLE_DOT   : '..' ;
+SYM_ARROW        : '->' ;
 
 // ------------------ logic & math symbols ---------------------
 SYM_LE : '<=' | '≤' ;

@@ -40,11 +40,33 @@ assertion: LC_ID ':' elBooleanExpr ';' ;
 
 // ========================== Type names ==========================
 
-typeId: simpleTypeId | genericTypeId ;
+typeId: simpleTypeId | genericTypeId | functionalTypeId;
 
-simpleTypeId: UC_ID ;
+simpleTypeId: simpleTypeName typeValueConstraint? ;
+simpleTypeName: UC_ID ;
+typeValueConstraint: SYM_LEFT_GUILLEMET namespaceId SYM_RIGHT_GUILLEMET ;
 
-genericTypeId: simpleTypeId '<' typeId ( ',' typeId )* '>' ;
+// a namespace id has at least one '.'
+namespaceId: namespaceSegmentId ( '.' namespaceSegmentId )+ ;
+namespaceSegmentId: LC_ID | UC_ID | WEB_ID ;
+
+genericTypeId: simpleTypeName '<' typeId ( ',' typeId )* '>' ;
+
+//
+// Functional type ids have the same form. For a procedure, use
+// 'Unit' as the return type. Currently at least one arg expected.
+// Examples:
+//
+// func taking the generic param type of current class and returning Boolean:
+//      (T) -> Boolean
+//
+// func taking a String argument of current class and returning String:
+//      (String) -> String
+//
+// proc taking a String argument of current class:
+//      (String) -> Unit
+//
+functionalTypeId: '(' typeId ( ',' typeId )* ')' SYM_ARROW typeId;
 
 // ========================== EL Expressions ==========================
 
@@ -88,7 +110,7 @@ elBooleanLeaf:
     | elArithmeticConstraintExpr
     | elGeneralConstraintExpr
     | '(' elBooleanExpr ')'
-    | SYM_EXISTS elValueGenerator
+    | SYM_THERE_EXISTS elValueGenerator
     | elArithmeticComparisonExpr
     | elObjectComparisonExpr
     | elValueGenerator
