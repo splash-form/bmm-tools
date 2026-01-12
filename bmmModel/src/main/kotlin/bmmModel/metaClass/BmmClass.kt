@@ -3,7 +3,9 @@ package bmmModel.metaClass
 import bmmModel.BasicDefinitions
 import bmmModel.model.BmmModelElement
 import bmmModel.definitions.BmmDefinitions
+import bmmModel.feature.BmmConstant
 import bmmModel.feature.BmmFunction
+import bmmModel.feature.BmmProcedure
 import bmmModel.feature.BmmProperty
 import bmmModel.model.BmmPackage
 import bmmModel.type.BmmModelType
@@ -30,9 +32,19 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
     override val properties: MutableMap<String, BmmProperty> = mutableMapOf()
 
     /**
+     * List of constants defined in this class
+     */
+    override val constants: MutableMap<String, BmmConstant> = mutableMapOf()
+
+    /**
      * List of functions defined in this class
      */
     val functions: MutableMap<String, BmmFunction> = mutableMapOf()
+
+    /**
+     * List of procedures defined in this class
+     */
+    val procedures: MutableMap<String, BmmProcedure> = mutableMapOf()
 
     /**
      * List of all feature groups defined in this class
@@ -44,6 +56,10 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
      */
     var bmmPackage: BmmPackage? = null
         private set
+
+    fun featureGroup(groupName: String): BmmFeatureGroup {
+        return featureGroups[groupName]!!
+    }
 
     /**
      * List of all inheritance parent class names
@@ -244,14 +260,28 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
         isOverride = true
     }
 
-    fun addProperty(aPropDef: BmmProperty) {
+    fun addProperty(featGroup: String, aPropDef: BmmProperty) {
         properties[aPropDef.name] = aPropDef
+        featureGroup(featGroup).addFeature(aPropDef)
         resetFlatPropertiesCache()
     }
 
-    fun addFunction(aFuncDef: BmmFunction) {
+    fun addConstant(featGroup: String, aPropDef: BmmConstant) {
+        constants[aPropDef.name] = aPropDef
+        featureGroup(featGroup).addFeature(aPropDef)
+        resetFlatConstantsCache()
+    }
+
+    fun addFunction(featGroup: String, aFuncDef: BmmFunction) {
         functions[aFuncDef.name] = aFuncDef
+        featureGroup(featGroup).addFeature(aFuncDef)
         resetFlatFunctionsCache()
+    }
+
+    fun addProcedure(featGroup: String, aProcDef: BmmProcedure) {
+        procedures[aProcDef.name] = aProcDef
+        featureGroup(featGroup).addFeature(aProcDef)
+        resetFlatProceduresCache()
     }
 
     fun addFeatureGroup(aFeatureGroup: BmmFeatureGroup) {
@@ -274,12 +304,19 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
         }
     }
 
+    private var _flatConstantsCache: MutableMap<String, BmmConstant>? = null
     private var _flatPropertiesCache: MutableMap<String, BmmProperty>? = null
     private var _flatFunctionsCache: MutableMap<String, BmmFunction>? = null
+    private var _flatProceduresCache: MutableMap<String, BmmProcedure>? = null
 
     private var _allAncestorTypesCache: MutableSet<String>? = null
     private var _allAncestorClassesCache: MutableSet<String>? = null
     private var _allDescendantsCache: MutableSet<String>? = null
+
+    internal fun resetFlatConstantsCache() {
+        _flatConstantsCache = null
+        immediateDescendants.forEach { it.resetFlatConstantsCache() }
+    }
 
     internal fun resetFlatPropertiesCache() {
         _flatPropertiesCache = null
@@ -289,5 +326,10 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
     internal fun resetFlatFunctionsCache() {
         _flatFunctionsCache = null
         immediateDescendants.forEach { it.resetFlatFunctionsCache() }
+    }
+
+    internal fun resetFlatProceduresCache() {
+        _flatProceduresCache = null
+        immediateDescendants.forEach { it.resetFlatProceduresCache() }
     }
 }

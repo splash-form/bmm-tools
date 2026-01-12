@@ -18,9 +18,7 @@ class BmmIndexedContainerProperty : BmmContainerProperty {
         aDoc: String,
         aType: BmmIndexedContainerType,
         isNullableFlag: Boolean,
-        isImInfrastructureFlag: Boolean,
-        isImRuntimeFlag: Boolean
-    ) : super(aName, aDoc, aType, isNullableFlag, isImInfrastructureFlag, isImRuntimeFlag)
+    ) : super(aName, aDoc, aType, isNullableFlag)
 
     constructor(other: BmmIndexedContainerProperty) : super(other)
 

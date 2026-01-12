@@ -1,14 +1,9 @@
 package org.splashform.bmmBuilder
 
-import bmmModel.metaClass.BmmClass
-import bmmModel.metaClass.BmmEnumeration
 import bmmModel.metaClass.BmmEnumerationInteger
 import bmmModel.metaClass.BmmEnumerationString
 import bmmModel.metaClass.BmmGenericClass
 import bmmModel.metaClass.BmmSimpleClass
-import bmmModel.type.BmmGenericType
-import bmmModel.type.BmmModelType
-import bmmModel.type.BmmSimpleType
 import org.splashform.bmmParser.BmmlListener
 import org.splashform.bmmParser.generated.BmmlParser
 
@@ -19,6 +14,7 @@ class BmmClassGenerator (bmmModelAstContext: BmmModelAstContext): BmmlListener()
 
     var bmmModelAstContext = bmmModelAstContext
     var classBaseName: String = ""
+    var featureDoc: MutableMap<String, String> = mutableMapOf()
 
     override fun exitBmmModuleImportId(ctx: BmmlParser.BmmModuleImportIdContext) {
         bmmModelAstContext.addImport(ctx)
@@ -36,7 +32,9 @@ class BmmClassGenerator (bmmModelAstContext: BmmModelAstContext): BmmlListener()
             else
                 BmmGenericClass(classBaseName, classDoc, classAbstract)
 
-        bmmModelAstContext.bmmClassAsts[classBaseName] = BmmClassAstContext(bmmClass, ctx)
+        bmmModelAstContext.bmmClassAsts[classBaseName] = BmmClassAstContext(bmmClass, ctx, featureDoc)
+
+        featureDoc = mutableMapOf()
     }
 
     override fun exitBmmEnumDecl (ctx: BmmlParser.BmmEnumDeclContext) {
@@ -53,7 +51,24 @@ class BmmClassGenerator (bmmModelAstContext: BmmModelAstContext): BmmlListener()
             else
                 BmmEnumerationInteger(classBaseName, classDoc, false)
 
-        bmmModelAstContext.bmmEnumAsts[classBaseName] = BmmEnumAstContext(bmmClass, ctx)
+        bmmModelAstContext.bmmEnumAsts[classBaseName] = BmmEnumAstContext(bmmClass, ctx, featureDoc)
+        featureDoc = mutableMapOf()
     }
 
+    // ------------------- get feature comment blocks -------------------
+    override fun exitConstantDecl(ctx: BmmlParser.ConstantDeclContext) {
+        featureDoc[ctx.UC_ID().text] = getCommentsBeforeNode(ctx).toString()
+    }
+    override fun exitBmmSingletonDecl(ctx: BmmlParser.BmmSingletonDeclContext) {
+        featureDoc[ctx.bmmStaticId ().text] = getCommentsBeforeNode(ctx).toString()
+    }
+    override fun exitBmmPropertyDecl(ctx: BmmlParser.BmmPropertyDeclContext) {
+        featureDoc[ctx.bmmVarId().text] = getCommentsBeforeNode(ctx).toString()
+    }
+    override fun exitBmmFunctionDecl(ctx: BmmlParser.BmmFunctionDeclContext) {
+        featureDoc[ctx.bmmFeatureName().text] = getCommentsBeforeNode(ctx).toString()
+    }
+    override fun exitBmmProcedureDecl(ctx: BmmlParser.BmmProcedureDeclContext) {
+        featureDoc[ctx.bmmFeatureName().text] = getCommentsBeforeNode(ctx).toString()
+    }
 }

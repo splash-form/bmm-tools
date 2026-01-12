@@ -4,6 +4,8 @@ import bmmModel.definitions.BmmDefinitions
 import bmmModel.metaClass.BmmEntity
 import bmmModel.metaClass.BmmGenericClass
 import bmmModel.feature.BmmProperty
+import bmmModel.feature.BmmConstant
+
 
 /**
  * Meta-type that specifies linear containers with a generic parameter corresponding
@@ -65,6 +67,12 @@ open class BmmContainerType(aBaseType: BmmUnitaryType, aContainerClass: BmmGener
      */
     override val properties: Map<String, BmmProperty>
         get() = itemType.properties
+
+    /**
+     * List of all constants defined by this entity
+     */
+    override val constants: Map<String, BmmConstant>
+        get() = itemType.constants
 
     /**
      * List of all properties of an instance of this entity

@@ -9,5 +9,6 @@ import org.splashform.bmmParser.generated.BmmlParser
  */
 data class BmmEnumAstContext(
     val bmmEnumeration: BmmEnumeration,
-    val ctx: BmmlParser.BmmEnumDeclContext
+    val ctx: BmmlParser.BmmEnumDeclContext,
+    val featureDoc: MutableMap<String, String> = mutableMapOf()
 )

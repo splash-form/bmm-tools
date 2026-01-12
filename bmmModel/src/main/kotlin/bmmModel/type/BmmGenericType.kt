@@ -3,6 +3,7 @@ package bmmModel.type
 import bmmModel.definitions.BmmDefinitions
 import bmmModel.metaClass.BmmGenericClass
 import bmmModel.feature.BmmProperty
+import bmmModel.feature.BmmConstant
 import bmmModel.feature.BmmUnitaryProperty
 
 /**
@@ -100,6 +101,12 @@ class BmmGenericType(aClass: BmmGenericClass) : BmmModelType(aClass) {
      */
     override val flatProperties: Map<String, BmmProperty>
         get() = propertiesSubstituted(definingClass.flatProperties)
+
+    /**
+     * List of all properties defined by this entity, with type substitutions applied
+     */
+    override val constants: Map<String, BmmConstant>
+        get() = definingClass.constants
 
     // ------------ Status Report ------------
 

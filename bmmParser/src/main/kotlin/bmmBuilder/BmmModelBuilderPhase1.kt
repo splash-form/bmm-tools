@@ -1,6 +1,11 @@
 package org.splashform.bmmBuilder
 
 import bmmModel.definitions.BmmBuiltins
+import bmmModel.feature.BmmConstant
+import bmmModel.feature.BmmContainerProperty
+import bmmModel.feature.BmmIndexedContainerProperty
+import bmmModel.feature.BmmProperty
+import bmmModel.feature.BmmUnitaryProperty
 import bmmModel.metaClass.BmmClass
 import bmmModel.metaClass.BmmEnumerationString
 import bmmModel.metaClass.BmmEnumerationInteger
@@ -57,6 +62,7 @@ class BmmModelBuilderPhase1(bmmModelAstContext: BmmModelAstContext) {
 
     fun processBmmClasses() {
         bmmModelAstContext.bmmClassAsts.values.forEach { classCtx ->
+
             // inheritance
             val bmmClassInheritDecl = classCtx.ctx.bmmClassInheritDecl()
             bmmClassInheritDecl?.typeId()?.forEach { inhTypeIdCtx ->
@@ -74,18 +80,54 @@ class BmmModelBuilderPhase1(bmmModelAstContext: BmmModelAstContext) {
 
             // features
             classCtx.ctx.bmmFeatureGroup().forEach { featureGroupCtx ->
-                val bmmFeatureGroup = BmmFeatureGroup(featureGroupCtx.bmmFeatureGroupDecl().STRING().text)
+                val featGroupName = featureGroupCtx.bmmFeatureGroupDecl().STRING().text
+                val bmmFeatureGroup = BmmFeatureGroup(featGroupName)
                 classCtx.bmmClass.addFeatureGroup(bmmFeatureGroup)
 
                 // do the features
                 featureGroupCtx.bmmFeatureDecl().forEach { featureCtx ->
                     when {
-                        featureCtx.constantDecl() != null -> {}
-                        featureCtx.bmmPropertyDecl() != null -> {
-
+                        featureCtx.constantDecl() != null -> {
+                            val constDecl = featureCtx.constantDecl()
+                            val constName = constDecl!!.UC_ID().text
+                            classCtx.bmmClass.addConstant(featGroupName, BmmConstant(constName, classCtx.featureDoc[constName]!!))
                         }
-                        featureCtx.bmmSingletonDecl() != null -> {}
-                        featureCtx.bmmRoutineDecl() != null -> {}
+                        featureCtx.bmmPropertyDecl() != null -> {
+                            val propDecl = featureCtx.bmmPropertyDecl()
+                            val propName = propDecl!!.bmmVarId().text
+                            when {
+                                (isIndexedContainerType (propDecl.typeId())) -> {
+                                    val bmmType = createBmmType(propDecl.typeId())
+                                    classCtx.bmmClass.addProperty(featGroupName, BmmIndexedContainerProperty(
+                                        propName, classCtx.featureDoc[propName]!!,
+                                        bmmType as BmmIndexedContainerType,
+                                        propDecl.SYM_NULLABLE_TYPE_DECL() != null)
+                                    )
+                                }
+                                (isContainerType (propDecl.typeId())) -> {
+                                    val bmmType = createBmmType(propDecl.typeId())
+                                    classCtx.bmmClass.addProperty(featGroupName, BmmContainerProperty(
+                                        propName, classCtx.featureDoc[propName]!!,
+                                        bmmType as BmmContainerType,
+                                        propDecl.SYM_NULLABLE_TYPE_DECL() != null)
+                                    )
+                                }
+                                else -> {
+                                    val bmmType = createBmmType(propDecl.typeId())
+                                    classCtx.bmmClass.addProperty(featGroupName, BmmUnitaryProperty(
+                                        propName, classCtx.featureDoc[propName]!!,
+                                        bmmType as BmmUnitaryType,
+                                        propDecl.SYM_NULLABLE_TYPE_DECL() != null)
+                                    )
+                                }
+                            }
+                        }
+                        featureCtx.bmmSingletonDecl() != null -> {
+                            val singletonDecl = featureCtx.bmmSingletonDecl()
+                        }
+                        featureCtx.bmmRoutineDecl() != null -> {
+                            val routineDecl = featureCtx.bmmRoutineDecl()
+                        }
                     }
                 }
             }
@@ -98,12 +140,12 @@ class BmmModelBuilderPhase1(bmmModelAstContext: BmmModelAstContext) {
      * Thus, the type `map<String, list<Person>>` will create the following types in the
      * table:
      *
-     * - "MAP<String, list<Person>>"    -> BmmIndexedContainerType
-     * - "MAP"                          -> BmmGenericType
+     * - "Map<String, list<Person>>"    -> BmmIndexedContainerType
+     * - "Map"                          -> BmmGenericType
      * - "String"                       -> BmmSimpleType
-     * - "LIST<Person>"                 -> BmmContainerType
+     * - "List<Person>"                 -> BmmContainerType
      * - "Person"                       -> BmmSimpleType
-     * - "LIST"                         -> BmmGenericType
+     * - "List"                         -> BmmGenericType
      */
     fun createBmmType(typeIdCtx:  BmmlParser.TypeIdContext): BmmType {
         var result: BmmType = BmmBuiltins.noneType
@@ -218,6 +260,22 @@ class BmmModelBuilderPhase1(bmmModelAstContext: BmmModelAstContext) {
                 throw BmmBuilderException("Unknown type error for type ${typeIdCtx.text}")
         }
         return result
+    }
+
+    fun isIndexedContainerType (typeId: BmmlParser.TypeIdContext): Boolean {
+        val genTypeId = typeId.genericTypeId()
+        return if (genTypeId != null)
+            genTypeId.simpleTypeName().text.equals(BmmBuiltins.BUILTIN_MAP_TYPE_NAME)
+        else
+            false
+    }
+
+    fun isContainerType (typeId: BmmlParser.TypeIdContext): Boolean {
+        val genTypeId = typeId.genericTypeId()
+        return if (genTypeId != null)
+            BmmBuiltins.builtinContainerTypes.contains(genTypeId.simpleTypeName().text)
+        else
+            false
     }
 
 }

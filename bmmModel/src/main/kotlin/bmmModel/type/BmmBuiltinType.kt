@@ -1,5 +1,6 @@
 package bmmModel.metaType
 
+import bmmModel.feature.BmmConstant
 import bmmModel.feature.BmmProperty
 import bmmModel.type.BmmEffectiveType
 
@@ -11,6 +12,9 @@ abstract class BmmBuiltinType(): BmmEffectiveType() {
      * List of all properties defined by this entity
      */
     override val properties: Map<String, BmmProperty>
+        get() = emptyMap()
+
+    override val constants: Map<String, BmmConstant>
         get() = emptyMap()
 
     /**

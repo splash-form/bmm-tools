@@ -19,14 +19,10 @@ abstract class BmmProperty : BmmInstantiable {
         aName: String,
         aDoc: String,
         aBmmType: BmmType,
-        isNullableFlag: Boolean,
-        isImInfrastructureFlag: Boolean,
-        isImRuntimeFlag: Boolean
+        isNullableFlag: Boolean
     ) : super(aName, aDoc) {
         assignBmmType(aBmmType)
         isNullable = isNullableFlag
-        isImInfrastructure = isImInfrastructureFlag
-        isImRuntime = isImRuntimeFlag
     }
 
     protected constructor(other: BmmProperty) : super(other.name, other.documentation) {

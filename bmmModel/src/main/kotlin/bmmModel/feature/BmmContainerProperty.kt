@@ -19,9 +19,7 @@ open class BmmContainerProperty : BmmProperty {
         aDoc: String,
         aType: BmmContainerType,
         isNullableFlag: Boolean,
-        isImInfrastructureFlag: Boolean,
-        isImRuntimeFlag: Boolean
-    ) : super(aName, aDoc, aType, isNullableFlag, isImInfrastructureFlag, isImRuntimeFlag) {
+    ) : super(aName, aDoc, aType, isNullableFlag) {
         _cardinality = MultiplicityInterval.makeOpen()
     }
 

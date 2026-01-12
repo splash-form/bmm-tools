@@ -1,5 +1,6 @@
 package bmmModel.metaClass
 
+import bmmModel.feature.BmmConstant
 import bmmModel.feature.BmmProperty
 
 /**
@@ -67,6 +68,11 @@ interface BmmEntity {
      * List of all properties defined by this entity, keyed by property name
      */
     val properties: Map<String, BmmProperty>
+
+    /**
+     * List of all constants defined by this entity, keyed by property name
+     */
+    val constants: Map<String, BmmConstant>
 
     /**
      * List of all properties of an instance of this entity, keyed by property name

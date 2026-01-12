@@ -51,7 +51,7 @@ bmmFeatureDecl: constantDecl | bmmSingletonDecl | bmmPropertyDecl | bmmRoutineDe
 
 bmmSingletonDecl: bmmStaticId ':' typeId SYM_EQ statementBlock ;
 
-bmmPropertyDecl: SYM_PROPERTY bmmVarId ( ':' | ':?' ) typeId ;
+bmmPropertyDecl: SYM_PROPERTY bmmVarId ( ':' | ':?' ) typeId ( SYM_ASSIGNMENT elExpression )? ;
 
 
 // ------------------------------ routines -----------------------------------

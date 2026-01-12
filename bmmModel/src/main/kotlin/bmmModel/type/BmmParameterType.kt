@@ -5,6 +5,8 @@ import bmmModel.definitions.BmmBuiltins
 import bmmModel.definitions.BmmDefinitions
 import bmmModel.metaClass.BmmEntity
 import bmmModel.feature.BmmProperty
+import bmmModel.feature.BmmConstant
+
 
 /**
  * Definition of a generic parameter in a class definition of a generic type.
@@ -98,6 +100,12 @@ class BmmParameterType(aName: String) : BmmUnitaryType() {
      */
     override val properties: Map<String, BmmProperty>
         get() = effectiveType.properties
+
+    /**
+     * List of all properties defined by this entity
+     */
+    override val constants: Map<String, BmmConstant>
+        get() = effectiveType.constants
 
     /**
      * List of all properties of an instance of this entity

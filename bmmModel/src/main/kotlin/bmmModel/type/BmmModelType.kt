@@ -3,6 +3,8 @@ package bmmModel.type
 import bmmModel.metaClass.BmmClass
 import bmmModel.metaClass.BmmValueSetSpec
 import bmmModel.feature.BmmProperty
+import bmmModel.feature.BmmConstant
+
 
 /**
  * A type that is defined by a class (or classes) in the model.
@@ -51,6 +53,12 @@ abstract class BmmModelType(aClass: BmmClass) : BmmEffectiveType() {
      */
     override val flatProperties: Map<String, BmmProperty>
         get() = definingClass.flatProperties
+
+    /**
+     * List of all properties defined by this entity, keyed by property name
+     */
+    override val constants: Map<String, BmmConstant>
+        get() = definingClass.constants
 
     // ------------ Status Report ------------
 

@@ -15,10 +15,8 @@ class BmmUnitaryProperty : BmmProperty {
         aName: String,
         aDoc: String,
         aBmmType: BmmUnitaryType,
-        isNullableFlag: Boolean,
-        isImInfrastructureFlag: Boolean,
-        isImRuntimeFlag: Boolean
-    ) : super(aName, aDoc, aBmmType, isNullableFlag, isImInfrastructureFlag, isImRuntimeFlag)
+        isNullableFlag: Boolean
+    ) : super(aName, aDoc, aBmmType, isNullableFlag)
 
     constructor(other: BmmUnitaryProperty) : super(other)
 

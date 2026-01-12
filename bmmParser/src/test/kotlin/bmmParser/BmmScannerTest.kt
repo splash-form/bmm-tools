@@ -54,11 +54,9 @@ class BmmScannerTest {
             // ----------- Output the inheritance structure -------------
             bmmBuilderManager.bmmModelAccess.bmmModels.forEach { name, model ->
                 println("============== ${model.documentation} INHERITANCE STRUCTURE ===============")
-
                 model.doAllClasses(
                     ::outputClassLine
                 )
-
             }
 
             println("============== Done ===============")
