@@ -345,6 +345,17 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
         return false
     }
 
+    // ------------ Iteration ------------
+
+    fun doAllClasses (proc: (cl: BmmClass, inhDepth: Int) -> Unit) {
+        doAllClassesDo(anyClassDefinition, 0, proc)
+    }
+
+    fun doAllClassesDo (cl: BmmClass, inhDepth: Int, proc: (cl: BmmClass, inhDepth: Int) -> Unit) {
+        proc (cl, inhDepth)
+        cl.immediateDescendants.forEach { doAllClassesDo(it, inhDepth + 1, proc) }
+    }
+
     // ------------ Conformance ------------
 
     /**
