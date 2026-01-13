@@ -35,9 +35,6 @@ abstract class BmmSignature(aResultType: BmmType) : BmmBuiltinType() {
             append(BmmDefinitions.GENERIC_RIGHT_DELIM)
         }
 
-    override val entityMetatype: String
-        get() = BmmEntity.Companion.ENTITY_METATYPE_SIGNATURE
-
     // ------------ Access ------------
 
     /**

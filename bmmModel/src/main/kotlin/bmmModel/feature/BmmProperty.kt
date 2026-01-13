@@ -28,15 +28,11 @@ abstract class BmmProperty : BmmInstantiable {
     protected constructor(other: BmmProperty) : super(other.name, other.documentation) {
         assignBmmType(other.bmmType)
         isNullable = other.isNullable
-        isImInfrastructure = other.isImInfrastructure
-        isImRuntime = other.isImRuntime
     }
 
     protected constructor(other: BmmProperty, aBmmType: BmmType) : super(other.name, other.documentation) {
         assignBmmType(aBmmType)
         isNullable = other.isNullable
-        isImInfrastructure = other.isImInfrastructure
-        isImRuntime = other.isImRuntime
     }
 
     // ------------ Identification ------------
@@ -96,28 +92,11 @@ abstract class BmmProperty : BmmInstantiable {
         get() = !isNullable
 
     /**
-     * True if this property is info model 'infrastructure' rather than 'data'
-     */
-    var isImInfrastructure: Boolean = false
-        private set
-
-    /**
-     * True if this property is info model 'runtime' property
-     */
-    var isImRuntime: Boolean = false
-        private set
-
-    /**
      * True if type is a container type
      */
     val isContainer: Boolean
         get() = bmmType is BmmContainerType
 
-    /**
-     * True if this property was synthesised due to generic substitution
-     */
-    var isSynthesisedGeneric: Boolean = false
-        private set
 
     // ------------ Factory ------------
 
@@ -136,12 +115,4 @@ abstract class BmmProperty : BmmInstantiable {
         return true
     }
 
-    // ------------ Modification ------------
-
-    /**
-     * Set `isSynthesisedGeneric`
-     */
-    fun setIsSynthesisedGeneric() {
-        isSynthesisedGeneric = true
-    }
 }

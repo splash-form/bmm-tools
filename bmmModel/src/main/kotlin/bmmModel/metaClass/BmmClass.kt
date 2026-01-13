@@ -4,9 +4,11 @@ import bmmModel.BasicDefinitions
 import bmmModel.model.BmmModelElement
 import bmmModel.definitions.BmmDefinitions
 import bmmModel.feature.BmmConstant
+import bmmModel.feature.BmmFeature
 import bmmModel.feature.BmmFunction
 import bmmModel.feature.BmmProcedure
 import bmmModel.feature.BmmProperty
+import bmmModel.feature.BmmSingleton
 import bmmModel.model.BmmPackage
 import bmmModel.type.BmmModelType
 
@@ -17,8 +19,7 @@ import bmmModel.type.BmmModelType
  * Converted from Eiffel BMM_CLASS class.
  */
 abstract class BmmClass(name: String, documentation: String, abstractFlag: Boolean) :
-    BmmModelElement(name, documentation), BmmEntity
-{
+    BmmModelElement(name, documentation), BmmEntity {
     // ------------ Access ------------
 
     /**
@@ -27,24 +28,9 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
     val ancestors: MutableMap<String, BmmModelType> = mutableMapOf()
 
     /**
-     * List of attributes defined in this class
+     * List of features defined in this class
      */
-    override val properties: MutableMap<String, BmmProperty> = mutableMapOf()
-
-    /**
-     * List of constants defined in this class
-     */
-    override val constants: MutableMap<String, BmmConstant> = mutableMapOf()
-
-    /**
-     * List of functions defined in this class
-     */
-    val functions: MutableMap<String, BmmFunction> = mutableMapOf()
-
-    /**
-     * List of procedures defined in this class
-     */
-    val procedures: MutableMap<String, BmmProcedure> = mutableMapOf()
+    override val features: MutableMap<String, BmmFeature> = mutableMapOf()
 
     /**
      * List of all feature groups defined in this class
@@ -139,58 +125,29 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
     /**
      * List of all properties due to current and ancestor classes
      */
-    override val flatProperties: Map<String, BmmProperty>
+    override val flatFeatures: Map<String, BmmFeature>
         get() {
-            if (_flatPropertiesCache == null) {
-                val result = mutableMapOf<String, BmmProperty>()
-                // Merge ancestor properties
-                for ((_, ancType) in ancestors) {
-                    result.putAll(ancType.definingClass.flatProperties)
-                }
-                // Merge current properties (will override ancestor properties of same name)
-                result.putAll(properties)
-                _flatPropertiesCache = result
-            }
-            return _flatPropertiesCache!!
-        }
+            if (_flatFeaturesCache == null)
+                rebuildFlatFeaturesCache()
 
-    /**
-     * List of all functions due to current and ancestor classes
-     */
-    val flatFunctions: Map<String, BmmFunction>
-        get() {
-            if (_flatFunctionsCache == null) {
-                val result = mutableMapOf<String, BmmFunction>()
-                // Merge ancestor properties
-                for ((_, ancType) in ancestors) {
-                    result.putAll(ancType.definingClass.flatFunctions)
-                }
-                // Merge current properties (will override ancestor properties of same name)
-                result.putAll(functions)
-                _flatFunctionsCache = result
-            }
-            return _flatFunctionsCache!!
+            val result = mutableMapOf<String, BmmFeature>()
+            _flatFeaturesCache!!
+                .forEach { (key, value) -> result[key] = value }
+
+            return result
         }
 
     // ------------ Status Report ------------
 
     /**
      * True if this class is designated an abstract type.
-     * Uses a backing property because the val is treateed as part of the
-     * interface inherited from BmmEntity.
      */
-    private var _isAbstract: Boolean = abstractFlag
-    override val isAbstract: Boolean
-        get() = _isAbstract
+    override val isAbstract: Boolean = abstractFlag
 
     /**
      * True if this class is designated a built-in type
-     * Uses a backing property because the val is treated as part of the
-     * interface inherited from BmmEntity.
      */
-    private var _isBuiltin: Boolean = false
-    override val isBuiltin: Boolean
-        get() = _isBuiltin
+    override var isBuiltin: Boolean = false
 
     /**
      * True if this definition overrides a class of the same name in an included schema
@@ -214,7 +171,8 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
      */
     fun hasProperty(aPropName: String): Boolean {
         require(aPropName.isNotEmpty()) { "Attr_name_valid" }
-        return flatProperties.containsKey(aPropName)
+
+        return flatFeatures.containsKey(aPropName) && flatFeatures[aPropName] is BmmProperty
     }
 
     /**
@@ -222,7 +180,8 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
      */
     fun effectivePropertyType(aPropName: String): String {
         require(hasProperty(aPropName)) { "Property_valid" }
-        return flatProperties[aPropName]?.bmmType?.typeName ?: BmmDefinitions.UNKNOWN_TYPE_NAME
+
+        return flatFeatures[aPropName]?.bmmType?.typeName ?: BmmDefinitions.UNKNOWN_TYPE_NAME
     }
 
     /**
@@ -230,6 +189,7 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
      */
     fun hasAncestorClass(aClassName: String): Boolean {
         require(aClassName.isNotEmpty()) { "Class_name_valid" }
+
         return aClassName.equals(BasicDefinitions.ANY_TYPE_NAME, ignoreCase = true) ||
                 allAncestorClasses.contains(aClassName)
     }
@@ -243,7 +203,8 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
     fun addAncestor(anAncType: BmmModelType) {
         require(!ancestors.containsValue(anAncType)) { "New_ancestor" }
         require(!anAncType.definingClass.hasAncestor(name)) {
-            "No_cycles: adding inheritance from $name to ${anAncType.definingClass.name} will create a cycle" }
+            "No_cycles: adding inheritance from $name to ${anAncType.definingClass.name} will create a cycle"
+        }
 
         ancestors[anAncType.typeName] = anAncType
         anAncType.definingClass.addImmediateDescendant(this)
@@ -251,7 +212,7 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
         // Clear caches
         _allAncestorTypesCache = null
         _allAncestorClassesCache = null
-        resetFlatPropertiesCache()
+        resetFlatFeaturesCache()
 
         check(ancestors[anAncType.typeName] == anAncType) { "Ancestor_added" }
     }
@@ -260,28 +221,34 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
         isOverride = true
     }
 
-    fun addProperty(featGroup: String, aPropDef: BmmProperty) {
-        properties[aPropDef.name] = aPropDef
-        featureGroup(featGroup).addFeature(aPropDef)
-        resetFlatPropertiesCache()
+    fun addProperty(featGroup: String, aFeatDef: BmmProperty) {
+        features[aFeatDef.name] = aFeatDef
+        featureGroup(featGroup).addFeature(aFeatDef)
+        resetFlatFeaturesCache()
     }
 
-    fun addConstant(featGroup: String, aPropDef: BmmConstant) {
-        constants[aPropDef.name] = aPropDef
-        featureGroup(featGroup).addFeature(aPropDef)
-        resetFlatConstantsCache()
+    fun addConstant(featGroup: String, aFeatDef: BmmConstant) {
+        features[aFeatDef.name] = aFeatDef
+        featureGroup(featGroup).addFeature(aFeatDef)
+        resetFlatFeaturesCache()
     }
 
-    fun addFunction(featGroup: String, aFuncDef: BmmFunction) {
-        functions[aFuncDef.name] = aFuncDef
-        featureGroup(featGroup).addFeature(aFuncDef)
-        resetFlatFunctionsCache()
+    fun addSingleton(featGroup: String, aFeatDef: BmmSingleton) {
+        features[aFeatDef.name] = aFeatDef
+        featureGroup(featGroup).addFeature(aFeatDef)
+        resetFlatFeaturesCache()
     }
 
-    fun addProcedure(featGroup: String, aProcDef: BmmProcedure) {
-        procedures[aProcDef.name] = aProcDef
-        featureGroup(featGroup).addFeature(aProcDef)
-        resetFlatProceduresCache()
+    fun addFunction(featGroup: String, aFeatDef: BmmFunction) {
+        features[aFeatDef.name] = aFeatDef
+        featureGroup(featGroup).addFeature(aFeatDef)
+        resetFlatFeaturesCache()
+    }
+
+    fun addProcedure(featGroup: String, aFeatDef: BmmProcedure) {
+        features[aFeatDef.name] = aFeatDef
+        featureGroup(featGroup).addFeature(aFeatDef)
+        resetFlatFeaturesCache()
     }
 
     fun addFeatureGroup(aFeatureGroup: BmmFeatureGroup) {
@@ -304,32 +271,29 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
         }
     }
 
-    private var _flatConstantsCache: MutableMap<String, BmmConstant>? = null
-    private var _flatPropertiesCache: MutableMap<String, BmmProperty>? = null
-    private var _flatFunctionsCache: MutableMap<String, BmmFunction>? = null
-    private var _flatProceduresCache: MutableMap<String, BmmProcedure>? = null
 
     private var _allAncestorTypesCache: MutableSet<String>? = null
     private var _allAncestorClassesCache: MutableSet<String>? = null
     private var _allDescendantsCache: MutableSet<String>? = null
 
-    internal fun resetFlatConstantsCache() {
-        _flatConstantsCache = null
-        immediateDescendants.forEach { it.resetFlatConstantsCache() }
+    private var _flatFeaturesCache: MutableMap<String, BmmFeature>? = null
+
+    internal fun rebuildFlatFeaturesCache() {
+        if (_flatFeaturesCache == null) {
+            _flatFeaturesCache = mutableMapOf<String, BmmFeature>()
+
+            // Merge ancestor properties
+            for ((_, ancType) in ancestors) {
+                _flatFeaturesCache!!.putAll(ancType.definingClass.flatFeatures)
+            }
+            // Merge current properties (will override ancestor properties of same name)
+            _flatFeaturesCache!!.putAll(features)
+        }
     }
 
-    internal fun resetFlatPropertiesCache() {
-        _flatPropertiesCache = null
-        immediateDescendants.forEach { it.resetFlatPropertiesCache() }
+    internal fun resetFlatFeaturesCache() {
+        _flatFeaturesCache = null
+        immediateDescendants.forEach { it.resetFlatFeaturesCache() }
     }
 
-    internal fun resetFlatFunctionsCache() {
-        _flatFunctionsCache = null
-        immediateDescendants.forEach { it.resetFlatFunctionsCache() }
-    }
-
-    internal fun resetFlatProceduresCache() {
-        _flatProceduresCache = null
-        immediateDescendants.forEach { it.resetFlatProceduresCache() }
-    }
 }

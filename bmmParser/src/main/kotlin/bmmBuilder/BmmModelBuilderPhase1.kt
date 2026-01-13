@@ -5,6 +5,7 @@ import bmmModel.feature.BmmConstant
 import bmmModel.feature.BmmContainerProperty
 import bmmModel.feature.BmmIndexedContainerProperty
 import bmmModel.feature.BmmProperty
+import bmmModel.feature.BmmSingleton
 import bmmModel.feature.BmmUnitaryProperty
 import bmmModel.metaClass.BmmClass
 import bmmModel.metaClass.BmmEnumerationString
@@ -87,19 +88,28 @@ class BmmModelBuilderPhase1(bmmModelAstContext: BmmModelAstContext) {
                 // do the features
                 featureGroupCtx.bmmFeatureDecl().forEach { featureCtx ->
                     when {
+                        // ------ BmmConstant ------
                         featureCtx.constantDecl() != null -> {
                             val constDecl = featureCtx.constantDecl()
-                            val constName = constDecl!!.UC_ID().text
-                            classCtx.bmmClass.addConstant(featGroupName, BmmConstant(constName, classCtx.featureDoc[constName]!!))
+                            val featureName = constDecl!!.UC_ID().text
+                            val bmmType = createBmmType(constDecl.typeId())
+
+                            classCtx.bmmClass.addConstant(featGroupName, BmmConstant(
+                                featureName,
+                                classCtx.featureDoc[featureName]!!,
+                                bmmType)
+                            )
                         }
+
+                        // ------ properties: BmmIndexedContainerType, BmmIndexedType, BmmUnitaryType ------
                         featureCtx.bmmPropertyDecl() != null -> {
                             val propDecl = featureCtx.bmmPropertyDecl()
-                            val propName = propDecl!!.bmmVarId().text
+                            val featureName = propDecl!!.bmmVarId().text
                             when {
                                 (isIndexedContainerType (propDecl.typeId())) -> {
                                     val bmmType = createBmmType(propDecl.typeId())
                                     classCtx.bmmClass.addProperty(featGroupName, BmmIndexedContainerProperty(
-                                        propName, classCtx.featureDoc[propName]!!,
+                                        featureName, classCtx.featureDoc[featureName]!!,
                                         bmmType as BmmIndexedContainerType,
                                         propDecl.SYM_NULLABLE_TYPE_DECL() != null)
                                     )
@@ -107,7 +117,7 @@ class BmmModelBuilderPhase1(bmmModelAstContext: BmmModelAstContext) {
                                 (isContainerType (propDecl.typeId())) -> {
                                     val bmmType = createBmmType(propDecl.typeId())
                                     classCtx.bmmClass.addProperty(featGroupName, BmmContainerProperty(
-                                        propName, classCtx.featureDoc[propName]!!,
+                                        featureName, classCtx.featureDoc[featureName]!!,
                                         bmmType as BmmContainerType,
                                         propDecl.SYM_NULLABLE_TYPE_DECL() != null)
                                     )
@@ -115,16 +125,27 @@ class BmmModelBuilderPhase1(bmmModelAstContext: BmmModelAstContext) {
                                 else -> {
                                     val bmmType = createBmmType(propDecl.typeId())
                                     classCtx.bmmClass.addProperty(featGroupName, BmmUnitaryProperty(
-                                        propName, classCtx.featureDoc[propName]!!,
+                                        featureName, classCtx.featureDoc[featureName]!!,
                                         bmmType as BmmUnitaryType,
                                         propDecl.SYM_NULLABLE_TYPE_DECL() != null)
                                     )
                                 }
                             }
                         }
+
+                        // ------ BmmSingleton ------
                         featureCtx.bmmSingletonDecl() != null -> {
                             val singletonDecl = featureCtx.bmmSingletonDecl()
+                            val featureName = singletonDecl!!.bmmStaticId().text
+                            val bmmType = createBmmType(singletonDecl.typeId())
+
+                            classCtx.bmmClass.addSingleton(featGroupName, BmmSingleton(
+                                featureName,
+                                classCtx.featureDoc[featureName]!!,
+                                bmmType)
+                            )
                         }
+
                         featureCtx.bmmRoutineDecl() != null -> {
                             val routineDecl = featureCtx.bmmRoutineDecl()
                         }

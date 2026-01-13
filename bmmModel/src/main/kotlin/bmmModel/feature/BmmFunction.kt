@@ -1,14 +1,33 @@
 package bmmModel.feature
 
 import bmmModel.metaType.BmmFunctionType
+import bmmModel.type.BmmParameterType
 import bmmModel.type.BmmTupleType
+import bmmModel.type.BmmType
 
 /**
  * Meta-type representing a function definition.
  *
  * Converted from Eiffel BMM_FUNCTION class.
  */
-class BmmFunction(name: String, documentation: String) : BmmRoutine(name, documentation) {
+class BmmFunction : BmmRoutine {
+
+    constructor(name: String,
+                documentation: String,
+                aBmmType: BmmType,
+                isNullableFlag: Boolean
+    ): super (name, documentation) {
+        assignBmmType(aBmmType)
+        isNullable = isNullableFlag
+    }
+
+    constructor(other: BmmFunction, genericParamName: String, substType: BmmType):
+            this(other.name, other.documentation, substType, other.isNullable) {
+                parameters.forEach { param ->
+                    if (param.name == genericParamName)
+                        param.bmmType.substituteFormalGenericType(genericParamName, substType)
+                }
+            }
 
     // ------------ Access ------------
 

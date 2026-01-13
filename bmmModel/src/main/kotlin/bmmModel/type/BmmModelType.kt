@@ -4,6 +4,7 @@ import bmmModel.metaClass.BmmClass
 import bmmModel.metaClass.BmmValueSetSpec
 import bmmModel.feature.BmmProperty
 import bmmModel.feature.BmmConstant
+import bmmModel.feature.BmmFeature
 
 
 /**
@@ -29,12 +30,6 @@ abstract class BmmModelType(aClass: BmmClass) : BmmEffectiveType() {
     // ------------ Identification ------------
 
     /**
-     * Generate a type category of main target type
-     */
-    override val entityMetatype: String
-        get() = definingClass.entityMetatype
-
-    /**
      * Name of base type
      */
     override val typeBaseName: String
@@ -43,22 +38,16 @@ abstract class BmmModelType(aClass: BmmClass) : BmmEffectiveType() {
     // ------------ Access (from BmmEntity) ------------
 
     /**
-     * List of all properties defined by this entity, keyed by property name
+     * List of all features defined by this entity
      */
-    override val properties: Map<String, BmmProperty>
-        get() = definingClass.properties
+    override val features: Map<String, BmmFeature>
+        get() = definingClass.features
 
     /**
-     * List of all properties of an instance of this entity, keyed by property name
+     * List of all features of an instance of this entity
      */
-    override val flatProperties: Map<String, BmmProperty>
-        get() = definingClass.flatProperties
-
-    /**
-     * List of all properties defined by this entity, keyed by property name
-     */
-    override val constants: Map<String, BmmConstant>
-        get() = definingClass.constants
+    override val flatFeatures: Map<String, BmmFeature>
+        get() = definingClass.flatFeatures
 
     // ------------ Status Report ------------
 

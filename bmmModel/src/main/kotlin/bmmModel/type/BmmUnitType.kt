@@ -21,9 +21,6 @@ class BmmUnitType : BmmBuiltinType() {
         return this
     }
 
-    override val entityMetatype: String
-        get() = UNIT_META_TYPE_NAME
-
     companion object {
         const val UNIT_META_TYPE_NAME = "Unit"
     }

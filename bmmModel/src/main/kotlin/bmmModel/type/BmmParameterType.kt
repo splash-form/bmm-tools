@@ -3,9 +3,7 @@ package bmmModel.type
 import bmmModel.BasicDefinitions
 import bmmModel.definitions.BmmBuiltins
 import bmmModel.definitions.BmmDefinitions
-import bmmModel.metaClass.BmmEntity
-import bmmModel.feature.BmmProperty
-import bmmModel.feature.BmmConstant
+import bmmModel.feature.BmmFeature
 
 
 /**
@@ -59,9 +57,6 @@ class BmmParameterType(aName: String) : BmmUnitaryType() {
             }
         }
 
-    override val entityMetatype: String
-        get() = BmmEntity.Companion.ENTITY_METATYPE_GENERIC_PARAMETER
-
     // ------------ Access ------------
 
     /**
@@ -98,20 +93,14 @@ class BmmParameterType(aName: String) : BmmUnitaryType() {
     /**
      * List of all properties defined by this entity
      */
-    override val properties: Map<String, BmmProperty>
-        get() = effectiveType.properties
+    override val features: Map<String, BmmFeature>
+        get() = effectiveType.features
 
     /**
-     * List of all properties defined by this entity
+     * List of all features of an instance of this entity
      */
-    override val constants: Map<String, BmmConstant>
-        get() = effectiveType.constants
-
-    /**
-     * List of all properties of an instance of this entity
-     */
-    override val flatProperties: Map<String, BmmProperty>
-        get() = effectiveType.flatProperties
+    override val flatFeatures: Map<String, BmmFeature>
+        get() = effectiveType.flatFeatures
 
     // ------------ Status Report ------------
 

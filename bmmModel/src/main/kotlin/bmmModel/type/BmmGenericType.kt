@@ -1,9 +1,13 @@
 package bmmModel.type
 
 import bmmModel.definitions.BmmDefinitions
+import bmmModel.feature.BmmConstant
 import bmmModel.metaClass.BmmGenericClass
 import bmmModel.feature.BmmProperty
-import bmmModel.feature.BmmConstant
+import bmmModel.feature.BmmFeature
+import bmmModel.feature.BmmFunction
+import bmmModel.feature.BmmProcedure
+import bmmModel.feature.BmmSingleton
 import bmmModel.feature.BmmUnitaryProperty
 
 /**
@@ -91,22 +95,16 @@ class BmmGenericType(aClass: BmmGenericClass) : BmmModelType(aClass) {
         }
 
     /**
-     * List of all properties defined by this entity, with type substitutions applied
+     * List of all features defined by this entity, with type substitutions applied
      */
-    override val properties: Map<String, BmmProperty>
-        get() = propertiesSubstituted(definingClass.properties)
+    override val features: Map<String, BmmFeature>
+        get() = propertiesSubstituted(definingClass.features)
 
     /**
-     * List of all properties of an instance of this entity, with type substitutions applied
+     * List of all features of an instance of this entity, with type substitutions applied
      */
-    override val flatProperties: Map<String, BmmProperty>
-        get() = propertiesSubstituted(definingClass.flatProperties)
-
-    /**
-     * List of all properties defined by this entity, with type substitutions applied
-     */
-    override val constants: Map<String, BmmConstant>
-        get() = definingClass.constants
+    override val flatFeatures: Map<String, BmmFeature>
+        get() = propertiesSubstituted(definingClass.flatFeatures)
 
     // ------------ Status Report ------------
 
@@ -185,32 +183,47 @@ class BmmGenericType(aClass: BmmGenericClass) : BmmModelType(aClass) {
      * if there is a concrete substitution available in genericSubstitutions,
      * create a new BmmUnitaryProperty with the substituted type.
      */
-    private fun propertiesSubstituted(props: Map<String, BmmProperty>): Map<String, BmmProperty> {
-        val result = mutableMapOf<String, BmmProperty>()
+    private fun propertiesSubstituted(feats: Map<String, BmmFeature>): Map<String, BmmFeature> {
+        val result = mutableMapOf<String, BmmFeature>()
         val substitutions = genericSubstitutions
 
-        for ((key, prop) in props) {
-            val propType = prop.bmmType
+        feats
+            .forEach { (key, value) ->
+                val featType = value.bmmType
 
-            // Check if the property type is a formal generic parameter (e.g., T, U)
-            // and if we have a concrete substitution for it
-            if (propType is BmmParameterType) {
-                val substitution = substitutions[propType.name]
-                if (substitution != null) {
-                    // Create a new property with the substituted type
-                    val newProp = BmmUnitaryProperty(prop, substitution)
-                    newProp.setIsSynthesisedGeneric()
-                    result[newProp.name] = newProp
-                } else {
-                    // No substitution available, keep original
-                    result[key] = prop
-                }
-            } else {
-                // Not a parameter type, keep original
-                result[key] = prop
+                // Check if the property type is a formal generic parameter (e.g., T, U)
+                // and if we have a concrete substitution for it
+                if (featType is BmmParameterType) {
+                    val substitution = substitutions[featType.name]
+                    if (substitution != null) {
+                        // Create a new feature with the substituted type
+                        var newFeat: BmmFeature? = null
+                        when {
+                            value is BmmProperty ->
+                                newFeat = BmmUnitaryProperty(value, substitution)
+
+                            value is BmmFunction ->
+                                newFeat = BmmFunction(value, featType.name,substitution)
+
+                            value is BmmProcedure ->
+                                newFeat = BmmProcedure(value, featType.name, substitution)
+
+                            value is BmmConstant ->
+                                newFeat = BmmConstant(value, substitution)
+
+                            value is BmmSingleton ->
+                                newFeat = BmmSingleton(value, substitution)
+                        }
+                        newFeat!!.setIsSynthesisedGeneric()
+                        result[newFeat.name] = newFeat
+
+                    } else
+                        // No substitution available, keep original
+                        result[key] = value
+                } else
+                    // Not a parameter type, keep original
+                    result[key] = value
             }
-        }
-
         return result
     }
 }

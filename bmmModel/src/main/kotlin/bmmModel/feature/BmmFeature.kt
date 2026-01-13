@@ -14,4 +14,19 @@ abstract class BmmFeature(
 {
     // Scope is commented out in the Eiffel source
     // var scope: BmmClass? = null
+
+    // ------------ Modification ------------
+
+    /**
+     * Set `isSynthesisedGeneric`
+     */
+    fun setIsSynthesisedGeneric() {
+        isSynthesisedGeneric = true
+    }
+
+    /**
+     * True if this property was synthesised due to generic substitution
+     */
+    var isSynthesisedGeneric: Boolean = false
+        private set
 }

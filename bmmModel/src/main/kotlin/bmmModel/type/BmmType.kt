@@ -45,6 +45,7 @@ abstract class BmmType : BmmEntity {
 
     // ------------ Status Report ------------
 
+
     /**
      * Determine if there are any type substitutions.
      */

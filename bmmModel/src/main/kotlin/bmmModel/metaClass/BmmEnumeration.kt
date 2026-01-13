@@ -13,10 +13,6 @@ import bmmModel.value.BmmPrimitiveValue
 open class BmmEnumeration(name: String, documentation: String, abstractFlag: Boolean) :
     BmmSimpleClass(name, documentation, abstractFlag)
 {
-    // ------------ Identification ------------
-
-    override val entityMetatype: String
-        get() = BmmEntity.ENTITY_METATYPE_ENUMERATION
 
     // ------------ Access ------------
 

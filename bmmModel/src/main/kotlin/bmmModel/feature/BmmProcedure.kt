@@ -1,19 +1,35 @@
 package bmmModel.feature
 
+import bmmModel.feature.BmmFunction
 import bmmModel.metaType.BmmProcedureType
 import bmmModel.metaType.BmmRoutineType
+import bmmModel.type.BmmParameterType
 import bmmModel.type.BmmTupleType
+import bmmModel.type.BmmType
+import bmmModel.type.BmmUnitType
 
 /**
  * Meta-type representing a procedure definition.
  *
  * Converted from Eiffel BMM_PROCEDURE class.
  */
-class BmmProcedure(
-    name: String,
-    documentation: String
-) : BmmRoutine(name, documentation) {
+class BmmProcedure : BmmRoutine {
 
+    constructor(name: String,
+                documentation: String,
+                isNullableFlag: Boolean
+    ): super (name, documentation) {
+        assignBmmType(BmmUnitType())
+        isNullable = isNullableFlag
+    }
+
+    constructor(other: BmmProcedure, genericParamName: String, substType: BmmType):
+            this(other.name, other.documentation, other.isNullable) {
+        parameters.forEach { param ->
+            if (param.name == genericParamName)
+                param.bmmType.substituteFormalGenericType(genericParamName, substType)
+        }
+    }
 
     /**
      * Signature of this model element.

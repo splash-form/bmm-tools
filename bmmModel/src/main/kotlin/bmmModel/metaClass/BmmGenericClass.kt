@@ -12,11 +12,6 @@ import bmmModel.type.BmmSimpleType
 class BmmGenericClass(name: String, documentation: String, abstractFlag: Boolean) :
     BmmClass(name, documentation, abstractFlag) {
 
-    // ------------ Identification ------------
-
-    override val entityMetatype: String
-        get() = BmmEntity.ENTITY_METATYPE_GENERIC
-
     // ------------ Access ------------
 
     /**

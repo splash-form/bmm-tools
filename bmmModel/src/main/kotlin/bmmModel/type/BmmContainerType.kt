@@ -5,6 +5,7 @@ import bmmModel.metaClass.BmmEntity
 import bmmModel.metaClass.BmmGenericClass
 import bmmModel.feature.BmmProperty
 import bmmModel.feature.BmmConstant
+import bmmModel.feature.BmmFeature
 
 
 /**
@@ -37,9 +38,6 @@ open class BmmContainerType(aBaseType: BmmUnitaryType, aContainerClass: BmmGener
     override val typeName: String
         get() = "${containerClass.name}${BmmDefinitions.GENERIC_LEFT_DELIM}${itemType.typeName}${BmmDefinitions.GENERIC_RIGHT_DELIM}"
 
-    override val entityMetatype: String
-        get() = BmmEntity.ENTITY_METATYPE_CONTAINER
-
     // ------------ Access ------------
 
     /**
@@ -63,22 +61,16 @@ open class BmmContainerType(aBaseType: BmmUnitaryType, aContainerClass: BmmGener
         get() = itemType.flattenedTypeList
 
     /**
-     * List of all properties defined by this entity
+     * List of all features defined by this entity
      */
-    override val properties: Map<String, BmmProperty>
-        get() = itemType.properties
+    override val features: Map<String, BmmFeature>
+        get() = itemType.features
 
     /**
-     * List of all constants defined by this entity
+     * List of all features of an instance of this entity
      */
-    override val constants: Map<String, BmmConstant>
-        get() = itemType.constants
-
-    /**
-     * List of all properties of an instance of this entity
-     */
-    override val flatProperties: Map<String, BmmProperty>
-        get() = itemType.flatProperties
+    override val flatFeatures: Map<String, BmmFeature>
+        get() = itemType.flatFeatures
 
     // ------------ Status Report ------------
 

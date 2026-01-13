@@ -10,11 +10,6 @@ import bmmModel.type.BmmSimpleType
 open class BmmSimpleClass(name: String, documentation: String, abstractFlag: Boolean) :
     BmmClass(name, documentation, abstractFlag) {
 
-    // ------------ Identification ------------
-
-    override val entityMetatype: String
-        get() = BmmEntity.ENTITY_METATYPE_SIMPLE
-
     // ------------ Factory ------------
 
     /**

@@ -1,6 +1,7 @@
 package bmmModel.metaType
 
 import bmmModel.feature.BmmConstant
+import bmmModel.feature.BmmFeature
 import bmmModel.feature.BmmProperty
 import bmmModel.type.BmmEffectiveType
 
@@ -11,17 +12,14 @@ abstract class BmmBuiltinType(): BmmEffectiveType() {
     /**
      * List of all properties defined by this entity
      */
-    override val properties: Map<String, BmmProperty>
-        get() = emptyMap()
-
-    override val constants: Map<String, BmmConstant>
-        get() = emptyMap()
+    override val features: Map<String, BmmFeature>
+        get() = emptyMap<String, BmmFeature>()
 
     /**
-     * List of all properties of an instance of this entity
+     * List of all features of an instance of this entity
      */
-    override val flatProperties: Map<String, BmmProperty>
-        get() = emptyMap()
+    override val flatFeatures: Map<String, BmmFeature>
+        get() = emptyMap<String, BmmFeature>()
 
     // ------------ Status Report ------------
 
@@ -30,6 +28,5 @@ abstract class BmmBuiltinType(): BmmEffectiveType() {
 
     override val isBuiltin: Boolean
         get() = false
-
 
 }

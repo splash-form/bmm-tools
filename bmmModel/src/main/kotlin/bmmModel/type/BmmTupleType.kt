@@ -39,9 +39,6 @@ class BmmTupleType(aTypes: List<BmmType>) : BmmBuiltinType(), Iterable<BmmType> 
             append(BmmDefinitions.TUPLE_RIGHT_DELIM)
         }
 
-    override val entityMetatype: String
-        get() = BmmEntity.Companion.ENTITY_METATYPE_TUPLE
-
     // ------------ Access ------------
 
     /**
