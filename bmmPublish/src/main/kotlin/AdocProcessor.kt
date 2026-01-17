@@ -1,7 +1,7 @@
 package org.splashform.app
 
-import org.antlr.v4.kotlinruntime.CharStreams
-import org.splashform.bmmParser.BmmlReader
+import bmmModel.model.BmmModelAccess
+import org.splashform.bmmBuilder.BmmBuilderManager
 import java.io.File
 
 class AdocProcessor (prefixDir: String, srcRelDir:String, srcFileExt: String, targRelDir: String) {
@@ -11,35 +11,40 @@ class AdocProcessor (prefixDir: String, srcRelDir:String, srcFileExt: String, ta
     val targRelDir: String = targRelDir
     val srcFileExt: String = srcFileExt
 
-    val reader: BmmlReader = BmmlReader(false, false)
+    var bmmModelAccess = BmmModelAccess()
 
-    var errorCount = 0
+    fun readBmmLibrary() {
+        val bmmBuilderManager = BmmBuilderManager()
+        val rootDir = File("$prefixDir/$srcRelDir")
+        if (bmmBuilderManager.scanner.validRepository(rootDir)) {
 
-    fun processFiles () {
-        File("$prefixDir/$srcRelDir").walk()
-            .filter { it.isFile && it.extension == srcFileExt }
-            .forEach { file ->
-                process(file)
-                return // just do one for now
+            // ----------- scan the class files in -------------
+            bmmBuilderManager.scanner.scan(rootDir)
+
+            // ----------- build the enums -------------
+            bmmBuilderManager.bmmModelBuilders.forEach { modelId, builder ->
+                println("============== Process Enums for ${modelId} ===============")
+                builder.phase1builder.processBmmEnums()
             }
+
+            // ----------- build the classes -------------
+            bmmBuilderManager.bmmModelBuilders.forEach { modelId, builder ->
+                println("============== Process Classes for ${modelId} ===============")
+                builder.phase1builder.processBmmClasses()
+            }
+
+            println("============== Done ===============")
+            bmmModelAccess = bmmBuilderManager.bmmModelAccess
+        }
     }
 
-    fun process(file: File) {
-        println(" ======================== Processing: ${file.path} ===========================")
+    fun publishBmmModels() {
+        bmmModelAccess.bmmModels.forEach { name, model ->
+            println("============== Publishing BmmModel ${name} ===============")
+            model.classDefinitions.forEach { (name, cl) ->
+                println("class path ${cl.packagePath} class name ${cl.name} ")
 
-        reader.read(CharStreams.fromFileName(file.path, Charsets.UTF_8), "bmml", 0, AdocRewriter())
-
-        // report results
-        if (reader.errors.hasErrors()) {
-            errorCount++
-            println("ERRORS: ----------------- ${file.path} ----------------")
-            println(reader.errors.errors()[0].qualifiedMessage()) // first error only
-            println()
-        }
-        if (reader.errors.hasWarnings()) {
-            println("WARNINGS:  ----------------- ${file.path}… ----------------");
-            println(reader.errors.warnings()[0].qualifiedMessage()); // first error only
-            println();
+            }
         }
     }
 }

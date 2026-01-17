@@ -217,11 +217,11 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
         require(hasClassDefinition(aTypeName)) { "Type_name_valid" }
         val bmmClass = classDefinition(typeNameToClassKey(aTypeName))
 
-        bmmClass.suppliersNonPrimitiveCache?.let { return it }
+        bmmClass.suppliersNonBuiltinCache?.let { return it }
 
         val result = suppliers(aTypeName).toMutableSet()
         result.removeAll(builtinTypes)
-        bmmClass.suppliersNonPrimitiveCache = result
+        bmmClass.suppliersNonBuiltinCache = result
         return result
     }
 
@@ -808,14 +808,14 @@ internal var BmmClass.suppliersCache: Set<String>?
     get() = _suppliersCache[this]
     set(value) { _suppliersCache[this] = value }
 
-internal var BmmClass.suppliersNonPrimitiveCache: Set<String>?
-    get() = _suppliersNonPrimitiveCache[this]
-    set(value) { _suppliersNonPrimitiveCache[this] = value }
+internal var BmmClass.suppliersNonBuiltinCache: Set<String>?
+    get() = _suppliersNonBuiltinCache[this]
+    set(value) { _suppliersNonBuiltinCache[this] = value }
 
 internal var BmmClass.supplierClosureCache: MutableSet<String>?
     get() = _supplierClosureCache[this]
     set(value) { _supplierClosureCache[this] = value }
 
 private val _suppliersCache = mutableMapOf<BmmClass, Set<String>?>()
-private val _suppliersNonPrimitiveCache = mutableMapOf<BmmClass, Set<String>?>()
+private val _suppliersNonBuiltinCache = mutableMapOf<BmmClass, Set<String>?>()
 private val _supplierClosureCache = mutableMapOf<BmmClass, MutableSet<String>?>()

@@ -4,23 +4,8 @@ import org.antlr.v4.kotlinruntime.CommonTokenStream
 import org.splashform.bmmParser.BmmlListener
 import org.splashform.bmmParser.generated.BmmlParser
 
-public class AdocRewriter: BmmlListener() {
+public class AdocRewriter {
 
-    override fun enterBmmModuleDef(ctx: BmmlParser.BmmModuleDefContext) {}
-    override fun exitBmmModuleDef(ctx: BmmlParser.BmmModuleDefContext) {}
-
-    override fun enterBmmPropertyDecl(ctx: BmmlParser.BmmPropertyDeclContext) {
-        val precedingComments = getCommentsBeforeNode(ctx)
-        precedingComments?.forEach { token ->
-            println("Doc comment for ${ctx.bmmVarId().text}: ${token.text}")
-        }
-    }
-
-    override fun enterBmmFunctionDecl(ctx: BmmlParser.BmmFunctionDeclContext) {
-        val precedingComments = getCommentsBeforeNode(ctx)
-        precedingComments?.forEach { token ->
-            println("Doc comment for ${ctx.bmmFeatureName().text}: ${token.text}")
-        }
-    }
+    val adocBmmModel: MutableMap<String, AdocBmmCLass> = mutableMapOf()
 
 }

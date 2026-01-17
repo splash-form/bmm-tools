@@ -1,11 +1,11 @@
 package org.splashform.app
 
+import org.splashform.bmmBuilder.BmmBuilderManager
 import java.io.File
 
 
 fun main(args: Array<String>) {
-    val programName = "BmmBuilder"  // hardcoded application name
-
+    val programName = "BmmPublisher"  // hardcoded application name
     if (args.size < 3) {
         println("Usage: $programName <directory> <extension>")
         println("Example: $programName /path/to/dir txt")
@@ -25,7 +25,12 @@ fun main(args: Array<String>) {
         return
     }
 
-    AdocProcessor(absRootDir, relRootDir, extension, dirRelTargetArg).processFiles()
+    val adocProcessor = AdocProcessor(absRootDir, relRootDir, extension, dirRelTargetArg)
+    adocProcessor.readBmmLibrary()
+
+    // TODO: check errors
+
+
 
 }
 
