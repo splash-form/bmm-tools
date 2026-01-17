@@ -7,6 +7,7 @@ import org.splashform.bmmBuilder.BmmModelAstContext
 import org.splashform.bmmBuilder.BmmScanner
 import java.io.File
 import java.io.IOException
+import kotlin.system.exitProcess
 
 class BmmScannerTest {
 
@@ -19,7 +20,10 @@ class BmmScannerTest {
     @Test
     @kotlin.Throws(IOException::class)
     fun testScanner() {
-        val rootPath = "/home/thomas/SPLASH/splashlang/splashlang-bmm/bmm"
+        val pwd = System.getProperty("user.dir")
+        println("============== CWD: ${pwd} ===============")
+
+        val rootPath = "../../../splashlang/splashlang-bmm/bmm"
         val rootDir = File(rootPath)
         if (bmmBuilderManager.scanner.validRepository(rootDir)) {
 
