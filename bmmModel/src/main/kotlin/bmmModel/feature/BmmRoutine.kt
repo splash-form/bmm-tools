@@ -1,5 +1,6 @@
 package bmmModel.feature
 
+import bmmModel.definitions.BmmDefinitions
 import bmmModel.metaClass.BmmClass
 import bmmModel.metaType.BmmRoutineType
 import bmmModel.type.BmmSignature
@@ -30,4 +31,23 @@ abstract class BmmRoutine(name: String, documentation: String) : BmmFeature(name
      * Class in which this routine is defined.
      */
     var scope: BmmClass? = null
+
+
+    /**
+     * Formal signature of this element, in the form 'name(param: Type, param: Type, ...): Type'
+     */
+    override val signatureString: String
+        get() {
+            val sb = StringBuilder()
+            sb.append(name)
+            if (parameters.isNotEmpty()) {
+                sb.append('(')
+                parameters.forEach { sb.append(it.signatureString) }
+                sb.append(')')
+            }
+            sb.append(BmmDefinitions.TYPE_DELIMITER)
+            sb.append(bmmType.typeSignature)
+
+            return sb.toString()
+        }
 }

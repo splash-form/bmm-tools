@@ -1,5 +1,6 @@
 package bmmModel.feature
 
+import bmmModel.definitions.BmmDefinitions
 import bmmModel.metaType.BmmFunctionType
 import bmmModel.type.BmmParameterType
 import bmmModel.type.BmmTupleType
@@ -48,4 +49,5 @@ class BmmFunction : BmmRoutine {
             else
                 return BmmFunctionType(bmmType)
         }
+
 }

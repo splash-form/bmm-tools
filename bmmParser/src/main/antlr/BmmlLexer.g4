@@ -18,13 +18,11 @@ channels {
 }
 
 // ------------------ lines and comments ------------------
-//CMT_LINE : '--' .*? EOL -> channel(COMMENT) ;
-//EOL      : '\r'? '\n'   -> skip ;
-//WS       : [ \t\r]+     -> skip ;
+// See ElLexer
 
 // ----------------------- keywords -----------------------
 SYM_CLASS     : 'class' ;
-SYM_ENUMERATION     : 'enumeration' ;
+SYM_ENUMERATION: 'enumeration' ;
 
 SYM_IMPORT    : 'import' ;
 
@@ -46,6 +44,6 @@ SYM_DO        : 'do' ;
 
 SYM_FEATURE_GROUP : 'feature_group' ;
 SYM_INVARIANT : 'invariant';
-SYM_END: 'end' ;
+SYM_END       : 'end' ;
 
 SYM_NULLABLE_TYPE_DECL: ':?' ;

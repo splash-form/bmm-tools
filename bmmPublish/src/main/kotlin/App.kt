@@ -1,36 +1,29 @@
 package org.splashform.app
 
-import org.splashform.bmmBuilder.BmmBuilderManager
 import java.io.File
 
 
 fun main(args: Array<String>) {
     val programName = "BmmPublisher"  // hardcoded application name
-    if (args.size < 3) {
-        println("Usage: $programName <directory> <extension>")
-        println("Example: $programName /path/to/dir txt")
+    if (args.size < 2) {
+        println("Usage: $programName <BMM absolute source root> <absolute publish root> <extension>")
+        println("Example: $programName /path/src/bmm /publish/bmm bmml")
         return
     }
 
-    val dirArg = args[0]
-    val extension = args[1].removePrefix(".")  // handle both "txt" and ".txt"
-    val dirRelTargetArg = args[2]
+    val absSrcDir = args[0]
+    val absTargetDir = args[1]
+    val srcfileExt = args[2].removePrefix(".")  // handle both "txt" and ".txt"
 
-    val absRootDir = File(dirArg).parent
-    val relRootDir = File(dirArg).name
-
-    val fullDir = File("$absRootDir/$relRootDir")
+    val fullDir = File(absSrcDir)
     if (!fullDir.exists() || !fullDir.isDirectory) {
-        println("Error: '$dirArg' is not a valid directory")
+        println("Error: '$absSrcDir' is not a valid directory")
         return
     }
 
-    val adocProcessor = AdocProcessor(absRootDir, relRootDir, extension, dirRelTargetArg)
+    val adocProcessor = AdocProcessor( absSrcDir, absTargetDir, srcfileExt)
     adocProcessor.readBmmLibrary()
-
-    // TODO: check errors
-
-
+    adocProcessor.publishBmmModels()
 
 }
 

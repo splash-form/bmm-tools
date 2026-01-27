@@ -87,7 +87,7 @@ open class BmmContainerType(aBaseType: BmmUnitaryType, aContainerClass: BmmGener
         get() = itemType.isBuiltin
 
     override val hasSubtypes: Boolean
-        get() = containerClass.hasDescendants || itemType.hasSubtypes
+        get() = containerClass.hasDescendants() || itemType.hasSubtypes
 
     /**
      * True if there is any occurrence of [aGenTypeName] in the type structure

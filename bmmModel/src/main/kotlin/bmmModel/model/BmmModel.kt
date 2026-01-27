@@ -16,7 +16,6 @@ import utils.MultiplicityInterval
  */
 class BmmModel(name: String, documentation: String) : BmmModelElement(name, documentation), BmmPackageContainer {
 
-
     // ------------ Access ------------
 
     /**

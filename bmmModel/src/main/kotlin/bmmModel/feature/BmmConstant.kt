@@ -1,5 +1,6 @@
 package bmmModel.feature
 
+import bmmModel.definitions.BmmDefinitions
 import bmmModel.feature.BmmFunction
 import bmmModel.feature.BmmRoutine
 import bmmModel.type.BmmParameterType
@@ -20,4 +21,5 @@ class BmmConstant: BmmStatic {
     constructor(other: BmmConstant, substType: BmmType):
             this(other.name, other.documentation, substType) {
     }
+
 }

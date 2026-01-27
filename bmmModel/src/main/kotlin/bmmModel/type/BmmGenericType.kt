@@ -112,7 +112,7 @@ class BmmGenericType(aClass: BmmGenericClass) : BmmModelType(aClass) {
         get() = definingClass.isAbstract || genericParameters.any { it.isAbstract }
 
     override val hasSubtypes: Boolean
-        get() = definingClass.hasDescendants || genericParameters.any { it.hasSubtypes }
+        get() = definingClass.hasDescendants() || genericParameters.any { it.hasSubtypes }
 
     /**
      * True if there is at least one substituted parameter in this type

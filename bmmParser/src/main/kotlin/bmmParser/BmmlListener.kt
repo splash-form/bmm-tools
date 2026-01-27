@@ -8,9 +8,21 @@ import org.splashform.bmmParser.generated.BmmlParserBaseListener
 
 open class BmmlListener(): BmmlParserBaseListener() {
 
-    fun getCommentsBeforeNode(ctx: ParserRuleContext): List<Token>? {
+    fun getCommentTokensBeforeNode(ctx: ParserRuleContext): List<Token>? {
         val tokenIndex = ctx.start!!.tokenIndex
         return tokens.getHiddenTokensToLeft(tokenIndex, BmmlLexer.Channels.COMMENT)
+    }
+
+    fun getCommentsBeforeNode(ctx: ParserRuleContext): String {
+        val result: StringBuilder = StringBuilder("")
+        val cmtTokens = tokens.getHiddenTokensToLeft(ctx.start!!.tokenIndex, BmmlLexer.Channels.COMMENT)
+        if (cmtTokens != null && cmtTokens.isNotEmpty())
+            cmtTokens.forEach { token ->
+                result.append(token.text)
+                if (token.text!!.last() != '\n')
+                    result.append("\n")
+            }
+        return result.toString()
     }
 
     fun setTokenStream (tokenStream: CommonTokenStream) {_tokens = tokenStream}

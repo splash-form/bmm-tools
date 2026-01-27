@@ -35,7 +35,7 @@ class BmmSimpleType(aClass: BmmSimpleClass) : BmmModelType(aClass) {
         get() = definingClass.isAbstract
 
     override val hasSubtypes: Boolean
-        get() = definingClass.hasDescendants
+        get() = definingClass.hasDescendants()
 
     // ------------ Factory ------------
 

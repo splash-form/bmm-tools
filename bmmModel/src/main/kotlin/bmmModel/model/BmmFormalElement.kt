@@ -34,6 +34,11 @@ abstract class BmmFormalElement(
      */
     abstract val signature: BmmSignature
 
+    /**
+     * Signature of this feature in String form
+     */
+    abstract val signatureString: String
+
     // ------------ Modification ------------
 
     /**

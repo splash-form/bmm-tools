@@ -1,5 +1,6 @@
 package bmmModel.feature
 
+import bmmModel.feature.BmmResult.Companion.RESULT_VARIABLE_NAME
 import bmmModel.model.BmmFormalElement
 import bmmModel.type.BmmPropertySignature
 import bmmModel.type.BmmSignature
@@ -18,4 +19,7 @@ abstract class BmmVariable(name: String): BmmFormalElement(name, "") {
 
     override val signature: BmmSignature
         get() = BmmPropertySignature(bmmType)
+
+    override val signatureString: String
+        get() = name
 }

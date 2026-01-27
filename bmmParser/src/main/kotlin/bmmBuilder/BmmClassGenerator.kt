@@ -22,7 +22,7 @@ class BmmClassGenerator (bmmModelAstContext: BmmModelAstContext): BmmlListener()
 
     override fun exitBmmClassDecl (ctx: BmmlParser.BmmClassDeclContext) {
         classBaseName = ctx.classNameDecl().simpleTypeId().text
-        val classDoc: String = getCommentsBeforeNode(ctx).toString()
+        val classDoc: String = getCommentsBeforeNode(ctx)
         val classAbstract: Boolean = ctx.SYM_ABSTRACT() != null
 
         // initial create of the class
@@ -39,7 +39,7 @@ class BmmClassGenerator (bmmModelAstContext: BmmModelAstContext): BmmlListener()
 
     override fun exitBmmEnumDecl (ctx: BmmlParser.BmmEnumDeclContext) {
         classBaseName = ctx.classNameDecl().simpleTypeId().text
-        val classDoc: String = getCommentsBeforeNode(ctx).toString()
+        val classDoc: String = getCommentsBeforeNode(ctx)
 
         // initial create of the class
         // TODO: replace this hard-wired type check

@@ -216,11 +216,11 @@ object BmmDefinitions {
      * Package name might be of form xxx.yyy.zzz; we only want 'zzz'
      */
     fun packageBaseName(aPackageName: String): String {
-        return if (aPackageName.contains(PACKAGE_NAME_DELIMITER)) {
+        return if (aPackageName.contains(PACKAGE_NAME_DELIMITER))
             aPackageName.split(PACKAGE_NAME_DELIMITER).last()
-        } else {
+        else
             aPackageName
-        }
+
     }
 
     /**

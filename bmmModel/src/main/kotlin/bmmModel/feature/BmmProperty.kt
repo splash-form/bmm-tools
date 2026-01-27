@@ -80,7 +80,7 @@ abstract class BmmProperty : BmmInstantiable {
     /**
      * Formal signature of this element, in the form 'name: Type'
      */
-    val signatureString: String
+    override val signatureString: String
         get() = "$name${BmmDefinitions.TYPE_DELIMITER}${bmmType.typeSignature}"
 
     // ------------ Status Report ------------

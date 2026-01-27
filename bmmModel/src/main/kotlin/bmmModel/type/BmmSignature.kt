@@ -25,7 +25,7 @@ abstract class BmmSignature(aResultType: BmmType) : BmmBuiltinType() {
     // ------------ Identification ------------
 
     /**
-     * Output a type of the form 'Type<Result>'
+     * Output a type name of the form 'Type<Result>'
      */
     override val typeName: String
         get() = buildString {

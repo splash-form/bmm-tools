@@ -7,10 +7,7 @@ import bmmModel.model.BmmFormalElement
  *
  * Converted from Eiffel BMM_FEATURE class.
  */
-abstract class BmmFeature(
-    name: String,
-    documentation: String
-) : BmmFormalElement(name, documentation)
+abstract class BmmFeature(name: String, documentation: String) : BmmFormalElement(name, documentation)
 {
     // Scope is commented out in the Eiffel source
     // var scope: BmmClass? = null

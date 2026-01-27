@@ -17,8 +17,14 @@ channels {
 // ------------------ lines and comments ------------------
 CMT_LINE : '--' ~[\r\n]* -> channel(COMMENT) ;
 BLOCK_DELIM : '====' '='* EOL ;
+
+// BMM style comments using vertical bars
+// Any empty comment line consumes the EOL, otherwise we can't recognise it.
 BLOCK_CMT_LINE_EMPTY : WS* '|' WS* EOL -> channel(COMMENT) ;
-//BLOCK_CMT_LINE_1 :     WS+ '|' [ \t] ~[\r\n]+ EOL -> channel(COMMENT) ;
+
+// Block comment line containing content; we don't consume the new line here,
+// becaue we want to be able to reformat the content freely. It is assumed to
+// be Asciidoc / markdown
 BLOCK_CMT_LINE_2 : { _input.LA(-1) == '\n'.code }? WS* '|' [ \t] ~[\r\n]+ -> channel(COMMENT) ;
 
 EOL      : '\r'? '\n'   -> channel(HIDDEN) ;
