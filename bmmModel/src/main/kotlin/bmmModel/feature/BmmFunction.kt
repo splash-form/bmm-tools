@@ -15,15 +15,16 @@ class BmmFunction : BmmRoutine {
 
     constructor(name: String,
                 documentation: String,
+                abstractFlag: Boolean,
                 aBmmType: BmmType,
                 isNullableFlag: Boolean
-    ): super (name, documentation) {
+    ): super (name, documentation, abstractFlag) {
         assignBmmType(aBmmType)
         isNullable = isNullableFlag
     }
 
     constructor(other: BmmFunction, genericParamName: String, substType: BmmType):
-            this(other.name, other.documentation, substType, other.isNullable) {
+            this(other.name, other.documentation, other.isAbstract, substType, other.isNullable) {
                 parameters.forEach { param ->
                     if (param.name == genericParamName)
                         param.bmmType.substituteFormalGenericType(genericParamName, substType)

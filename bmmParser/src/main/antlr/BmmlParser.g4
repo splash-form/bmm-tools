@@ -56,11 +56,11 @@ bmmPropertyDecl: SYM_PROPERTY bmmVarId ( ':' | ':?' ) typeId ( SYM_ASSIGNMENT el
 
 // ------------------------------ routines -----------------------------------
 
-bmmRoutineDecl: SYM_ABSTRACT? ( bmmProcedureDecl | bmmFunctionDecl ) bmmAliasBlock? bmmPrecondBlock? bmmStatementBlock? bmmPostcondBlock? ;
+bmmRoutineDecl: SYM_ABSTRACT? ( bmmProcedureDecl | bmmFunctionDecl ) bmmPrecondBlock? bmmStatementBlock? bmmPostcondBlock? ;
 
 bmmProcedureDecl: SYM_PROCEDURE bmmFeatureName bmmArgsDecl? ;
 
-bmmFunctionDecl: SYM_FUNCTION bmmFeatureName bmmArgsDecl? ( ':' | ':?' ) typeId ;
+bmmFunctionDecl: SYM_FUNCTION bmmFeatureName bmmArgsDecl? ( ':' | ':?' ) typeId bmmAliasBlock? ;
 
 // A bit ugly, but we need to allow certain keywords as routine names
 bmmFeatureName: LC_ID | SYM_FOR_ALL | SYM_THERE_EXISTS | SYM_MATCHES | SYM_ASSERT ;

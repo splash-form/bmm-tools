@@ -12,7 +12,7 @@ import bmmModel.type.BmmType
  *
  * Converted from Eiffel BMM_ROUTINE class.
  */
-abstract class BmmRoutine(name: String, documentation: String) : BmmFeature(name, documentation)
+abstract class BmmRoutine(name: String, documentation: String, abstractFlag: Boolean) : BmmFeature(name, documentation)
 {
 
     // ------------ Access ------------
@@ -32,7 +32,6 @@ abstract class BmmRoutine(name: String, documentation: String) : BmmFeature(name
      */
     var scope: BmmClass? = null
 
-
     /**
      * Formal signature of this element, in the form 'name(param: Type, param: Type, ...): Type'
      */
@@ -50,4 +49,18 @@ abstract class BmmRoutine(name: String, documentation: String) : BmmFeature(name
 
             return sb.toString()
         }
+
+    // ------------ Status ------------
+
+    /**
+     * True if this class is designated an abstract type.
+     */
+    val isAbstract: Boolean = abstractFlag
+
+    // ------------ Modification ------------
+
+    fun addParameter(parameter: BmmParameter) {
+        parameters.add(parameter)
+    }
+
 }

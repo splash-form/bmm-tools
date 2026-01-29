@@ -3,7 +3,11 @@ package org.splashform.bmmBuilder
 import bmmModel.definitions.BmmBuiltins
 import bmmModel.feature.BmmConstant
 import bmmModel.feature.BmmContainerProperty
+import bmmModel.feature.BmmFunction
 import bmmModel.feature.BmmIndexedContainerProperty
+import bmmModel.feature.BmmOperator
+import bmmModel.feature.BmmParameter
+import bmmModel.feature.BmmProcedure
 import bmmModel.feature.BmmProperty
 import bmmModel.feature.BmmSingleton
 import bmmModel.feature.BmmUnitaryProperty
@@ -106,6 +110,7 @@ class BmmModelBuilderPhase1(bmmModelAstContext: BmmModelAstContext) {
                             val propDecl = featureCtx.bmmPropertyDecl()
                             val featureName = propDecl!!.bmmVarId().text
                             when {
+                                // ------ BmmIndexedContainerType ------
                                 (isIndexedContainerType (propDecl.typeId())) -> {
                                     val bmmType = createBmmType(propDecl.typeId())
                                     classCtx.bmmClass.addProperty(featGroupName, BmmIndexedContainerProperty(
@@ -114,6 +119,7 @@ class BmmModelBuilderPhase1(bmmModelAstContext: BmmModelAstContext) {
                                         propDecl.SYM_NULLABLE_TYPE_DECL() != null)
                                     )
                                 }
+                                // ------ BmmContainerType ------
                                 (isContainerType (propDecl.typeId())) -> {
                                     val bmmType = createBmmType(propDecl.typeId())
                                     classCtx.bmmClass.addProperty(featGroupName, BmmContainerProperty(
@@ -122,6 +128,7 @@ class BmmModelBuilderPhase1(bmmModelAstContext: BmmModelAstContext) {
                                         propDecl.SYM_NULLABLE_TYPE_DECL() != null)
                                     )
                                 }
+                                // ------ BmmUnitaryType ------
                                 else -> {
                                     val bmmType = createBmmType(propDecl.typeId())
                                     classCtx.bmmClass.addProperty(featGroupName, BmmUnitaryProperty(
@@ -148,6 +155,62 @@ class BmmModelBuilderPhase1(bmmModelAstContext: BmmModelAstContext) {
 
                         featureCtx.bmmRoutineDecl() != null -> {
                             val routineDecl = featureCtx.bmmRoutineDecl()
+                            val abstractFlag = routineDecl!!.SYM_ABSTRACT() != null
+                            when {
+                                // ------ BmmFunctionType ------
+                                routineDecl.bmmFunctionDecl() != null -> {
+                                    val functionDecl = routineDecl.bmmFunctionDecl()
+                                    val funcName = functionDecl!!.bmmFeatureName().text
+                                    val bmmType = createBmmType(functionDecl.typeId())
+
+                                    // create the function def
+                                    val bmmFunction = BmmFunction(
+                                        funcName,
+                                        classCtx.featureDoc[funcName]!!,
+                                        abstractFlag,
+                                        bmmType,
+                                        functionDecl.SYM_NULLABLE_TYPE_DECL() != null)
+
+                                    // alias
+                                    if (functionDecl.bmmAliasBlock() != null) {
+                                        val symbols = functionDecl.bmmAliasBlock()!!.bmmAliasId().map { bmmAliasId ->
+                                            bmmAliasId.STRING().text
+                                        }
+                                        bmmFunction.operatorDefinition = BmmOperator (symbols)
+                                    }
+
+                                    // parameters
+                                    if (functionDecl.bmmArgsDecl() != null) {
+                                        functionDecl.bmmArgsDecl()!!.bmmArgDecl().forEach { argDecl ->
+                                            bmmFunction.addParameter(BmmParameter())
+                                        }
+                                    }
+
+                                    classCtx.bmmClass.addFunction(featGroupName, bmmFunction)
+                                }
+                                // ------ BmmProcedureType ------
+                                routineDecl.bmmProcedureDecl() != null -> {
+                                    val procDecl = routineDecl.bmmProcedureDecl()
+                                    val procName = procDecl!!.bmmFeatureName().text
+
+                                    // create the function def
+                                    val bmmProc = BmmProcedure(
+                                        procName,
+                                        classCtx.featureDoc[procName]!!,
+                                        abstractFlag
+                                    )
+
+                                    classCtx.bmmClass.addProcedure(featGroupName, bmmProc)
+                                }
+                            }
+
+
+                            // pre-conditions
+
+                            // do block (statements)
+
+                            // post-conditions
+
                         }
                     }
                 }

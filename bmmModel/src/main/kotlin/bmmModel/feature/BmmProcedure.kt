@@ -17,14 +17,14 @@ class BmmProcedure : BmmRoutine {
 
     constructor(name: String,
                 documentation: String,
-                isNullableFlag: Boolean
-    ): super (name, documentation) {
+                abstractFlag: Boolean
+    ): super (name, documentation, abstractFlag) {
         assignBmmType(BmmUnitType())
-        isNullable = isNullableFlag
+        isNullable = false
     }
 
     constructor(other: BmmProcedure, genericParamName: String, substType: BmmType):
-            this(other.name, other.documentation, other.isNullable) {
+            this(other.name, other.documentation, other.isAbstract) {
         parameters.forEach { param ->
             if (param.name == genericParamName)
                 param.bmmType.substituteFormalGenericType(genericParamName, substType)

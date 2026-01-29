@@ -5,26 +5,14 @@ package bmmModel.feature
  *
  * Converted from Eiffel BMM_OPERATOR class.
  */
-class BmmOperator {
-
-    // ------------ Initialisation ------------
-
-    constructor() {
-        name = "unknown"
-        symbols = mutableListOf()
-    }
+class BmmOperator(symbols: List<String>) {
 
     // ------------ Access ------------
 
     /**
-     * Name of the operator, e.g. "addition".
-     */
-    var name: String
-
-    /**
      * Symbol(s) used to represent this operator, e.g. "+" for addition etc.
      */
-    var symbols: MutableList<String>
+    var symbols: List<String> = symbols
 
     /**
      * Position infix or prefix.
