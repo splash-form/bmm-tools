@@ -1,17 +1,20 @@
 package bmmModel.feature
 
+import bmmModel.definitions.BmmDefinitions
 import bmmModel.feature.BmmResult.Companion.RESULT_VARIABLE_NAME
 import bmmModel.model.BmmFormalElement
 import bmmModel.type.BmmPropertySignature
 import bmmModel.type.BmmSignature
+import bmmModel.type.BmmType
 
 /**
  * Abstract form of a variable within the scope of a routine.
  *
  * Converted from Eiffel BMM_VARIABLE class.
  */
-abstract class BmmVariable(name: String): BmmFormalElement(name, "") {
-
+abstract class BmmVariable(name: String, aBmmType: BmmType):
+    BmmFormalElement(name, "", aBmmType)
+{
     // ------------ Access ------------
 
     // Scope is commented out in the Eiffel source
@@ -21,5 +24,5 @@ abstract class BmmVariable(name: String): BmmFormalElement(name, "") {
         get() = BmmPropertySignature(bmmType)
 
     override val signatureString: String
-        get() = name
+        get() = "$name${BmmDefinitions.TYPE_DELIMITER} ${bmmType.typeSignature}"
 }

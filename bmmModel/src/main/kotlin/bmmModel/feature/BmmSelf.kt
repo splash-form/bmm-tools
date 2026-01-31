@@ -1,6 +1,8 @@
 package bmmModel.feature
 
-class BmmSelf: BmmVariable(SELF_VARIABLE_NAME) {
+import bmmModel.type.BmmType
+
+class BmmSelf(aBmmType: BmmType): BmmVariable(SELF_VARIABLE_NAME, aBmmType) {
 
     override val name: String
         get() = SELF_VARIABLE_NAME

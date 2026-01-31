@@ -8,18 +8,10 @@ import bmmModel.type.BmmPropertySignature
 import bmmModel.type.BmmSignature
 import bmmModel.type.BmmType
 
-class BmmConstant: BmmStatic {
-
-    constructor(name: String,
-                documentation: String,
-                aBmmType: BmmType
-    ): super (name, documentation) {
-        assignBmmType(aBmmType)
-        isNullable = false
-    }
-
+class BmmConstant(name: String, documentation: String, aBmmType: BmmType):
+    BmmStatic (name, documentation, aBmmType)
+{
     constructor(other: BmmConstant, substType: BmmType):
             this(other.name, other.documentation, substType) {
     }
-
 }

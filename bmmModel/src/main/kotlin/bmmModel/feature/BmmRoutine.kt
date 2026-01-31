@@ -12,7 +12,8 @@ import bmmModel.type.BmmType
  *
  * Converted from Eiffel BMM_ROUTINE class.
  */
-abstract class BmmRoutine(name: String, documentation: String, abstractFlag: Boolean) : BmmFeature(name, documentation)
+abstract class BmmRoutine(name: String, documentation: String, aBmmType: BmmType, abstractFlag: Boolean) :
+    BmmFeature(name, documentation, aBmmType)
 {
 
     // ------------ Access ------------
@@ -41,7 +42,7 @@ abstract class BmmRoutine(name: String, documentation: String, abstractFlag: Boo
             sb.append(name)
             if (parameters.isNotEmpty()) {
                 sb.append('(')
-                parameters.forEach { sb.append(it.signatureString) }
+                sb.append(parameters.joinToString(", ") { it -> it.signatureString })
                 sb.append(')')
             }
             sb.append(BmmDefinitions.TYPE_DELIMITER)

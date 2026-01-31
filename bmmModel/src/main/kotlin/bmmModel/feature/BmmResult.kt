@@ -1,6 +1,8 @@
 package bmmModel.feature
 
-class BmmResult: BmmVariable(RESULT_VARIABLE_NAME) {
+import bmmModel.type.BmmType
+
+class BmmResult(aBmmType: BmmType): BmmVariable(RESULT_VARIABLE_NAME, aBmmType) {
 
     override val name: String
         get() = RESULT_VARIABLE_NAME

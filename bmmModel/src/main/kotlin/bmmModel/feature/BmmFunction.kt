@@ -11,25 +11,16 @@ import bmmModel.type.BmmType
  *
  * Converted from Eiffel BMM_FUNCTION class.
  */
-class BmmFunction : BmmRoutine {
-
-    constructor(name: String,
-                documentation: String,
-                abstractFlag: Boolean,
-                aBmmType: BmmType,
-                isNullableFlag: Boolean
-    ): super (name, documentation, abstractFlag) {
-        assignBmmType(aBmmType)
-        isNullable = isNullableFlag
-    }
+class BmmFunction(name: String, documentation: String, aBmmType: BmmType , abstractFlag: Boolean) :
+    BmmRoutine(name, documentation, aBmmType, abstractFlag) {
 
     constructor(other: BmmFunction, genericParamName: String, substType: BmmType):
-            this(other.name, other.documentation, other.isAbstract, substType, other.isNullable) {
-                parameters.forEach { param ->
-                    if (param.name == genericParamName)
-                        param.bmmType.substituteFormalGenericType(genericParamName, substType)
-                }
+        this(other.name, other.documentation, substType, other.isAbstract) {
+            parameters.forEach { param ->
+                if (param.name == genericParamName)
+                    param.bmmType.substituteFormalGenericType(genericParamName, substType)
             }
+        }
 
     // ------------ Access ------------
 
@@ -38,7 +29,7 @@ class BmmFunction : BmmRoutine {
      */
     var operatorDefinition: BmmOperator? = null
 
-    var result: BmmResult = BmmResult()
+    var result: BmmResult = BmmResult(aBmmType)
 
     /**
      * Signature of this model element.

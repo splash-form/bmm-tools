@@ -1,11 +1,13 @@
 package bmmModel.feature
 
+import bmmModel.type.BmmType
+
 /**
  * Parameter referenceable within the scope of a routine.
  *
  * Converted from Eiffel BMM_PARAMETER class.
  */
-class BmmParameter(name: String) : BmmVariable(name) {
+class BmmParameter(name: String, aBmmType: BmmType) : BmmVariable(name, aBmmType) {
 
     // ------------ Access ------------
 

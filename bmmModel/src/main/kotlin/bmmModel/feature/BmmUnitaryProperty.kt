@@ -7,20 +7,17 @@ import bmmModel.type.BmmUnitaryType
  *
  * Converted from Eiffel BMM_UNITARY_PROPERTY class.
  */
-class BmmUnitaryProperty : BmmProperty {
+class BmmUnitaryProperty(aName: String, aDoc: String, aBmmType: BmmUnitaryType, isNullableFlag: Boolean) :
+    BmmProperty(aName, aDoc, aBmmType, isNullableFlag)
+{
 
     // ------------ Initialisation ------------
 
-    constructor(
-        aName: String,
-        aDoc: String,
-        aBmmType: BmmUnitaryType,
-        isNullableFlag: Boolean
-    ) : super(aName, aDoc, aBmmType, isNullableFlag)
+    constructor(other: BmmUnitaryProperty) :
+               this (other.name, other.documentation, other.unitaryBmmType, other.isNullable)
 
-    constructor(other: BmmUnitaryProperty) : super(other)
-
-    constructor(other: BmmProperty, aBmmType: BmmUnitaryType) : super(other, aBmmType)
+    constructor(other: BmmProperty, aBmmType: BmmUnitaryType) :
+            this (other.name, other.documentation, aBmmType, other.isNullable)
 
     // ------------ Access ------------
 

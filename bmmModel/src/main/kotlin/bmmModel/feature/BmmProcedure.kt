@@ -13,15 +13,8 @@ import bmmModel.type.BmmUnitType
  *
  * Converted from Eiffel BMM_PROCEDURE class.
  */
-class BmmProcedure : BmmRoutine {
-
-    constructor(name: String,
-                documentation: String,
-                abstractFlag: Boolean
-    ): super (name, documentation, abstractFlag) {
-        assignBmmType(BmmUnitType())
-        isNullable = false
-    }
+class BmmProcedure (name: String, documentation: String, abstractFlag: Boolean) :
+    BmmRoutine(name, documentation, BmmUnitType(), abstractFlag) {
 
     constructor(other: BmmProcedure, genericParamName: String, substType: BmmType):
             this(other.name, other.documentation, other.isAbstract) {
@@ -34,12 +27,13 @@ class BmmProcedure : BmmRoutine {
     /**
      * Signature of this model element.
      */
-    override val signature: BmmRoutineType
+    override val signature: BmmProcedureType
         get() {
             if (parameters.isNotEmpty())
                 return BmmProcedureType(BmmTupleType(parameters.map { it.bmmType }.toMutableList()))
             else
                 return BmmProcedureType()
         }
+
 
 }

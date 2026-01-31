@@ -11,7 +11,8 @@ import bmmModel.type.BmmType
  */
 abstract class BmmFormalElement(
     name: String,
-    documentation: String
+    documentation: String,
+    aBmmType: BmmType
 ) : BmmModelElement(name, documentation) {
 
     // ------------ Access ------------
@@ -20,31 +21,16 @@ abstract class BmmFormalElement(
      * Declared or inferred static type of the entity.
      * Defaults to Any_type via BmmBuiltins.
      */
-    open var bmmType: BmmType = BmmBuiltins.anyType
-        protected set
+    open val bmmType: BmmType = aBmmType
 
     /**
-     * True if this element can be null at execution time.
-     * May be interpreted as optionality in subtypes.
-     */
-    var isNullable: Boolean = false
-
-    /**
-     * Signature of this feature.
+     * Signature of this feature. Computed.
      */
     abstract val signature: BmmSignature
 
     /**
-     * Signature of this feature in String form
+     * Signature of this feature in String form. Computed.
      */
     abstract val signatureString: String
 
-    // ------------ Modification ------------
-
-    /**
-     * Set the BMM type
-     */
-    fun assignBmmType(aBmmType: BmmType) {
-        bmmType = aBmmType
-    }
 }

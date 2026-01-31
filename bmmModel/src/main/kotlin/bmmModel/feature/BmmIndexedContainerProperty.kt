@@ -9,20 +9,16 @@ import bmmModel.type.BmmIndexedContainerType
  *
  * Converted from Eiffel BMM_INDEXED_CONTAINER_PROPERTY class.
  */
-class BmmIndexedContainerProperty : BmmContainerProperty {
-
+class BmmIndexedContainerProperty(aName: String, aDoc: String, aType: BmmIndexedContainerType, isNullableFlag: Boolean) :
+    BmmContainerProperty (aName, aDoc, aType, isNullableFlag)
+{
     // ------------ Initialisation ------------
 
-    constructor(
-        aName: String,
-        aDoc: String,
-        aType: BmmIndexedContainerType,
-        isNullableFlag: Boolean,
-    ) : super(aName, aDoc, aType, isNullableFlag)
+    constructor(other: BmmIndexedContainerProperty) :
+            this(other.name, other.documentation, other.indexedBmmType, other.isNullable)
 
-    constructor(other: BmmIndexedContainerProperty) : super(other)
-
-    constructor(other: BmmContainerProperty, aBmmType: BmmIndexedContainerType) : super(other, aBmmType)
+    constructor(other: BmmContainerProperty, aBmmType: BmmIndexedContainerType) :
+            this(other.name, other.documentation, aBmmType, other.isNullable)
 
     // ------------ Identification ------------
 

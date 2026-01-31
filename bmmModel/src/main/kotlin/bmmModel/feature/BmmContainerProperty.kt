@@ -10,26 +10,17 @@ import utils.MultiplicityInterval
  *
  * Converted from Eiffel BMM_CONTAINER_PROPERTY class.
  */
-open class BmmContainerProperty : BmmProperty {
+open class BmmContainerProperty(aName: String, aDoc: String, aType: BmmContainerType, isNullableFlag: Boolean):
+    BmmProperty(aName, aDoc, aType, isNullableFlag)
+{
 
     // ------------ Initialisation ------------
 
-    constructor(
-        aName: String,
-        aDoc: String,
-        aType: BmmContainerType,
-        isNullableFlag: Boolean,
-    ) : super(aName, aDoc, aType, isNullableFlag) {
-        _cardinality = MultiplicityInterval.makeOpen()
-    }
+    constructor(other: BmmContainerProperty) :
+            this(other.name, other.documentation, other.containerBmmType, other.isContainer)
 
-    constructor(other: BmmContainerProperty) : super(other) {
-        _cardinality = other._cardinality.copy()
-    }
-
-    constructor(other: BmmContainerProperty, aBmmType: BmmContainerType) : super(other, aBmmType) {
-        _cardinality = other._cardinality.copy()
-    }
+    constructor(other: BmmContainerProperty, aBmmType: BmmContainerType) :
+            this(other.name, other.documentation, aBmmType, other.isContainer)
 
     // ------------ Identification ------------
 
@@ -45,29 +36,12 @@ open class BmmContainerProperty : BmmProperty {
         get() = bmmType as BmmContainerType
 
     /**
-     * Cardinality of this container property.
-     */
-    private var _cardinality: MultiplicityInterval = MultiplicityInterval.makeOpen()
-    val cardinality: MultiplicityInterval
-        get() = _cardinality
-
-    /**
      * Return the effective child object multiplicity of the property definition.
      * Multiplicity is computed as the possible numeric range of child instances
      * under this property at run time, i.e. 0 .. cardinality.upper.
      */
     override val objectMultiplicity: MultiplicityInterval
-        get() = if (cardinality.upperUnbounded) {
-            MultiplicityInterval.makeUpperUnbounded(0)
-        } else {
-            MultiplicityInterval.makeBounded(0, cardinality.upper ?: 0)
-        }
-
-    // ------------ Modification ------------
-
-    fun setCardinality(aCardinality: MultiplicityInterval) {
-        _cardinality = aCardinality
-    }
+        get() = MultiplicityInterval.makeUpperUnbounded(0)
 
     // ------------ Factory ------------
 

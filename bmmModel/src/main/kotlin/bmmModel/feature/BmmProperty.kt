@@ -11,29 +11,17 @@ import utils.MultiplicityInterval
  *
  * Converted from Eiffel BMM_PROPERTY class.
  */
-abstract class BmmProperty : BmmInstantiable {
+abstract class BmmProperty(name: String, documentation: String, aBmmType: BmmType, isNullableFlag: Boolean) :
+    BmmInstantiable(name, documentation, aBmmType)
+{
 
     // ------------ Initialisation ------------
+        // Copy constructor
+    protected constructor(other: BmmProperty) :
+            this(other.name, other.documentation, other.bmmType, other.isNullable)
 
-    protected constructor(
-        aName: String,
-        aDoc: String,
-        aBmmType: BmmType,
-        isNullableFlag: Boolean
-    ) : super(aName, aDoc) {
-        assignBmmType(aBmmType)
-        isNullable = isNullableFlag
-    }
-
-    protected constructor(other: BmmProperty) : super(other.name, other.documentation) {
-        assignBmmType(other.bmmType)
-        isNullable = other.isNullable
-    }
-
-    protected constructor(other: BmmProperty, aBmmType: BmmType) : super(other.name, other.documentation) {
-        assignBmmType(aBmmType)
-        isNullable = other.isNullable
-    }
+    protected constructor(other: BmmProperty, aBmmType: BmmType) :
+            this(other.name, other.documentation, aBmmType, other.isNullable)
 
     // ------------ Identification ------------
 
@@ -44,6 +32,13 @@ abstract class BmmProperty : BmmInstantiable {
         get() = name
 
     // ------------ Access ------------
+
+
+    /**
+     * True if this element can be null at execution time.
+     * May be interpreted as optionality in subtypes.
+     */
+    var isNullable: Boolean = isNullableFlag
 
     /**
      * Interval form of 0..1, 1..1 etc, generated from isNullable
@@ -81,7 +76,7 @@ abstract class BmmProperty : BmmInstantiable {
      * Formal signature of this element, in the form 'name: Type'
      */
     override val signatureString: String
-        get() = "$name${BmmDefinitions.TYPE_DELIMITER}${bmmType.typeSignature}"
+        get() = "$name${BmmDefinitions.TYPE_DELIMITER} ${bmmType.typeSignature}"
 
     // ------------ Status Report ------------
 

@@ -21,5 +21,4 @@ abstract class BmmModelElement(name: String, documentation: String) {
      */
     open var documentation: String = documentation
 
-
 }
