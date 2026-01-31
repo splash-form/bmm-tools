@@ -13,7 +13,7 @@ abstract class SyntaxReader<L : Lexer, P : Parser>
 
     // ---------------------- Commands ----------------------
     /**
-     * Read an archetype, with a locally created error listener and a linenumber offset
+     * Read a file, with a locally created error listener and a line-number offset
      * @param textStream source text
      */
     fun read(textStream: CharStream, tag: String, lineOffset: Int, listener: ParseTreeListener) {
