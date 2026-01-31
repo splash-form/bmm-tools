@@ -1,14 +1,14 @@
-|
++-------------------------------------------------------------------------------------
 |    description:: Artifact_kind class
 |    keywords::    SPLASH representation model
-|    author::      Thomas Beale <thomas.beale@splash-lang.org>
-|    support::     https://splash-lang.atlassian.net/issues/
-|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
-|
++-------------------------------------------------------------------------------------
 
-import org.splashform.foundation;
-import org.splashform.representation;
+import org.splashform:foundation;
+import org.splashform:representation;
 
 |
 | Kind of Object that is a created artifact, including devices, prostheses, tools, consumable items.

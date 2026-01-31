@@ -1,14 +1,35 @@
-|
++-------------------------------------------------------------------------------------
 |    description:: Map type
 |    keywords::    SPLASH representation model
-|    author::      Thomas Beale <thomas.beale@splash-lang.org>
-|    support::     https://splash-lang.atlassian.net/issues/
-|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
-|
++-------------------------------------------------------------------------------------
 
+|
+| Type representing a keyed table of values. V is the value type, and K the type of the keys.
+|
 builtin class Map<K, V>
     is_a Container<V>
+
+feature_group("access")
+
+    |
+    | Return item for key `a_key`.
+    |
+    func has_key (a_key: K): Boolean
+        ;
+
+    |
+    | Return item for key `a_key`.
+    |
+    func item (a_key: K): V
+        alias 
+            "[]";
+        pre_cond
+            key_valid: has_key(a_key);
+        ;
 
 end
 

@@ -1,13 +1,13 @@
-|
++-------------------------------------------------------------------------------------
 |    description:: Material_object class
 |    keywords::    SPLASH representation model
-|    author::      Thomas Beale <thomas.beale@splash-lang.org>
-|    support::     https://splash-lang.atlassian.net/issues/
-|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
-|
++-------------------------------------------------------------------------------------
 
-import org.splashform.representation;
+import org.splashform:representation;
 
 |
 | Category corresponding to an individual Material entity consisting of physical matter and space 
@@ -22,7 +22,7 @@ feature_group("access")
     |
     | Information related to production lot, e.g. of a vaccine, foodstuff, consumable device etc.
     |
-    prop lot_information :? list<Node> ;
+    prop lot_information :? List<Node> ;
 
 end
 

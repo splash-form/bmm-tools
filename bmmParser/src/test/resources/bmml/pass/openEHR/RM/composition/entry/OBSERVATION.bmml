@@ -1,4 +1,4 @@
-|
++---------------------------------------------------------------------------------
 |    description:: Type of statement used to express a time-series of one or more measurement events.
 |                  within a measurement period.
 |    keywords::    openEHR representation model
@@ -6,7 +6,7 @@
 |    support::     https://openehr.atlassian.net/issues/
 |    copyright::   Copyright (c) 2025- openEHR International <http://www.openEHR.org>>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
-|
++---------------------------------------------------------------------------------
 
 import org.openEHR.base ;
 

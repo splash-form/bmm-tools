@@ -1,13 +1,13 @@
-|
++-------------------------------------------------------------------------------------
 |    description:: Common properties of any element of the Entity meta-model.
 |    keywords::    SPLASH representation model
-|    author::      Thomas Beale <thomas.beale@splash-lang.org>
-|    support::     https://splash-lang.atlassian.net/issues/
-|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
-|
++-------------------------------------------------------------------------------------
 
-import org.splashform.representation ;
+import org.splashform:representation ;
 
 abstract class Entity_element
     is_a Info_item
@@ -19,7 +19,7 @@ feature_group("access")
     | tax or health registries.
     | TODO: probably needs to be tightened to a more rigid type
     |
-    prop identifiers :? list<Node> ;
+    prop identifiers :? List<Node> ;
 
     |
     | Identifiers of this element in other systems, e.g. EMR, PAS etc. Each identifier
@@ -28,13 +28,13 @@ feature_group("access")
     | current system.
     | TODO: probably needs to be tightened to a more rigid type
     |
-    prop system_identifiers :? list<Node> ;
+    prop system_identifiers :? List<Node> ;
 
     |
     | Other details.
     | TODO: Analyse properly.
     |
-    prop other_details :? list<Node> ;
+    prop other_details :? List<Node> ;
 
 end
 

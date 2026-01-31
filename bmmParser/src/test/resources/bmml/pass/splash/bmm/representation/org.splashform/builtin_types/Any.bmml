@@ -1,13 +1,35 @@
-|
++-------------------------------------------------------------------------------------
 |    description:: Any class
 |    keywords::    SPLASH representation model
-|    author::      Thomas Beale <thomas.beale@splash-lang.org>
-|    support::     https://splash-lang.atlassian.net/issues/
-|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
-|
++-------------------------------------------------------------------------------------
 
-builtin class Any
+|
+| Abstract ancestor class for all other classes. Usually maps to a type like Any 
+| or Object in an object-oriented technology. Defined here to provide value and 
+| reference equality semantics.
+|
+abstract builtin class Any
+
+feature_group("comparison")
+
+    |
+    | Value equality: return True if this and `other` are attached to objects considered
+    | to be equal in value.
+    |
+    abstract func is_equal (other: Any): Boolean 
+        ;
+
+    |
+    | Reference equality for reference types, value equality for value types.
+    |
+    abstract func equal (other: Any): Boolean
+        alias 
+            "=", "==" ;
+        ;
 
 end
 

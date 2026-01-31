@@ -1,24 +1,35 @@
 | 
 |    description:: Customary_time class
 |    keywords::    SPLASH data value model
-|    author::      Thomas Beale <thomas.beale@splash-lang.org>
-|    support::     https://splash-lang.atlassian.net/issues/
-|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++-------------------------------------------------------------------------------------
+
+import org.splashform:representation ;
+
++-------------------------------------------------------------------------------------
+| Class for representing time of day in customary form, such as '30 minutes before first meal', 'at night', etc.
 |
-
-import org.splashform.representation ;
-
-
 class Customary_time
     is_a Hour_specifier
 
 feature_group("access")
 
-    prop reference_event : Terminology_term «splash-lang.TimingEvent»;
+    |
+    | Reference event, such as 'meals'.
+    |
+    prop reference_event : Terminology_term «splashlang.TimingEvent»;
 
+    |
+    | Time offset with respect to reference event, e.g. 1 hour.
+    |
     prop offset :? Duration;
 
+    |
+    | Direction of offset with respect to reference event, e.g. before, after.
+    |
     prop temporal_relation :? Temporal_relation;
 
 end

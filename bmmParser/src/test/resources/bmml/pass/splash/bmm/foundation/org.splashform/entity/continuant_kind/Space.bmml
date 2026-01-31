@@ -1,13 +1,13 @@
-|
++-------------------------------------------------------------------------------------
 |    description:: Space class
 |    keywords::    SPLASH representation model
-|    author::      Thomas Beale <thomas.beale@splash-lang.org>
-|    support::     https://splash-lang.atlassian.net/issues/
-|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
-|
++-------------------------------------------------------------------------------------
 
-import org.splashform.representation;
+import org.splashform:representation;
 
 |
 | A space, i.e. cavity, formed by a Materal object structure.
@@ -20,7 +20,7 @@ feature_group("access")
     |
     | Parts of a Space may only be other Spaces, that are wholly part of the owning Space.
     |
-    prop parts :? list<Space> ;
+    prop parts :? List<Space> ;
 
 end
 

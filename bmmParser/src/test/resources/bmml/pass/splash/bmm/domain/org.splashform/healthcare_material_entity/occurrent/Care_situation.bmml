@@ -1,0 +1,28 @@
++-------------------------------------------------------------------------------------
+|    description:: Care_process class
+|    keywords::    SPLASH representation model
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++-------------------------------------------------------------------------------------
+
+import org.splashform:representation;
+
+|
+| Kind of Situation that has two pre-defined participations: 'subject' the object of 
+| care, and a provider (i.e. carer, e.g. a professional or family member) responsible
+| for providing care.
+|
+class Care_situation
+    is_a Investigator_situation
+
+feature_group("access")
+
+    |
+    | Reference to the principal responsible provider of the care.
+    |
+    prop responsible_provider :? Entity_ref_node ;
+
+end
+

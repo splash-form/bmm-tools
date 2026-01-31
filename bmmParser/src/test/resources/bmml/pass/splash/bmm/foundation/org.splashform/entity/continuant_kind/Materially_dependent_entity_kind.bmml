@@ -1,20 +1,20 @@
-|
-|    description:: Xxxxx class
++-------------------------------------------------------------------------------------
+|    description:: Materially_dependent_entity_kind class
 |    keywords::    SPLASH representation model
-|    author::      Thomas Beale <thomas.beale@splash-lang.org>
-|    support::     https://splash-lang.atlassian.net/issues/
-|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
-|
++-------------------------------------------------------------------------------------
 
-import org.splashform.representation;
+import org.splashform:representation;
 
 |
 | Any Physical entity that consists of material, spaces, or dependent material entities such as
 | surfaces, borders, edges etc.
 |
 abstract class Materially_dependent_entity_kind
-    is_a Physical_entity_kind
+    is_a Independent_continuant_kind
 
 end
 

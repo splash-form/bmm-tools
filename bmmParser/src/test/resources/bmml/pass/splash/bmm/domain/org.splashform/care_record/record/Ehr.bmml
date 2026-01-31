@@ -1,14 +1,14 @@
-|
++-------------------------------------------------------------------------------------
 |    description:: Ehr class
 |    keywords::    SPLASH representation model
-|    author::      Thomas Beale <thomas.beale@splash-lang.org>
-|    support::     https://splash-lang.atlassian.net/issues/
-|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
-|
++-------------------------------------------------------------------------------------
 
-import org.splashform.representation ;
-import org.splashform.foundation ;
+import org.splashform:representation ;
+import org.splashform:foundation ;
 
 |
 | TODO: 
@@ -31,32 +31,32 @@ feature_group("access")
     |
     | Change set history of this EHR.
     |
-    prop change_sets : list<Object_ref> ;
+    prop change_sets : List<Object_ref> ;
 
     |
     | TODO: 
     |
-    prop folders :? list<Object_ref> ;
+    prop folders :? List<Object_ref> ;
 
     |
     | References to Compositions containing problem / diagnosis characterisations.
     |
-    prop subject_state : list<Object_ref> ;
+    prop subject_state : List<Object_ref> ;
 
     |
     | References to Compositions containing Observations, including from devices.
     |
-    prop subject_events : list<Object_ref> ;
+    prop subject_events : List<Object_ref> ;
 
     |
     | References to Compositions containing Orders and / or Actions.
     |
-    prop subject_orders : list<Object_ref> ;
+    prop subject_orders : List<Object_ref> ;
 
     |
     | References to Compositions containing Work Plans (from Task Planning).
     |
-    prop subject_plans : list<Object_ref> ;
+    prop subject_plans : List<Object_ref> ;
 
     |
     | Execution state of in-flight `subject_plans`.
@@ -65,7 +65,7 @@ feature_group("access")
     |       This data will mostly consist of refs to items in the various `subject_x`
     |       categories.
     |
-    prop subject_processes : list<Object_ref> ;
+    prop subject_processes : List<Object_ref> ;
 
     |
     | Status information for the EHR, including whether active, archived, etc. 

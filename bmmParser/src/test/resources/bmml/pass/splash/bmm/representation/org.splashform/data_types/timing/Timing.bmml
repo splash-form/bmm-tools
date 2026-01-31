@@ -1,34 +1,46 @@
 | 
 |    description:: Timing class
 |    keywords::    SPLASH data value model
-|    author::      Thomas Beale <thomas.beale@splash-lang.org>
-|    support::     https://splash-lang.atlassian.net/issues/
-|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++-------------------------------------------------------------------------------------
+
+import org.splashform:representation ;
+
++-------------------------------------------------------------------------------------
+| Class for representing the timing of some action or event in the past or future.
 |
-
-import org.splashform.representation ;
-
 class Timing 
     is_a Data_value
 
 feature_group("access")
 
     |
-    | History of specific occurrences
+    | History of specific occurrences.
     |
-    prop history :? list<Occurrence>;
+    prop history :? List<Occurrence>;
 
     |
-    | Pattern representation of occurrences
+    | Pattern representation of occurrences, e.g. three times a day ('3td' on a medical
+    | prescription).
     |
     prop pattern :? Occurrence_pattern;
 
+    |
+    | Total duration of events covered by this `Timing` instance. This provides an outer
+    | temporal envelope.
+    |    
     prop event_duration :? Duration;
     
+    |
+    | Upper limit for duration of events covered by this `Timing` instance for cases where
+    | the duration is variable.
+    |    
     prop event_duration_upper :? Duration;
 
 invariant
-    value_validity: assert ∃history and !history.empty or ∃pattern;
+    value_validity: ∃history and !history.empty or ∃pattern;
 
 end

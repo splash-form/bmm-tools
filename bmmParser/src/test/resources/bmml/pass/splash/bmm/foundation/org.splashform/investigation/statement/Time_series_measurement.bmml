@@ -1,0 +1,40 @@
++-------------------------------------------------------------------------------------
+|    description:: Type of Observation used to express a time-series of one or more measurement events
+|                  within a measurement period.
+|    keywords::    SPLASH representation model
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++-------------------------------------------------------------------------------------
+
+import org.splashform:representation;
+
+|
+| A measurement consisting of one or more samples in time, of the same set of 
+| variables.
+|
+class Time_series_measurement
+    is_a Observation
+
+feature_group ("access")
+
+    |
+    | Focal data of the observation, as a time series, for example heart rate.
+    |
+    prop data: List<Event> ;
+
+    |
+    | State of observed subject during the observation, as a time series. 
+    | This data consists of relevant observables of the subject of observation,
+    | e.g. exercise level, physical position, sleep state.
+    |
+    prop state: List<Event> ;
+
+    |
+    | Duration of the time series.
+    |
+    prop duration: Duration ;
+
+end
+

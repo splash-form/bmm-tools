@@ -1,20 +1,25 @@
 | 
 |    description:: Clock_time class
 |    keywords::    SPLASH data value model
-|    author::      Thomas Beale <thomas.beale@splash-lang.org>
-|    support::     https://splash-lang.atlassian.net/issues/
-|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++-------------------------------------------------------------------------------------
+
+import org.splashform:representation ;
+
++-------------------------------------------------------------------------------------
+| Time of day represented as standard clock time, e.g. 13:50.
 |
-
-import org.splashform.representation ;
-
-
 class Clock_time
     is_a Hour_specifier
 
 feature_group("access")
 
+    |
+    | The time of day.
+    |
     prop time : Time;
 
 end

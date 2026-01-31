@@ -1,27 +1,44 @@
 | 
 |    description:: Proportion class
 |    keywords::    SPLASH data value model
-|    author::      Thomas Beale <thomas.beale@splash-lang.org>
-|    support::     https://splash-lang.atlassian.net/issues/
-|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++-------------------------------------------------------------------------------------
+
+import org.splashform:representation ;
+
++-------------------------------------------------------------------------------------
+| Representation of a physical proportion of quantities, typically of:
 |
-
-import org.splashform.representation ;
-
-
+| * solid / powder to solid, e.g. active ingredient in inert base
+| * liquid to liquid, e.g. IV drug preparation
+| * solid to liquid
+|
 class Proportion 
     is_a Compound_measurable
 
 feature_group("access")
 
+    |
+    | Numerator quantity, usually the quantity of interest, e.g. active ingredient.
+    |
     prop numerator : Quantity;
 
+    |
+    | Denominator quantity, usually a mixture base material.
+    |
     prop denominator : Quantity;
 
+    |
+    | Compute the effective value.
+    |
+    | TODO: to compute properly, needs external Quantity calculator.
+    |
     func effective_value : Decimal
         do
-            Result := numerator.magnitude / numerator.magnitude;
+            Result := numerator.magnitude / numerator.magnitude ;
         ;
 end
 

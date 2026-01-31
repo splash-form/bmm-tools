@@ -1,15 +1,17 @@
 | 
 |    description:: Measured class
 |    keywords::    SPLASH data value model
-|    author::      Thomas Beale <thomas.beale@splash-lang.org>
-|    support::     https://splash-lang.atlassian.net/issues/
-|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++-------------------------------------------------------------------------------------
+
+import org.splashform:representation ;
+
++-------------------------------------------------------------------------------------
+| The measured value of a single variable.
 |
-
-import org.splashform.representation ;
-
-
 class Measured <V: Measurable>
     is_a Ordered_datum
 
@@ -17,21 +19,41 @@ feature_group("access")
 
     prop value : V;
 
-    prop reference_ranges :? list<Reference_range<V>>;
+    prop reference_ranges :? List<Reference_range<V>>;
 
 feature_group("runtime")
 
     |
     | Accuracy of the measurement, expressed as a half-range, either with
-    | measurement units, or with '%' pseudo-units
+    | measurement units, or with '%' pseudo-units.
     | Example: 0.1V means ±0.1V; 3% means ±3%
     |
     prop accuracy :? Quantity;
 
+    |
+    | Status of the reported value with respect to the likely real value in the
+    | physical world, as an operator, e.g. 'eq', 'lt' (less than) etc. Enables the
+    | reporting of low and high amounts that are below or above various quantitative
+    | thresholds of measurement instruments.
+    |
     prop value_status :? Comparison_operator;
     
-    prop interpretation : Coded_text «splash-lang.QuantitativeInterpretation»;
+    |
+    | Optional interpretation of the `value` with respect to a known reference range
+    | for the measured analyte in the subject. For example, a systolic BP of 160 mm[Hg]
+    | may be reported as 'very high'. The use of this field enables quick location by
+    | human users and computation of abnormal values, which are typically the ones of
+    | interest.
+    |
+    | Note that the reference ranges will often differ with the subject, e.g. with 
+    | sex, pregnant status, race, age etc.
+    |
+    prop interpretation :? Coded_text «splashlang.QuantitativeInterpretation»;
 
+    |
+    | Ideally in the form 'text <URI>', indicating an authoritative definition of the
+    | reference ranges via which the `interpretation` is established.
+    |
     prop interpretation_guide :? Text;
 
 end

@@ -1,13 +1,13 @@
-|
++-------------------------------------------------------------------------------------
 |    description:: Composition class
 |    keywords::    SPLASH representation model
-|    author::      Thomas Beale <thomas.beale@splash-lang.org>
-|    support::     https://splash-lang.atlassian.net/issues/
-|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
-|
++-------------------------------------------------------------------------------------
 
-import org.splashform.representation ;
+import org.splashform:representation ;
 
 
 |
@@ -37,7 +37,7 @@ feature_group("access")
     |
     | Category of this Composition.
     |
-    prop category : Terminology_code «splash-lang.Composition_category» ;
+    prop category : Terminology_code «splashlang.Composition_category» ;
 
     |
     | Legally responsible author of the content of this Composition.
@@ -52,7 +52,7 @@ feature_group("access")
     |
     | Translations of the resource, keyed by language code
     |
-    prop content : list<Content_item> ;
+    prop content : List<Content_item> ;
 
 end
 

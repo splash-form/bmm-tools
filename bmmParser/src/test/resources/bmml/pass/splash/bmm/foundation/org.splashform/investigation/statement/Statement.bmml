@@ -1,14 +1,14 @@
-|
++-------------------------------------------------------------------------------------
 |    description:: Statement class
 |    keywords::    SPLASH representation model
-|    author::      Thomas Beale <thomas.beale@splash-lang.org>
-|    support::     https://splash-lang.atlassian.net/issues/
-|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
-|
++-------------------------------------------------------------------------------------
 
-import org.splashform.representation ;
-import org.splashform.foundation ;
+import org.splashform:representation ;
+
 
 |
 | Abstract parent of Statement types.
@@ -29,34 +29,16 @@ feature_group("access")
     prop language :? Terminology_code «iso.iso_639-1» ;
 
     |
-    | Subject of this Statement, i.e. subject of investigation.
+    | Situation details for the event which this statement reports.
     |
-    prop subject : Entity_ref_node ;
+    prop situation : Investigator_situation ;
 
+	|
+    | Qualifying information relating to the focal items of the statement. Qualifiers
+    | are non meaning-modifying, i.e. not required for correct clinical interpretation
+    | of the focal data.
     |
-    | Reporter of this Statement.
-    |
-    prop reporter : Participation ;
-
-    |
-    | Other participations involved in the acts creating this Statement.
-    |
-    prop other_participations :? list<Participation> ;
-
-    |
-    | Time of occurrence of the relevant real world process entity.
-    |
-    prop occurrent_time : Date_time ;
-
-    |
-    | Reference to workflow that caused this Statement to be created.
-    |
-    prop workflow_id :? String ;
-
-    |
-    | Reference to an Order that caused the act generating this Statement.
-    |
-    prop related_order :? Entity_ref_node ;
+    prop qualifiers :? List<Node> ;
 
     |
     | Comments.

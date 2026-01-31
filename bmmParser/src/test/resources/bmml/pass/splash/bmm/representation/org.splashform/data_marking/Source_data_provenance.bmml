@@ -1,16 +1,18 @@
-|
++-------------------------------------------------------------------------------------
 |    description:: Source_data_conversion class
 |    keywords::    SPLASH representation model
-|    author::      Thomas Beale <thomas.beale@splash-lang.org>
-|    support::     https://splash-lang.atlassian.net/issues/
-|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++-------------------------------------------------------------------------------------
+
+import org.splashform:representation ;
+
 |
-
-import org.splashform.representation ;
-
-
-class Source_data_conversion 
+| Provenance information of source data, if imported from an original source.
+|
+class Source_data_provenance 
     is_a Any
 
 feature_group("infrastructure")
@@ -21,7 +23,7 @@ feature_group("infrastructure")
     prop source_data_snapshot :? Encapsulated ;
 
     |
-    | Audit information from source system, relating to the source data.
+    | Audit information from source system, relating to the original data.
     |
     prop source_system_audit : Source_system_audit ;
 

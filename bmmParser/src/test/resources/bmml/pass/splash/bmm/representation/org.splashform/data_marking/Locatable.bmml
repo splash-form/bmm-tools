@@ -1,13 +1,13 @@
-|
++-------------------------------------------------------------------------------------
 |    description:: Locatable class
 |    keywords::    SPLASH representation model
-|    author::      Thomas Beale <thomas.beale@splash-lang.org>
-|    support::     https://splash-lang.atlassian.net/issues/
-|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
-|
++-------------------------------------------------------------------------------------
 
-import org.splashform.representation ;
+import org.splashform:representation ;
 
 
 |
@@ -38,9 +38,10 @@ feature_group("infrastructure")
     prop archetype_details :? Archetyped ;
 
     |
-    | Optional meta-data relating to conversion from source system data.
+    | Optional meta-data relating to conversion from source system data,
+    | where applicable.
     |
-    prop source_data_conversion :? Source_data_conversion ;
+    prop provenance :? Source_data_provenance ;
 
 feature_group("access")
 
@@ -55,7 +56,7 @@ feature_group("access")
     |
 	func is_root: Boolean
 	    post_cond
-		    Result = !!archetype_details;
+		    root_has_archetype_info: Result = ∃archetype_details;
 		;
 
 end

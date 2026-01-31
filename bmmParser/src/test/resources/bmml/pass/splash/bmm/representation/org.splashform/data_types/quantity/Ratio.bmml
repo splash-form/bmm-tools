@@ -1,24 +1,36 @@
 | 
 |    description:: Ratio class
 |    keywords::    SPLASH data value model
-|    author::      Thomas Beale <thomas.beale@splash-lang.org>
-|    support::     https://splash-lang.atlassian.net/issues/
-|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++-------------------------------------------------------------------------------------
+
+import org.splashform:representation ;
+
++-------------------------------------------------------------------------------------
+| Measurable in the form of two numbers representing the relative numeric proportions
+| of two entities.
 |
-
-import org.splashform.representation ;
-
-
 class Ratio 
     is_a Compound_measurable
 
 feature_group("access")
 
+    |
+    | Numerator, i.e. left hand value.
+    |
     prop numerator : Decimal;
 
+    |
+    | Denominator, i.e. right hand value.
+    |
     prop denominator : Decimal;
 
+    |
+    | Kind of ratio.
+    |
     prop type : Ratio_kind;
 
     func effective_value : Decimal

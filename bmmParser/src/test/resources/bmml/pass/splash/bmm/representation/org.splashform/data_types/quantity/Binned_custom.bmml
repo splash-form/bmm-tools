@@ -1,15 +1,15 @@
 | 
 |    description:: Binned_custom class
 |    keywords::    SPLASH data value model
-|    author::      Thomas Beale <thomas.beale@splash-lang.org>
-|    support::     https://splash-lang.atlassian.net/issues/
-|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
-|
++-------------------------------------------------------------------------------------
 
-import org.splashform.representation ;
+import org.splashform:representation ;
 
-|
++-------------------------------------------------------------------------------------
 | A measurement reported in a 'binned' fashion i.e. as a range (often termed a 'bucket' or 'bin'). 
 | The bin is from a series of ranges, most numerically specified, e.g. '50ng - 200ng',
 | but some of which may not be numerically specified, e.g. 'trace'.

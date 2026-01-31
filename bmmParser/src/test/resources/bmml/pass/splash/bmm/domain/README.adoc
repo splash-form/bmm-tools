@@ -1,6 +1,6 @@
 = Domains
 
-Models of business and other social domains, such as healthcare, scientific discovery, and so on.
+Models of entities from business and other social domains, such as healthcare, scientific discovery, and so on. Here, 'entity' is understood as a business level entity, such as a demographic entity (person, party etc), 'health record', 'contract', and so on.
 
 == Care Record
 

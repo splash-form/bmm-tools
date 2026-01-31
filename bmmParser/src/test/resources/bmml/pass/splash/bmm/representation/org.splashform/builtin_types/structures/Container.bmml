@@ -1,14 +1,62 @@
-|
++-------------------------------------------------------------------------------------
 |    description:: Container type
 |    keywords::    SPLASH representation model
-|    author::      Thomas Beale <thomas.beale@splash-lang.org>
-|    support::     https://splash-lang.atlassian.net/issues/
-|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
-|
++-------------------------------------------------------------------------------------
 
+|
+| Abstract ancestor of container types whose items are addressable in some way.
+|
 abstract builtin class Container<T>
     is_a Any
+
+feature_group("access")
+
+    |
+    | Test for membership of a value T.
+    |
+    abstract func has (v: T): Boolean
+        ;
+
+    |
+    | Number of items in container.
+    |
+    abstract func count: Integer
+        ;
+
+    |
+    | True if container is empty.
+    |
+    abstract func is_empty: Boolean
+        ;
+
+    |
+    | Existential quantifier applied to container, taking one agent argument 
+    | test whose signature is (v:T): Boolean.
+    |
+    abstract func there_exists (test: (T) -> Boolean): Boolean
+        alias 
+            "∃" ;
+        ;
+
+    |
+    | Universal quantifier applied to container, taking one agent argument test 
+    | whose signature is (v:T): Boolean.
+    |
+    abstract func for_all(test: (T) -> Boolean): Boolean
+        alias 
+            "∀" ;
+        ;
+
+    |
+    | Return a List all items matching the predicate function test which has 
+    | signature (v:T): Boolean. If no matches, an empty List is returned.
+    |
+    abstract func match (test: (T) -> Boolean): List<T>
+        ;
 
 end
 

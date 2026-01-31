@@ -1,13 +1,13 @@
-|
++-------------------------------------------------------------------------------------
 |    description:: Commit_audit class
 |    keywords::    SPLASH infostructure model
-|    author::      Thomas Beale <thomas.beale@splash-lang.org>
-|    support::     https://splash-lang.atlassian.net/issues/
-|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
-|
++-------------------------------------------------------------------------------------
 
-import org.splashform.representation ;
+import org.splashform:representation ;
 
 |
 | Audit information for a commit of data to a versioned repository.
@@ -45,9 +45,9 @@ feature_group("infrastructure")
 
 
     |
-    | Identity of committer in the form "name <email>", where the email is
-    | usually from the `organisation`. Commits by the subject have "self" 
-    | in this field.
+    | Identity of committer in the form "name <email>" or other contact format
+    | possible, where the email is usually from the `organisation`. 
+    | Commits by the subject have "self" in this field.
     |
     prop committer : String ;
 

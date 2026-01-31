@@ -1,13 +1,13 @@
-|
++-------------------------------------------------------------------------------------
 |    description:: Original_version class
 |    keywords::    SPLASH infostructure model
-|    author::      Thomas Beale <thomas.beale@splash-lang.org>
-|    support::     https://splash-lang.atlassian.net/issues/
-|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
-|
++-------------------------------------------------------------------------------------
 
-import org.splashform.representation ;
+import org.splashform:representation ;
 
 
 |
@@ -40,7 +40,7 @@ feature_group("access")
     | TODO: potentially need custom Attestation_audit object, to accommodate
     | more data on signer, reviewer etc.
     |
-    prop attestations: list<Commit_audit> ;
+    prop attestations: List<Commit_audit> ;
 
 end
 

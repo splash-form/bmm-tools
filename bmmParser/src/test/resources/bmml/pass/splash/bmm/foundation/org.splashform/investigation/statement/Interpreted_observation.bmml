@@ -1,0 +1,40 @@
++-------------------------------------------------------------------------------------
+|    description:: Observation type representing Observations expressed as an interpretation of raw data.
+|    keywords::    SPLASH representation model
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++-------------------------------------------------------------------------------------
+
+import org.splashform:representation ;
+import org.splashform:foundation ;
+
+|
+| Type of ad hoc Observation that reports an interpretation of some raw
+| data obtained at observation time, typically of the following types:
+| 
+| * media representing image, 4D data set (e.g. ECG trace), audio file etc;
+| * material or tissue sample, e.g. blood, biopsy, ship hull steel, etc
+| * genome sequence.
+|
+| The data provided in this Observation is usually an interpretation of the raw
+| input, such as a radiology report, lab result, genetic profile.
+|
+class Interpreted_observation
+    is_a Adhoc_observation
+
+feature_group ("access")
+
+    |
+    | Time of generation of result, by process / staff / org responsible for doing so.
+    |
+    prop result_time: Date_time ;
+
+    |
+    | Optional reference to original raw data
+    |
+    prop raw_data :? List<Node> ;
+
+end
+

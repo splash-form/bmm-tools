@@ -1,13 +1,13 @@
-|
++-------------------------------------------------------------------------------------
 |    description:: Node class
 |    keywords::    SPLASH representation model
-|    author::      Thomas Beale <thomas.beale@splash-lang.org>
-|    support::     https://splash-lang.atlassian.net/issues/
-|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
-|
++-------------------------------------------------------------------------------------
 
-import org.splashform.representation ;
+import org.splashform:representation ;
 
 
 |
@@ -29,7 +29,7 @@ feature_group("access")
 	| Flavour of null value, e.g. `xx|unknown|`, `xx|no information|`, `xx|masked|`, 
 	| and `xx|not applicable|.
 	|
-    prop null_flavor :? Terminology_term «splash-lang.NullFlavor» ;
+    prop null_flavor :? Terminology_term «splashlang.NullFlavor» ;
 
 	|
 	| Optional specific reason for null value; if set, null_flavour must be set. Null 
@@ -41,7 +41,7 @@ feature_group("access")
 	|
 	| Ordered list of items containing further detailed description of this node.
 	|
-    prop items : list<Node> ;
+    prop items : List<Node> ;
 
 end
 

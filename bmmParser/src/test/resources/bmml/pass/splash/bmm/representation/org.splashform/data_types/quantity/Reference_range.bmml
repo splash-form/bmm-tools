@@ -1,24 +1,38 @@
 | 
 |    description:: Reference_range class
 |    keywords::    SPLASH data value model
-|    author::      Thomas Beale <thomas.beale@splash-lang.org>
-|    support::     https://splash-lang.atlassian.net/issues/
-|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++-------------------------------------------------------------------------------------
+
+import org.splashform:representation ;
+
++-------------------------------------------------------------------------------------
+| Reference range for a variable, as expressed in a test result.
 |
-
-import org.splashform.representation ;
-
-
 class Reference_range <V:Measurable>
     is_a Data_value
 
 feature_group("access")
 
-    prop type : Terminology_term «splash-lang.ReferenceRangeMeaning»;
+    |
+    | Type of range, e.g. 'normal', 'critical' etc.
+    |
+    prop type : Terminology_term «splashlang.ReferenceRangeMeaning»;
 
+    |
+    | The value range.
+    |
     prop range : Range <V>;
 
-    prop phenotype :? Text;
+    |
+    | Type of subject. Usually the general subject type is known. In medicine, 
+    | it is 'human', but variations are common such that different reference ranges
+    | for the same variable (e.g. serum glucose) may relate to different genotypes
+    | (e.g. races), phenotypes (e.g. female), individual situations (age, pregnant).
+    |
+    prop subject_type :? Text;
 
 end

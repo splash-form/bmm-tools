@@ -1,13 +1,13 @@
-|
++-------------------------------------------------------------------------------------
 |    description:: Participation class
 |    keywords::    SPLASH representation model
-|    author::      Thomas Beale <thomas.beale@splash-lang.org>
-|    support::     https://splash-lang.atlassian.net/issues/
-|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
-|
++-------------------------------------------------------------------------------------
 
-import org.splashform.representation ;
+import org.splashform:representation ;
 
 
 |
@@ -20,13 +20,14 @@ abstract class Participation
 feature_group("access")
 
     |
-    | Function of participant in the interaction, e.g. 'resuscitation/CPR' in emergency situation
+    | Function of participant in the interaction, e.g. 'resuscitation/CPR' 
+    | in emergency situation
     |
-    prop function : Terminology_term «splash-lang.Participation_function» ;
+    prop function : Terminology_term «splashlang.Participation_function» ;
 
     |
-    | Time at which participation occurred. If `duration` is recorded, understood as start time,
-    | otherwise it is understood as an instant, or trivially short time.
+    | Time at which participation occurred. If `duration` is recorded, understood 
+    | as start time, otherwise it is understood as an instant, or trivially short time.
     |
     prop time : Date_time ;
 
@@ -36,12 +37,12 @@ feature_group("access")
     prop duration :? Duration ;
 
     |
-    | Participant, which may be any Entity type.
+    | Participant, which may be any Continuant entity type.
     |
     prop participant : Entity_ref_node ;
 
     |
-    | Mode of interaction, which fall under a taxonomy like the following: 
+    | Mode of interaction, which falls under a taxonomy like the following: 
     |
     | * physical presence
     | ** sub-vategories may include subject being interactive, passive, unconscious etc
@@ -55,7 +56,7 @@ feature_group("access")
     | *** email 
     | *** other 
     |
-    prop mode : Terminology_term «splash-lang.Participation_mode» ;
+    prop interaction_mode : Terminology_term «splashlang.Participation_mode» ;
 
 end
 

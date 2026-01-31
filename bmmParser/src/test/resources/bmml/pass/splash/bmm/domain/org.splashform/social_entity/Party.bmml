@@ -1,14 +1,14 @@
-|
++-------------------------------------------------------------------------------------
 |    description:: Party class
 |    keywords::    SPLASH representation model
-|    author::      Thomas Beale <thomas.beale@splash-lang.org>
-|    support::     https://splash-lang.atlassian.net/issues/
-|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
-|
++-------------------------------------------------------------------------------------
 
-import org.splashform.representation ;
-import org.splashform.foundation ;
+import org.splashform:representation ;
+import org.splashform:foundation ;
 
 |
 | Abstract type representing any kind of 'party', which is either an Agent acting 
@@ -23,19 +23,19 @@ feature_group("access")
     |
     | Identities of this Party, usually understood as some kind of name.
     |
-    prop identities : list<Node> ;
+    prop identities : List<Node> ;
 
     |
     | Physical access of this Party. Each item may include purpose, open times
     | and other meta-data.
     |
-    prop location_addresses :? list<Physical_access> ;
+    prop location_addresses :? List<Physical_access> ;
 
     |
     | Communications access to this Party. Each item may include purpose, 
     | open times and other meta-data.
     |
-    prop comms_addresses :? list<Comms_access> ;
+    prop comms_addresses :? List<Comms_access> ;
 
     |
     | Accountability types of this Party, generally understood as 'posts', e.g.
@@ -43,7 +43,7 @@ feature_group("access")
     | informal accountabilities, such as a family having a 'lawn mowing job' that
     | may be filled by a local person offering that service.
     |
-    prop accountability_types :? list<Node> ;
+    prop accountability_types :? List<Node> ;
     
 end
 

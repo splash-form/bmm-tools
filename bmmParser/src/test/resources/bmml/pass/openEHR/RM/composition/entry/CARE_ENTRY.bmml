@@ -1,4 +1,4 @@
-|
++---------------------------------------------------------------------------------
 |    description:: Entry subtype representing any kind of statement about a care event,
 |                  relating to a subject.
 |    keywords::    openEHR representation model
@@ -6,7 +6,7 @@
 |    support::     https://openehr.atlassian.net/issues/
 |    copyright::   Copyright (c) 2025- openEHR International <http://www.openEHR.org>>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
-|
++---------------------------------------------------------------------------------
 
 import org.openEHR.base ;
 

@@ -1,13 +1,13 @@
-|
++-------------------------------------------------------------------------------------
 |    description:: Resource_description class
 |    keywords::    SPLASH representation model
-|    author::      Thomas Beale <thomas.beale@splash-lang.org>
-|    support::     https://splash-lang.atlassian.net/issues/
-|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
-|
++-------------------------------------------------------------------------------------
 
-import org.splashform.representation ;
+import org.splashform:representation ;
 
 
 |
@@ -21,7 +21,7 @@ feature_group("access")
     |
     | Details of the original author.
     |
-    prop original_author : map<String, String> ;
+    prop original_author : Map<String, String> ;
 
     |
     | Original namespace.
@@ -37,12 +37,12 @@ feature_group("access")
     | Other contributors, each in the form of a String, with the standard embedded
     | email or web address, e.g. `"Marcus Aurelius <marcus@meditations.org>"`.
     |
-    prop other_contributors :? list<String> ;
+    prop other_contributors :? List<String> ;
 
     |
     | Other details
     |
-    prop other_details :? map<String, String> ;
+    prop other_details :? Map<String, String> ;
 
     |
     | Current custodian namespace.
@@ -77,17 +77,17 @@ feature_group("access")
     |
     | Copyright IP acknowledgements.
     |
-    prop ip_acknowledgements :? map<String, String> ;
+    prop ip_acknowledgements :? Map<String, String> ;
 
     |
     | References for citations within `description`.
     |
-    prop references :? map<String, String> ;
+    prop references :? Map<String, String> ;
 
     |
     | Details of conversion, if applicable, from other artefact and/or format.
     |
-    prop conversion_details :? map<String, String> ;
+    prop conversion_details :? Map<String, String> ;
 
     |
     | Reference to a parent resource, if applicable.
@@ -97,7 +97,7 @@ feature_group("access")
     |
     | Details of description, keyed by language
     |
-    prop details :? map<String, Resource_description_item> ;
+    prop details :? Map<String, Resource_description_item> ;
 
 end
 

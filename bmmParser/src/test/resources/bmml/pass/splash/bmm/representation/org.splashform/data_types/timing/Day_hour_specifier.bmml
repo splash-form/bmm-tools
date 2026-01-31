@@ -1,15 +1,17 @@
 | 
 |    description:: Day_hour_specifier class
 |    keywords::    SPLASH data value model
-|    author::      Thomas Beale <thomas.beale@splash-lang.org>
-|    support::     https://splash-lang.atlassian.net/issues/
-|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++-------------------------------------------------------------------------------------
+
+import org.splashform:representation ;
+
++-------------------------------------------------------------------------------------
+| Specifier of timing in the form of day(s) and time(s) during those days.
 |
-
-import org.splashform.representation ;
-
-
 class Day_hour_specifier
     is_a Occurrence_times_specifier
 
@@ -46,7 +48,7 @@ feature_group("access")
     |
     prop cycle_pattern : String;
 
-    prop times_of_day : list<Hour_specifier>;
+    prop times_of_day : List<Hour_specifier>;
 
 end
 

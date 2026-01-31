@@ -1,30 +1,52 @@
 | 
 |    description:: Multimedia class
 |    keywords::    SPLASH data value model
-|    author::      Thomas Beale <thomas.beale@splash-lang.org>
-|    support::     https://splash-lang.atlassian.net/issues/
-|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++-------------------------------------------------------------------------------------
+
+import org.splashform:representation ;
+
++-------------------------------------------------------------------------------------
+| Encapsulated data in the form of multimedia content.
 |
-
-import org.splashform.representation ;
-
-
 class Multimedia
     is_a Encapsulated
 
 feature_group("access")
 
+    |
+    | Alternate text to display if the multimedia content is not displayed / 
+    | played.
+    |
     prop alternate_text :? String;
 
-    prop data : array<Byte>;
+    |
+    | The data, if represented inline.
+    |
+    prop data : Array<Byte>;
 
+    |
+    | IANA media type, e.g. image/jpeg.
+    |
     prop media_type : Terminology_code «iana.media-types»;
 
+    |
+    | Optional hash of original item.
+    |
     prop hash :? String;
 
+    |
+    | Optional thumbnail of original item - useful to provide a reduced image
+    | when the original is very large (e.g. radiology).
+    |
     prop thumbnail :? Multimedia;
 
+    |
+    | Size of the multimedia content in bytes.
+    |
     prop size : Integer;
 
 end

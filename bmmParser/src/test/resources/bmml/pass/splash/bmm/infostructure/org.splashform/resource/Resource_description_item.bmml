@@ -1,14 +1,13 @@
-|
++-------------------------------------------------------------------------------------
 |    description:: Resource_description_item class
 |    keywords::    SPLASH representation model
-|    author::      Thomas Beale <thomas.beale@splash-lang.org>
-|    support::     https://splash-lang.atlassian.net/issues/
-|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
-|
++-------------------------------------------------------------------------------------
 
-import org.splashform.representation ;
-
+import org.splashform:representation ;
 
 |
 | Detailed description of the resource.
@@ -31,12 +30,7 @@ feature_group("access")
     |
     | Keywords.
     |
-    prop keywords :? list<String> ;
-
-    |
-    | Other details
-    |
-    prop other_details :? map<String, String> ;
+    prop keywords :? List<String> ;
 
     |
     | Description of the use of the resource.
@@ -48,16 +42,15 @@ feature_group("access")
     |
     prop misuse :? String ;
 
-
     |
     | Original resource URI.
     |
-    prop original_resource_uri :? map<String, String> ;
+    prop original_resource_uri :? Map<String, String> ;
 
     |
     | Other details
     |
-    prop other_details :? map<String, String> ;
+    prop other_details :? Map<String, String> ;
 
 end
 

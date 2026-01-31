@@ -1,14 +1,135 @@
-|
++-------------------------------------------------------------------------------------
 |    description:: Date type
 |    keywords::    SPLASH representation model
-|    author::      Thomas Beale <thomas.beale@splash-lang.org>
-|    support::     https://splash-lang.atlassian.net/issues/
-|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
-|
++-------------------------------------------------------------------------------------
 
 builtin class Date
     is_a Temporal
+
+feature_group("access")
+
+    |
+    | Extract the year part of the date as an Integer.
+    |
+    func year: Integer
+        ;
+
+    |
+    | Extract the month part of the date as an Integer, or return 0 if not present.
+    |
+    func month: Integer
+        ;
+
+    |
+    | Extract the day part of the date as an Integer, or return 0 if not present.
+    |
+    func day: Integer
+        ;
+
+
+    |
+    | True if there is a timezone.
+    |
+    func has_timezone: Boolean
+        ;
+
+    |
+    | Extract the timezone.
+    |
+    func timezone: Timezone
+        pre_cond
+            timezone_exists: has_timezone ;
+        ;
+
+    |
+    | Indicates whether month in year is unknown. If so, the date is of the form "YYYY".
+    |
+    func month_unknown: Boolean
+        ;
+
+    |
+    | Indicates whether day in year is unknown. If so, the date is of the form "YYYY-MM".
+    |
+    func day_unknown: Boolean
+        ;
+
+    |
+    | True if this date is partial, i.e. if days or more is missing.
+    |
+    func is_partial: Boolean
+        ;
+
+    |
+    | True if this date uses '-' separators.
+    |
+    func is_extended: Boolean
+        ;
+
+    |
+    | Return string value in extended format.
+    |
+    func as_string: String
+        ;
+
+    |
+    | Arithmetic addition of a duration to a date.
+    |
+    func add (a_diff: Duration): Date
+        alias "+";
+        ;
+
+    |
+    | Arithmetic subtraction of a duration from a date.
+    |
+    func subtract (a_diff: Duration): Date
+        alias "-";
+        ;
+
+    |
+    | Arithmetic difference of two dates.
+    |
+    func diff (a_date: Date): Duration
+        alias "-";
+        ;
+
+    |
+    | Addition of nominal duration represented by a_diff. For example, a duration 
+    | of 'P1Y' means advance to the same date next year, with the exception of the 
+    | date 29 February in a leap year, to which the addition of a nominal year will 
+    | result in 28 February of the following year. Similarly, 'P1M' is understood 
+    | here as a nominal month, the addition of which will result in one of:
+    |
+    | * the same day in the following month, if it exists, or;
+    | * one or two days less where the following month is shorter, or;
+    | * in the case of adding a month to the date 31 Jan, the result will be 28 Feb 
+    |   in a non-leap year (i.e. three less) and 29 Feb in a leap year (i.e. two less).
+    |
+    func add_nominal (a_diff: Duration): Date
+        alias "++";
+        ;
+
+    |
+    | Subtraction of nominal duration represented by a_diff. See add_nominal() for 
+    | semantics
+    |
+    func subtract_nominal (a_diff: Duration): Date
+        alias "--";
+        ;
+
+
+invariant
+
+    year_valid: valid_year (year);
+
+    month_valid: not month_unknown implies valid_month (month);
+
+    day_valid: not day_unknown implies valid_day (year, month, day);
+
+    partial_validity: month_unknown implies day_unknown;
 
 end
 

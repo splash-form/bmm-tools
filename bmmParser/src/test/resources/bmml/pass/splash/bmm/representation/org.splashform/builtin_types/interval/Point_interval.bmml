@@ -1,0 +1,50 @@
++-------------------------------------------------------------------------------------
+|    description:: Point_interval class
+|    keywords::    SPLASH representation model
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++-------------------------------------------------------------------------------------
+
+
+|
+| Degenerate interval that is a single point.
+|
+builtin class Point_Interval<T:Comparable>
+    is_a Interval<T>
+
+feature_group("status report")
+
+    |
+    | True if lower boundary open (i.e. = -infinity).
+    |
+    prop lower_unbounded : Boolean := false
+        ;
+
+    |
+    | True if upper boundary open (i.e. = +infinity).
+    |
+    prop upper_unbounded : Boolean := false
+        ;
+
+    |
+    | True if lower boundary included in interval if not `lower_unbounded`.
+    |
+    prop lower_included : Boolean := true
+        ;
+
+    |
+    | True if upper boundary included in interval if not `upper_unbounded`.
+    |
+    prop upper_included : Boolean := true
+        ;
+
+invariant
+    is_point: lower = upper;
+
+end
+
+
+
+

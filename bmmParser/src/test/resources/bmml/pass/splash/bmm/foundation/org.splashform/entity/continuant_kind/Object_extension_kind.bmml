@@ -1,13 +1,13 @@
-|
++-------------------------------------------------------------------------------------
 |    description:: Object_extension_kind class
 |    keywords::    SPLASH representation model
-|    author::      Thomas Beale <thomas.beale@splash-lang.org>
-|    support::     https://splash-lang.atlassian.net/issues/
-|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
-|
++-------------------------------------------------------------------------------------
 
-import org.splashform.representation;
+import org.splashform:representation;
 
 |
 | Type of Entity whose total spatial extension corresponds to the sum of spatial extensions of
@@ -22,7 +22,7 @@ feature_group("access")
     | Parts of an Object extension are other Object extensions, which may specifically be
     | (kinds of) Objects, and (kinds of) Spaces, that are wholly part of the owning Object extension.
     |
-    prop parts : list<Object_extension_kind> ;
+    prop parts : List<Object_extension_kind> ;
 
 end
 

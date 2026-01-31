@@ -1,16 +1,17 @@
-|
++-------------------------------------------------------------------------------------
 |    description:: Material_entity class
 |    keywords::    SPLASH representation model
-|    author::      Thomas Beale <thomas.beale@splash-lang.org>
-|    support::     https://splash-lang.atlassian.net/issues/
-|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
-|
++-------------------------------------------------------------------------------------
 
-import org.splashform.representation;
+import org.splashform:representation;
 
 |
-| Category corresponding to an individual entity consisting of physical matter and space (created by such matter). 
+| Category corresponding to an individual entity consisting of physical matter and space 
+| (created by such matter). 
 | Synonym for `BFO:Material entity`.
 |
 abstract class Material_entity <K: Material_entity_kind>
@@ -18,13 +19,26 @@ abstract class Material_entity <K: Material_entity_kind>
 
 feature_group("access")
 
+    |
+    | Primary identifier of this object in enterprise / institutional inventory system.
+    |
     prop identifier : Object_ref ;
 
-    prop other_identifiers :? list<Node> ;
+    |
+    | Other identifiers of this object in previous / other enterprise / institutional 
+    | inventory or tracking systems.
+    |
+    prop other_identifiers :? List<Node> ;
 
-    prop individual_attributes :? list<Node> ;
+    |
+    | Accidental attributes of the individual entity, e.g. customisations, modifications.
+    |
+    prop individual_attributes :? List<Node> ;
 
-    prop use_details :? list<Node> ;
+    |
+    | Information on the use, cleaning, etc of the entity.
+    |
+    prop use_details :? List<Node> ;
 
 end
 

@@ -1,16 +1,16 @@
-|
++-------------------------------------------------------------------------------------
 |    description:: Observation type representing a one-off (point in time) direct measurement of a 
 |                  continuant e.g. skin colour or event e.g. loss of consciousness. The moment when
 |                  the measurement is made is the same time as when the observation result is asserted.
 |    keywords::    SPLASH representation model
-|    author::      Thomas Beale <thomas.beale@splash-lang.org>
-|    support::     https://splash-lang.atlassian.net/issues/
-|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
-|
++-------------------------------------------------------------------------------------
 
-import org.splashform.representation ;
-import org.splashform.foundation ;
+import org.splashform:representation ;
+import org.splashform:foundation ;
 
 |
 | A kind of Obseration representing a direct measurement of an observable, e.g.
@@ -18,7 +18,6 @@ import org.splashform.foundation ;
 |
 class Point_measurement
     is_a Adhoc_observation
-
 
 end
 

@@ -1,0 +1,24 @@
++-------------------------------------------------------------------------------------
+|    description:: Proper_Interval class
+|    keywords::    SPLASH representation model
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++-------------------------------------------------------------------------------------
+
+
+|
+| Type representing a 'proper' Interval, i.e. any two-sided or one-sided interval..
+|
+builtin class Proper_Interval<T:Comparable>
+    is_a Interval<T>
+
+invariant
+    is_not_point: lower != upper;
+
+end
+
+
+
+

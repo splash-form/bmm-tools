@@ -1,13 +1,13 @@
-|
++-------------------------------------------------------------------------------------
 |    description:: Source_system_audit class
 |    keywords::    SPLASH representation model
-|    author::      Thomas Beale <thomas.beale@splash-lang.org>
-|    support::     https://splash-lang.atlassian.net/issues/
-|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splash-lang.org>
+|    author::      Thomas Beale <thomas.beale@splashform.org>
+|    support::     https://splashlang.atlassian.net/issues/
+|    copyright::   Copyright (c) 2025- SPLASHFORM <https://www.splashform.org>
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
-|
++-------------------------------------------------------------------------------------
 
-import org.splashform.representation ;
+import org.splashform:representation ;
 
 |
 | Audit information for a data item created via conversion from an original data item
@@ -30,7 +30,7 @@ feature_group("infrastructure")
     prop system_item_id :? String ;
 
     |
-    | Healthcare facility of source system.
+    | Enterprise / institution source system.
     |
     prop facility :? Entity_ref_node ;
 
@@ -40,9 +40,9 @@ feature_group("infrastructure")
     prop subject :? Entity_ref_node ;
 
     |
-    | Optional reference to recorder of original information.
+    | Optional reference to committer of original information.
     |
-    prop recorder :? Entity_ref_node ;
+    prop committer :? Entity_ref_node ;
 
     |
     | Original version identifier relating to this data item, if any.
@@ -52,7 +52,7 @@ feature_group("infrastructure")
     |
     | Other details.
     |
-    prop other_details :? list<Node> ;
+    prop other_details :? List<Node> ;
 
 end
 
