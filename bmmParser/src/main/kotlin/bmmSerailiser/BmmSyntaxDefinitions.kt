@@ -1,5 +1,14 @@
 package bmmSerailiser
 
+import bmmModel.feature.BmmConstant
+import bmmModel.feature.BmmContainerProperty
+import bmmModel.feature.BmmFeature
+import bmmModel.feature.BmmFunction
+import bmmModel.feature.BmmIndexedContainerProperty
+import bmmModel.feature.BmmProcedure
+import bmmModel.feature.BmmSingleton
+import bmmModel.feature.BmmUnitaryProperty
+
 object BmmSyntaxDefinitions {
 
     const val BLOCK_COMMENT_LEADER = "|"
@@ -31,11 +40,31 @@ object BmmSyntaxDefinitions {
 
     const val SYM_NULLABLE_TYPE_DECL = " =?"
 
+    const val SYM_STMT_TERMINATOR  = ";"
+
     val BMM_INDENT    = " ".repeat(BMM_INDENT_LENGTH)
+    val BMM_INDENT2    = " ".repeat(BMM_INDENT_LENGTH * 2)
+    val BMM_INDENT3    = " ".repeat(BMM_INDENT_LENGTH * 3)
+
     const val BMM_INDENT_LENGTH = 4
 
     fun isBlockCommentEmptyLine(line: String): Boolean {
         return line.trim() == BLOCK_COMMENT_LEADER
     }
 
+    /**
+     * Meta-type name of a BMM element in BMML syntax form.
+     */
+    fun syntax_metaname(feature: BmmFeature): String {
+        return when (feature) {
+            is BmmConstant -> SYM_CONSTANT
+            is BmmSingleton -> SYM_CONSTANT
+            is BmmIndexedContainerProperty -> SYM_PROPERTY
+            is BmmContainerProperty -> SYM_PROPERTY
+            is BmmUnitaryProperty -> SYM_PROPERTY
+            is BmmFunction -> SYM_FUNCTION
+            is BmmProcedure -> SYM_PROCEDURE
+            else -> ""
+        }
+    }
 }

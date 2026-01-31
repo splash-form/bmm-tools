@@ -24,7 +24,6 @@ fun main(args: Array<String>) {
     val adocProcessor = AdocProcessor( absSrcDir, absTargetDir, srcfileExt)
     adocProcessor.readBmmLibrary()
     adocProcessor.publishBmmModels()
-
 }
 
 

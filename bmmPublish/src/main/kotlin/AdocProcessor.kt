@@ -48,15 +48,14 @@ class AdocProcessor (absSrcDir:String, absTargDir: String, srcFileExt: String) {
                 // class
                 val classConv = BmmClassConverter(cl, AsciidocFormatter(), false)
                 classConv.process()
-                val classTargFilePath = classTargFilePathRoot.replace(".${BmmDefinitions.BMM3_MODEL_FILE_EXTENSION}", ".adoc")
-                val classTargFile = File (classTargFilePath)
+                val classTargFile = File (classTargFilePathRoot)
                 classTargFile.parentFile.mkdirs()
                 classTargFile.writeText(classConv.textDoc)
 
                 // flat class
                 val flatClassConv = BmmClassConverter(cl, AsciidocFormatter(), true)
                 flatClassConv.process()
-                val flatClassTargFilePath = classTargFilePathRoot.replace(".${BmmDefinitions.BMM3_MODEL_FILE_EXTENSION}", "-flat.adoc")
+                val flatClassTargFilePath = classTargFilePathRoot.replace(".${BmmDefinitions.BMM3_MODEL_FILE_EXTENSION}", "-flat.bmml")
                 val flatClassTargFile = File (flatClassTargFilePath)
                 flatClassTargFile.parentFile.mkdirs()
                 flatClassTargFile.writeText(flatClassConv.textDoc)

@@ -14,7 +14,7 @@ lexer grammar BmmlLexer;
 import ElLexer, PrimitiveTypesLexer, GeneralIdsLexer;
 
 channels {
-    COMMENT
+    COMMENT, NOTICE
 }
 
 // ------------------ lines and comments ------------------

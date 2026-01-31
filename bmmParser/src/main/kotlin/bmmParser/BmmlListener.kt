@@ -19,8 +19,6 @@ open class BmmlListener(): BmmlParserBaseListener() {
         if (cmtTokens != null && cmtTokens.isNotEmpty())
             cmtTokens.forEach { token ->
                 result.append(token.text)
-                if (token.text!!.last() != '\n')
-                    result.append("\n")
             }
         return result.toString()
     }

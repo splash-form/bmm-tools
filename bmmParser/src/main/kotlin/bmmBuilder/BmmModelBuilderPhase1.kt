@@ -167,9 +167,7 @@ class BmmModelBuilderPhase1(bmmModelAstContext: BmmModelAstContext) {
                                     val bmmFunction = BmmFunction(
                                         funcName,
                                         classCtx.featureDoc[funcName]!!,
-                                        abstractFlag,
-                                        bmmType,
-                                        functionDecl.SYM_NULLABLE_TYPE_DECL() != null)
+                                        bmmType, abstractFlag)
 
                                     // alias
                                     if (functionDecl.bmmAliasBlock() != null) {
@@ -180,32 +178,41 @@ class BmmModelBuilderPhase1(bmmModelAstContext: BmmModelAstContext) {
                                     }
 
                                     // parameters
-                                    if (functionDecl.bmmArgsDecl() != null) {
-                                        functionDecl.bmmArgsDecl()!!.bmmArgDecl().forEach { argDecl ->
-                                            bmmFunction.addParameter(BmmParameter())
+                                    if (functionDecl.bmmParamsDecl() != null) {
+                                        functionDecl.bmmParamsDecl()!!.bmmParamDecl().forEach { paramDecl ->
+                                            bmmFunction.addParameter(BmmParameter(paramDecl.bmmVarId().text,
+                                                createBmmType(paramDecl.typeId())))
                                         }
                                     }
 
                                     classCtx.bmmClass.addFunction(featGroupName, bmmFunction)
                                 }
+
                                 // ------ BmmProcedureType ------
                                 routineDecl.bmmProcedureDecl() != null -> {
                                     val procDecl = routineDecl.bmmProcedureDecl()
                                     val procName = procDecl!!.bmmFeatureName().text
 
-                                    // create the function def
-                                    val bmmProc = BmmProcedure(
-                                        procName,
-                                        classCtx.featureDoc[procName]!!,
-                                        abstractFlag
-                                    )
+                                    // create the proc def
+                                    val bmmProc = BmmProcedure(procName, classCtx.featureDoc[procName]!!, abstractFlag)
+
+                                    // parameters
+                                    if (procDecl.bmmParamsDecl() != null) {
+                                        procDecl.bmmParamsDecl()!!.bmmParamDecl().forEach { paramDecl ->
+                                            bmmProc.addParameter(BmmParameter(paramDecl.bmmVarId().text,
+                                                createBmmType(paramDecl.typeId())))
+                                        }
+                                    }
 
                                     classCtx.bmmClass.addProcedure(featGroupName, bmmProc)
                                 }
                             }
 
-
                             // pre-conditions
+                            if (routineDecl.bmmPrecondBlock() != null) {
+                                val preCondition = routineDecl.bmmPrecondBlock()
+
+                            }
 
                             // do block (statements)
 

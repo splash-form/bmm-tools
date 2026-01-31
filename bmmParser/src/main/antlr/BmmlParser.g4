@@ -13,7 +13,9 @@ import ElParser;
 
 // ========================== BMML Classes ==========================
 
-bmmModuleDef: bmmModuleImport* bmmModuleDecl SYM_END EOF ;
+bmmModuleDef: noticeBlock? bmmModuleImport* bmmModuleDecl SYM_END EOF ;
+
+noticeBlock: NOTICE_CMT_START NOTICE_CMT_LINE+ NOTICE_CMT_END ;
 
 bmmModuleImport: SYM_IMPORT bmmModuleImportId ';' ;
 
@@ -51,6 +53,7 @@ bmmFeatureDecl: constantDecl | bmmSingletonDecl | bmmPropertyDecl | bmmRoutineDe
 
 bmmSingletonDecl: bmmStaticId ':' typeId SYM_EQ statementBlock ;
 
+// Only properties are nullable
 bmmPropertyDecl: SYM_PROPERTY bmmVarId ( ':' | ':?' ) typeId ( SYM_ASSIGNMENT elExpression )? ;
 
 
@@ -58,16 +61,16 @@ bmmPropertyDecl: SYM_PROPERTY bmmVarId ( ':' | ':?' ) typeId ( SYM_ASSIGNMENT el
 
 bmmRoutineDecl: SYM_ABSTRACT? ( bmmProcedureDecl | bmmFunctionDecl ) bmmPrecondBlock? bmmStatementBlock? bmmPostcondBlock? ;
 
-bmmProcedureDecl: SYM_PROCEDURE bmmFeatureName bmmArgsDecl? ;
+bmmProcedureDecl: SYM_PROCEDURE bmmFeatureName bmmParamsDecl? ;
 
-bmmFunctionDecl: SYM_FUNCTION bmmFeatureName bmmArgsDecl? ( ':' | ':?' ) typeId bmmAliasBlock? ;
+bmmFunctionDecl: SYM_FUNCTION bmmFeatureName bmmParamsDecl? ':' typeId bmmAliasBlock? ;
 
 // A bit ugly, but we need to allow certain keywords as routine names
 bmmFeatureName: LC_ID | SYM_FOR_ALL | SYM_THERE_EXISTS | SYM_MATCHES | SYM_ASSERT ;
 
 // nullable args not allowed - use overloads
-bmmArgsDecl: '(' bmmArgDecl ( ',' bmmArgDecl )* ')' ;
-bmmArgDecl: bmmVarId ':' typeId ;
+bmmParamsDecl: '(' bmmParamDecl ( ',' bmmParamDecl )* ')' ;
+bmmParamDecl: bmmVarId ':' typeId ;
 
 bmmAliasBlock: SYM_ALIAS bmmAliasId ( ',' bmmAliasId )* ';' ;
 bmmAliasId: STRING ;

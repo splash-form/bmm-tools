@@ -96,7 +96,7 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
 
         // now we process the import statements to include lower level classes from 'foundation' and 'representation'
         bmmBuilderManager.bmmModelBuilders.forEach { modelId, builder ->
-            println("============== Process Imports for ${modelId} ===============")
+            println("============== Process Imports for $modelId ===============")
             builder.bmmImports().forEach { it ->
                 println("    Importing ${it.text}")
                 val modelComponent = it.bmmModelComponent().text
@@ -106,7 +106,7 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
                     val importPath = "$rootDir/$modelComponent/${it.namespaceId().text}"
                     val importDir = File (importPath)
                     if(!importDir.exists())
-                        throw BmmBuilderException("ERROR: Imported component ${importPath} does not exist")
+                        throw BmmBuilderException("ERROR: Imported component $importPath does not exist")
                     else {
                         // add the root package of the component: 'foundation', etc
                         val topPkg = BmmPackage(modelComponent, "$modelComponent package")
@@ -171,9 +171,9 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
                 throw BmmBuilderException(reader.errors.errors()[0].qualifiedMessage()) // first error only
             } else {
                 if (reader.errors.hasWarnings()) {
-                    println("WARNINGS:  ----------------- $childFile ----------------");
-                    println(reader.errors.warnings()[0].qualifiedMessage()); // first error only
-                    println();
+                    println("WARNINGS:  ----------------- $childFile ----------------")
+                    println(reader.errors.warnings()[0].qualifiedMessage()) // first error only
+                    println()
                 }
                 val bmmClass = builder.bmmModelAstContext.bmmClass(listener.classBaseName)
                 builder.bmmModel.addClassDefinition(bmmClass!!, parentPkg)
