@@ -10,36 +10,12 @@
 lexer grammar ElLexer;
 import Cadl2Lexer, SymbolsLexer, GeneralIdsLexer;
 
-// The COMMENT channel receives all regular comments; the NOTCE channel
-// receives only header comments at the top of a file, usually containing
-// meta-data items like author, license, support URL etc.
+// The COMMENT channel receives all regular comments.
 channels {
-    COMMENT, NOTICE
+    COMMENT
 }
 
 // ------------------ lines and comments ------------------
-
-//
-// Block comment line containing header comments at the top of a file, usually containing
-// meta-data items like author, license, support URL etc, looks like this.
-//
-// +------------------ (at least 4 dashes)
-// |
-// |
-// +------------------
-//
-// Note that we soak up the whitespace to keep the indent if there is one
-//
-NOTICE_CMT_START : '+----------' '-'* WS* EOL -> channel(NOTICE), pushMode(IN_NOTICE) ;
-
-// BMM style comments using vertical bars
-// Any empty comment line consumes the EOL, otherwise we can't recognise it.
-BLOCK_CMT_LINE_EMPTY : WS* '|' WS* EOL -> channel(COMMENT) ;
-
-// Block comment line containing content; assumed to be Asciidoc / markdown
-// We detect it by looking for a newline to the left, i.e. the bar character
-// has to be the first non-white space char on the line
-BLOCK_CMT_LINE : { _input.LA(-1) == '\n'.code }? WS* '|' [ \t] ~[\r\n]+ EOL -> channel(COMMENT) ;
 
 // TODO: probably get rid of this style of comment
 CMT_LINE : '--' ~[\r\n]* -> channel(COMMENT) ;
@@ -47,8 +23,8 @@ CMT_LINE : '--' ~[\r\n]* -> channel(COMMENT) ;
 // These are used in decision tables, but are really comments
 BLOCK_DELIM : '====' '='* EOL ;
 
-EOL      : '\r'? '\n'   -> channel(HIDDEN) ;
-WS       : [ \t\r]+     -> channel(HIDDEN) ;
+EOL      : '\r'? '\n'  -> channel(HIDDEN) ;
+WS       : [ \t\r]     -> channel(HIDDEN) ;
 
 // --------- keywords ----------
 
@@ -87,10 +63,3 @@ BOUND_VARIABLE_ID: '$' LC_ID ;
 // e.g. [heart_rate]
 LOCAL_TERM_CODE_REF: '[' ALPHANUM_US_CHAR+ ']' ;
 
-
-// ----------------- MODE: IN_NOTICE --------------------
-mode IN_NOTICE ;
-NOTICE_CMT_END : '+----------' '-'* EOL_2 -> channel(NOTICE), popMode ;
-NOTICE_CMT_LINE : '|' [ \t] ~[\r\n]* EOL_2 -> channel(NOTICE) ;
-EOL_2    : '\r'? '\n'   -> channel(NOTICE) ;
-WS_2     : [ \t\r]+     -> channel(NOTICE) ;

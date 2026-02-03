@@ -45,29 +45,32 @@ class BmmClassConverter(bmmClass: BmmClass,formatter: Formatter, isFlat: Boolean
 
     fun build() {
         // -------- class --------
-        classDoc += "${bmmClass.documentation}\n"
+        val classDocSb: StringBuilder = StringBuilder()
+        val inhDocSb: StringBuilder = StringBuilder()
+
+        classDocSb.append("${bmmClass.documentation}\n")
 
         // FIXME: just fake this for initial test
         if (bmmClass is BmmEnumeration) {
-            classDoc += "${SYM_ENUMERATION} "
-            classDoc += "${bmmClass.name}\n"
-            inheritanceDoc += BMM_INDENT
-            inheritanceDoc += "${SYM_BASE_TYPE} "
-            inheritanceDoc += bmmClass.ancestors.keys.joinToString()
-            inheritanceDoc += "\n"
+            classDocSb.append("${SYM_ENUMERATION} ")
+            classDocSb.append("${bmmClass.name}\n")
+            inhDocSb.append("$BMM_INDENT$SYM_BASE_TYPE ")
+            inhDocSb.append(bmmClass.ancestors.keys.joinToString())
+            inhDocSb.append("\n")
         } else {
-            classDoc += if (bmmClass.isBuiltin) "${SYM_BUILTIN} " else ""
-            classDoc += if (bmmClass.isAbstract) "${SYM_ABSTRACT} " else ""
-            classDoc += "${SYM_CLASS} "
-            classDoc += "${bmmClass.name}\n"
+            classDocSb.append(if (bmmClass.isBuiltin) "${SYM_BUILTIN} " else "")
+            classDocSb.append(if (bmmClass.isAbstract) "${SYM_ABSTRACT} " else "")
+            classDocSb.append("${SYM_CLASS} ")
+            classDocSb.append("${bmmClass.name}\n")
 
             if (bmmClass.hasAncestors()) {
-                inheritanceDoc += BMM_INDENT
-                inheritanceDoc += SYM_INHERIT
-                inheritanceDoc += bmmClass.ancestors.keys.joinToString()
-                inheritanceDoc += "\n"
+                inhDocSb.append("$BMM_INDENT$SYM_INHERIT ")
+                inhDocSb.append(bmmClass.ancestors.keys.joinToString())
+                inhDocSb.append("\n")
             }
         }
+        classDoc = classDocSb.toString()
+        inheritanceDoc = inhDocSb.toString()
 
         // -------- features --------
         val featGroups = if (isFlat) bmmClass.flatFeatureGroups else bmmClass.featureGroups
@@ -75,20 +78,26 @@ class BmmClassConverter(bmmClass: BmmClass,formatter: Formatter, isFlat: Boolean
             val fgDoc: MutableMap<String, String> = mutableMapOf()
             fg.features.forEach { feature ->
                 // documentation block comment
-                fgDoc[feature.name] = feature.documentation
+                val featureDoc: StringBuilder = StringBuilder()
+                featureDoc.append(feature.documentation)
 
                 // 'prop', 'func' etc, then the signature
-                fgDoc[feature.name] += "${BMM_INDENT}${BmmSyntaxDefinitions.syntax_metaname(feature)} ${feature.signatureString}\n"
+                featureDoc.append("${BMM_INDENT}${BmmSyntaxDefinitions.syntax_metaname(feature)} ${feature.signatureString}")
 
                 // for functions, see if there are aliases
                 if (feature is BmmFunction && feature.operatorDefinition != null) {
-                    fgDoc[feature.name] += "${BMM_INDENT2}${SYM_ALIAS}\n${BMM_INDENT3}"
-                    fgDoc[feature.name] += feature.operatorDefinition!!.symbols.joinToString()
-                    fgDoc[feature.name] += " ${SYM_STMT_TERMINATOR}\n"
+                    featureDoc.append("\n${BMM_INDENT2}${SYM_ALIAS}\n${BMM_INDENT3}")
+                    featureDoc.append(feature.operatorDefinition!!.symbols.joinToString())
+                    featureDoc.append(" ${SYM_STMT_TERMINATOR}\n${BMM_INDENT2}")
                 }
 
-                // final line ';'
-                fgDoc[feature.name] += "${BMM_INDENT2}${SYM_STMT_TERMINATOR}\n"
+                // for functions and procedures, output pre- and post-conditions
+
+                // final line ';' and newline
+                featureDoc.append("${SYM_STMT_TERMINATOR}\n")
+
+                fgDoc[feature.name] = featureDoc.toString()
+
             }
             featureGroupsDoc[fg.name] = fgDoc
         }

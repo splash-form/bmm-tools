@@ -49,9 +49,11 @@ bmmFeatureGroup: bmmFeatureGroupDecl ( bmmFeatureDecl ';' )+ ;
 
 bmmFeatureGroupDecl: SYM_FEATURE_GROUP '(' STRING ')' ;
 
-bmmFeatureDecl: constantDecl | bmmSingletonDecl | bmmPropertyDecl | bmmRoutineDecl ;
+bmmFeatureDecl: bmmConstantDecl | bmmSingletonDecl | bmmPropertyDecl | bmmRoutineDecl ;
 
-bmmSingletonDecl: bmmStaticId ':' typeId SYM_EQ statementBlock ;
+bmmConstantDecl: SYM_CONSTANT bmmStaticId ':' typeId SYM_EQ elExpression ';' ;
+
+bmmSingletonDecl: SYM_SINGLETON bmmStaticId ':' typeId bmmStatementBlock ;
 
 // Only properties are nullable
 bmmPropertyDecl: SYM_PROPERTY bmmVarId ( ':' | ':?' ) typeId ( SYM_ASSIGNMENT elExpression )? ;
@@ -65,7 +67,9 @@ bmmProcedureDecl: SYM_PROCEDURE bmmFeatureName bmmParamsDecl? ;
 
 bmmFunctionDecl: SYM_FUNCTION bmmFeatureName bmmParamsDecl? ':' typeId bmmAliasBlock? ;
 
-// A bit ugly, but we need to allow certain keywords as routine names
+// A bit ugly, but we need to allow certain keywords as routine names; the following
+// is a hard-wired list of names that will have been matched as keyowods, rather than
+// LC_ID
 bmmFeatureName: LC_ID | SYM_FOR_ALL | SYM_THERE_EXISTS | SYM_MATCHES | SYM_ASSERT ;
 
 // nullable args not allowed - use overloads
@@ -74,10 +78,10 @@ bmmParamDecl: bmmVarId ':' typeId ;
 
 bmmAliasBlock: SYM_ALIAS bmmAliasId ( ',' bmmAliasId )* ';' ;
 bmmAliasId: STRING ;
-bmmPrecondBlock: SYM_PRECOND assertion+ ;
-bmmPostcondBlock: SYM_POSTCOND assertion+ ;
+bmmPrecondBlock: SYM_PRECOND bmmAssertion+ ;
+bmmPostcondBlock: SYM_POSTCOND bmmAssertion+ ;
 
-bmmStatementBlock: SYM_DO statement+ ;
+bmmStatementBlock: SYM_DO bmmStatement+ ;
 
 // ------------------------------ Identifiers ----------------------------------
 
@@ -89,6 +93,22 @@ classGenParmName: simpleTypeId ( ':' typeId )? ;
 
 // ------------------------------ invariants -----------------------------------
 
-bmmInvariantDecl: SYM_INVARIANT assertion+ ;
+bmmInvariantDecl: SYM_INVARIANT bmmAssertion+ ;
 
 
+// ------------------------------ Statements -----------------------------------
+
+// TODO: procedure calls
+bmmStatement: bmmVariableDecl | bmmAssignment ;
+
+bmmVariableDecl: elInstantiableRef ':' typeId ( SYM_ASSIGNMENT elExpression )? ';' ;
+
+bmmAssignment: elValueGenerator SYM_ASSIGNMENT elExpression ';' ;
+
+//
+// An assertion is parsed as an parameter-less Boolean-returning function
+// consisting of just one Boolean-valued expression.
+// So we don't declare the return Type, nor do we use the 'do' keyword, or allow
+// any pre- or post-conditions.
+//
+bmmAssertion: LC_ID ':' elBooleanExpr ';' ;

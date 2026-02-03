@@ -93,9 +93,9 @@ class BmmModelBuilderPhase1(bmmModelAstContext: BmmModelAstContext) {
                 featureGroupCtx.bmmFeatureDecl().forEach { featureCtx ->
                     when {
                         // ------ BmmConstant ------
-                        featureCtx.constantDecl() != null -> {
-                            val constDecl = featureCtx.constantDecl()
-                            val featureName = constDecl!!.UC_ID().text
+                        featureCtx.bmmConstantDecl() != null -> {
+                            val constDecl = featureCtx.bmmConstantDecl()
+                            val featureName = constDecl!!.bmmStaticId().text
                             val bmmType = createBmmType(constDecl.typeId())
 
                             classCtx.bmmClass.addConstant(featGroupName, BmmConstant(
