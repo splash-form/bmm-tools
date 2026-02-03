@@ -45,3 +45,6 @@ SYM_LBRACKET : '[';
 SYM_RBRACKET : ']';
 SYM_LCURLY   : '{' ;
 SYM_RCURLY   : '}' ;
+
+SYM_HASH   : '#' ;
+
