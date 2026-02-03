@@ -95,5 +95,14 @@ BLOCK_CMT_LINE_EMPTY : '|' [ \t\r]* '\r'? '\n' -> channel(COMMENT) ;
 BLOCK_CMT_WS     : [ \t\r]+ -> channel(HIDDEN) ;
 // If we match this rule, nothing else could match, and we return.
 EXIT: {} -> skip, popMode ;
-//OTHER    : ~[ \t\r\n] -> more, popMode ;
+
+// The following rule should work to terminate, but doesn't - it appears that
+// the lexer starts matching the next token on the basis of the characters
+// *following* the one matched here. E.g. if here we match the 'a' of 'abstract'
+// the next matching attempt will only be matching on 'bstract', so it won't
+// match a keyword matching rule for 'abstract'. But when it does match a rule -
+// most likely an identifier (LC_ID, for example), it returns that token,
+// but with the full text 'abstract'. Because of this, we muse the trick above
+// instead - a rule matching nothing, which acts as an else statement.
+//
 //OTHER    : . -> more, popMode ;
