@@ -2,9 +2,7 @@ package bmmModel.feature
 
 import bmmModel.definitions.BmmDefinitions
 import bmmModel.metaClass.BmmClass
-import bmmModel.metaType.BmmRoutineType
-import bmmModel.type.BmmSignature
-import bmmModel.type.BmmTupleType
+import bmmModel.statement.BmmRoutineSpecification
 import bmmModel.type.BmmType
 
 /**
@@ -50,6 +48,11 @@ abstract class BmmRoutine(name: String, documentation: String, aBmmType: BmmType
 
             return sb.toString()
         }
+
+    /**
+     * Specifies the routine, using a concrete descendant of BmmRoutineSpecification.
+     */
+    val specification: BmmRoutineSpecification? = null
 
     // ------------ Status ------------
 

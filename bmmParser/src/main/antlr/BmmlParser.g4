@@ -98,8 +98,8 @@ bmmInvariantDecl: SYM_INVARIANT bmmAssertion+ ;
 
 // ------------------------------ Statements -----------------------------------
 
-// TODO: procedure calls
-bmmStatement: bmmVariableDecl | bmmAssignment ;
+// elRoutineCall correspnds to a procedure call
+bmmStatement: bmmVariableDecl | bmmAssignment | elRoutineCall ;
 
 bmmVariableDecl: elInstantiableRef ':' typeId ( SYM_ASSIGNMENT elExpression )? ';' ;
 

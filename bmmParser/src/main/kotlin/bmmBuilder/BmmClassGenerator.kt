@@ -8,7 +8,7 @@ import org.splashform.bmmParser.BmmlListener
 import org.splashform.bmmParser.generated.BmmlParser
 
 /**
- * Create minimal BmmClass object, and save with associated Antlr parser AST context.
+ * Create minimal BmmClass objects, and save with associated Antlr parser AST context.
  */
 class BmmClassGenerator (bmmModelAstContext: BmmModelAstContext): BmmlListener() {
 

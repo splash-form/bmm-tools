@@ -232,7 +232,7 @@ elValueGenerator:
 //
 elBareRef:
       elInstantiableRef
-    | elFunctionCall
+    | elRoutineCall
     | elConstantId
     ;
 
@@ -268,7 +268,7 @@ elConstantId: UC_ID ;
 //
 // Function calls
 //
-elFunctionCall: LC_ID ( '(' elExprList ')' )? ;
+elRoutineCall: LC_ID ( '(' elExprList ')' )? ;
 
 elExprList: elExpression ( ',' elExpression )* ;
 

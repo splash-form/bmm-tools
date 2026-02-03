@@ -160,7 +160,7 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
                 }
         }
         else {
-            var reader = BmmlReader(true, true)
+            val reader = BmmlReader(true, true)
             val listener = BmmClassGenerator(builder.bmmModelAstContext)
             reader.read(CharStreams.fromFileName(childFile.path, Charsets.UTF_8),
                 "bmml", 0, listener)
