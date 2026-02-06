@@ -8,12 +8,12 @@ import bmmModel.type.BmmType
  *
  * Converted from EL_PROPERTY_REF class.
  */
-class ElPropertyRef(
+class ElPropertyRef(definition: BmmProperty): ElFeatureRef() {
+
     /**
      * The BMM property definition this expression refers to.
      */
-    val definition: BmmProperty
-) : ElFeatureRef() {
+    val definition: BmmProperty = definition
 
     // ------------ Status Report ------------
 

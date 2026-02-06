@@ -10,12 +10,12 @@ import elModel.agent.ElFunctionAgent
  *
  * Converted from EL_FUNCTION_CALL class.
  */
-class ElFunctionCall(
+class ElFunctionCall(agent: ElFunctionAgent): ElFeatureRef(), ElAgentCall {
+
     /**
      * The function agent being called.
      */
-    override val agent: ElFunctionAgent
-) : ElFeatureRef(), ElAgentCall {
+    override val agent: ElFunctionAgent = agent
 
     init {
         require(agent.isCallable()) { "Inv_agent_callable" }

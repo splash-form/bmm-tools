@@ -9,12 +9,12 @@ import bmmModel.type.BmmType
  *
  * Converted from EL_READONLY_VARIABLE class.
  */
-class ElReadonlyVariable(
+class ElReadonlyVariable(definition: BmmVariable): ElVariable() {
+
     /**
      * The BMM variable definition this expression refers to.
      */
-    val definition: BmmVariable
-) : ElVariable() {
+    val definition: BmmVariable = definition
 
     // ------------ Status Report ------------
 

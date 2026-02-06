@@ -8,14 +8,15 @@ import elModel.ElFunctionCall
  *
  * Converted from EL_UNARY_OPERATOR class.
  */
-class ElUnaryOperator(
+class ElUnaryOperator(operand: ElExpression, call: ElFunctionCall): ElOperator() {
+
     /**
      * The single operand of this unary operator.
      */
-    val operand: ElExpression,
+    val operand: ElExpression = operand
 
     /**
      * The equivalent function call.
      */
-    override val call: ElFunctionCall
-) : ElOperator()
+    override val call: ElFunctionCall = call
+}

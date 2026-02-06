@@ -9,12 +9,12 @@ import bmmModel.type.BmmType
  *
  * Converted from EL_WRITABLE_VARIABLE class.
  */
-class ElWritableVariable(
+class ElWritableVariable(definition: BmmVariable): ElVariable() {
+
     /**
      * The BMM variable definition this expression refers to.
      */
-    val definition: BmmVariable
-) : ElVariable() {
+    val definition: BmmVariable = definition
 
     // ------------ Status Report ------------
 

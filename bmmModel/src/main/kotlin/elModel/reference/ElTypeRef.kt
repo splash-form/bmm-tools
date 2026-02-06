@@ -9,12 +9,12 @@ import elModel.expression.ElValueGenerator
  *
  * Converted from EL_TYPE_REF class.
  */
-class ElTypeRef(
+class ElTypeRef(type: BmmType): ElValueGenerator() {
+
     /**
      * The type being referenced.
      */
-    val type: BmmType
-) : ElValueGenerator() {
+    val type: BmmType = type
 
     // ------------ Status Report ------------
 

@@ -8,12 +8,12 @@ import bmmModel.value.BmmLiteralValue
  *
  * Converted from EL_LITERAL class.
  */
-class ElLiteral(
+class ElLiteral(value: BmmLiteralValue<BmmType>): ElSimple() {
+
     /**
      * The literal value.
      */
-    val value: BmmLiteralValue<BmmType>
-) : ElSimple() {
+    val value: BmmLiteralValue<BmmType> = value
 
     // ------------ Access ------------
 

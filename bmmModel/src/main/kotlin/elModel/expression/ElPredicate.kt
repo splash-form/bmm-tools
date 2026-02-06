@@ -8,12 +8,12 @@ import bmmModel.type.BmmSimpleType
  *
  * Converted from EL_PREDICATE class.
  */
-abstract class ElPredicate(
+abstract class ElPredicate(operand: ElValueGenerator): ElSimple() {
+
     /**
      * The value generator being tested.
      */
-    val operand: ElValueGenerator
-) : ElSimple() {
+    val operand: ElValueGenerator = operand
 
     // ------------ Access ------------
 

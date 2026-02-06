@@ -9,17 +9,17 @@ import bmmModel.type.BmmType
  *
  * Converted from EL_TUPLE class.
  */
-class ElTuple(
+class ElTuple(items: List<ElTupleItem>? = null, type: BmmTupleType): ElExpression() {
+
     /**
      * The items of this tuple.
      */
-    val items: List<ElTupleItem>? = null,
+    val items: List<ElTupleItem>? = items
 
     /**
      * The tuple type.
      */
-    val type: BmmTupleType
-) : ElExpression() {
+    val type: BmmTupleType = type
 
     // ------------ Access ------------
 

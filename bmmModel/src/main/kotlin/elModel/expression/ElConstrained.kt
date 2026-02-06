@@ -8,12 +8,12 @@ import bmmModel.type.BmmType
  *
  * Converted from EL_CONSTRAINED class.
  */
-abstract class ElConstrained(
+abstract class ElConstrained(baseExpression: ElExpression): ElExpression() {
+
     /**
      * The base expression being constrained.
      */
-    val baseExpression: ElExpression
-) : ElExpression() {
+    val baseExpression: ElExpression = baseExpression
 
     // ------------ Access ------------
 

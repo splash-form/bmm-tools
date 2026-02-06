@@ -6,14 +6,15 @@ package elModel.expression
  *
  * Converted from EL_TUPLE_ITEM class.
  */
-class ElTupleItem(
+class ElTupleItem(item: ElExpression? = null, name: String? = null) {
+
     /**
      * The expression value of this tuple item.
      */
-    val item: ElExpression? = null,
+    val item: ElExpression? = item
 
     /**
      * Optional name of this tuple item, used for named tuple arguments.
      */
-    val name: String? = null
-)
+    val name: String? = name
+}

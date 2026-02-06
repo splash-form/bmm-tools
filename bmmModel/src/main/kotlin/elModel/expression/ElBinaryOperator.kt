@@ -8,19 +8,20 @@ import elModel.ElFunctionCall
  *
  * Converted from EL_BINARY_OPERATOR class.
  */
-class ElBinaryOperator(
+class ElBinaryOperator(leftOperand: ElExpression, rightOperand: ElExpression, call: ElFunctionCall): ElOperator() {
+
     /**
      * The left operand of this binary operator.
      */
-    val leftOperand: ElExpression,
+    val leftOperand: ElExpression = leftOperand
 
     /**
      * The right operand of this binary operator.
      */
-    val rightOperand: ElExpression,
+    val rightOperand: ElExpression = rightOperand
 
     /**
      * The equivalent function call.
      */
-    override val call: ElFunctionCall
-) : ElOperator()
+    override val call: ElFunctionCall = call
+}
