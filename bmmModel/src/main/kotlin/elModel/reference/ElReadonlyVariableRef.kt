@@ -1,5 +1,6 @@
 package elModel.reference
 
+import bmmModel.feature.BmmReadonlyVariable
 import bmmModel.feature.BmmVariable
 import bmmModel.type.BmmType
 
@@ -9,12 +10,12 @@ import bmmModel.type.BmmType
  *
  * Converted from EL_READONLY_VARIABLE class.
  */
-class ElReadonlyVariable(definition: BmmVariable): ElVariable() {
+class ElReadonlyVariableRef(definition: BmmReadonlyVariable): ElVariableRef(definition) {
 
     /**
      * The BMM variable definition this expression refers to.
      */
-    val definition: BmmVariable = definition
+    override val definition: BmmReadonlyVariable = definition
 
     // ------------ Status Report ------------
 

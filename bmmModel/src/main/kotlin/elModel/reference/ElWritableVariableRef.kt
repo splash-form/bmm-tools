@@ -1,6 +1,7 @@
 package elModel.reference
 
 import bmmModel.feature.BmmVariable
+import bmmModel.feature.BmmWritableVariable
 import bmmModel.type.BmmType
 
 /**
@@ -9,12 +10,12 @@ import bmmModel.type.BmmType
  *
  * Converted from EL_WRITABLE_VARIABLE class.
  */
-class ElWritableVariable(definition: BmmVariable): ElVariable() {
+class ElWritableVariableRef(definition: BmmWritableVariable): ElVariableRef(definition) {
 
     /**
      * The BMM variable definition this expression refers to.
      */
-    val definition: BmmVariable = definition
+    override val definition: BmmWritableVariable = definition
 
     // ------------ Status Report ------------
 

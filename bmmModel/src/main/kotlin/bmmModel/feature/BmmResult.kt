@@ -2,7 +2,7 @@ package bmmModel.feature
 
 import bmmModel.type.BmmType
 
-class BmmResult(aBmmType: BmmType): BmmVariable(RESULT_VARIABLE_NAME, aBmmType) {
+class BmmResult(aBmmType: BmmType): BmmWritableVariable(RESULT_VARIABLE_NAME, aBmmType) {
 
     override val name: String
         get() = RESULT_VARIABLE_NAME

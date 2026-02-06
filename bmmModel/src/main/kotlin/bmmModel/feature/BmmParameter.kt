@@ -7,7 +7,7 @@ import bmmModel.type.BmmType
  *
  * Converted from Eiffel BMM_PARAMETER class.
  */
-class BmmParameter(name: String, aBmmType: BmmType) : BmmVariable(name, aBmmType) {
+class BmmParameter(name: String, aBmmType: BmmType) : BmmReadonlyVariable(name, aBmmType) {
 
     // ------------ Access ------------
 

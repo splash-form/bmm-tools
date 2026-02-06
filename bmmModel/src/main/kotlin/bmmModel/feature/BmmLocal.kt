@@ -7,4 +7,4 @@ import bmmModel.type.BmmType
  *
  * Converted from Eiffel BMM_LOCAL class.
  */
-class BmmLocal(name: String, aBmmType: BmmType) : BmmVariable(name, aBmmType)
+class BmmLocal(name: String, aBmmType: BmmType) : BmmWritableVariable(name, aBmmType)

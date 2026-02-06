@@ -707,7 +707,7 @@ public class BmmBuilderVisitor(bmmModelAstContext: BmmModelAstContext) : BmmlPar
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
-    override fun visitElFunctionCall(ctx: BmmlParser.ElFunctionCallContext) {
+    override fun visitElRoutineCall(ctx: BmmlParser.ElRoutineCallContext) {
         this.visitChildren(ctx)
     }
 
