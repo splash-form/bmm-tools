@@ -14,4 +14,10 @@ class BmmActionTable : BmmStatement() {
      * The set of conditional action items in this table.
      */
     val items: MutableList<BmmConditionalAction> = mutableListOf()
+
+    /**
+     * Else branch if needed
+     */
+    var elseStatement: BmmStatementItem? = null
+
 }

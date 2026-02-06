@@ -5,8 +5,8 @@ import elModel.expression.ElBooleanExpression
 
 /**
  * Statement type representing a Boolean assertion, which is a wrapper statement like 'assert'
- * or 'check' coupled with a simple parameter-less Boolean-returning function
- * consisting of just one Boolean-valued expression.
+ * or 'check' coupled with a parameter-less Boolean-returning function consisting of just
+ * one Boolean-valued expression.
  */
 class BmmAssertion(definition: BmmFunction) : BmmSimpleStatement() {
 
