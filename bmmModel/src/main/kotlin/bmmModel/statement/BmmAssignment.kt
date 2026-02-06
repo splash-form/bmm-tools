@@ -6,8 +6,6 @@ import elModel.expression.ElValueGenerator
 /**
  * Statement type representing assignment of a source expression to a
  * writable target value generator.
- *
- * Converted from BMM_ASSIGNMENT class.
  */
 class BmmAssignment : BmmSimpleStatement() {
 
