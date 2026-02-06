@@ -37,57 +37,57 @@ class BmmModelBuilderPhase1(bmmModelAstContext: BmmModelAstContext) {
 
     // take care of enums first
     fun processBmmEnums() {
-        bmmModelAstContext.bmmEnumAsts.values.forEach { enumCtx ->
+        bmmModelAstContext.bmmEnumAsts.values.forEach { bmmEnumCtx ->
             // inheritance
-            if (enumCtx.ctx.bmmEnumBaseDecl().simpleTypeId().text.equals(
+            if (bmmEnumCtx.ctx.bmmEnumBaseDecl().simpleTypeId().text.equals(
                     BmmEnumerationString.STRING_ENUM_TYPE_NAME, ignoreCase = true)
             )
-                enumCtx.bmmEnumeration.addAncestor(bmmModelAstContext.bmmClassAsts[BmmEnumerationString.STRING_ENUM_TYPE_NAME]!!.bmmClass.type)
+                bmmEnumCtx.bmmEnumeration.addAncestor(bmmModelAstContext.bmmClassAsts[BmmEnumerationString.STRING_ENUM_TYPE_NAME]!!.bmmClass.type)
             else
-                enumCtx.bmmEnumeration.addAncestor(bmmModelAstContext.bmmClassAsts[BmmEnumerationInteger.INTEGER_ENUM_TYPE_NAME]!!.bmmClass.type)
+                bmmEnumCtx.bmmEnumeration.addAncestor(bmmModelAstContext.bmmClassAsts[BmmEnumerationInteger.INTEGER_ENUM_TYPE_NAME]!!.bmmClass.type)
 
             // add the type to the type table
-            bmmModelAstContext.addType(enumCtx.bmmEnumeration.type)
+            bmmModelAstContext.addType(bmmEnumCtx.bmmEnumeration.type)
 
             // process the enumerations
-            enumCtx.ctx.bmmEnumFeatureGroup().bmmEnumFeatureDecl().forEach { ctx ->
+            bmmEnumCtx.ctx.bmmEnumFeatureGroup().bmmEnumFeatureDecl().forEach { ctx ->
                 val strEnumDecl = ctx.bmmStringEnumDecl()
                 val intEnumDecl = ctx.bmmIntegerEnumDecl()
 
                 // create the enum item
                 if (strEnumDecl != null)
-                    enumCtx.bmmEnumeration.setItem( strEnumDecl.bmmVarId().text,
+                    bmmEnumCtx.bmmEnumeration.setItem( strEnumDecl.bmmVarId().text,
                         BmmStringValue(strEnumDecl.STRING().text))
                 else if (intEnumDecl != null)
-                    enumCtx.bmmEnumeration.setItem( intEnumDecl.bmmVarId().text,
+                    bmmEnumCtx.bmmEnumeration.setItem( intEnumDecl.bmmVarId().text,
                         BmmIntegerValue(intEnumDecl.INTEGER().text))
             }
         }
     }
 
     fun processBmmClasses() {
-        bmmModelAstContext.bmmClassAsts.values.forEach { classCtx ->
+        bmmModelAstContext.bmmClassAsts.values.forEach { bmmClassCtx ->
 
             // inheritance
-            val bmmClassInheritDecl = classCtx.ctx.bmmClassInheritDecl()
+            val bmmClassInheritDecl = bmmClassCtx.ctx.bmmClassInheritDecl()
             bmmClassInheritDecl?.typeId()?.forEach { inhTypeIdCtx ->
                 val inhType = createBmmType(inhTypeIdCtx)
                 if (inhType is BmmModelType) {
-                    if (!inhType.definingClass.hasAncestor(classCtx.bmmClass.name))
-                        classCtx.bmmClass.addAncestor(inhType)
+                    if (!inhType.definingClass.hasAncestor(bmmClassCtx.bmmClass.name))
+                        bmmClassCtx.bmmClass.addAncestor(inhType)
                     else
                         throw BmmBuilderException(
-                            "Error: adding type ${inhType.definingClass.name} as ancestor of ${classCtx.bmmClass.name} will create a cycle")
+                            "Error: adding type ${inhType.definingClass.name} as ancestor of ${bmmClassCtx.bmmClass.name} will create a cycle")
                 }
                 else
                     throw BmmBuilderException("Error: could not create type for inherited type ${inhTypeIdCtx.text}")
             }
 
             // features
-            classCtx.ctx.bmmFeatureGroup().forEach { featureGroupCtx ->
+            bmmClassCtx.ctx.bmmFeatureGroup().forEach { featureGroupCtx ->
                 val featGroupName = featureGroupCtx.bmmFeatureGroupDecl().STRING().text
                 val bmmFeatureGroup = BmmFeatureGroup(featGroupName)
-                classCtx.bmmClass.addFeatureGroup(bmmFeatureGroup)
+                bmmClassCtx.bmmClass.addFeatureGroup(bmmFeatureGroup)
 
                 // do the features
                 featureGroupCtx.bmmFeatureDecl().forEach { featureCtx ->
@@ -98,9 +98,9 @@ class BmmModelBuilderPhase1(bmmModelAstContext: BmmModelAstContext) {
                             val featureName = constDecl!!.bmmStaticId().text
                             val bmmType = createBmmType(constDecl.typeId())
 
-                            classCtx.bmmClass.addConstant(featGroupName, BmmConstant(
+                            bmmClassCtx.bmmClass.addConstant(featGroupName, BmmConstant(
                                 featureName,
-                                classCtx.featureDoc[featureName]!!,
+                                bmmClassCtx.featureDoc[featureName]!!,
                                 bmmType)
                             )
                         }
@@ -113,8 +113,8 @@ class BmmModelBuilderPhase1(bmmModelAstContext: BmmModelAstContext) {
                                 // ------ BmmIndexedContainerType ------
                                 (isIndexedContainerType (propDecl.typeId())) -> {
                                     val bmmType = createBmmType(propDecl.typeId())
-                                    classCtx.bmmClass.addProperty(featGroupName, BmmIndexedContainerProperty(
-                                        featureName, classCtx.featureDoc[featureName]!!,
+                                    bmmClassCtx.bmmClass.addProperty(featGroupName, BmmIndexedContainerProperty(
+                                        featureName, bmmClassCtx.featureDoc[featureName]!!,
                                         bmmType as BmmIndexedContainerType,
                                         propDecl.SYM_NULLABLE_TYPE_DECL() != null)
                                     )
@@ -122,8 +122,8 @@ class BmmModelBuilderPhase1(bmmModelAstContext: BmmModelAstContext) {
                                 // ------ BmmContainerType ------
                                 (isContainerType (propDecl.typeId())) -> {
                                     val bmmType = createBmmType(propDecl.typeId())
-                                    classCtx.bmmClass.addProperty(featGroupName, BmmContainerProperty(
-                                        featureName, classCtx.featureDoc[featureName]!!,
+                                    bmmClassCtx.bmmClass.addProperty(featGroupName, BmmContainerProperty(
+                                        featureName, bmmClassCtx.featureDoc[featureName]!!,
                                         bmmType as BmmContainerType,
                                         propDecl.SYM_NULLABLE_TYPE_DECL() != null)
                                     )
@@ -131,8 +131,8 @@ class BmmModelBuilderPhase1(bmmModelAstContext: BmmModelAstContext) {
                                 // ------ BmmUnitaryType ------
                                 else -> {
                                     val bmmType = createBmmType(propDecl.typeId())
-                                    classCtx.bmmClass.addProperty(featGroupName, BmmUnitaryProperty(
-                                        featureName, classCtx.featureDoc[featureName]!!,
+                                    bmmClassCtx.bmmClass.addProperty(featGroupName, BmmUnitaryProperty(
+                                        featureName, bmmClassCtx.featureDoc[featureName]!!,
                                         bmmType as BmmUnitaryType,
                                         propDecl.SYM_NULLABLE_TYPE_DECL() != null)
                                     )
@@ -146,9 +146,9 @@ class BmmModelBuilderPhase1(bmmModelAstContext: BmmModelAstContext) {
                             val featureName = singletonDecl!!.bmmStaticId().text
                             val bmmType = createBmmType(singletonDecl.typeId())
 
-                            classCtx.bmmClass.addSingleton(featGroupName, BmmSingleton(
+                            bmmClassCtx.bmmClass.addSingleton(featGroupName, BmmSingleton(
                                 featureName,
-                                classCtx.featureDoc[featureName]!!,
+                                bmmClassCtx.featureDoc[featureName]!!,
                                 bmmType)
                             )
                         }
@@ -166,7 +166,7 @@ class BmmModelBuilderPhase1(bmmModelAstContext: BmmModelAstContext) {
                                     // create the function def
                                     val bmmFunction = BmmFunction(
                                         funcName,
-                                        classCtx.featureDoc[funcName]!!,
+                                        bmmClassCtx.featureDoc[funcName]!!,
                                         bmmType, abstractFlag)
 
                                     // alias
@@ -185,7 +185,7 @@ class BmmModelBuilderPhase1(bmmModelAstContext: BmmModelAstContext) {
                                         }
                                     }
 
-                                    classCtx.bmmClass.addFunction(featGroupName, bmmFunction)
+                                    bmmClassCtx.bmmClass.addFunction(featGroupName, bmmFunction)
                                 }
 
                                 // ------ BmmProcedureType ------
@@ -194,7 +194,7 @@ class BmmModelBuilderPhase1(bmmModelAstContext: BmmModelAstContext) {
                                     val procName = procDecl!!.bmmFeatureName().text
 
                                     // create the proc def
-                                    val bmmProc = BmmProcedure(procName, classCtx.featureDoc[procName]!!, abstractFlag)
+                                    val bmmProc = BmmProcedure(procName, bmmClassCtx.featureDoc[procName]!!, abstractFlag)
 
                                     // parameters
                                     if (procDecl.bmmParamsDecl() != null) {
@@ -204,7 +204,7 @@ class BmmModelBuilderPhase1(bmmModelAstContext: BmmModelAstContext) {
                                         }
                                     }
 
-                                    classCtx.bmmClass.addProcedure(featGroupName, bmmProc)
+                                    bmmClassCtx.bmmClass.addProcedure(featGroupName, bmmProc)
                                 }
                             }
 

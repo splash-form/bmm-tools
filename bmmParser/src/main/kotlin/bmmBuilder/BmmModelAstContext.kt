@@ -11,6 +11,20 @@ data class BmmModelAstContext(
     var bmmImports: MutableMap<String, BmmlParser.BmmModuleImportIdContext> = mutableMapOf()
 )
 {
+    fun bmmClassAstContext(className: String): BmmClassAstContext? {
+        if (bmmClassAsts.containsKey(className))
+            return bmmClassAsts[className]
+        else
+            return null
+    }
+
+    fun bmmEnumAstContext(className: String): BmmEnumAstContext? {
+        if (bmmEnumAsts.containsKey(className))
+            return bmmEnumAsts[className]
+        else
+            return null
+    }
+
     fun bmmClass(className: String): BmmClass? {
         if (bmmClassAsts.containsKey(className))
             return bmmClassAsts[className]!!.bmmClass
