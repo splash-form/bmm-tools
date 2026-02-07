@@ -283,6 +283,10 @@ public class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext)
         if (ctx.bmmParamsDecl() != null)
             visitBmmParamsDecl(ctx.bmmParamsDecl()!!)
 
+        if (ctx.bmmAliasBlock() != null)
+        if (ctx.bmmAliasBlock() != null)
+            visitBmmAliasBlock(ctx.bmmAliasBlock()!!)
+
         bmmClassBuildCtx.bmmClass.addFunction(featGroupName, bmmFunction)
     }
 
@@ -524,7 +528,7 @@ public class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext)
         val simpleTypeName = ctx.simpleTypeName().text
         val bmmClass: BmmClass? = bmmModelBuildContext.bmmClass(simpleTypeName)
         if (bmmClass == null)
-            throw BmmBuilderException("No class found for type $simpleTypeName")
+            throw BmmBuilderException("No class found for type $simpleTypeName in generic type ${ctx.text}")
 
         when {
             // type is Map<String, Thing>, Map<String, Thing<T>> or similar

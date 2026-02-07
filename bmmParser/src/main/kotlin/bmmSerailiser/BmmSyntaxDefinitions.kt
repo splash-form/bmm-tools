@@ -12,6 +12,7 @@ import bmmModel.feature.BmmUnitaryProperty
 object BmmSyntaxDefinitions {
 
     const val BLOCK_COMMENT_LEADER = "|"
+    const val BLOCK_COMMENT_MARKER = "\${CMT}"
 
     const val SYM_CLASS = "class"
     const val SYM_ENUMERATION = "enumeration"

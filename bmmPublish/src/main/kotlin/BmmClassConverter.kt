@@ -5,6 +5,8 @@ import bmmModel.feature.BmmFunction
 import bmmModel.metaClass.BmmClass
 import bmmModel.metaClass.BmmEnumeration
 import bmmSerailiser.BmmSyntaxDefinitions
+import bmmSerailiser.BmmSyntaxDefinitions.BLOCK_COMMENT_LEADER
+import bmmSerailiser.BmmSyntaxDefinitions.BLOCK_COMMENT_MARKER
 import bmmSerailiser.BmmSyntaxDefinitions.BMM_INDENT
 import bmmSerailiser.BmmSyntaxDefinitions.BMM_INDENT2
 import bmmSerailiser.BmmSyntaxDefinitions.BMM_INDENT3
@@ -48,7 +50,11 @@ class BmmClassConverter(bmmClass: BmmClass,formatter: Formatter, isFlat: Boolean
         val classDocSb: StringBuilder = StringBuilder()
         val inhDocSb: StringBuilder = StringBuilder()
 
-        classDocSb.append("${bmmClass.documentation}\n")
+        val classCmt = bmmClass.documentation.replace(
+            BLOCK_COMMENT_MARKER,
+            BLOCK_COMMENT_LEADER)
+
+        classDocSb.append("$classCmt\n")
 
         // FIXME: just fake this for initial test
         if (bmmClass is BmmEnumeration) {
@@ -79,7 +85,10 @@ class BmmClassConverter(bmmClass: BmmClass,formatter: Formatter, isFlat: Boolean
             fg.features.forEach { feature ->
                 // documentation block comment
                 val featureDoc: StringBuilder = StringBuilder()
-                featureDoc.append(feature.documentation)
+                val featureComment = feature.documentation.replace(
+                    BLOCK_COMMENT_MARKER,
+                    "$BMM_INDENT$BLOCK_COMMENT_LEADER")
+                featureDoc.append(featureComment)
 
                 // 'prop', 'func' etc, then the signature
                 featureDoc.append("${BMM_INDENT}${BmmSyntaxDefinitions.syntax_metaname(feature)} ${feature.signatureString}")

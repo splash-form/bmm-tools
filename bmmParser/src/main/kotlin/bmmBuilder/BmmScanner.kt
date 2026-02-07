@@ -98,9 +98,9 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
         bmmBuilderManager.bmmModelBuilders.forEach { modelId, builder ->
             println("============== Process Imports for $modelId ===============")
             builder.bmmImports().forEach { it ->
-                println("    Importing ${it.text}")
+                println("    Importing ${it.text} --------------")
                 val modelComponent = it.bmmModelComponent().text
-                if (!modelComponents.contains(it.bmmModelComponent().text))
+                if (!modelComponents.contains(modelComponent))
                     throw BmmBuilderException("ERROR: Imported component $modelComponent is not a valid model level")
                 else {
                     val importPath = "$rootDir/$modelComponent/${it.namespaceId().text}"
@@ -125,8 +125,13 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
         }
     }
 
+    /**
+     * Create a BmmModel builder object.
+     */
     private fun createBmmModelBuilder (publisherDir: File, modelId: String) {
-        // create a new model
+        // create a new BmmModel object
+        println("============== MODEL ${modelId}==============")
+
         val bmmModel = BmmModel(modelId, "${publisherDir.name}-$modelId model")
         bmmBuilderManager.bmmModelAccess.addModel(bmmModel)
 
@@ -142,15 +147,19 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
         val rootPackage = BmmPackage(modelId, "$modelId package")
         topPkg.addPackage(rootPackage)
 
-        File("$publisherDir/$modelId").listFiles()!!
-            .filter { it.isFile && it.extension == BmmDefinitions.BMM3_MODEL_FILE_EXTENSION || it.isDirectory }
-            .forEach { file ->
-                processBmmFile(builder,rootPackage,file)
-            }
+        // process the top package of the model (i.e. has same name as model)
+        processBmmFile(builder,rootPackage,File("$publisherDir/$modelId"))
     }
 
+    private var debugDepth: Int = 0
+
     private fun processBmmFile (builder: BmmModelBuilderController, parentPkg: BmmPackage, childFile: File) {
+        debugDepth++
+        val indent = " ".repeat(debugDepth * 4)
+
         if (childFile.isDirectory) {
+            println("    ${indent}package ${childFile.name} --------------")
+
             val newChildPackage = BmmPackage(childFile.name, childFile.name)
             parentPkg.addPackage(newChildPackage)
             childFile.listFiles()
@@ -160,6 +169,8 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
                 }
         }
         else {
+            println("        ${indent}class ${childFile.name} --------------")
+
             val reader = BmmlReader(true, true)
             val listener = BmmClassGenerator(builder.bmmModelBuildContext)
             reader.read(CharStreams.fromFileName(childFile.path, Charsets.UTF_8),
@@ -179,6 +190,8 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
                 builder.bmmModel.addClassDefinition(bmmClass!!, parentPkg)
             }
         }
+        debugDepth--
+
     }
 
     companion object {

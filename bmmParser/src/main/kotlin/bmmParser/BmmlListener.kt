@@ -1,5 +1,8 @@
 package org.splashform.bmmParser
 
+import bmmSerailiser.BmmSyntaxDefinitions
+import bmmSerailiser.BmmSyntaxDefinitions.BLOCK_COMMENT_LEADER
+import bmmSerailiser.BmmSyntaxDefinitions.BLOCK_COMMENT_MARKER
 import org.antlr.v4.kotlinruntime.CommonTokenStream
 import org.antlr.v4.kotlinruntime.ParserRuleContext
 import org.antlr.v4.kotlinruntime.Token
@@ -18,7 +21,10 @@ open class BmmlListener(): BmmlParserBaseListener() {
         val cmtTokens = tokens.getHiddenTokensToLeft(ctx.start!!.tokenIndex, BmmlLexer.Channels.COMMENT)
         if (cmtTokens != null && cmtTokens.isNotEmpty())
             cmtTokens.forEach { token ->
-                result.append(token.text)
+                val cmtLine = "${token.text}".trimStart()
+
+                // replace the comment leader with a special pattern, so we can process easily later on
+                result.append(cmtLine.replaceFirst(BLOCK_COMMENT_LEADER, BLOCK_COMMENT_MARKER))
             }
         return result.toString()
     }

@@ -85,9 +85,7 @@ class BmmPackage(name: String, documentation: String) : BmmModelElement(name, do
      * Add a child package (overrides BmmPackageContainer default)
      */
     override fun addPackage(aPkg: BmmPackage) {
-        require(!packages.containsValue(aPkg) && !packages.containsKey(aPkg.name.uppercase())) {
-            "Valid_package"
-        }
+        require(!packages.containsValue(aPkg) && !packages.containsKey(aPkg.name.uppercase())) { "Valid_package" }
         packages[aPkg.name.uppercase()] = aPkg
         aPkg.parent = this
         check(packages[aPkg.name.uppercase()] === aPkg) { "Package_added" }
