@@ -51,6 +51,10 @@ object BmmDefinitions {
     /** Appears between a name and a type in a declaration or type signature */
     const val TYPE_DELIMITER: Char = ':'
 
+    const val SYM_LEFT_GUILLEMET = "«" ;
+
+    const val SYM_RIGHT_GUILLEMET = "»" ;
+
     const val UNKNOWN_PACKAGE_NAME: String = "(uninitialised)"
 
     const val UNKNOWN_MODEL_ID: String = "(uninitialised)"

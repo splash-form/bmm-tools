@@ -13,7 +13,7 @@ class BmmValueSetSpec(resourceId: String, valueSetId: String) {
     constructor(aConstraintStr: String): this("","") {
         val sepPos = aConstraintStr.lastIndexOf(BmmDefinitions.PACKAGE_NAME_DELIMITER)
         if (sepPos >= 0) {
-            resourceId = aConstraintStr.substring(0, sepPos - 1)
+            resourceId = aConstraintStr.substring(0, sepPos)
             valueSetId = aConstraintStr.substring(sepPos + 1)
         } else {
             valueSetId = aConstraintStr
@@ -32,17 +32,19 @@ class BmmValueSetSpec(resourceId: String, valueSetId: String) {
     var valueSetId: String = valueSetId
         private set
 
-    companion object {
-
-    }
-
     fun asString(): String {
         return if (resourceId.isNotEmpty()) {
-            "$resourceId${BmmDefinitions.MODEL_NAME_DELIMITER}$valueSetId"
+            "$resourceId${BmmDefinitions.PACKAGE_NAME_DELIMITER}$valueSetId"
         } else {
             valueSetId
         }
     }
 
     override fun toString(): String = asString()
+
+    // have to make this a function, because of Kotlin's dumb constructor rules that force
+    // an initial create with this().
+    fun typeSignature(): String =
+        BmmDefinitions.SYM_LEFT_GUILLEMET + toString() + BmmDefinitions.SYM_RIGHT_GUILLEMET
+
 }

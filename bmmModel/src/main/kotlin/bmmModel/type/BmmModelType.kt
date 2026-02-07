@@ -1,5 +1,6 @@
 package bmmModel.type
 
+import bmmModel.definitions.BmmDefinitions
 import bmmModel.metaClass.BmmClass
 import bmmModel.metaClass.BmmValueSetSpec
 import bmmModel.feature.BmmProperty
@@ -26,6 +27,13 @@ abstract class BmmModelType(aClass: BmmClass) : BmmEffectiveType() {
      */
     var valueConstraint: BmmValueSetSpec? = null
         private set
+
+    /**
+     * Signature form of the type, which for generics includes generic parameter constrainer types
+     * E.g. "Interval<T:Ordered>"
+     */
+    override val typeSignature: String
+        get() = super.typeSignature + if (valueConstraint != null) " " + valueConstraint!!.typeSignature() else ""
 
     // ------------ Identification ------------
 
