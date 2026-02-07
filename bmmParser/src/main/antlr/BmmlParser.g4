@@ -88,8 +88,8 @@ bmmStatementBlock: SYM_DO bmmStatement+ ;
 bmmVarId: LC_ID ;
 bmmStaticId: UC_ID ;
 
-classNameDecl: simpleTypeId ( '<' classGenParmName ( ',' classGenParmName )* '>' )? ;
-classGenParmName: simpleTypeId ( ':' typeId )? ;
+classNameDecl: simpleTypeName ( '<' classGenParmName ( ',' classGenParmName )* '>' )? ;
+classGenParmName: simpleTypeName ( ':' typeId )? ;
 
 // ------------------------------ invariants -----------------------------------
 
