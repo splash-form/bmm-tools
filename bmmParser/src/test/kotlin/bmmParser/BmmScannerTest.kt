@@ -3,11 +3,8 @@ package bmmParser
 import bmmModel.metaClass.BmmClass
 import org.junit.jupiter.api.Test
 import org.splashform.bmmBuilder.BmmBuilderManager
-import org.splashform.bmmBuilder.BmmModelAstContext
-import org.splashform.bmmBuilder.BmmScanner
 import java.io.File
 import java.io.IOException
-import kotlin.system.exitProcess
 
 class BmmScannerTest {
 
@@ -46,13 +43,13 @@ class BmmScannerTest {
             // ----------- build the enums -------------
             bmmBuilderManager.bmmModelBuilders.forEach { modelId, builder ->
                 println("============== Process Enums for ${modelId} ===============")
-                builder.phase1builder.processBmmEnums()
+                builder.phase1Builder.processBmmEnums()
             }
 
             // ----------- build the classes -------------
             bmmBuilderManager.bmmModelBuilders.forEach { modelId, builder ->
                 println("============== Process Classes for ${modelId} ===============")
-                builder.phase1builder.processBmmClasses()
+                builder.phase1Builder.processBmmClasses()
             }
 
             // ----------- Output the inheritance structure -------------

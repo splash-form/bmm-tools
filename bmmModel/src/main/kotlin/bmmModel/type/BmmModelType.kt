@@ -70,6 +70,6 @@ abstract class BmmModelType(aClass: BmmClass) : BmmEffectiveType() {
      * Set from a String of the form "resource_id::value_set_id". The first part may be empty.
      */
     fun setValueConstraintFromString(aConstraintStr: String) {
-        valueConstraint = BmmValueSetSpec.Companion.makeFromString(aConstraintStr)
+        valueConstraint = BmmValueSetSpec(aConstraintStr)
     }
 }

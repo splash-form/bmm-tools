@@ -4,21 +4,21 @@ import bmmModel.metaClass.BmmClass
 import bmmModel.type.BmmType
 import org.splashform.bmmParser.generated.BmmlParser
 
-data class BmmModelAstContext(
-    var bmmClassAsts: MutableMap<String, BmmClassAstContext> = mutableMapOf(),
-    var bmmEnumAsts: MutableMap<String, BmmEnumAstContext> = mutableMapOf(),
+data class BmmModelBuildContext(
+    var bmmClassAsts: MutableMap<String, BmmClassBuildContext> = mutableMapOf(),
+    var bmmEnumAsts: MutableMap<String, BmmEnumBuildContext> = mutableMapOf(),
     var bmmTypes: MutableMap<String, BmmType> = mutableMapOf(),
     var bmmImports: MutableMap<String, BmmlParser.BmmModuleImportIdContext> = mutableMapOf()
 )
 {
-    fun bmmClassAstContext(className: String): BmmClassAstContext? {
+    fun bmmClassAstContext(className: String): BmmClassBuildContext? {
         if (bmmClassAsts.containsKey(className))
             return bmmClassAsts[className]
         else
             return null
     }
 
-    fun bmmEnumAstContext(className: String): BmmEnumAstContext? {
+    fun bmmEnumAstContext(className: String): BmmEnumBuildContext? {
         if (bmmEnumAsts.containsKey(className))
             return bmmEnumAsts[className]
         else

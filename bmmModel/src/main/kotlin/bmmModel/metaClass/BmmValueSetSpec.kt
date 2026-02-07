@@ -4,39 +4,36 @@ import bmmModel.definitions.BmmDefinitions
 
 /**
  * Specification of a value set constraint on a property.
- *
- * This is a placeholder that will be fully implemented in Phase 7.
- * Converted from Eiffel BMM_VALUE_SET_SPEC class.
  */
-class BmmValueSetSpec private constructor() {
+class BmmValueSetSpec(resourceId: String, valueSetId: String) {
+
+    /**
+     * Make from a String of the form "resource_id::value_set_id". The first part may be empty.
+     */
+    constructor(aConstraintStr: String): this("","") {
+        val sepPos = aConstraintStr.lastIndexOf(BmmDefinitions.PACKAGE_NAME_DELIMITER)
+        if (sepPos >= 0) {
+            resourceId = aConstraintStr.substring(0, sepPos - 1)
+            valueSetId = aConstraintStr.substring(sepPos + 1)
+        } else {
+            valueSetId = aConstraintStr
+        }
+    }
 
     /**
      * Resource identifier (may be empty)
      */
-    var resourceId: String = ""
+    var resourceId: String = resourceId
         private set
 
     /**
      * Value set identifier
      */
-    var valueSetId: String = ""
+    var valueSetId: String = valueSetId
         private set
 
     companion object {
-        /**
-         * Make from a String of the form "resource_id::value_set_id". The first part may be empty.
-         */
-        fun makeFromString(aConstraintStr: String): BmmValueSetSpec {
-            val spec = BmmValueSetSpec()
-            val sepPos = aConstraintStr.indexOf(BmmDefinitions.MODEL_NAME_DELIMITER)
-            if (sepPos >= 0) {
-                spec.resourceId = aConstraintStr.substring(0, sepPos)
-                spec.valueSetId = aConstraintStr.substring(sepPos + BmmDefinitions.MODEL_NAME_DELIMITER.length)
-            } else {
-                spec.valueSetId = aConstraintStr
-            }
-            return spec
-        }
+
     }
 
     fun asString(): String {

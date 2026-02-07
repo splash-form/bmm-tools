@@ -9,12 +9,13 @@ class BmmModelBuilderController(bmmModel: BmmModel) {
 
     fun modelId(): String = bmmModel.name
 
-    var bmmModelAstContext: BmmModelAstContext = BmmModelAstContext()
+    var bmmModelBuildContext: BmmModelBuildContext = BmmModelBuildContext()
 
-    fun bmmImports(): List<BmmlParser.BmmModuleImportIdContext> = bmmModelAstContext.bmmImports.values.toList()
+    fun bmmImports(): List<BmmlParser.BmmModuleImportIdContext> = bmmModelBuildContext.bmmImports.values.toList()
 
     /**
      * Phase-1 BmmModel builder
      */
-    val phase1builder: BmmModelBuilderPhase1 = BmmModelBuilderPhase1(bmmModelAstContext)
+    val phase1Builder: BmmModelBuilderPhase1 = BmmModelBuilderPhase1(bmmModelBuildContext)
+
 }

@@ -10,9 +10,9 @@ import org.splashform.bmmParser.generated.BmmlParser
 /**
  * Create minimal BmmClass objects, and save with associated Antlr parser AST context.
  */
-class BmmClassGenerator (bmmModelAstContext: BmmModelAstContext): BmmlListener() {
+class BmmClassGenerator (bmmModelBuildContext: BmmModelBuildContext): BmmlListener() {
 
-    var bmmModelAstContext = bmmModelAstContext
+    var bmmModelAstContext = bmmModelBuildContext
     var classBaseName: String = ""
     var featureDoc: MutableMap<String, String> = mutableMapOf()
 
@@ -21,7 +21,7 @@ class BmmClassGenerator (bmmModelAstContext: BmmModelAstContext): BmmlListener()
     }
 
     override fun exitBmmClassDecl (ctx: BmmlParser.BmmClassDeclContext) {
-        classBaseName = ctx.classNameDecl().simpleTypeId().text
+        classBaseName = ctx.classNameDecl().simpleTypeName().text
         val classDoc: String = getCommentsBeforeNode(ctx)
         val classAbstract: Boolean = ctx.SYM_ABSTRACT() != null
 
@@ -32,13 +32,13 @@ class BmmClassGenerator (bmmModelAstContext: BmmModelAstContext): BmmlListener()
             else
                 BmmGenericClass(classBaseName, classDoc, classAbstract)
 
-        bmmModelAstContext.bmmClassAsts[classBaseName] = BmmClassAstContext(bmmClass, ctx, featureDoc)
+        bmmModelAstContext.bmmClassAsts[classBaseName] = BmmClassBuildContext(bmmClass, ctx, featureDoc)
 
         featureDoc = mutableMapOf()
     }
 
     override fun exitBmmEnumDecl (ctx: BmmlParser.BmmEnumDeclContext) {
-        classBaseName = ctx.classNameDecl().simpleTypeId().text
+        classBaseName = ctx.classNameDecl().simpleTypeName().text
         val classDoc: String = getCommentsBeforeNode(ctx)
 
         // initial create of the class
@@ -51,7 +51,7 @@ class BmmClassGenerator (bmmModelAstContext: BmmModelAstContext): BmmlListener()
             else
                 BmmEnumerationInteger(classBaseName, classDoc, false)
 
-        bmmModelAstContext.bmmEnumAsts[classBaseName] = BmmEnumAstContext(bmmClass, ctx, featureDoc)
+        bmmModelAstContext.bmmEnumAsts[classBaseName] = BmmEnumBuildContext(bmmClass, ctx, featureDoc)
         featureDoc = mutableMapOf()
     }
 

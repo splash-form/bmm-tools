@@ -1,7 +1,6 @@
 package bmmModel.statement
 
 import bmmModel.feature.BmmFunction
-import elModel.expression.ElBooleanExpression
 
 /**
  * Statement type representing a Boolean assertion, which is a wrapper statement like 'assert'

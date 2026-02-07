@@ -15,14 +15,14 @@ import bmmModel.feature.BmmFeature
  *
  * Converted from Eiffel BMM_CONTAINER_TYPE class.
  */
-open class BmmContainerType(aBaseType: BmmUnitaryType, aContainerClass: BmmGenericClass) : BmmType() {
+open class BmmContainerType(itemType: BmmUnitaryType, aContainerClass: BmmGenericClass) : BmmType() {
 
     // ------------ Access ------------
 
     /**
      * The container item type
      */
-    var itemType: BmmUnitaryType = aBaseType
+    var itemType: BmmUnitaryType = itemType
         private set
 
     /**

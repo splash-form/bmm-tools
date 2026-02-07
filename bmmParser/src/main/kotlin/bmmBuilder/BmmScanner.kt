@@ -161,7 +161,7 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
         }
         else {
             val reader = BmmlReader(true, true)
-            val listener = BmmClassGenerator(builder.bmmModelAstContext)
+            val listener = BmmClassGenerator(builder.bmmModelBuildContext)
             reader.read(CharStreams.fromFileName(childFile.path, Charsets.UTF_8),
                 "bmml", 0, listener)
 
@@ -175,7 +175,7 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
                     println(reader.errors.warnings()[0].qualifiedMessage()) // first error only
                     println()
                 }
-                val bmmClass = builder.bmmModelAstContext.bmmClass(listener.classBaseName)
+                val bmmClass = builder.bmmModelBuildContext.bmmClass(listener.classBaseName)
                 builder.bmmModel.addClassDefinition(bmmClass!!, parentPkg)
             }
         }

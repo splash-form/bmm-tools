@@ -16,8 +16,11 @@ import bmmModel.metaClass.BmmClass
 import bmmModel.metaClass.BmmEnumerationInteger
 import bmmModel.metaClass.BmmEnumerationString
 import bmmModel.metaClass.BmmFeatureGroup
+import bmmModel.metaClass.BmmGenericClass
 import bmmModel.metaClass.BmmSimpleClass
+import bmmModel.metaClass.BmmValueSetSpec
 import bmmModel.type.BmmContainerType
+import bmmModel.type.BmmGenericType
 import bmmModel.type.BmmIndexedContainerType
 import bmmModel.type.BmmModelType
 import bmmModel.type.BmmParameterType
@@ -26,10 +29,9 @@ import bmmModel.type.BmmType
 import bmmModel.type.BmmUnitaryType
 import bmmModel.value.BmmIntegerValue
 import bmmModel.value.BmmStringValue
-import org.antlr.v4.kotlinruntime.tree.AbstractParseTreeVisitor
-import org.splashform.bmmBuilder.BmmClassAstContext
-import org.splashform.bmmBuilder.BmmEnumAstContext
-import org.splashform.bmmBuilder.BmmModelAstContext
+import org.splashform.bmmBuilder.BmmClassBuildContext
+import org.splashform.bmmBuilder.BmmEnumBuildContext
+import org.splashform.bmmBuilder.BmmModelBuildContext
 import org.splashform.bmmParser.generated.BmmlParser
 import org.splashform.bmmParser.generated.BmmlParserBaseVisitor
 import org.splashform.bmmParser.generated.BmmlParserVisitor
@@ -45,8 +47,9 @@ import kotlin.collections.contains
  * @param T The return type of the visit operation.
  *   Use [Unit] for operations with no return type
  */
-public class BmmBuilderVisitor(bmmModelAstContext: BmmModelAstContext) : BmmlParserBaseVisitor<Unit>() {
-
+public class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
+    BmmlParserBaseVisitor<Unit>()
+{
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
@@ -77,7 +80,7 @@ public class BmmBuilderVisitor(bmmModelAstContext: BmmModelAstContext) : BmmlPar
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
     override fun visitBmmClassDecl(ctx: BmmlParser.BmmClassDeclContext) {
-        bmmClassCtx  = bmmModelAstContext.bmmClassAstContext(ctx.classNameDecl().simpleTypeId().text)!!
+        bmmClassBuildCtx  = bmmModelBuildContext.bmmClassAstContext(ctx.classNameDecl().simpleTypeName().text)!!
         this.visitChildren(ctx)
     }
 
@@ -88,15 +91,17 @@ public class BmmBuilderVisitor(bmmModelAstContext: BmmModelAstContext) : BmmlPar
         ctx.typeId().forEach { inhTypeIdCtx ->
             // Create type in bmmType
             visitTypeId(inhTypeIdCtx)
-            if (bmmType is BmmModelType) {
-                if (!(bmmType as BmmModelType).definingClass.hasAncestor(bmmClassCtx.bmmClass.name))
-                    bmmClassCtx.bmmClass.addAncestor(bmmType as BmmModelType)
+            if (bmmType.peek() is BmmModelType) {
+                if (!(bmmType.peek() as BmmModelType).definingClass.hasAncestor(bmmClassBuildCtx.bmmClass.name))
+                    bmmClassBuildCtx.bmmClass.addAncestor(bmmType.peek() as BmmModelType)
                 else
                     throw BmmBuilderException(
-                        "Error: adding type ${(bmmType as BmmModelType).definingClass.name} as ancestor of ${bmmClassCtx.bmmClass.name} will create a cycle"
+                        "Error: adding type ${(bmmType.peek() as BmmModelType).definingClass.name} as ancestor of ${bmmClassBuildCtx.bmmClass.name} will create a cycle"
                     )
             } else
                 throw BmmBuilderException("Error: could not create type for inherited type ${inhTypeIdCtx.text}")
+
+            bmmType.pop()
         }
     }
 
@@ -104,11 +109,11 @@ public class BmmBuilderVisitor(bmmModelAstContext: BmmModelAstContext) : BmmlPar
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
     override fun visitBmmEnumDecl(ctx: BmmlParser.BmmEnumDeclContext) {
-        bmmEnumCtx  = bmmModelAstContext.bmmEnumAstContext(ctx.classNameDecl().simpleTypeId().text)!!
+        bmmEnumBuildCtx  = bmmModelBuildContext.bmmEnumAstContext(ctx.classNameDecl().simpleTypeName().text)!!
         this.visitChildren(ctx)
 
         // add the type to the type table
-        bmmModelAstContext.addType(bmmEnumCtx.bmmEnumeration.type)
+        bmmModelBuildContext.addType(bmmEnumBuildCtx.bmmEnumeration.type)
     }
 
     /**
@@ -118,9 +123,9 @@ public class BmmBuilderVisitor(bmmModelAstContext: BmmModelAstContext) : BmmlPar
         if (ctx.simpleTypeId().text.equals(
                 BmmEnumerationString.STRING_ENUM_TYPE_NAME, ignoreCase = true)
         )
-            bmmEnumCtx.bmmEnumeration.addAncestor(bmmModelAstContext.bmmClassAsts[BmmEnumerationString.STRING_ENUM_TYPE_NAME]!!.bmmClass.type)
+            bmmEnumBuildCtx.bmmEnumeration.addAncestor(bmmModelBuildContext.bmmClassAsts[BmmEnumerationString.STRING_ENUM_TYPE_NAME]!!.bmmClass.type)
         else
-            bmmEnumCtx.bmmEnumeration.addAncestor(bmmModelAstContext.bmmClassAsts[BmmEnumerationInteger.INTEGER_ENUM_TYPE_NAME]!!.bmmClass.type)
+            bmmEnumBuildCtx.bmmEnumeration.addAncestor(bmmModelBuildContext.bmmClassAsts[BmmEnumerationInteger.INTEGER_ENUM_TYPE_NAME]!!.bmmClass.type)
     }
 
     /**
@@ -141,7 +146,7 @@ public class BmmBuilderVisitor(bmmModelAstContext: BmmModelAstContext) : BmmlPar
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
     override fun visitBmmIntegerEnumDecl(ctx: BmmlParser.BmmIntegerEnumDeclContext) {
-        bmmEnumCtx.bmmEnumeration.setItem( ctx.bmmVarId().text,
+        bmmEnumBuildCtx.bmmEnumeration.setItem( ctx.bmmVarId().text,
             BmmIntegerValue(ctx.INTEGER().text))
     }
 
@@ -149,7 +154,7 @@ public class BmmBuilderVisitor(bmmModelAstContext: BmmModelAstContext) : BmmlPar
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
     override fun visitBmmStringEnumDecl(ctx: BmmlParser.BmmStringEnumDeclContext) {
-        bmmEnumCtx.bmmEnumeration.setItem( ctx.bmmVarId().text,
+        bmmEnumBuildCtx.bmmEnumeration.setItem( ctx.bmmVarId().text,
             BmmStringValue(ctx.STRING().text))    }
 
     /**
@@ -158,7 +163,7 @@ public class BmmBuilderVisitor(bmmModelAstContext: BmmModelAstContext) : BmmlPar
     override fun visitBmmFeatureGroup(ctx: BmmlParser.BmmFeatureGroupContext) {
         featGroupName = ctx.bmmFeatureGroupDecl().STRING().text
         bmmFeatureGroup = BmmFeatureGroup(featGroupName)
-        bmmClassCtx.bmmClass.addFeatureGroup(bmmFeatureGroup)
+        bmmClassBuildCtx.bmmClass.addFeatureGroup(bmmFeatureGroup)
         this.visitChildren(ctx)
     }
 
@@ -181,10 +186,11 @@ public class BmmBuilderVisitor(bmmModelAstContext: BmmModelAstContext) : BmmlPar
     override fun visitBmmConstantDecl(ctx: BmmlParser.BmmConstantDeclContext) {
         val featureName = ctx.bmmStaticId().text
 
-        bmmClassCtx.bmmClass.addConstant(featGroupName, BmmConstant(
-            featureName,
-            bmmClassCtx.featureDoc[featureName]!!,
-            createBmmType(ctx.typeId()))
+        // visit the type, which will generate its structural form
+        this.visitChildren(ctx)
+
+        bmmClassBuildCtx.bmmClass.addConstant(featGroupName, BmmConstant(
+            featureName, bmmClassBuildCtx.featureDoc[featureName]!!, bmmType.peek())
         )
     }
 
@@ -195,11 +201,11 @@ public class BmmBuilderVisitor(bmmModelAstContext: BmmModelAstContext) : BmmlPar
         val featureName = ctx.bmmStaticId().text
 
         // Create type in bmmType
-        visitTypeId(ctx.typeId())
-        bmmClassCtx.bmmClass.addSingleton(featGroupName, BmmSingleton(
+        this.visitChildren(ctx)
+        bmmClassBuildCtx.bmmClass.addSingleton(featGroupName, BmmSingleton(
             featureName,
-            bmmClassCtx.featureDoc[featureName]!!,
-            bmmType)
+            bmmClassBuildCtx.featureDoc[featureName]!!,
+            bmmType.peek())
         )
     }
 
@@ -208,34 +214,35 @@ public class BmmBuilderVisitor(bmmModelAstContext: BmmModelAstContext) : BmmlPar
      */
     override fun visitBmmPropertyDecl(ctx: BmmlParser.BmmPropertyDeclContext) {
         val featureName = ctx.bmmVarId().text
-        // Create type in bmmType
-        visitTypeId(ctx.typeId())
+        // Create type in bmmType stack
+        this.visitChildren(ctx)
         when {
             // ------ BmmIndexedContainerType ------
-            (isIndexedContainerType (ctx.typeId())) -> {
-                bmmClassCtx.bmmClass.addProperty(featGroupName, BmmIndexedContainerProperty(
-                    featureName, bmmClassCtx.featureDoc[featureName]!!,
-                    bmmType as BmmIndexedContainerType,
+            (bmmType.peek() is BmmIndexedContainerType) -> {
+                bmmClassBuildCtx.bmmClass.addProperty(featGroupName, BmmIndexedContainerProperty(
+                    featureName, bmmClassBuildCtx.featureDoc[featureName]!!,
+                    bmmType.peek() as BmmIndexedContainerType,
                     ctx.SYM_NULLABLE_TYPE_DECL() != null)
                 )
             }
             // ------ BmmContainerType ------
-            (isContainerType (ctx.typeId())) -> {
-                bmmClassCtx.bmmClass.addProperty(featGroupName, BmmContainerProperty(
-                    featureName, bmmClassCtx.featureDoc[featureName]!!,
-                    bmmType as BmmContainerType,
+            (bmmType.peek() is BmmContainerType) -> {
+                bmmClassBuildCtx.bmmClass.addProperty(featGroupName, BmmContainerProperty(
+                    featureName, bmmClassBuildCtx.featureDoc[featureName]!!,
+                    bmmType.peek() as BmmContainerType,
                     ctx.SYM_NULLABLE_TYPE_DECL() != null)
                 )
             }
             // ------ BmmUnitaryType ------
             else -> {
-                bmmClassCtx.bmmClass.addProperty(featGroupName, BmmUnitaryProperty(
-                    featureName, bmmClassCtx.featureDoc[featureName]!!,
-                    bmmType as BmmUnitaryType,
+                bmmClassBuildCtx.bmmClass.addProperty(featGroupName, BmmUnitaryProperty(
+                    featureName, bmmClassBuildCtx.featureDoc[featureName]!!,
+                    bmmType.peek() as BmmUnitaryType,
                     ctx.SYM_NULLABLE_TYPE_DECL() != null)
                 )
             }
         }
+        bmmType.pop()
     }
 
     /**
@@ -253,11 +260,12 @@ public class BmmBuilderVisitor(bmmModelAstContext: BmmModelAstContext) : BmmlPar
         val procName = ctx.bmmFeatureName().text
 
         // create the proc def
-        bmmRoutine = BmmProcedure(procName, bmmClassCtx.featureDoc[procName]!!, abstractFlag)
+        bmmRoutine = BmmProcedure(procName, bmmClassBuildCtx.featureDoc[procName]!!, abstractFlag)
 
+        // gather parameters
         this.visitChildren(ctx)
 
-        bmmClassCtx.bmmClass.addProcedure(featGroupName, bmmProcedure)
+        bmmClassBuildCtx.bmmClass.addProcedure(featGroupName, bmmProcedure)
     }
 
     /**
@@ -266,16 +274,16 @@ public class BmmBuilderVisitor(bmmModelAstContext: BmmModelAstContext) : BmmlPar
     override fun visitBmmFunctionDecl(ctx: BmmlParser.BmmFunctionDeclContext) {
         val funcName = ctx.bmmFeatureName().text
 
-        // Create type in bmmType
+        // Creates type in bmmType
         visitTypeId(ctx.typeId())
-
-        // create the function def
         bmmRoutine = BmmFunction(
-            funcName, bmmClassCtx.featureDoc[funcName]!!, bmmType, abstractFlag)
+            funcName, bmmClassBuildCtx.featureDoc[funcName]!!, bmmType.peek(), abstractFlag)
+        bmmType.pop()
 
-        this.visitChildren(ctx)
+        if (ctx.bmmParamsDecl() != null)
+            visitBmmParamsDecl(ctx.bmmParamsDecl()!!)
 
-        bmmClassCtx.bmmClass.addFunction(featGroupName, bmmFunction)
+        bmmClassBuildCtx.bmmClass.addFunction(featGroupName, bmmFunction)
     }
 
     /**
@@ -296,9 +304,9 @@ public class BmmBuilderVisitor(bmmModelAstContext: BmmModelAstContext) : BmmlPar
      */
     override fun visitBmmParamDecl(ctx: BmmlParser.BmmParamDeclContext) {
         // Create type in bmmType
-        visitTypeId(ctx.typeId())
-
-        bmmRoutine.addParameter(BmmParameter(ctx.bmmVarId().text, bmmType))
+        this.visitChildren(ctx)
+        bmmRoutine.addParameter(BmmParameter(ctx.bmmVarId().text, bmmType.peek()))
+        bmmType.pop()
     }
 
     /**
@@ -458,68 +466,148 @@ public class BmmBuilderVisitor(bmmModelAstContext: BmmModelAstContext) : BmmlPar
     }
 
     /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     * Logically terminal, with no more type ids below.
      */
     override fun visitSimpleTypeId(ctx: BmmlParser.SimpleTypeIdContext) {
-        if (ctx.text.length > 1) {
-            val bmmClass: BmmClass? = bmmModelAstContext.bmmClass(ctx.text)
+        // check if it's a bare generic parameter type, e.g. 'T'
+        val simpleTypeName = ctx.simpleTypeName().text
+        if (simpleTypeName.length > 1) {
+            val bmmClass: BmmClass? = bmmModelBuildContext.bmmClass(simpleTypeName)
             when {
                 (bmmClass == null) ->
-                    BmmBuilderException("No class found for type ${ctx.text}")
+                    throw BmmBuilderException("No class found for type ${simpleTypeName}")
 
                 (bmmClass !is BmmSimpleClass) ->
-                    BmmBuilderException("Class found for type ${ctx.text} should be BmmSimpleClass")
+                    throw BmmBuilderException("Class found for type ${simpleTypeName} should be BmmSimpleClass")
 
                 else -> {
-                    bmmType = BmmSimpleType(bmmClass)
-                    bmmModelAstContext.addType(bmmType)
+                    bmmType.push (BmmSimpleType(bmmClass))
+                    bmmModelBuildContext.addType(bmmType.peek())
                 }
             }
-        } else  // it's a bare generic parameter type, e.g. 'T'
-            bmmType = BmmParameterType(ctx.text)
+        } else
+            bmmType.push (BmmParameterType(simpleTypeName))
+
+        // process any constraint
         this.visitChildren(ctx)
     }
 
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
-    override fun visitSimpleTypeName(ctx: BmmlParser.SimpleTypeNameContext) {
-        this.visitChildren(ctx)
-    }
+    override fun visitSimpleTypeName(ctx: BmmlParser.SimpleTypeNameContext) { }
 
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
     override fun visitTypeValueConstraint(ctx: BmmlParser.TypeValueConstraintContext) {
-        this.visitChildren(ctx)
+        if (bmmType.peek() is BmmModelType)
+            (bmmType.peek() as BmmModelType).setValueConstraint(BmmValueSetSpec(ctx.namespaceId().text))
     }
 
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
     override fun visitNamespaceId(ctx: BmmlParser.NamespaceIdContext) {
-        this.visitChildren(ctx)
     }
 
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
     override fun visitNamespaceSegmentId(ctx: BmmlParser.NamespaceSegmentIdContext) {
-        this.visitChildren(ctx)
     }
 
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
     override fun visitGenericTypeId(ctx: BmmlParser.GenericTypeIdContext) {
-        this.visitChildren(ctx)
+        val simpleTypeName = ctx.simpleTypeName().text
+        val bmmClass: BmmClass? = bmmModelBuildContext.bmmClass(simpleTypeName)
+        if (bmmClass == null)
+            throw BmmBuilderException("No class found for type $simpleTypeName")
+
+        when {
+            // type is Map<String, Thing>, Map<String, Thing<T>> or similar
+            (simpleTypeName.equals(BmmBuiltins.BUILTIN_MAP_TYPE_NAME)) -> {
+                when {
+                    (bmmClass !is BmmGenericClass) ->
+                        throw BmmBuilderException("Class $simpleTypeName should be generic")
+
+                    (ctx.typeId().size != 2) ->
+                        throw BmmBuilderException("Class $simpleTypeName should have two parameters")
+
+                    else -> {
+                        val indexTypeName = ctx.typeId(0)!!.text
+                        val bmmIndexClass: BmmSimpleClass? =
+                            bmmModelBuildContext.bmmClass(indexTypeName) as BmmSimpleClass?
+
+                        if (bmmIndexClass != null) {
+                            val bmmIndexType = BmmSimpleType(bmmIndexClass)
+
+                            // Construct the item type, which could be anything
+                            visitTypeId(ctx.typeId(1)!!)
+                            val bmmItemType: BmmUnitaryType = bmmType.peek() as BmmUnitaryType
+                            bmmModelBuildContext.addType(bmmItemType)
+                            bmmType.pop()
+
+                            bmmType.push(BmmIndexedContainerType(bmmItemType, bmmIndexType, bmmClass))
+                            bmmModelBuildContext.addType(bmmIndexType)
+                            bmmModelBuildContext.addType(bmmType.peek())
+                        } else
+                            throw BmmBuilderException("Index type param $indexTypeName of class Map<> doesn't exist")
+                    }
+                }
+            }
+
+            // type is List<String> or Set<> or Array<>
+            (BmmBuiltins.builtinContainerTypes.contains(simpleTypeName)) -> {
+                when {
+                    (bmmClass !is BmmGenericClass) ->
+                        throw BmmBuilderException("Class $simpleTypeName should be generic")
+
+                    (ctx.typeId().size != 1) ->
+                        throw BmmBuilderException("Class $simpleTypeName should have one parameter")
+
+                    else -> {
+                        visitTypeId(ctx.typeId(0)!!)
+                        val itemType: BmmUnitaryType = bmmType.peek() as BmmUnitaryType
+                        bmmType.pop()
+                        bmmType.push(BmmContainerType(itemType, bmmClass))
+                        bmmModelBuildContext.addType(bmmType.peek())
+                    }
+                }
+            }
+
+            // it's not a built-in container type - treat as normal generic type
+            else -> {
+                if (bmmClass is BmmGenericClass) {
+                    val genType = BmmGenericType( bmmClass)
+
+                    // now do all the parameters
+                    ctx.typeId().forEach { paramTypeId ->
+                        visitTypeId(paramTypeId)
+                        val parmType = bmmType.peek()
+                        bmmType.pop()
+                        if (parmType is BmmUnitaryType)
+                            genType.addGenericParameter(parmType)
+                        else
+                            throw BmmBuilderException("FIXME: class $simpleTypeName has non-Unitary paramater type ${parmType.typeName}")
+                    }
+                    bmmType.push(genType)
+                    bmmModelBuildContext.addType(bmmType.peek())
+                }
+                else
+                    throw BmmBuilderException("Class $simpleTypeName should be generic but is not")
+            }
+        }
+
     }
 
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
     override fun visitFunctionalTypeId(ctx: BmmlParser.FunctionalTypeIdContext) {
-        this.visitChildren(ctx)
+        // TODO: create BmmFunctionType or BmmProcedureType
     }
 
     /**
@@ -1026,12 +1114,8 @@ public class BmmBuilderVisitor(bmmModelAstContext: BmmModelAstContext) : BmmlPar
         this.visitChildren(ctx)
     }
 
-    fun createBmmType(typeIdCtx: BmmlParser.TypeIdContext): BmmType {
-        TODO("Not yet implemented")
-    }
-
-    private lateinit var bmmClassCtx: BmmClassAstContext
-    private lateinit var bmmEnumCtx: BmmEnumAstContext
+    private lateinit var bmmClassBuildCtx: BmmClassBuildContext
+    private lateinit var bmmEnumBuildCtx: BmmEnumBuildContext
 
     private lateinit var featGroupName: String
     private lateinit var bmmFeatureGroup: BmmFeatureGroup
@@ -1043,29 +1127,25 @@ public class BmmBuilderVisitor(bmmModelAstContext: BmmModelAstContext) : BmmlPar
     private val bmmProcedure: BmmProcedure
         get() = bmmRoutine as BmmProcedure
 
-    private var abstractFlag: Boolean
+    private var abstractFlag: Boolean = false
 
-    private lateinit var bmmType: BmmType
+    private val bmmType: Stack<BmmType> = Stack<BmmType>()
 
     /**
      * pre-built set of BmmClass & BmmEnumeration, from first pass
      */
-    private val bmmModelAstContext: BmmModelAstContext = bmmModelAstContext
+    private val bmmModelBuildContext: BmmModelBuildContext = bmmModelBuildContext
 
     private fun isIndexedContainerType (typeId: BmmlParser.TypeIdContext): Boolean {
         val genTypeId = typeId.genericTypeId()
-        return if (genTypeId != null)
+        return genTypeId != null &&
             genTypeId.simpleTypeName().text.equals(BmmBuiltins.BUILTIN_MAP_TYPE_NAME)
-        else
-            false
     }
 
     private fun isContainerType (typeId: BmmlParser.TypeIdContext): Boolean {
         val genTypeId = typeId.genericTypeId()
-        return if (genTypeId != null)
+        return genTypeId != null &&
             BmmBuiltins.builtinContainerTypes.contains(genTypeId.simpleTypeName().text)
-        else
-            false
     }
 
     override fun defaultResult() { }

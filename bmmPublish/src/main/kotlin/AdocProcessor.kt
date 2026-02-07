@@ -25,13 +25,13 @@ class AdocProcessor (absSrcDir:String, absTargDir: String, srcFileExt: String) {
             // ----------- build the enums -------------
             bmmBuilderManager.bmmModelBuilders.forEach { modelId, builder ->
                 println("============== Process Enums for ${modelId} ===============")
-                builder.phase1builder.processBmmEnums()
+                builder.phase1Builder.processBmmEnums()
             }
 
             // ----------- build the classes -------------
             bmmBuilderManager.bmmModelBuilders.forEach { modelId, builder ->
                 println("============== Process Classes for ${modelId} ===============")
-                builder.phase1builder.processBmmClasses()
+                builder.phase1Builder.processBmmClasses()
             }
 
             println("============== Done ===============")

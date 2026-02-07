@@ -10,10 +10,10 @@ import bmmModel.metaClass.BmmGenericClass
  * Converted from Eiffel BMM_INDEXED_CONTAINER_TYPE class.
  */
 class BmmIndexedContainerType(
-    aBaseType: BmmUnitaryType,
+    anItemType: BmmUnitaryType,
     anIndexType: BmmSimpleType,
     aContainerClass: BmmGenericClass)
-    : BmmContainerType(aBaseType, aContainerClass)
+    : BmmContainerType(anItemType, aContainerClass)
 {
 
     // ------------ Access ------------
