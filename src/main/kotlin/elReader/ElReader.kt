@@ -19,12 +19,12 @@ class ElReader  // ---------------------- Creation ----------------------
     }
 
     override fun doParse(lineOffset: Int, listener: ParseTreeListener) {
-        val stmtBlock = parser!!.statementBlock()
+        val elExpr = parser!!.elExpression()
 
         // don't bother with traversal if artefact not well-formed
         if (errors.hasNoErrors()) {
             val walker = ParseTreeWalker()
-            walker.walk(listener, stmtBlock)
+            walker.walk(listener, elExpr)
         }
     }
 }
