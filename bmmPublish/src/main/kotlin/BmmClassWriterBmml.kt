@@ -22,9 +22,9 @@ import bmmSerailiser.BmmSyntaxDefinitions.SYM_INHERIT
 import bmmSerailiser.BmmSyntaxDefinitions.SYM_STMT_TERMINATOR
 
 /**
- * Naive implementation for now; replace with visitor at some point
+ * Naive implementation for now; replace with BMM visitor at some point
  */
-class BmmClassConverter(bmmClass: BmmClass,formatter: Formatter, isFlat: Boolean) {
+class BmmClassWriterBmml(bmmClass: BmmClass, formatter: Formatter, isFlat: Boolean) {
 
     val bmmClass: BmmClass = bmmClass
 

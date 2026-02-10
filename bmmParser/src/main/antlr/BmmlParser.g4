@@ -78,10 +78,8 @@ bmmParamDecl: bmmVarId ':' typeId ;
 
 bmmAliasBlock: SYM_ALIAS bmmAliasId ( ',' bmmAliasId )* ';' ;
 bmmAliasId: STRING ;
-bmmPrecondBlock: SYM_PRECOND bmmAssertion+ ;
-bmmPostcondBlock: SYM_POSTCOND bmmAssertion+ ;
-
-bmmStatementBlock: SYM_DO bmmStatement+ ;
+bmmPrecondBlock: SYM_PRECOND bmmAssertionFunction+ ;
+bmmPostcondBlock: SYM_POSTCOND bmmAssertionFunction+ ;
 
 // ------------------------------ Identifiers ----------------------------------
 
@@ -93,22 +91,33 @@ classGenParmName: simpleTypeName ( ':' typeId )? ;
 
 // ------------------------------ invariants -----------------------------------
 
-bmmInvariantDecl: SYM_INVARIANT bmmAssertion+ ;
+bmmInvariantDecl: SYM_INVARIANT bmmAssertionFunction+ ;
 
 
 // ------------------------------ Statements -----------------------------------
 
+bmmStatementBlock: SYM_DO bmmStatement+ ;
+
 // elRoutineCall corresponds to a procedure call
-bmmStatement: bmmVariableDecl | bmmAssignment | elRoutineCall ;
+bmmStatement: bmmVariableDecl | bmmAssignment | elRoutineCall | bmmAssertion ;
 
 bmmVariableDecl: elInstantiableRef ':' typeId ( SYM_ASSIGNMENT elExpression )? ';' ;
 
 bmmAssignment: elValueGenerator SYM_ASSIGNMENT elExpression ';' ;
 
 //
-// An assertion is parsed as an parameter-less Boolean-returning function
+// An assertion function is parsed as an parameter-less Boolean-returning function
 // consisting of just one Boolean-valued expression.
 // So we don't declare the return Type, nor do we use the 'do' keyword, or allow
 // any pre- or post-conditions.
 //
-bmmAssertion: LC_ID ':' elBooleanExpr ';' ;
+bmmAssertionFunction: LC_ID ':' elBooleanExpr ';' ;
+
+//
+// An assertion is a wrapper of an Assertion function that when executed
+// will cause an exception if it fails, and may generate a message.
+//
+
+bmmAssertion: LC_ID '(' bmmAssertionFunction ',' bmmAssertionMessage ')' ;
+
+bmmAssertionMessage: STRING ;

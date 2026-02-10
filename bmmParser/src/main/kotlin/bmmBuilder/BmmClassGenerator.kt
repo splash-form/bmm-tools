@@ -56,8 +56,8 @@ class BmmClassGenerator (bmmModelBuildContext: BmmModelBuildContext): BmmlListen
     }
 
     // ------------------- get feature comment blocks -------------------
-    override fun exitConstantDecl(ctx: BmmlParser.ConstantDeclContext) {
-        featureDoc[ctx.UC_ID().text] = getCommentsBeforeNode(ctx).toString()
+    override fun exitBmmConstantDecl(ctx: BmmlParser.BmmConstantDeclContext) {
+        featureDoc[ctx.bmmStaticId().text] = getCommentsBeforeNode(ctx).toString()
     }
     override fun exitBmmSingletonDecl(ctx: BmmlParser.BmmSingletonDeclContext) {
         featureDoc[ctx.bmmStaticId ().text] = getCommentsBeforeNode(ctx).toString()

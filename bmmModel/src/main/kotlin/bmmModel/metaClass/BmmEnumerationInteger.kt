@@ -1,6 +1,7 @@
 package bmmModel.metaClass
 
 import bmmModel.value.BmmIntegerValue
+import bmmModel.value.BmmPrimitiveValue
 
 /**
  * Integer-based enumeration type.
@@ -18,8 +19,8 @@ class BmmEnumerationInteger(name: String, documentation: String, abstractFlag: B
      */
     private val integerItemValues: MutableList<BmmIntegerValue> = mutableListOf()
 
-    override val itemValues: MutableList<bmmModel.value.BmmPrimitiveValue>
-        get() = integerItemValues.toMutableList() as MutableList<bmmModel.value.BmmPrimitiveValue>
+    override val itemValues: MutableList<BmmPrimitiveValue>
+        get() = integerItemValues.toMutableList() as MutableList<BmmPrimitiveValue>
 
     /**
      * List of literal form of item values; must be of same length as [itemNames]

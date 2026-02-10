@@ -7,8 +7,6 @@ import bmmModel.value.BmmPrimitiveValue
  * as an underlying basic type and a set of named constants of that type. It is designed so
  * that the default type is Integer, and the default constants are numbered 0, 1, ...
  * Optional model elements can be specified to override the values and / or the type.
- *
- * Converted from Eiffel BMM_ENUMERATION class.
  */
 open class BmmEnumeration(name: String, documentation: String, abstractFlag: Boolean) :
     BmmSimpleClass(name, documentation, abstractFlag)

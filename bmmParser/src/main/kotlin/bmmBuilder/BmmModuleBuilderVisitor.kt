@@ -409,56 +409,14 @@ public class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext)
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
+    override fun visitBmmAssertionFunction(ctx: BmmlParser.BmmAssertionFunctionContext) {
+        return this.visitChildren(ctx)
+    }
+
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
     override fun visitBmmAssertion(ctx: BmmlParser.BmmAssertionContext) {
-        this.visitChildren(ctx)
-    }
-
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
-    override fun visitStatementBlock(ctx: BmmlParser.StatementBlockContext) {
-        this.visitChildren(ctx)
-    }
-
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
-    override fun visitStatement(ctx: BmmlParser.StatementContext) {
-        this.visitChildren(ctx)
-    }
-
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
-    override fun visitDeclaration(ctx: BmmlParser.DeclarationContext) {
-        this.visitChildren(ctx)
-    }
-
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
-    override fun visitVariableDecl(ctx: BmmlParser.VariableDeclContext) {
-        this.visitChildren(ctx)
-    }
-
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
-    override fun visitConstantDecl(ctx: BmmlParser.ConstantDeclContext) {
-        this.visitChildren(ctx)
-    }
-
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
-    override fun visitAssignment(ctx: BmmlParser.AssignmentContext) {
-        this.visitChildren(ctx)
-    }
-
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
-    override fun visitAssertion(ctx: BmmlParser.AssertionContext) {
         this.visitChildren(ctx)
     }
 
