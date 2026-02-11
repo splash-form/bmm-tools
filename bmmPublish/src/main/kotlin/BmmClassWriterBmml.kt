@@ -4,6 +4,8 @@ import Formatter
 import bmmModel.feature.BmmFunction
 import bmmModel.metaClass.BmmClass
 import bmmModel.metaClass.BmmEnumeration
+import bmmModel.metaClass.BmmFeatureGroup
+import bmmModel.visitor.BmmClassVisitor
 import bmmSerailiser.BmmSyntaxDefinitions
 import bmmSerailiser.BmmSyntaxDefinitions.BLOCK_COMMENT_LEADER
 import bmmSerailiser.BmmSyntaxDefinitions.BLOCK_COMMENT_MARKER
@@ -20,11 +22,12 @@ import bmmSerailiser.BmmSyntaxDefinitions.SYM_ENUMERATION
 import bmmSerailiser.BmmSyntaxDefinitions.SYM_FEATURE_GROUP
 import bmmSerailiser.BmmSyntaxDefinitions.SYM_INHERIT
 import bmmSerailiser.BmmSyntaxDefinitions.SYM_STMT_TERMINATOR
+import elModel.visitor.ElExpressionVisitor
 
 /**
  * Naive implementation for now; replace with BMM visitor at some point
  */
-class BmmClassWriterBmml(bmmClass: BmmClass, formatter: Formatter, isFlat: Boolean) {
+class BmmClassWriterBmml(bmmClass: BmmClass, formatter: Formatter, isFlat: Boolean) : BmmClassVisitor() {
 
     val bmmClass: BmmClass = bmmClass
 
@@ -45,18 +48,15 @@ class BmmClassWriterBmml(bmmClass: BmmClass, formatter: Formatter, isFlat: Boole
         generateText()
     }
 
-    fun build() {
-        // -------- class --------
-        val classDocSb: StringBuilder = StringBuilder()
-        val inhDocSb: StringBuilder = StringBuilder()
+    val classDocSb: StringBuilder = StringBuilder()
+    val inhDocSb: StringBuilder = StringBuilder()
 
+    override fun enterBmmClass(element: BmmClass) {
         val classCmt = bmmClass.documentation.replace(
             BLOCK_COMMENT_MARKER,
             BLOCK_COMMENT_LEADER)
-
         classDocSb.append("$classCmt\n")
 
-        // FIXME: just fake this for initial test
         if (bmmClass is BmmEnumeration) {
             classDocSb.append("${SYM_ENUMERATION} ")
             classDocSb.append("${bmmClass.name}\n")
@@ -77,6 +77,17 @@ class BmmClassWriterBmml(bmmClass: BmmClass, formatter: Formatter, isFlat: Boole
         }
         classDoc = classDocSb.toString()
         inheritanceDoc = inhDocSb.toString()
+    }
+
+    override fun enterBmmFeatureGroup(element: BmmFeatureGroup) {
+
+    }
+
+    fun build() {
+        // -------- class --------
+
+        // FIXME: just fake this for initial test
+
 
         // -------- features --------
         val featGroups = if (isFlat) bmmClass.flatFeatureGroups else bmmClass.featureGroups
@@ -137,5 +148,15 @@ class BmmClassWriterBmml(bmmClass: BmmClass, formatter: Formatter, isFlat: Boole
         sb.append("\n${SYM_END}\n")
 
         textDoc = sb.toString()
+    }
+
+    override fun createElExpressionVisitor(): ElExpressionVisitor {
+        return NullElExpressionVisitor()
+    }
+
+    /**
+     * A recording visitor for ElExpression elements.
+     */
+    class NullElExpressionVisitor() : ElExpressionVisitor() {
     }
 }

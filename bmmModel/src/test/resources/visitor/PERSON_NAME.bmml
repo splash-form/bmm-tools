@@ -1,0 +1,26 @@
++---------------------------------------------------------------------------------
+|
+|    description:: Test class for person name.
+|    keywords::    test visitor
+|    author::      Test Author
++---------------------------------------------------------------------------------
+
+import org.openEHR.base.foundation_types ;
+
+
+class PersonName
+    is_a Any
+
+feature_group("access")
+
+    prop given_names : List<String>;
+
+    prop family_name : String;
+
+    prop title :? String;
+
+feature_group("functions")
+
+    func as_string : String;
+
+end

@@ -1,0 +1,28 @@
++---------------------------------------------------------------------------------
+|
+|    description:: Test class for visitor pattern testing.
+|    keywords::    test visitor
+|    author::      Test Author
++---------------------------------------------------------------------------------
+
+import org.openEHR.base.foundation_types ;
+
+
+class Person
+    is_a Any
+
+feature_group("demographics")
+
+    prop name : PersonName;
+
+    prop birth_date :? Date;
+
+    prop addresses : List<Address>;
+
+feature_group("functions")
+
+    func full_name : String;
+
+    func age : Integer;
+
+end

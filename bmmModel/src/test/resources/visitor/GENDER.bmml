@@ -1,0 +1,22 @@
++---------------------------------------------------------------------------------
+|
+|    description:: Test enumeration for gender.
+|    keywords::    test visitor
+|    author::      Test Author
++---------------------------------------------------------------------------------
+
+import org.openEHR.base.foundation_types ;
+
+
+enumeration Gender
+    base_type Integer
+
+feature_group ("values")
+
+    male (0);
+
+    female (1);
+
+    other (2);
+
+end

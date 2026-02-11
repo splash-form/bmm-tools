@@ -1,0 +1,24 @@
++---------------------------------------------------------------------------------
+|
+|    description:: Test class for address.
+|    keywords::    test visitor
+|    author::      Test Author
++---------------------------------------------------------------------------------
+
+import org.openEHR.base.foundation_types ;
+
+
+class Address
+    is_a Any
+
+feature_group("access")
+
+    prop street : String;
+
+    prop city : String;
+
+    prop postal_code :? String;
+
+    prop country : String;
+
+end
