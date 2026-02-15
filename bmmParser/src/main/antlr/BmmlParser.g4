@@ -29,19 +29,19 @@ bmmClassDecl: SYM_ABSTRACT? SYM_BUILTIN? SYM_CLASS classNameDecl bmmClassInherit
 
 bmmClassInheritDecl: SYM_INHERIT typeId ( ',' typeId )* ;
 
-bmmEnumDecl: SYM_ENUMERATION classNameDecl bmmEnumBaseDecl bmmEnumFeatureGroup ;
+bmmEnumDecl: SYM_ENUMERATION classNameDecl bmmEnumBaseDecl bmmEnumValueGroup ;
 
 bmmEnumBaseDecl: SYM_BASE_TYPE simpleTypeId ;
 
 // -------------------- enumerations -----------------------
 
-bmmEnumFeatureGroup: bmmFeatureGroupDecl bmmEnumFeatureDecl+ ;
+bmmEnumValueGroup: bmmFeatureGroupDecl bmmEnumValueDecl+ ;
 
-bmmEnumFeatureDecl: ( bmmIntegerEnumDecl | bmmStringEnumDecl ) ';' ;
+bmmEnumValueDecl: ( bmmEnumIntegerValueDecl | bmmEnumStringValueDecl ) ';' ;
 
-bmmIntegerEnumDecl: bmmVarId '(' INTEGER ')' ;
+bmmEnumIntegerValueDecl: bmmVarId '(' INTEGER ')' ;
 
-bmmStringEnumDecl: bmmVarId '(' STRING ')' ;
+bmmEnumStringValueDecl: bmmVarId '(' STRING ')' ;
 
 // -------------------- constants, singletons, properties -------------------
 

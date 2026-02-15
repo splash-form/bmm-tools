@@ -157,8 +157,7 @@ class BmmClassVisitorTest {
     fun testVisitorTraversesSimpleClass() {
         // Create a simple class programmatically for testing
         val simpleClass = BmmSimpleClass("TestClass", "A test class", false)
-        val featureGroup = BmmFeatureGroup("access")
-        simpleClass.addFeatureGroup(featureGroup)
+        simpleClass.addFeatureGroup("access")
 
         val visitor = RecordingBmmClassVisitor()
         val iterator = BmmClassIterator(visitor)
@@ -185,7 +184,7 @@ class BmmClassVisitorTest {
     @Test
     fun testVisitorTraversesEnumeration() {
         // Create an enumeration programmatically
-        val enumeration = BmmEnumerationInteger("Status", "A status enumeration", false)
+        val enumeration = BmmEnumerationInteger("Status", "A status enumeration")
         enumeration.setItemNames(listOf("active", "inactive", "pending"))
 
         val visitor = RecordingBmmClassVisitor()
@@ -214,10 +213,8 @@ class BmmClassVisitorTest {
     fun testDepthFirstTraversalOrder() {
         // Create a class with multiple feature groups
         val simpleClass = BmmSimpleClass("OrderedClass", "Test traversal order", false)
-        val group1 = BmmFeatureGroup("group1")
-        val group2 = BmmFeatureGroup("group2")
-        simpleClass.addFeatureGroup(group1)
-        simpleClass.addFeatureGroup(group2)
+        simpleClass.addFeatureGroup("group1")
+        simpleClass.addFeatureGroup("group2")
 
         val visitor = RecordingBmmClassVisitor()
         val iterator = BmmClassIterator(visitor)
@@ -247,8 +244,7 @@ class BmmClassVisitorTest {
     @Test
     fun testEnterExitBalance() {
         val simpleClass = BmmSimpleClass("BalanceTest", "Test enter/exit balance", false)
-        val featureGroup = BmmFeatureGroup("features")
-        simpleClass.addFeatureGroup(featureGroup)
+        simpleClass.addFeatureGroup("features")
 
         val visitor = RecordingBmmClassVisitor()
         val iterator = BmmClassIterator(visitor)

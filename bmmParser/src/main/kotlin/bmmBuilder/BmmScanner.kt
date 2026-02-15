@@ -6,6 +6,7 @@ import bmmModel.model.BmmPackage
 import org.antlr.v4.kotlinruntime.CharStreams
 import org.splashform.bmmParser.BmmlReader
 import org.splashform.util.BmmBuilderException
+import org.splashform.utils.Logger
 import java.io.File
 
 /**
@@ -96,9 +97,9 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
 
         // now we process the import statements to include lower level classes from 'foundation' and 'representation'
         bmmBuilderManager.bmmModelBuilders.forEach { modelId, builder ->
-            println("============== Process Imports for $modelId ===============")
+            Logger.trace {"============== Process Imports for $modelId ==============="}
             builder.bmmImports().forEach { it ->
-                println("    Importing ${it.text} --------------")
+                Logger.trace {"    Importing ${it.text} --------------"}
                 val modelComponent = it.bmmModelComponent().text
                 if (!modelComponents.contains(modelComponent))
                     throw BmmBuilderException("ERROR: Imported component $modelComponent is not a valid model level")
@@ -130,7 +131,7 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
      */
     private fun createBmmModelBuilder (publisherDir: File, modelId: String) {
         // create a new BmmModel object
-        println("============== MODEL ${modelId}==============")
+        Logger.trace {"============== MODEL ${modelId}=============="}
 
         val bmmModel = BmmModel(modelId, "${publisherDir.name}-$modelId model")
         bmmBuilderManager.bmmModelAccess.addModel(bmmModel)
@@ -144,11 +145,11 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
         bmmModel.addPackage(topPkg)
 
         // add the root package of the model, which will be something like 'care_record'
-        val rootPackage = BmmPackage(modelId, "$modelId package")
-        topPkg.addPackage(rootPackage)
+//        val rootPackage = BmmPackage(modelId, "$modelId package")
+//        topPkg.addPackage(rootPackage)
 
         // process the top package of the model (i.e. has same name as model)
-        processBmmFile(builder,rootPackage,File("$publisherDir/$modelId"))
+        processBmmFile(builder,topPkg,File("$publisherDir/$modelId"))
     }
 
     private var debugDepth: Int = 0
@@ -158,7 +159,7 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
         val indent = " ".repeat(debugDepth * 4)
 
         if (childFile.isDirectory) {
-            println("    ${indent}package ${childFile.name} --------------")
+            Logger.trace{"    ${indent}package ${childFile.name} --------------"}
 
             val newChildPackage = BmmPackage(childFile.name, childFile.name)
             parentPkg.addPackage(newChildPackage)
@@ -169,7 +170,7 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
                 }
         }
         else {
-            println("        ${indent}class ${childFile.name} --------------")
+            Logger.debug{"        ${indent}class ${childFile.name} --------------"}
 
             val reader = BmmlReader(true, true)
             val listener = BmmClassGenerator(builder.bmmModelBuildContext)
@@ -178,13 +179,12 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
 
             // report results
             if (reader.errors.hasErrors()) {
-                println("ERRORS: ----------------- $childFile ----------------")
+                Logger.error{"ERRORS: ----------------- $childFile ----------------"}
                 throw BmmBuilderException(reader.errors.errors()[0].qualifiedMessage()) // first error only
             } else {
                 if (reader.errors.hasWarnings()) {
-                    println("WARNINGS:  ----------------- $childFile ----------------")
-                    println(reader.errors.warnings()[0].qualifiedMessage()) // first error only
-                    println()
+                    Logger.warn{"WARNINGS:  ----------------- $childFile ----------------"}
+                    Logger.warn{reader.errors.warnings()[0].qualifiedMessage()} // first error only
                 }
                 val bmmClass = builder.bmmModelBuildContext.bmmClass(listener.classBaseName)
                 builder.bmmModel.addClassDefinition(bmmClass!!, parentPkg)

@@ -13,6 +13,7 @@ class BuildConvention : Plugin<Project> {
         val reflectionsVersion = target.extra["reflectionsVersion"]
         val jUnitVersion = target.extra["jUnitVersion"]
         val commonsIoVersion = target.extra["commonsIoVersion"]
+        //val intelliJPlatformVersion = target.extra["intelliJPlatformVersion"]
 
         with (target) {
             group = "org.splashform"
@@ -26,6 +27,9 @@ class BuildConvention : Plugin<Project> {
 
                 "implementation"("org.reflections:reflections:$reflectionsVersion")
                 "implementation"("commons-io:commons-io:$commonsIoVersion")
+
+                // Make the IntelliJ Platform Gradle Plugin available to convention plugins
+                //implementation("org.jetbrains.intellij.platform:org.jetbrains.intellij.platform.gradle.plugin:2.5.0")
 
                 "testImplementation"("org.junit.jupiter:junit-jupiter-api:${jUnitVersion}")
                 "testImplementation"("org.junit.jupiter:junit-jupiter:${jUnitVersion}")

@@ -3,6 +3,7 @@ package org.splashform.bmmBuilder
 import bmmModel.metaClass.BmmClass
 import bmmModel.type.BmmType
 import org.splashform.bmmParser.generated.BmmlParser
+import org.splashform.utils.Logger
 
 data class BmmModelBuildContext(
     var bmmClassAsts: MutableMap<String, BmmClassBuildContext> = mutableMapOf(),
@@ -41,7 +42,7 @@ data class BmmModelBuildContext(
     fun addType(type: BmmType) {
         if (!bmmTypes.containsKey(type.typeName)) {
             bmmTypes[type.typeName] = type
-            println("Added type ${type.typeName}")
+            Logger.debug {"Added type ${type.typeName}"}
         }
     }
 

@@ -66,9 +66,6 @@ open class BmmContainerType(itemType: BmmUnitaryType, aContainerClass: BmmGeneri
     override val features: Map<String, BmmFeature>
         get() = itemType.features
 
-    /**
-     * List of all features of an instance of this entity
-     */
     override val flatFeatures: Map<String, BmmFeature>
         get() = itemType.flatFeatures
 

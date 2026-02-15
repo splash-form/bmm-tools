@@ -12,4 +12,9 @@ class BmmFeatureGroup (name: String) {
     fun addFeature(feature: BmmFeature) {
         features.add(feature)
     }
+
+    fun setFeatures(newFeatures: List<BmmFeature>) {
+        features.clear()
+        features.addAll(newFeatures)
+    }
 }

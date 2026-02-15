@@ -1,5 +1,6 @@
 package bmmModel.metaType
 
+import bmmModel.feature.BmmFeature
 import bmmModel.metaType.BmmProcedureType
 import bmmModel.type.BmmSignature
 import bmmModel.type.BmmTupleType

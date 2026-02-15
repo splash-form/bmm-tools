@@ -1,9 +1,13 @@
 package org.splashform.app
 
 import Formatter
+import bmmModel.definitions.BmmDefinitions.TYPE_DELIMITER
+import bmmModel.feature.BmmFeature
 import bmmModel.feature.BmmFunction
 import bmmModel.metaClass.BmmClass
 import bmmModel.metaClass.BmmEnumeration
+import bmmModel.metaClass.BmmEnumerationInteger
+import bmmModel.metaClass.BmmEnumerationString
 import bmmModel.metaClass.BmmFeatureGroup
 import bmmModel.visitor.BmmClassVisitor
 import bmmSerailiser.BmmSyntaxDefinitions
@@ -27,127 +31,118 @@ import elModel.visitor.ElExpressionVisitor
 /**
  * Naive implementation for now; replace with BMM visitor at some point
  */
-class BmmClassWriterBmml(bmmClass: BmmClass, formatter: Formatter, isFlat: Boolean) : BmmClassVisitor() {
+class BmmClassWriterBmml(formatter: Formatter) : BmmClassVisitor() {
 
-    val bmmClass: BmmClass = bmmClass
+    /**
+     * The output
+     */
+    var textDoc: String = ""
 
-    val isFlat = isFlat
+    var classStartDoc: String = ""
 
-    var classDoc: String = ""
-
-    var inheritanceDoc: String = ""
-
-    val featureGroupsDoc: MutableMap<String, Map<String, String>> = mutableMapOf()
+    val featureGroupsDoc: MutableMap<String, String> = mutableMapOf()
 
     val invariantsDoc: MutableMap<String, String> = mutableMapOf()
 
-    var textDoc: String = ""
+    var classEndDoc: String = "\n${SYM_END}\n"
 
-    fun process() {
-        build()
-        generateText()
+    // Called after enterBmmClass, before enterBmmFeatureGroup
+    override fun enterBmmEnumerationInteger(element: BmmEnumerationInteger) {
+        val enumDocSb: StringBuilder = StringBuilder()
+        element.itemNames.forEachIndexed { index, name ->
+            enumDocSb.append("$BMM_INDENT2$name (${element.itemValues[index].value})\n\n")
+        }
+        featureGroupsDoc["values"] = enumDocSb.toString()
     }
 
-    val classDocSb: StringBuilder = StringBuilder()
-    val inhDocSb: StringBuilder = StringBuilder()
+    // Called after enterBmmClass, before enterBmmFeatureGroup
+    override fun enterBmmEnumerationString(element: BmmEnumerationString) {
+        val enumDocSb: StringBuilder = StringBuilder()
+        element.itemNames.forEachIndexed { index, name ->
+            enumDocSb.append("$BMM_INDENT2$name (${element.itemValues[index].value})\n\n")
+        }
+        featureGroupsDoc["values"] = enumDocSb.toString()
+    }
 
+    // Will be performed on all meta-class types
     override fun enterBmmClass(element: BmmClass) {
-        val classCmt = bmmClass.documentation.replace(
+        val classDocSb: StringBuilder = StringBuilder()
+
+        val classCmt = element.documentation.replace(
             BLOCK_COMMENT_MARKER,
             BLOCK_COMMENT_LEADER)
         classDocSb.append("$classCmt\n")
 
-        if (bmmClass is BmmEnumeration) {
+        if (element is BmmEnumeration) {
             classDocSb.append("${SYM_ENUMERATION} ")
-            classDocSb.append("${bmmClass.name}\n")
-            inhDocSb.append("$BMM_INDENT$SYM_BASE_TYPE ")
-            inhDocSb.append(bmmClass.ancestors.keys.joinToString())
-            inhDocSb.append("\n")
+            classDocSb.append("${element.name}\n")
+            classDocSb.append("$BMM_INDENT$SYM_BASE_TYPE ")
+            classDocSb.append(element.ancestors.keys.joinToString())
+            classDocSb.append("\n")
         } else {
-            classDocSb.append(if (bmmClass.isBuiltin) "${SYM_BUILTIN} " else "")
-            classDocSb.append(if (bmmClass.isAbstract) "${SYM_ABSTRACT} " else "")
+            classDocSb.append(if (element.isBuiltin) "${SYM_BUILTIN} " else "")
+            classDocSb.append(if (element.isAbstract) "${SYM_ABSTRACT} " else "")
             classDocSb.append("${SYM_CLASS} ")
-            classDocSb.append("${bmmClass.name}\n")
+            classDocSb.append("${element.name}\n")
 
-            if (bmmClass.hasAncestors()) {
-                inhDocSb.append("$BMM_INDENT$SYM_INHERIT ")
-                inhDocSb.append(bmmClass.ancestors.keys.joinToString())
-                inhDocSb.append("\n")
+            if (element.hasAncestors()) {
+                classDocSb.append("$BMM_INDENT$SYM_INHERIT ")
+                classDocSb.append(element.ancestors.keys.joinToString())
+                classDocSb.append("\n")
             }
         }
-        classDoc = classDocSb.toString()
-        inheritanceDoc = inhDocSb.toString()
+        classDocSb.append ("\n")
+        classStartDoc = classDocSb.toString()
     }
 
-    override fun enterBmmFeatureGroup(element: BmmFeatureGroup) {
-
-    }
-
-    fun build() {
-        // -------- class --------
-
-        // FIXME: just fake this for initial test
-
-
-        // -------- features --------
-        val featGroups = if (isFlat) bmmClass.flatFeatureGroups else bmmClass.featureGroups
-        featGroups.forEach { fgName, fg ->
-            val fgDoc: MutableMap<String, String> = mutableMapOf()
-            fg.features.forEach { feature ->
-                // documentation block comment
-                val featureDoc: StringBuilder = StringBuilder()
-                val featureComment = feature.documentation.replace(
-                    BLOCK_COMMENT_MARKER,
-                    "$BMM_INDENT$BLOCK_COMMENT_LEADER")
-                featureDoc.append(featureComment)
-
-                // 'prop', 'func' etc, then the signature
-                featureDoc.append("${BMM_INDENT}${BmmSyntaxDefinitions.syntax_metaname(feature)} ${feature.signatureString}")
-
-                // for functions, see if there are aliases
-                if (feature is BmmFunction && feature.operatorDefinition != null) {
-                    featureDoc.append("\n${BMM_INDENT2}${SYM_ALIAS}\n${BMM_INDENT3}")
-                    featureDoc.append(feature.operatorDefinition!!.symbols.joinToString())
-                    featureDoc.append(" ${SYM_STMT_TERMINATOR}\n${BMM_INDENT2}")
-                }
-
-                // for functions and procedures, output pre- and post-conditions
-
-                // final line ';' and newline
-                featureDoc.append("${SYM_STMT_TERMINATOR}\n")
-
-                fgDoc[feature.name] = featureDoc.toString()
-
-            }
-            featureGroupsDoc[fg.name] = fgDoc
-        }
-
-        // -------- invariants --------
-        // bmmClass
-
-    }
-
-    fun generateText() {
+    override fun exitBmmClass(element: BmmClass) {
         val sb: StringBuilder = StringBuilder()
 
-        sb.append("${classDoc}")
-
-        sb.append("${inheritanceDoc}\n")
-
-        featureGroupsDoc.forEach { fgName, fg ->
-            // FIXME: just fake this for initial test
-            sb.append("${SYM_FEATURE_GROUP} (${fgName})\n\n")
-
-            fg.forEach { _, featureDoc ->
-                sb.append("$featureDoc\n")
-            }
+        sb.append (classStartDoc)
+        featureGroupsDoc.forEach { fgName, fgDoc ->
+            sb.append (fgDoc)
         }
 
         // FIXME: invariants
 
-        sb.append("\n${SYM_END}\n")
+        sb.append(classEndDoc)
 
         textDoc = sb.toString()
+    }
+
+    /**
+     * A map of feature group names to a map of feature names to their documentation strings.
+     */
+    private var currentFgName: String = ""
+
+    override fun enterBmmFeatureGroup(element: BmmFeatureGroup) {
+        currentFgName = element.name
+        featureGroupsDoc[currentFgName] = "${SYM_FEATURE_GROUP} (${currentFgName})\n\n"
+    }
+
+    override fun enterBmmFeature(element: BmmFeature) {
+        // feature documentation block comment
+        val featureDoc: StringBuilder = StringBuilder(featureGroupsDoc[currentFgName])
+        featureDoc.append( element.documentation.replace(
+            BLOCK_COMMENT_MARKER,
+            "$BMM_INDENT$BLOCK_COMMENT_LEADER"))
+
+        // 'prop', 'func' etc, then the signature
+        featureDoc.append("${BMM_INDENT}${BmmSyntaxDefinitions.syntax_metaname(element)} ${element.signatureString}")
+
+        // for functions, see if there are aliases
+        if (element is BmmFunction && element.operatorDefinition != null) {
+            featureDoc.append("\n${BMM_INDENT2}${SYM_ALIAS}\n${BMM_INDENT3}")
+            featureDoc.append(element.operatorDefinition!!.symbols.joinToString())
+            featureDoc.append(" ${SYM_STMT_TERMINATOR}\n${BMM_INDENT2}")
+        }
+
+        // for functions and procedures, output pre- and post-conditions
+
+        // final line ';' and newline
+        featureDoc.append("${SYM_STMT_TERMINATOR}\n\n")
+
+        featureGroupsDoc[currentFgName] = featureDoc.toString()
     }
 
     override fun createElExpressionVisitor(): ElExpressionVisitor {

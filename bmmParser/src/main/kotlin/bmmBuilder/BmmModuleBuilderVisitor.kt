@@ -15,7 +15,6 @@ import bmmModel.feature.BmmUnitaryProperty
 import bmmModel.metaClass.BmmClass
 import bmmModel.metaClass.BmmEnumerationInteger
 import bmmModel.metaClass.BmmEnumerationString
-import bmmModel.metaClass.BmmFeatureGroup
 import bmmModel.metaClass.BmmGenericClass
 import bmmModel.metaClass.BmmSimpleClass
 import bmmModel.metaClass.BmmValueSetSpec
@@ -131,47 +130,46 @@ public class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext)
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
-    override fun visitBmmEnumFeatureGroup(ctx: BmmlParser.BmmEnumFeatureGroupContext) {
+    override fun visitBmmEnumValueGroup(ctx: BmmlParser.BmmEnumValueGroupContext) {
         this.visitChildren(ctx)
     }
 
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
-    override fun visitBmmEnumFeatureDecl(ctx: BmmlParser.BmmEnumFeatureDeclContext) {
+    override fun visitBmmEnumValueDecl(ctx: BmmlParser.BmmEnumValueDeclContext) {
         this.visitChildren(ctx)
     }
 
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
-    override fun visitBmmIntegerEnumDecl(ctx: BmmlParser.BmmIntegerEnumDeclContext) {
-        bmmEnumBuildCtx.bmmEnumeration.setItem( ctx.bmmVarId().text,
+    override fun visitBmmEnumIntegerValueDecl(ctx: BmmlParser.BmmEnumIntegerValueDeclContext) {
+        bmmEnumBuildCtx.bmmEnumeration.addItem( ctx.bmmVarId().text,
             BmmIntegerValue(ctx.INTEGER().text))
     }
 
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
-    override fun visitBmmStringEnumDecl(ctx: BmmlParser.BmmStringEnumDeclContext) {
-        bmmEnumBuildCtx.bmmEnumeration.setItem( ctx.bmmVarId().text,
-            BmmStringValue(ctx.STRING().text))    }
+    override fun visitBmmEnumStringValueDecl(ctx: BmmlParser.BmmEnumStringValueDeclContext) {
+        bmmEnumBuildCtx.bmmEnumeration.addItem( ctx.bmmVarId().text,
+            BmmStringValue(ctx.STRING().text))
+    }
 
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
     override fun visitBmmFeatureGroup(ctx: BmmlParser.BmmFeatureGroupContext) {
         featGroupName = ctx.bmmFeatureGroupDecl().STRING().text
-        bmmFeatureGroup = BmmFeatureGroup(featGroupName)
-        bmmClassBuildCtx.bmmClass.addFeatureGroup(bmmFeatureGroup)
+        bmmClassBuildCtx.bmmClass.addFeatureGroup(featGroupName)
         this.visitChildren(ctx)
     }
 
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
-    override fun visitBmmFeatureGroupDecl(ctx: BmmlParser.BmmFeatureGroupDeclContext) {
-    }
+    override fun visitBmmFeatureGroupDecl(ctx: BmmlParser.BmmFeatureGroupDeclContext) {}
 
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
@@ -1080,7 +1078,6 @@ public class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext)
     private lateinit var bmmEnumBuildCtx: BmmEnumBuildContext
 
     private lateinit var featGroupName: String
-    private lateinit var bmmFeatureGroup: BmmFeatureGroup
 
     private lateinit var bmmRoutine: BmmRoutine
     private val bmmFunction: BmmFunction

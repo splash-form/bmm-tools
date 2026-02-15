@@ -15,3 +15,4 @@ class Printer(val message: String) {
         println(message)
     }
 }
+

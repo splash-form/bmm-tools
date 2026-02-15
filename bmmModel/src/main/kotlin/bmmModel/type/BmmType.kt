@@ -1,5 +1,6 @@
 package bmmModel.type
 
+import bmmModel.feature.BmmFeature
 import bmmModel.metaClass.BmmEntity
 
 /**
@@ -42,6 +43,11 @@ abstract class BmmType : BmmEntity {
      * Completely flattened list of type names, flattening out all generic parameters
      */
     abstract val flattenedTypeList: List<String>
+
+    /**
+     * Completely flattened list of features
+     */
+    abstract val flatFeatures: Map<String, BmmFeature>
 
     // ------------ Status Report ------------
 

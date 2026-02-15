@@ -1,14 +1,20 @@
 package org.splashform.app
 
+import org.splashform.utils.LogLevel
+import org.splashform.utils.LoggerConfig
 import java.io.File
 
 
 fun main(args: Array<String>) {
+
+    LoggerConfig.toConsole(LogLevel.TRACE)
+
     val programName = "BmmPublisher"  // hardcoded application name
     if (args.size < 2) {
-        println("Usage: $programName <BMM absolute source root> <absolute publish root> <extension>")
-        println("Example: $programName /path/src/bmm /publish/bmm bmml")
-        return
+        throw IllegalArgumentException("""
+        Usage: $programName <BMM absolute source root> <absolute publish root> <extension>")
+        Example: $programName /path/src/bmm /publish/bmm bmml
+        """)
     }
 
     val absSrcDir = args[0]
@@ -17,8 +23,7 @@ fun main(args: Array<String>) {
 
     val fullDir = File(absSrcDir)
     if (!fullDir.exists() || !fullDir.isDirectory) {
-        println("Error: '$absSrcDir' is not a valid directory")
-        return
+        throw IllegalArgumentException("Error: '$absSrcDir' is not a valid directory")
     }
 
     val adocProcessor = AdocProcessor( absSrcDir, absTargetDir, srcfileExt)

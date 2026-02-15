@@ -55,7 +55,7 @@ abstract class BmmModelType(aClass: BmmClass) : BmmEffectiveType() {
      * List of all features of an instance of this entity
      */
     override val flatFeatures: Map<String, BmmFeature>
-        get() = definingClass.flatFeatures
+        get() = definingClass.toFlat().features
 
     // ------------ Status Report ------------
 

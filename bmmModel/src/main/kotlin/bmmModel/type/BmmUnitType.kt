@@ -1,5 +1,6 @@
 package bmmModel.type
 
+import bmmModel.feature.BmmFeature
 import bmmModel.metaType.BmmBuiltinType
 
 class BmmUnitType : BmmBuiltinType() {
@@ -16,6 +17,8 @@ class BmmUnitType : BmmBuiltinType() {
 
     override val hasSubtypes: Boolean
         get() = false
+
+    override val flatFeatures: Map<String, BmmFeature> = emptyMap()
 
     override fun createDuplicate(): BmmType {
         return this

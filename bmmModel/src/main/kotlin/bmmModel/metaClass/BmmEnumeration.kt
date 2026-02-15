@@ -8,8 +8,8 @@ import bmmModel.value.BmmPrimitiveValue
  * that the default type is Integer, and the default constants are numbered 0, 1, ...
  * Optional model elements can be specified to override the values and / or the type.
  */
-open class BmmEnumeration(name: String, documentation: String, abstractFlag: Boolean) :
-    BmmSimpleClass(name, documentation, abstractFlag)
+open class BmmEnumeration(name: String, documentation: String) :
+    BmmSimpleClass(name, documentation, false)
 {
 
     // ------------ Access ------------
@@ -21,15 +21,18 @@ open class BmmEnumeration(name: String, documentation: String, abstractFlag: Boo
     val itemNames: MutableList<String> = mutableListOf()
 
     /**
-     * OPTIONAL list of item values; must be of same length as [itemNames]
+     * list of item values; must be of same length as [itemNames]
      */
-    open val itemValues: MutableList<BmmPrimitiveValue> = mutableListOf()
+    protected val _itemValues: MutableList<BmmPrimitiveValue> = mutableListOf()
+
+    open val itemValues: List<BmmPrimitiveValue>
+        get() = _itemValues
 
     /**
      * List of literal form of item values; must be of same length as [itemNames]
      */
     open val itemValueLiterals: List<Any>
-        get() = itemValues.map { it.value }
+        get() = _itemValues.map { it.value }
 
     /**
      * Map of item_values (string form) to item_names
@@ -38,9 +41,7 @@ open class BmmEnumeration(name: String, documentation: String, abstractFlag: Boo
         get() {
             val result = mutableMapOf<String, String>()
             itemNames.forEachIndexed { index, name ->
-                if (index < itemValues.size) {
-                    result[itemValues[index].valueLiteral] = name
-                }
+                result[itemValues[index].valueLiteral] = name
             }
             return result
         }
@@ -54,21 +55,13 @@ open class BmmEnumeration(name: String, documentation: String, abstractFlag: Boo
             return ancestors.values.first().typeName
         }
 
-    // ------------ Status Report ------------
-
-    /**
-     * True if [itemValues] has an item whose internal value is equal to [v]
-     */
-    open fun hasValue(v: Any): Boolean {
-        return itemValues.any { it.value == v }
-    }
-
     // ------------ Modification ------------
 
     /**
      * Set the list of names of the enumeration
      */
     open fun setItemNames(aNames: List<String>) {
+        itemNames.clear()
         itemNames.addAll(aNames)
     }
 
@@ -77,17 +70,17 @@ open class BmmEnumeration(name: String, documentation: String, abstractFlag: Boo
      */
     fun setItemValues(aValues: List<BmmPrimitiveValue>) {
         require(aValues.size == itemNames.size) { "a_values.count = item_names.count" }
-        itemValues.clear()
-        itemValues.addAll(aValues)
+        _itemValues.clear()
+        _itemValues.addAll(aValues)
     }
 
     /**
      * set one item name / value pair
      */
-    fun setItem(aName: String, aValue: BmmPrimitiveValue) {
+    fun addItem(aName: String, aValue: BmmPrimitiveValue) {
         require(!itemNames.contains(aName)) {"Item_name_not_already_used: $aName"}
         itemNames.add(aName)
-        itemValues.add(aValue)
+        _itemValues.add(aValue)
     }
 
 }

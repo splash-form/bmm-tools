@@ -15,6 +15,7 @@ val antlrVersion = extra["antlrVersion"]
 dependencies {
     implementation(project(":elParser"))
     implementation(project(":bmmModel"))
+    implementation(project(":utils"))
 
     testImplementation(project(":testFixtures"))
 

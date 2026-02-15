@@ -47,9 +47,9 @@ class BmmClassGenerator (bmmModelBuildContext: BmmModelBuildContext): BmmlListen
             if (ctx.bmmEnumBaseDecl().simpleTypeId().text.equals(
                     BmmEnumerationString.STRING_ENUM_TYPE_NAME, ignoreCase = true)
             )
-                BmmEnumerationString(classBaseName, classDoc, false)
+                BmmEnumerationString(classBaseName, classDoc)
             else
-                BmmEnumerationInteger(classBaseName, classDoc, false)
+                BmmEnumerationInteger(classBaseName, classDoc)
 
         bmmModelAstContext.bmmEnumAsts[classBaseName] = BmmEnumBuildContext(bmmClass, ctx, featureDoc)
         featureDoc = mutableMapOf()

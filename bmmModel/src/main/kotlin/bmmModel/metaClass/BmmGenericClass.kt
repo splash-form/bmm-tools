@@ -1,5 +1,6 @@
 package bmmModel.metaClass
 
+import bmmModel.flattener.BmmClassFlattener
 import bmmModel.type.BmmGenericType
 import bmmModel.type.BmmParameterType
 import bmmModel.type.BmmSimpleType
@@ -85,4 +86,14 @@ class BmmGenericClass(name: String, documentation: String, abstractFlag: Boolean
         result
     }
 
+    /**
+     * inheritance flattened form of class
+     */
+    override fun toFlat():BmmClass {
+        if (_flatBmmClassCache == null) {
+            val flattener = BmmClassFlattener(this)
+            _flatBmmClassCache = flattener.flatten()
+        }
+        return _flatBmmClassCache!!
+    }
 }

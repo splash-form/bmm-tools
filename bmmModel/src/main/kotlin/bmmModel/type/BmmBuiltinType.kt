@@ -12,14 +12,9 @@ abstract class BmmBuiltinType(): BmmEffectiveType() {
     /**
      * List of all properties defined by this entity
      */
-    override val features: Map<String, BmmFeature>
-        get() = emptyMap<String, BmmFeature>()
+    override val features: Map<String, BmmFeature> = emptyMap()
 
-    /**
-     * List of all features of an instance of this entity
-     */
-    override val flatFeatures: Map<String, BmmFeature>
-        get() = emptyMap<String, BmmFeature>()
+    override val flatFeatures: Map<String, BmmFeature> = emptyMap()
 
     // ------------ Status Report ------------
 

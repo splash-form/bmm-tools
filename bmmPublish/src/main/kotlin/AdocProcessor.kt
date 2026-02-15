@@ -2,7 +2,9 @@ package org.splashform.app
 
 import bmmModel.definitions.BmmDefinitions
 import bmmModel.model.BmmModelAccess
+import bmmModel.visitor.BmmClassIterator
 import org.splashform.bmmBuilder.BmmBuilderManager
+import org.splashform.utils.Logger
 import java.io.File
 
 class AdocProcessor (absSrcDir:String, absTargDir: String, srcFileExt: String) {
@@ -24,41 +26,49 @@ class AdocProcessor (absSrcDir:String, absTargDir: String, srcFileExt: String) {
 
             // ----------- build the enums -------------
             bmmBuilderManager.bmmModelBuilders.forEach { modelId, builder ->
-                println("============== Process Enums for ${modelId} ===============")
+                Logger.trace { "============== Process Enums for $modelId ===============" }
                 builder.phase1Builder.processBmmEnums()
             }
 
             // ----------- build the classes -------------
             bmmBuilderManager.bmmModelBuilders.forEach { modelId, builder ->
-                println("============== Process Classes for ${modelId} ===============")
+                Logger.trace { "============== Process Classes for $modelId ===============" }
                 builder.phase1Builder.processBmmClasses()
             }
+            Logger.trace { "============== Done ===============" }
 
-            println("============== Done ===============")
             bmmModelAccess = bmmBuilderManager.bmmModelAccess
-        }
+        } else
+            throw IllegalArgumentException ("Invalid Bmm Library")
     }
 
     fun publishBmmModels() {
         bmmModelAccess.bmmModels.forEach { name, model ->
-            println("============== Publishing BmmModel ${name} ===============")
+            Logger.trace {"============== Publishing BmmModel ${name} ==============="}
             model.classDefinitions.forEach { (name, cl) ->
-                var classTargFilePathRoot = "$absTargDir${File.separator}${cl.classRelFilePath}"
+                val classTargFilePathRoot = "$absTargDir${File.separator}${cl.classRelFilePath}"
 
-                // class
-                val classConv = BmmClassWriterBmml(cl, AsciidocFormatter(), false)
-                classConv.process()
+                // iterate with visitor
+
+                // source class (differential)
+                var bmmlVisitor = BmmClassWriterBmml( AsciidocFormatter())
+                var classIt = BmmClassIterator(bmmlVisitor)
+                classIt.iterate(cl)
+
                 val classTargFile = File (classTargFilePathRoot)
                 classTargFile.parentFile.mkdirs()
-                classTargFile.writeText(classConv.textDoc)
+                classTargFile.writeText(bmmlVisitor.textDoc)
 
                 // flat class
-                val flatClassConv = BmmClassWriterBmml(cl, AsciidocFormatter(), true)
-                flatClassConv.process()
-                val flatClassTargFilePath = classTargFilePathRoot.replace(".${BmmDefinitions.BMM3_MODEL_FILE_EXTENSION}", "-flat.bmml")
+                bmmlVisitor = BmmClassWriterBmml( AsciidocFormatter())
+                classIt = BmmClassIterator(bmmlVisitor)
+                classIt.iterate(cl.toFlat())
+
+                val flatClassTargFilePath = classTargFilePathRoot.replace(".${BmmDefinitions.BMM3_MODEL_FILE_EXTENSION}",
+                    "-flat.${BmmDefinitions.BMM3_MODEL_FILE_EXTENSION}")
                 val flatClassTargFile = File (flatClassTargFilePath)
                 flatClassTargFile.parentFile.mkdirs()
-                flatClassTargFile.writeText(flatClassConv.textDoc)
+                flatClassTargFile.writeText(bmmlVisitor.textDoc)
             }
         }
     }

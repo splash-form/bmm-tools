@@ -2,6 +2,7 @@ package bmmModel.type
 
 import bmmModel.definitions.BmmBuiltins
 import bmmModel.definitions.BmmDefinitions
+import bmmModel.feature.BmmFeature
 import bmmModel.metaClass.BmmEntity
 import bmmModel.feature.BmmProperty
 import bmmModel.metaType.BmmBuiltinType
@@ -15,7 +16,6 @@ import bmmModel.metaType.BmmBuiltinType
 abstract class BmmSignature(aResultType: BmmType) : BmmBuiltinType() {
 
     // ------------ Access ------------
-
 
     /**
      * Return type

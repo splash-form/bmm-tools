@@ -64,27 +64,11 @@ interface BmmEntity {
     val features: Map<String, BmmFeature>
 
     /**
-     * List of all features of an instance of this entity, keyed by name
-     */
-    val flatFeatures: Map<String, BmmFeature>
-
-    /**
      * List of all properties defined by this entity, keyed by name
      */
     fun properties(): Map<String, BmmProperty> {
         val result = mutableMapOf<String, BmmProperty>()
         features
-            .filterValues { it is BmmProperty }
-            .forEach { (key, value) -> result[key] = value as BmmProperty }
-        return result
-    }
-
-    /**
-     * List of all properties of an instance of this entity, keyed by name
-     */
-    fun flatProperties(): Map<String, BmmProperty> {
-        val result = mutableMapOf<String, BmmProperty>()
-        flatFeatures
             .filterValues { it is BmmProperty }
             .forEach { (key, value) -> result[key] = value as BmmProperty }
         return result
