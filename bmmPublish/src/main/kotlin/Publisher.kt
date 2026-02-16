@@ -3,11 +3,12 @@ package org.splashform.app
 import bmmModel.definitions.BmmDefinitions
 import bmmModel.model.BmmModelAccess
 import bmmModel.visitor.BmmClassIterator
+import bmmModel.visitor.BmmClassVisitor
 import org.splashform.bmmBuilder.BmmBuilderManager
 import org.splashform.utils.Logger
 import java.io.File
 
-class AdocProcessor (absSrcDir:String, absTargDir: String, srcFileExt: String) {
+class Publisher (absSrcDir:String, absTargDir: String, srcFileExt: String) {
 
     val absSrcDir: String = absSrcDir
     val absTargDir: String = absTargDir
@@ -43,30 +44,39 @@ class AdocProcessor (absSrcDir:String, absTargDir: String, srcFileExt: String) {
     }
 
     fun publishBmmModels() {
+        // wipe out current contents of publishing area
+        File(absTargDir).listFiles()?.forEach { child ->
+            child.deleteRecursively()
+        }
+
+        // publish bmml native format
+//        doPublish(BmmClassWriterBmml(),
+//            "$absTargDir",
+//            BmmDefinitions.BMM3_MODEL_FILE_EXTENSION)
+
+        // publish adoc table format
+        doPublish(BmmClassWriterAdoc(),
+            "$absTargDir",
+            BmmDefinitions.ADOC_MODEL_FILE_EXTENSION)
+    }
+
+    fun doPublish(bmmlVisitor: BmmClassWriter, targFilePathRoot: String, fileExt: String) {
         bmmModelAccess.bmmModels.forEach { name, model ->
             Logger.trace {"============== Publishing BmmModel ${name} ==============="}
             model.classDefinitions.forEach { (name, cl) ->
-                val classTargFilePathRoot = "$absTargDir${File.separator}${cl.classRelFilePath}"
-
-                // iterate with visitor
-
                 // source class (differential)
-                var bmmlVisitor = BmmClassWriterBmml( AsciidocFormatter())
                 var classIt = BmmClassIterator(bmmlVisitor)
                 classIt.iterate(cl)
 
-                val classTargFile = File (classTargFilePathRoot)
+                val classTargFile = File ("$targFilePathRoot${File.separator}${cl.classRelFilePath(fileExt)}")
                 classTargFile.parentFile.mkdirs()
                 classTargFile.writeText(bmmlVisitor.textDoc)
 
                 // flat class
-                bmmlVisitor = BmmClassWriterBmml( AsciidocFormatter())
                 classIt = BmmClassIterator(bmmlVisitor)
                 classIt.iterate(cl.toFlat())
 
-                val flatClassTargFilePath = classTargFilePathRoot.replace(".${BmmDefinitions.BMM3_MODEL_FILE_EXTENSION}",
-                    "-flat.${BmmDefinitions.BMM3_MODEL_FILE_EXTENSION}")
-                val flatClassTargFile = File (flatClassTargFilePath)
+                val flatClassTargFile = File ("$targFilePathRoot${File.separator}${cl.classRelFilePathFlat(fileExt)}")
                 flatClassTargFile.parentFile.mkdirs()
                 flatClassTargFile.writeText(bmmlVisitor.textDoc)
             }

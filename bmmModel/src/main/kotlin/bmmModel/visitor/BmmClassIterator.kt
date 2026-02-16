@@ -63,7 +63,13 @@ import elModel.visitor.ElExpressionIterator
  *
  * @param visitor The visitor to call for each element
  */
-class BmmClassIterator(private val visitor: BmmClassVisitor) {
+class BmmClassIterator(visitor: BmmClassVisitor) {
+
+    private val visitor: BmmClassVisitor = visitor
+
+    init {
+        visitor.reset()
+    }
 
     /**
      * Main entry point to iterate over a BmmClass.

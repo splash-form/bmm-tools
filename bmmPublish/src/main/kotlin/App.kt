@@ -26,9 +26,9 @@ fun main(args: Array<String>) {
         throw IllegalArgumentException("Error: '$absSrcDir' is not a valid directory")
     }
 
-    val adocProcessor = AdocProcessor( absSrcDir, absTargetDir, srcfileExt)
-    adocProcessor.readBmmLibrary()
-    adocProcessor.publishBmmModels()
+    val publisher = Publisher( absSrcDir, absTargetDir, srcfileExt)
+    publisher.readBmmLibrary()
+    publisher.publishBmmModels()
 }
 
 

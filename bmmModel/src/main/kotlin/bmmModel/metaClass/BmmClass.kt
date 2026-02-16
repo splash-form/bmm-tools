@@ -142,14 +142,26 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
     val globallyQualifiedPath: String
         get() = "${BmmDefinitions.MODEL_NAME_DELIMITER}$classPath"
 
+    val pkgFilePath: String
+        get() = packagePath.replace(BmmDefinitions.PACKAGE_NAME_DELIMITER, File.separatorChar)
+
     /**
-     * Relative path to class file'
+     * Relative path to differential (source) class file, including an extension, which will add ".extension"
+     * to the end. Use empty string for no extension.
      */
-    val classRelFilePath: String
-        get() {
-            val pkgFilePath = packagePath.replace(BmmDefinitions.PACKAGE_NAME_DELIMITER, File.separatorChar)
-            return "$pkgFilePath${File.separator}${name}.${BmmDefinitions.BMM3_MODEL_FILE_EXTENSION}"
-        }
+    fun classRelFilePath(extension: String): String {
+        val extStr = if (extension.isEmpty()) "" else ".$extension"
+        return "$pkgFilePath${File.separator}${name}$extStr"
+    }
+
+    /**
+     * Relative path to inheritance-flattened class file, including an extension, which will add ".extension"
+     * to the end. Use empty string for no extension.
+     */
+    fun classRelFilePathFlat(extension: String): String {
+        val extStr = if (extension.isEmpty()) "" else ".$extension"
+        return "$pkgFilePath${File.separator}${name}-flat$extStr"
+    }
 
     /**
      * List of invariants, keyed by name

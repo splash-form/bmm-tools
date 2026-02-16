@@ -29,40 +29,9 @@ import bmmSerailiser.BmmSyntaxDefinitions.SYM_STMT_TERMINATOR
 import elModel.visitor.ElExpressionVisitor
 
 /**
- * Naive implementation for now; replace with BMM visitor at some point
+ * Write out native Bmml syntax, including in flat form
  */
-class BmmClassWriterBmml(formatter: Formatter) : BmmClassVisitor() {
-
-    /**
-     * The output
-     */
-    var textDoc: String = ""
-
-    var classStartDoc: String = ""
-
-    val featureGroupsDoc: MutableMap<String, String> = mutableMapOf()
-
-    val invariantsDoc: MutableMap<String, String> = mutableMapOf()
-
-    var classEndDoc: String = "\n${SYM_END}\n"
-
-    // Called after enterBmmClass, before enterBmmFeatureGroup
-    override fun enterBmmEnumerationInteger(element: BmmEnumerationInteger) {
-        val enumDocSb: StringBuilder = StringBuilder()
-        element.itemNames.forEachIndexed { index, name ->
-            enumDocSb.append("$BMM_INDENT2$name (${element.itemValues[index].value})\n\n")
-        }
-        featureGroupsDoc["values"] = enumDocSb.toString()
-    }
-
-    // Called after enterBmmClass, before enterBmmFeatureGroup
-    override fun enterBmmEnumerationString(element: BmmEnumerationString) {
-        val enumDocSb: StringBuilder = StringBuilder()
-        element.itemNames.forEachIndexed { index, name ->
-            enumDocSb.append("$BMM_INDENT2$name (${element.itemValues[index].value})\n\n")
-        }
-        featureGroupsDoc["values"] = enumDocSb.toString()
-    }
+class BmmClassWriterBmml() : BmmClassWriter() {
 
     // Will be performed on all meta-class types
     override fun enterBmmClass(element: BmmClass) {
@@ -95,6 +64,24 @@ class BmmClassWriterBmml(formatter: Formatter) : BmmClassVisitor() {
         classStartDoc = classDocSb.toString()
     }
 
+    // Called after enterBmmClass, before enterBmmFeatureGroup
+    override fun enterBmmEnumerationInteger(element: BmmEnumerationInteger) {
+        val enumDocSb: StringBuilder = StringBuilder()
+        element.itemNames.forEachIndexed { index, name ->
+            enumDocSb.append("$BMM_INDENT2$name (${element.itemValues[index].value})\n\n")
+        }
+        featureGroupsDoc["values"] = enumDocSb.toString()
+    }
+
+    // Called after enterBmmClass, before enterBmmFeatureGroup
+    override fun enterBmmEnumerationString(element: BmmEnumerationString) {
+        val enumDocSb: StringBuilder = StringBuilder()
+        element.itemNames.forEachIndexed { index, name ->
+            enumDocSb.append("$BMM_INDENT2$name (${element.itemValues[index].value})\n\n")
+        }
+        featureGroupsDoc["values"] = enumDocSb.toString()
+    }
+
     override fun exitBmmClass(element: BmmClass) {
         val sb: StringBuilder = StringBuilder()
 
@@ -105,6 +92,7 @@ class BmmClassWriterBmml(formatter: Formatter) : BmmClassVisitor() {
 
         // FIXME: invariants
 
+        classEndDoc = "\n${SYM_END}\n"
         sb.append(classEndDoc)
 
         textDoc = sb.toString()
@@ -143,15 +131,5 @@ class BmmClassWriterBmml(formatter: Formatter) : BmmClassVisitor() {
         featureDoc.append("${SYM_STMT_TERMINATOR}\n\n")
 
         featureGroupsDoc[currentFgName] = featureDoc.toString()
-    }
-
-    override fun createElExpressionVisitor(): ElExpressionVisitor {
-        return NullElExpressionVisitor()
-    }
-
-    /**
-     * A recording visitor for ElExpression elements.
-     */
-    class NullElExpressionVisitor() : ElExpressionVisitor() {
     }
 }

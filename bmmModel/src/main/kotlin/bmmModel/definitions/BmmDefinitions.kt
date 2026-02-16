@@ -67,6 +67,8 @@ object BmmDefinitions {
 
     const val BMM3_MODEL_FILE_EXTENSION: String = "bmml"
 
+    const val ADOC_MODEL_FILE_EXTENSION: String = "adoc"
+
     val bmm2ModelFileMatchRegex: String by lazy {
         ".*\\$BMM2_MODEL_FILE_EXTENSION$"
     }

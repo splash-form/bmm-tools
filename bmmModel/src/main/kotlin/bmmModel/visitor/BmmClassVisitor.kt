@@ -65,6 +65,11 @@ import elModel.visitor.ElExpressionVisitor
  */
 abstract class BmmClassVisitor {
 
+    /**
+     * reset visitor state, enabling re-entrant use
+     */
+    abstract fun reset()
+
     // ============== Factory ==============
 
     /**
