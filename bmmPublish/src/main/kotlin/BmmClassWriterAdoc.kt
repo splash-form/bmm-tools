@@ -118,7 +118,7 @@ class BmmClassWriterAdoc : BmmClassWriter() {
             featureDoc.append(adocTemplate.makeFunctionRow(
                 element.name,
                 element.parameters
-                    .map {it -> it.bmmType.typeName}
+                    .map {it -> it.signatureString}
                     .toList(),
                 "",
                 element.bmmType.typeName,
