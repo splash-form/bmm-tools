@@ -55,6 +55,10 @@ object BmmDefinitions {
 
     const val SYM_RIGHT_GUILLEMET = "»" ;
 
+    const val SYM_CLASS = "class" ;
+
+    const val SYM_ENUM = "enum" ;
+
     const val UNKNOWN_PACKAGE_NAME: String = "(uninitialised)"
 
     const val UNKNOWN_MODEL_ID: String = "(uninitialised)"

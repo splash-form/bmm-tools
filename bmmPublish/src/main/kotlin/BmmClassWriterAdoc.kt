@@ -1,35 +1,18 @@
 package org.splashform.app
 
 import AdocModuleTemplate
-import Formatter
-import bmmModel.definitions.BmmDefinitions.TYPE_DELIMITER
 import bmmModel.feature.BmmFeature
 import bmmModel.feature.BmmFunction
 import bmmModel.feature.BmmProperty
 import bmmModel.metaClass.BmmClass
-import bmmModel.metaClass.BmmEnumeration
 import bmmModel.metaClass.BmmEnumerationInteger
 import bmmModel.metaClass.BmmEnumerationString
 import bmmModel.metaClass.BmmFeatureGroup
 import bmmModel.type.BmmGenericType
-import bmmModel.visitor.BmmClassVisitor
-import bmmSerailiser.BmmSyntaxDefinitions
-import bmmSerailiser.BmmSyntaxDefinitions.BLOCK_COMMENT_LEADER
-import bmmSerailiser.BmmSyntaxDefinitions.BLOCK_COMMENT_MARKER
-import bmmSerailiser.BmmSyntaxDefinitions.BMM_INDENT
-import bmmSerailiser.BmmSyntaxDefinitions.BMM_INDENT2
-import bmmSerailiser.BmmSyntaxDefinitions.BMM_INDENT3
-import bmmSerailiser.BmmSyntaxDefinitions.SYM_ABSTRACT
-import bmmSerailiser.BmmSyntaxDefinitions.SYM_ALIAS
-import bmmSerailiser.BmmSyntaxDefinitions.SYM_BASE_TYPE
-import bmmSerailiser.BmmSyntaxDefinitions.SYM_BUILTIN
-import bmmSerailiser.BmmSyntaxDefinitions.SYM_CLASS
-import bmmSerailiser.BmmSyntaxDefinitions.SYM_END
-import bmmSerailiser.BmmSyntaxDefinitions.SYM_ENUMERATION
-import bmmSerailiser.BmmSyntaxDefinitions.SYM_FEATURE_GROUP
-import bmmSerailiser.BmmSyntaxDefinitions.SYM_INHERIT
-import bmmSerailiser.BmmSyntaxDefinitions.SYM_STMT_TERMINATOR
-import elModel.visitor.ElExpressionVisitor
+import bmmSerialiser.BmmSyntaxDefinitions.BLOCK_COMMENT_MARKER
+import bmmSerialiser.BmmSyntaxDefinitions.SYM_ABSTRACT
+import bmmSerialiser.BmmSyntaxDefinitions.SYM_BUILTIN
+
 
 /**
  * Write out Asciidoc syntax, including in flat form
@@ -42,12 +25,6 @@ class BmmClassWriterAdoc : BmmClassWriter() {
     override fun enterBmmClass(element: BmmClass) {
         val classDocSb: StringBuilder = StringBuilder()
 
-        // adoc section heading, e.g. '=== class Abc'
-//        classDocSb.append(adocTemplate.makeHeading(
-//            (if (element is BmmEnumeration) SYM_ENUMERATION else SYM_CLASS).replaceFirstChar { it.uppercase() },
-//            element.name)
-//        )
-
         // Fixed start of table
         classDocSb.append(adocTemplate.makeTableStart())
 
@@ -55,8 +32,8 @@ class BmmClassWriterAdoc : BmmClassWriter() {
         classDocSb.append(adocTemplate.makeModuleSectionBlock(
             if (element.isBuiltin) "${SYM_BUILTIN} " else "",
             if (element.isAbstract) "${SYM_ABSTRACT} " else "",
-            if (element is BmmEnumeration) SYM_ENUMERATION else SYM_CLASS,
             element.name,
+            element.metaTypeName,
             element.documentation
                 .replace(BLOCK_COMMENT_MARKER, "")
                 .replace(AdocModuleTemplate.ADOC_TABLE_SEP, AdocModuleTemplate.ADOC_TABLE_SEP_QUOTED)

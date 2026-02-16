@@ -31,6 +31,10 @@ class BmmClassVisitorTest {
      */
     class RecordingBmmClassVisitor : BmmClassVisitor() {
 
+        override fun reset() {
+            visitedElements.clear()
+        }
+
         val visitedElements = mutableListOf<String>()
 
         override fun createElExpressionVisitor(): ElExpressionVisitor {

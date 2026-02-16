@@ -1,5 +1,0 @@
-object AdocClassTemplate: AdocModuleTemplate() {
-
-
-
-}

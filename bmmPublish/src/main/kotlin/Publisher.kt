@@ -1,5 +1,6 @@
 package org.splashform.app
 
+import AdocTabbedModuleTemplate
 import bmmModel.definitions.BmmDefinitions
 import bmmModel.model.BmmModelAccess
 import bmmModel.visitor.BmmClassIterator
@@ -64,7 +65,7 @@ class Publisher (absSrcDir:String, absTargDir: String, srcFileExt: String) {
         bmmModelAccess.bmmModels.forEach { name, model ->
             Logger.trace {"============== Publishing BmmModel ${name} ==============="}
             model.classDefinitions.forEach { (name, cl) ->
-                // source class (differential)
+                // ---- source class (differential) ----
                 var classIt = BmmClassIterator(bmmlVisitor)
                 classIt.iterate(cl)
 
@@ -72,13 +73,19 @@ class Publisher (absSrcDir:String, absTargDir: String, srcFileExt: String) {
                 classTargFile.parentFile.mkdirs()
                 classTargFile.writeText(bmmlVisitor.textDoc)
 
-                // flat class
+                // ---- flat class ----
                 classIt = BmmClassIterator(bmmlVisitor)
                 classIt.iterate(cl.toFlat())
 
                 val flatClassTargFile = File ("$targFilePathRoot${File.separator}${cl.classRelFilePathFlat(fileExt)}")
                 flatClassTargFile.parentFile.mkdirs()
                 flatClassTargFile.writeText(bmmlVisitor.textDoc)
+
+                // ---- tabbed block containing both FIXME: Adoc specific for now ----
+                val sectionClassTargFile = File ("$targFilePathRoot${File.separator}${cl.classRelFilePathCustom("section", fileExt)}")
+                sectionClassTargFile.parentFile.mkdirs()
+                val tabTpl = AdocTabbedModuleTemplate()
+                sectionClassTargFile.writeText(tabTpl.makeClassSectionTabbed(cl.metaTypeName, name))
             }
         }
     }

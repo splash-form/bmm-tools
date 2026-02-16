@@ -1,5 +1,6 @@
 package bmmModel.metaClass
 
+import bmmModel.definitions.BmmDefinitions
 import bmmModel.value.BmmPrimitiveValue
 
 /**
@@ -11,6 +12,10 @@ import bmmModel.value.BmmPrimitiveValue
 open class BmmEnumeration(name: String, documentation: String) :
     BmmSimpleClass(name, documentation, false)
 {
+
+    // ------------ Meta-model ------------
+    override val metaTypeName: String
+        get() = BmmDefinitions.SYM_ENUM
 
     // ------------ Access ------------
 

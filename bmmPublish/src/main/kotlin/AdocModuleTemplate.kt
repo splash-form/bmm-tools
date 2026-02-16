@@ -1,20 +1,11 @@
+/**
+ * A simple Asciidoc template for a single module, i.e. class, enumeration
+ * or other.
+ */
 open class AdocModuleTemplate {
 
     /**
-     * Heading
-     */
-    val heading: String = """
-=== {{moduleMetaTypeName}} {{className}} 
-"""
-    
-    fun makeHeading(moduleMetaTypeName: String, className: String): String {
-        return heading
-            .replace("{{moduleMetaTypeName}}", moduleMetaTypeName)
-            .replace("{{className}}", className)
-    }
-
-    /**
-     * Table start
+     * ----------------------- Table start -----------------------
      */
     val tableStart: String = """
 [cols="^1,3,5"]
@@ -26,11 +17,11 @@ open class AdocModuleTemplate {
     }
     
     /**
-     * Table class rows
+     * ----------------------- Table class rows -----------------------
      */
     val moduleSectionBlock: String = """
-h|*{{moduleMetaTypeName}}*
-2+^h|{{builtinModifier}} {{abstractModifier}} *{{className}}*
+h|
+2+^h|{{builtinModifier}} {{abstractModifier}} *{{moduleMetaTypeName}} {{className}}*
 
 h|*Description*
 2+a|{{classDoc}}
@@ -52,7 +43,7 @@ h|*Description*
     }
 
     /**
-     * Inheritance row; conditional
+     * ------------------ Inheritance row; conditional ------------------
      */
     val moduleInheritanceBlock: String = """
 h|*Inherit*
@@ -76,7 +67,7 @@ h|*Inherit*
     }
 
     /**
-     * FeatureGroup section header row
+     * ------------------ FeatureGroup section header row ------------------
      */
     val featureGroupSectionRow: String = """
 3+h|*Feature Group {{featureGroup}}*
@@ -88,7 +79,7 @@ h|*Inherit*
     }
 
     /**
-     * Property row (repeating)
+     * ------------------ Property row (repeating) ------------------
      */
     val propertyRow: String = """
 h|*{{propMultiplicity}}*
@@ -115,7 +106,7 @@ a|{{propDoc}}
     }
     
     /**
-     * Function row (repeating)
+     * ------------------ Function row (repeating) ------------------
      */
     val functionRow: String = """
 h|
@@ -143,7 +134,7 @@ a|{{funcDoc}}
     }
 
     /**
-     * Eum types - value row (repeating)
+     * ------------------ Enum types - value row (repeating) ------------------
      */
     val enumValueRow: String = """
 h|
@@ -162,7 +153,7 @@ a|{{itemDoc}}
     }
 
     /**
-     * Invariant section row (fixed)
+     * ------------------ Invariant section row (fixed) ------------------
      */
     val invariantSectionRow: String = """
 h|*Invariants*
@@ -188,7 +179,7 @@ h|*Invariants*
     }
     
     /**
-     * Table end
+     * ------------------ Table end ------------------
      */
     val tableEnd: String = """
 |===

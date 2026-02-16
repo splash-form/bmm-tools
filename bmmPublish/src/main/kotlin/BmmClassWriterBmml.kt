@@ -1,7 +1,5 @@
 package org.splashform.app
 
-import Formatter
-import bmmModel.definitions.BmmDefinitions.TYPE_DELIMITER
 import bmmModel.feature.BmmFeature
 import bmmModel.feature.BmmFunction
 import bmmModel.metaClass.BmmClass
@@ -9,24 +7,22 @@ import bmmModel.metaClass.BmmEnumeration
 import bmmModel.metaClass.BmmEnumerationInteger
 import bmmModel.metaClass.BmmEnumerationString
 import bmmModel.metaClass.BmmFeatureGroup
-import bmmModel.visitor.BmmClassVisitor
-import bmmSerailiser.BmmSyntaxDefinitions
-import bmmSerailiser.BmmSyntaxDefinitions.BLOCK_COMMENT_LEADER
-import bmmSerailiser.BmmSyntaxDefinitions.BLOCK_COMMENT_MARKER
-import bmmSerailiser.BmmSyntaxDefinitions.BMM_INDENT
-import bmmSerailiser.BmmSyntaxDefinitions.BMM_INDENT2
-import bmmSerailiser.BmmSyntaxDefinitions.BMM_INDENT3
-import bmmSerailiser.BmmSyntaxDefinitions.SYM_ABSTRACT
-import bmmSerailiser.BmmSyntaxDefinitions.SYM_ALIAS
-import bmmSerailiser.BmmSyntaxDefinitions.SYM_BASE_TYPE
-import bmmSerailiser.BmmSyntaxDefinitions.SYM_BUILTIN
-import bmmSerailiser.BmmSyntaxDefinitions.SYM_CLASS
-import bmmSerailiser.BmmSyntaxDefinitions.SYM_END
-import bmmSerailiser.BmmSyntaxDefinitions.SYM_ENUMERATION
-import bmmSerailiser.BmmSyntaxDefinitions.SYM_FEATURE_GROUP
-import bmmSerailiser.BmmSyntaxDefinitions.SYM_INHERIT
-import bmmSerailiser.BmmSyntaxDefinitions.SYM_STMT_TERMINATOR
-import elModel.visitor.ElExpressionVisitor
+import bmmSerialiser.BmmSyntaxDefinitions
+import bmmSerialiser.BmmSyntaxDefinitions.BLOCK_COMMENT_LEADER
+import bmmSerialiser.BmmSyntaxDefinitions.BLOCK_COMMENT_MARKER
+import bmmSerialiser.BmmSyntaxDefinitions.BMM_INDENT
+import bmmSerialiser.BmmSyntaxDefinitions.BMM_INDENT2
+import bmmSerialiser.BmmSyntaxDefinitions.BMM_INDENT3
+import bmmSerialiser.BmmSyntaxDefinitions.SYM_ABSTRACT
+import bmmSerialiser.BmmSyntaxDefinitions.SYM_ALIAS
+import bmmSerialiser.BmmSyntaxDefinitions.SYM_BASE_TYPE
+import bmmSerialiser.BmmSyntaxDefinitions.SYM_BUILTIN
+import bmmSerialiser.BmmSyntaxDefinitions.SYM_CLASS
+import bmmSerialiser.BmmSyntaxDefinitions.SYM_END
+import bmmSerialiser.BmmSyntaxDefinitions.SYM_ENUMERATION
+import bmmSerialiser.BmmSyntaxDefinitions.SYM_FEATURE_GROUP
+import bmmSerialiser.BmmSyntaxDefinitions.SYM_INHERIT
+import bmmSerialiser.BmmSyntaxDefinitions.SYM_STMT_TERMINATOR
 
 /**
  * Write out native Bmml syntax, including in flat form
@@ -42,18 +38,16 @@ class BmmClassWriterBmml() : BmmClassWriter() {
             BLOCK_COMMENT_LEADER)
         classDocSb.append("$classCmt\n")
 
+        classDocSb.append(if (element.isBuiltin) "${SYM_BUILTIN} " else "")
+        classDocSb.append(if (element.isAbstract) "${SYM_ABSTRACT} " else "")
+        classDocSb.append("${element.metaTypeName} ")
+        classDocSb.append("${element.name}\n")
+
         if (element is BmmEnumeration) {
-            classDocSb.append("${SYM_ENUMERATION} ")
-            classDocSb.append("${element.name}\n")
             classDocSb.append("$BMM_INDENT$SYM_BASE_TYPE ")
             classDocSb.append(element.ancestors.keys.joinToString())
             classDocSb.append("\n")
         } else {
-            classDocSb.append(if (element.isBuiltin) "${SYM_BUILTIN} " else "")
-            classDocSb.append(if (element.isAbstract) "${SYM_ABSTRACT} " else "")
-            classDocSb.append("${SYM_CLASS} ")
-            classDocSb.append("${element.name}\n")
-
             if (element.hasAncestors()) {
                 classDocSb.append("$BMM_INDENT$SYM_INHERIT ")
                 classDocSb.append(element.ancestors.keys.joinToString())

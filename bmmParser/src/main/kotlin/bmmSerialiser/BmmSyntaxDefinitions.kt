@@ -1,4 +1,4 @@
-package bmmSerailiser
+package bmmSerialiser
 
 import bmmModel.feature.BmmConstant
 import bmmModel.feature.BmmContainerProperty

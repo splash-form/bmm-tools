@@ -21,8 +21,12 @@ import java.io.File
  * Converted from Eiffel BMM_CLASS class.
  */
 abstract class BmmClass(name: String, documentation: String, abstractFlag: Boolean) :
-    BmmModelElement(name, documentation), BmmEntity, Cloneable
-{
+    BmmModelElement(name, documentation), BmmEntity, Cloneable {
+
+    // ------------ Meta-model ------------
+    open val metaTypeName: String
+        get() = BmmDefinitions.SYM_CLASS
+
     // ------------ Access ------------
 
     /**
@@ -155,12 +159,23 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
     }
 
     /**
-     * Relative path to inheritance-flattened class file, including an extension, which will add ".extension"
-     * to the end. Use empty string for no extension.
+     * Relative path to inheritance-flattened class file, including an extension, of form
+     * <classRelFilePath>-flat.<extension>
+     * Use empty string for no extension.
      */
     fun classRelFilePathFlat(extension: String): String {
         val extStr = if (extension.isEmpty()) "" else ".$extension"
         return "$pkgFilePath${File.separator}${name}-flat$extStr"
+    }
+
+    /**
+     * Same as classRelFilePathFlat, except allows a custom variant in the name, i.e.
+     * <classRelFilePath>-<variant>.<extension>
+     * Use empty string for no extension.
+     */
+    fun classRelFilePathCustom(variant: String, extension: String): String {
+        val extStr = if (extension.isEmpty()) "" else ".$extension"
+        return "$pkgFilePath${File.separator}${name}-$variant$extStr"
     }
 
     /**
