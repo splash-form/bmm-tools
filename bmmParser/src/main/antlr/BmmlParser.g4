@@ -51,7 +51,7 @@ bmmFeatureGroupDecl: SYM_FEATURE_GROUP '(' STRING ')' ;
 
 bmmFeatureDecl: bmmConstantDecl | bmmSingletonDecl | bmmPropertyDecl | bmmRoutineDecl ;
 
-bmmConstantDecl: SYM_CONSTANT bmmStaticId ':' typeId SYM_EQ elExpression ';' ;
+bmmConstantDecl: SYM_CONSTANT bmmStaticId ':' typeId SYM_EQ elExpression ;
 
 bmmSingletonDecl: SYM_SINGLETON bmmStaticId ':' typeId bmmStatementBlock ;
 

@@ -1,3 +1,5 @@
+package template
+
 /**
  * A simple Asciidoc template for a tabbed block containing multiple views
  * of a module, i.e. class, enumeration or other.
@@ -19,6 +21,14 @@ include::{{className}}.adoc[]
 Flat::
 +
 include::{{className}}-flat.adoc[]
+
+Props(diff)::
++
+include::{{className}}-properties.adoc[]
+
+Props(flat)::
++
+include::{{className}}-properties-flat.adoc[]
 ======
 """
     

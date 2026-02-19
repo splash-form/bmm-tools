@@ -104,7 +104,7 @@ class BmmGenericType(aClass: BmmGenericClass) : BmmModelType(aClass) {
      * List of all features of an instance of this entity, with type substitutions applied
      */
     override val flatFeatures: Map<String, BmmFeature>
-        get() = propertiesSubstituted(definingClass.toFlat().features)
+        get() = propertiesSubstituted(definingClass.asFlat().features)
 
     // ------------ Status Report ------------
 

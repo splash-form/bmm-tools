@@ -3,7 +3,7 @@ package org.splashform.utils
 // import com.intellij.openapi.diagnostic.Logger
 
 
-enum class LogLevel { OFF, TRACE, DEBUG, INFO, WARN, ERROR }
+enum class LogLevel { OFF, TRACE, WARN, ERROR, DEBUG }
 
 fun interface LoggerSink {
     fun log(level: LogLevel, message: () -> String)
@@ -43,7 +43,7 @@ object LoggerConfig {
         Logger.sink = null
     }
 
-    fun toConsole(level: LogLevel = LogLevel.INFO) {
+    fun toConsole(level: LogLevel = LogLevel.TRACE) {
         Logger.level = level
         Logger.sink = LoggerSink { msgLevel, msg ->
             if (msgLevel.ordinal <= Logger.level.ordinal) {

@@ -17,9 +17,7 @@ import bmmSerialiser.BmmSyntaxDefinitions.SYM_ABSTRACT
 import bmmSerialiser.BmmSyntaxDefinitions.SYM_ALIAS
 import bmmSerialiser.BmmSyntaxDefinitions.SYM_BASE_TYPE
 import bmmSerialiser.BmmSyntaxDefinitions.SYM_BUILTIN
-import bmmSerialiser.BmmSyntaxDefinitions.SYM_CLASS
 import bmmSerialiser.BmmSyntaxDefinitions.SYM_END
-import bmmSerialiser.BmmSyntaxDefinitions.SYM_ENUMERATION
 import bmmSerialiser.BmmSyntaxDefinitions.SYM_FEATURE_GROUP
 import bmmSerialiser.BmmSyntaxDefinitions.SYM_INHERIT
 import bmmSerialiser.BmmSyntaxDefinitions.SYM_STMT_TERMINATOR
@@ -35,7 +33,8 @@ class BmmClassWriterBmml() : BmmClassWriter() {
 
         val classCmt = element.documentation.replace(
             BLOCK_COMMENT_MARKER,
-            BLOCK_COMMENT_LEADER)
+            "$BLOCK_COMMENT_LEADER "
+        )
         classDocSb.append("$classCmt\n")
 
         classDocSb.append(if (element.isBuiltin) "${SYM_BUILTIN} " else "")
@@ -71,7 +70,7 @@ class BmmClassWriterBmml() : BmmClassWriter() {
     override fun enterBmmEnumerationString(element: BmmEnumerationString) {
         val enumDocSb: StringBuilder = StringBuilder()
         element.itemNames.forEachIndexed { index, name ->
-            enumDocSb.append("$BMM_INDENT2$name (${element.itemValues[index].value})\n\n")
+            enumDocSb.append("$BMM_INDENT2$name (\"${element.itemValues[index].value}\")\n\n")
         }
         featureGroupsDoc["values"] = enumDocSb.toString()
     }
@@ -99,7 +98,7 @@ class BmmClassWriterBmml() : BmmClassWriter() {
 
     override fun enterBmmFeatureGroup(element: BmmFeatureGroup) {
         currentFgName = element.name
-        featureGroupsDoc[currentFgName] = "${SYM_FEATURE_GROUP} (${currentFgName})\n\n"
+        featureGroupsDoc[currentFgName] = "${SYM_FEATURE_GROUP} (\"${currentFgName}\")\n\n"
     }
 
     override fun enterBmmFeature(element: BmmFeature) {
@@ -107,10 +106,10 @@ class BmmClassWriterBmml() : BmmClassWriter() {
         val featureDoc: StringBuilder = StringBuilder(featureGroupsDoc[currentFgName])
         featureDoc.append( element.documentation.replace(
             BLOCK_COMMENT_MARKER,
-            "$BMM_INDENT$BLOCK_COMMENT_LEADER"))
+            "$BMM_INDENT$BLOCK_COMMENT_LEADER "))
 
         // 'prop', 'func' etc, then the signature
-        featureDoc.append("${BMM_INDENT}${BmmSyntaxDefinitions.syntax_metaname(element)} ${element.signatureString}")
+        featureDoc.append("${BMM_INDENT}${BmmSyntaxDefinitions.syntaxFeatureMetaType(element)} ${element.signatureString}")
 
         // for functions, see if there are aliases
         if (element is BmmFunction && element.operatorDefinition != null) {

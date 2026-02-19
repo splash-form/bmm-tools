@@ -22,8 +22,15 @@ open class BmmlListener(): BmmlParserBaseListener() {
             cmtTokens.forEach { token ->
                 val cmtLine = "${token.text}".trimStart()
 
-                // replace the comment leader with a special pattern, so we can process easily later on
-                result.append(cmtLine.replaceFirst(BLOCK_COMMENT_LEADER, BLOCK_COMMENT_MARKER))
+                // replace the comment leader with a special pattern, so we can process easily later on;
+                // For empty comment lines, just emit the marker.
+                // For non-empty comment lines, remove the comment leader and first whitespace. Need to do
+                // this because the text is markdown, and leading whitespace causes it to be treated as
+                // literal code.
+                if (cmtLine.length == 2) // i.e. "|\n"
+                    result.append("$BLOCK_COMMENT_MARKER\n")
+                else
+                    result.append(cmtLine.replaceFirst("$BLOCK_COMMENT_LEADER ", BLOCK_COMMENT_MARKER))
             }
         return result.toString()
     }

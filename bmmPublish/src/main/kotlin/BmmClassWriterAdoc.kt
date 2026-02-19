@@ -1,6 +1,6 @@
 package org.splashform.app
 
-import AdocModuleTemplate
+import template.AdocModuleTemplate
 import bmmModel.feature.BmmFeature
 import bmmModel.feature.BmmFunction
 import bmmModel.feature.BmmProperty
@@ -9,6 +9,7 @@ import bmmModel.metaClass.BmmEnumerationInteger
 import bmmModel.metaClass.BmmEnumerationString
 import bmmModel.metaClass.BmmFeatureGroup
 import bmmModel.type.BmmGenericType
+import bmmSerialiser.BmmSyntaxDefinitions
 import bmmSerialiser.BmmSyntaxDefinitions.BLOCK_COMMENT_MARKER
 import bmmSerialiser.BmmSyntaxDefinitions.SYM_ABSTRACT
 import bmmSerialiser.BmmSyntaxDefinitions.SYM_BUILTIN
@@ -116,6 +117,8 @@ class BmmClassWriterAdoc : BmmClassWriter() {
 
             // for functions and procedures, output pre- and post-conditions
             featureDoc.append(adocTemplate.makeFunctionRow(
+                element.isAbstract,
+                BmmSyntaxDefinitions.syntaxFeatureMetaType(element),
                 element.name,
                 element.parameters
                     .map {it -> it.signatureString}
@@ -127,13 +130,12 @@ class BmmClassWriterAdoc : BmmClassWriter() {
             ))
         } else {
             featureDoc.append(adocTemplate.makePropertyRow(
+                BmmSyntaxDefinitions.syntaxFeatureMetaType(element),
                 element.name,
                 "",
                 element.bmmType.typeName,
                 featureTypeGenerics,
-                if (element is BmmProperty)
-                                    if ((element as BmmProperty).isNullable) "1" else "0..1"
-                else "",
+                if (element is BmmProperty && element.isNullable) "0..1" else "",
                 featureCmt
             ))
         }

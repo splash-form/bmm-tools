@@ -108,7 +108,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
         require(hasClassDefinition(aTypeName)) { "Type_name_valid" }
         require(hasProperty(aTypeName, aPropName)) { "Property_valid" }
 
-        return classDefinition(typeNameToClassKey(aTypeName)).toFlat().features[aPropName]!! as BmmProperty
+        return classDefinition(typeNameToClassKey(aTypeName)).asFlat().features[aPropName]!! as BmmProperty
     }
 
     /**
@@ -182,7 +182,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
         val result = mutableSetOf<String>()
 
         // Get the types of all the properties (including inherited)
-        val flatBmmClass = bmmClass.toFlat()
+        val flatBmmClass = bmmClass.asFlat()
         for ((_, prop) in flatBmmClass.features) {
             // Get the statically defined type(s) of the property (could be >1 due to generics)
             val ftl = prop.bmmType.flattenedTypeList
@@ -732,7 +732,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
         if (index >= pathParts.size) return true
 
         val attrName = pathParts[index].substringBefore("[") // Remove any predicate
-        val flatBmmClass = aBmmClass.toFlat()
+        val flatBmmClass = aBmmClass.asFlat()
         if (flatBmmClass.hasProperty(attrName)) {
             val flatProp: BmmProperty = flatBmmClass.features[attrName] as BmmProperty
             val propTypeName = flatProp.bmmType.effectiveType.typeBaseName
@@ -756,7 +756,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
         val attrName = pathParts[index].substringBefore("[") // Remove any predicate
 
         if (aBmmClass.hasProperty(attrName)) {
-            val flatBmmClass = aBmmClass.toFlat()
+            val flatBmmClass = aBmmClass.asFlat()
             val result = flatBmmClass.features[attrName]!!
             if (index + 1 < pathParts.size) {
                 val propTypeName = result.bmmType.effectiveType.typeBaseName
@@ -781,7 +781,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
         val attrName = pathParts[index].substringBefore("[") // Remove any predicate
 
         if (aBmmClass.hasProperty(attrName)) {
-            val flatBmmClass = aBmmClass.toFlat()
+            val flatBmmClass = aBmmClass.asFlat()
             val prop = flatBmmClass.features[attrName]!!
             if (index + 1 < pathParts.size) {
                 val propTypeName = prop.bmmType.effectiveType.typeName

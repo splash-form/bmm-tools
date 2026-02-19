@@ -165,7 +165,7 @@ class BmmClassIterator(visitor: BmmClassVisitor) {
         visitor.enterBmmFeatureGroup(featureGroup)
 
         // Visit features
-        featureGroup.features.forEach { feature ->
+        featureGroup.features.forEach { (_, feature) ->
             visitFeature(feature)
         }
 

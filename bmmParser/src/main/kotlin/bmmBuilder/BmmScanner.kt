@@ -179,12 +179,12 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
 
             // report results
             if (reader.errors.hasErrors()) {
-                Logger.error{"ERRORS: ----------------- $childFile ----------------"}
-                throw BmmBuilderException(reader.errors.errors()[0].qualifiedMessage()) // first error only
+                Logger.trace{"ERRORS: ----------------- $childFile ----------------"}
+                throw BmmBuilderException(childFile.path + ": " + reader.errors.errors()[0].qualifiedMessage()) // first error only
             } else {
                 if (reader.errors.hasWarnings()) {
-                    Logger.warn{"WARNINGS:  ----------------- $childFile ----------------"}
-                    Logger.warn{reader.errors.warnings()[0].qualifiedMessage()} // first error only
+                    Logger.trace{"WARNINGS:  ----------------- $childFile ----------------"}
+                    Logger.warn{childFile.path + ": " + reader.errors.warnings()[0].qualifiedMessage()} // first error only
                 }
                 val bmmClass = builder.bmmModelBuildContext.bmmClass(listener.classBaseName)
                 builder.bmmModel.addClassDefinition(bmmClass!!, parentPkg)

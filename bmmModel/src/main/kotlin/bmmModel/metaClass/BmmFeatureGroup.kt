@@ -7,14 +7,18 @@ class BmmFeatureGroup (name: String) {
 
     val name: String = name
 
-    val features: MutableList<BmmFeature> = mutableListOf()
+    val features: MutableMap<String, BmmFeature> = mutableMapOf()
 
-    fun addFeature(feature: BmmFeature) {
-        features.add(feature)
+    internal fun add(feature: BmmFeature) {
+        features[feature.name] = feature
+    }
+
+    internal fun remove(feature: BmmFeature) {
+        features.remove(feature.name)
     }
 
     fun setFeatures(newFeatures: List<BmmFeature>) {
         features.clear()
-        features.addAll(newFeatures)
+        newFeatures.forEach { add(it) }
     }
 }

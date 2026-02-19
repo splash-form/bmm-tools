@@ -1,10 +1,7 @@
 package bmmModel.type
 
-import bmmModel.definitions.BmmDefinitions
 import bmmModel.metaClass.BmmClass
 import bmmModel.metaClass.BmmValueSetSpec
-import bmmModel.feature.BmmProperty
-import bmmModel.feature.BmmConstant
 import bmmModel.feature.BmmFeature
 
 
@@ -55,7 +52,7 @@ abstract class BmmModelType(aClass: BmmClass) : BmmEffectiveType() {
      * List of all features of an instance of this entity
      */
     override val flatFeatures: Map<String, BmmFeature>
-        get() = definingClass.toFlat().features
+        get() = definingClass.asFlat().features
 
     // ------------ Status Report ------------
 

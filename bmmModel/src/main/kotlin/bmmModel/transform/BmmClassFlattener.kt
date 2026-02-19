@@ -1,22 +1,8 @@
-package bmmModel.flattener
+package bmmModel.transform
 
 import bmmModel.BasicDefinitions
-import bmmModel.model.BmmModelElement
-import bmmModel.definitions.BmmDefinitions
-import bmmModel.feature.BmmConstant
-import bmmModel.feature.BmmFeature
-import bmmModel.feature.BmmFunction
-import bmmModel.feature.BmmProcedure
-import bmmModel.feature.BmmProperty
-import bmmModel.feature.BmmSingleton
 import bmmModel.metaClass.BmmClass
-import bmmModel.metaClass.BmmEntity
-import bmmModel.metaClass.BmmFeatureGroup
-import bmmModel.model.BmmPackage
-import bmmModel.type.BmmModelType
-import java.io.File
 import kotlin.collections.forEach
-import kotlin.collections.set
 
 /**
  * Generate the inheritance-flattened form of a BmmClass.
@@ -28,7 +14,7 @@ class BmmClassFlattener(bmmClass: BmmClass)
     val bmmClass: BmmClass = bmmClass
 
     fun flatten(includeAny: Boolean = false): BmmClass {
-        // make a shallow clone
+        // make a shallow clone; already contains a shallow clone of differential features
         val result: BmmClass = bmmClass.clone()
         result.isFlat = true
 
@@ -39,13 +25,16 @@ class BmmClassFlattener(bmmClass: BmmClass)
         //
         result.ancestors.forEach { (ancName, ancType) ->
             if (!ancName.equals(BasicDefinitions.ANY_TYPE_NAME, ignoreCase = true) && !includeAny) {
-                val flatAncBmmclass = ancType.definingClass.toFlat()
+                val flatAncBmmclass = ancType.definingClass.asFlat()
                 flatAncBmmclass.featureGroups.forEach { (groupName, ancFeatgroup) ->
                     if (!result.featureGroups.containsKey(groupName))
                         result.addFeatureGroup(groupName)
 
-                    ancFeatgroup.features.forEach { feature ->
-                        result.featureGroups[groupName]!!.addFeature(feature)
+                    ancFeatgroup.features.forEach { (_, feature) ->
+                        // only add if not already there, since the clone from earlier contains the
+                        // differential features of this class
+                        if (!result.features.containsKey(feature.name))
+                            result.addFeature(groupName, feature)
                     }
                 }
             }

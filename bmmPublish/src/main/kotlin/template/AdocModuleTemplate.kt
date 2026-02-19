@@ -1,3 +1,7 @@
+package template
+
+import bmmSerialiser.BmmSyntaxDefinitions
+
 /**
  * A simple Asciidoc template for a single module, i.e. class, enumeration
  * or other.
@@ -20,8 +24,7 @@ open class AdocModuleTemplate {
      * ----------------------- Table class rows -----------------------
      */
     val moduleSectionBlock: String = """
-h|
-2+^h|{{builtinModifier}} {{abstractModifier}} *{{moduleMetaTypeName}} {{className}}*
+3+^h|{{builtinModifier}} {{abstractModifier}} *{{moduleMetaTypeName}} {{className}}*
 
 h|*Description*
 2+a|{{classDoc}}
@@ -70,7 +73,8 @@ h|*Inherit*
      * ------------------ FeatureGroup section header row ------------------
      */
     val featureGroupSectionRow: String = """
-3+h|*Feature Group {{featureGroup}}*
+h|
+2+^h|*Feature Group "{{featureGroup}}"*
 """
 
     fun makeFeatureGroupSectionRow(featureGroup: String): String {
@@ -82,12 +86,14 @@ h|*Inherit*
      * ------------------ Property row (repeating) ------------------
      */
     val propertyRow: String = """
-h|*{{propMultiplicity}}*
+h|{{metaType}} +
+  {{propMultiplicity}}
 |*{{propName}}*: `link:{{propTypeLink}}[{{propTypeBase}}^]{{propTypeGenerics}}`
 a|{{propDoc}}
 """
 
-    fun makePropertyRow(propName: String,
+    fun makePropertyRow(metaType: String,
+                        propName: String,
                         propTypeLink: String,
                         propTypeBase: String,
                         propTypeGenerics: List<String>,
@@ -97,6 +103,7 @@ a|{{propDoc}}
         val genParamsStr: String = propTypeGenerics.joinToString(separator = ",")
 
         return propertyRow
+            .replace("{{metaType}}", metaType)
             .replace("{{propName}}", propName)
             .replace("{{propTypeLink}}", propTypeLink)
             .replace("{{propTypeBase}}", propTypeBase)
@@ -109,22 +116,28 @@ a|{{propDoc}}
      * ------------------ Function row (repeating) ------------------
      */
     val functionRow: String = """
-h|
-|*{{funcName}}*({{funcParams}}): `link:{{funcTypeLink}}[{{funcTypeBase}}^]{{funcTypeGenerics}}`
+h|{{abstract}} {{metaType}}
+|*{{funcName}}*{{funcParams}}: `link:{{funcTypeLink}}[{{funcTypeBase}}^]{{funcTypeGenerics}}`
 a|{{funcDoc}}
 """
 
-    fun makeFunctionRow(funcName: String,
-                        funcParams: List<String>,
-                        funcTypeLink: String,
-                        funcTypeBase: String,
-                        funcTypeGenerics: List<String>,
-                        funcDoc: String): String
+    fun makeFunctionRow(abstractFlag: Boolean,
+                        metaType: String,
+        funcName: String,
+        funcParams: List<String>,
+        funcTypeLink: String,
+        funcTypeBase: String,
+        funcTypeGenerics: List<String>,
+        funcDoc: String): String
     {
-        val paramsStr: String = funcParams.joinToString(separator = ",")
+        var paramsStr: String = funcParams.joinToString(separator = ",")
+        if (paramsStr.length > 1)
+            paramsStr = "(${paramsStr})"
         val genParamsStr: String = funcTypeGenerics.joinToString(separator = ",")
 
         return functionRow
+            .replace("{{abstract}}", if (abstractFlag) BmmSyntaxDefinitions.SYM_ABSTRACT else "")
+            .replace("{{metaType}}", metaType)
             .replace("{{funcName}}", funcName)
             .replace("{{funcParams}}", paramsStr)
             .replace("{{funcTypeLink}}", funcTypeLink)
@@ -138,7 +151,7 @@ a|{{funcDoc}}
      */
     val enumValueRow: String = """
 h|
-|*{{itemName}}* {{itemValue}}`
+|*{{itemName}}* = "{{itemValue}}"`
 a|{{itemDoc}}
 """
 

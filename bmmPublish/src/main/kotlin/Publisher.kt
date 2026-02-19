@@ -1,10 +1,10 @@
 package org.splashform.app
 
-import AdocTabbedModuleTemplate
+import template.AdocTabbedModuleTemplate
 import bmmModel.definitions.BmmDefinitions
+import bmmModel.metaClass.BmmClass
 import bmmModel.model.BmmModelAccess
 import bmmModel.visitor.BmmClassIterator
-import bmmModel.visitor.BmmClassVisitor
 import org.splashform.bmmBuilder.BmmBuilderManager
 import org.splashform.utils.Logger
 import java.io.File
@@ -66,21 +66,17 @@ class Publisher (absSrcDir:String, absTargDir: String, srcFileExt: String) {
             Logger.trace {"============== Publishing BmmModel ${name} ==============="}
             model.classDefinitions.forEach { (name, cl) ->
                 // ---- source class (differential) ----
-                var classIt = BmmClassIterator(bmmlVisitor)
-                classIt.iterate(cl)
-
-                val classTargFile = File ("$targFilePathRoot${File.separator}${cl.classRelFilePath(fileExt)}")
-                classTargFile.parentFile.mkdirs()
-                classTargFile.writeText(bmmlVisitor.textDoc)
+                publishView(bmmlVisitor, cl, "$targFilePathRoot${File.separator}${cl.classRelFilePath(fileExt)}")
 
                 // ---- flat class ----
-                classIt = BmmClassIterator(bmmlVisitor)
-                classIt.iterate(cl.toFlat())
+                publishView(bmmlVisitor, cl.asFlat(), "$targFilePathRoot${File.separator}${cl.classRelFilePathFlat(fileExt)}")
 
-                val flatClassTargFile = File ("$targFilePathRoot${File.separator}${cl.classRelFilePathFlat(fileExt)}")
-                flatClassTargFile.parentFile.mkdirs()
-                flatClassTargFile.writeText(bmmlVisitor.textDoc)
+                // ---- properties-only projection ----
+                publishView(bmmlVisitor, cl.asProperties(), "$targFilePathRoot${File.separator}${cl.classRelFilePathCustom("properties",fileExt)}")
 
+                // ---- properties-only flat projection ----
+                publishView(bmmlVisitor, cl.asFlatProperties(), "$targFilePathRoot${File.separator}${cl.classRelFilePathCustom("properties-flat",fileExt)}")
+                
                 // ---- tabbed block containing both FIXME: Adoc specific for now ----
                 val sectionClassTargFile = File ("$targFilePathRoot${File.separator}${cl.classRelFilePathCustom("section", fileExt)}")
                 sectionClassTargFile.parentFile.mkdirs()
@@ -88,5 +84,15 @@ class Publisher (absSrcDir:String, absTargDir: String, srcFileExt: String) {
                 sectionClassTargFile.writeText(tabTpl.makeClassSectionTabbed(cl.metaTypeName, name))
             }
         }
+    }
+
+    private fun publishView(bmmlVisitor: BmmClassWriter, cl: BmmClass, filePath: String) {
+        // ---- source class (differential) ----
+        val classIt = BmmClassIterator(bmmlVisitor)
+        classIt.iterate(cl)
+
+        val classTargFile = File (filePath)
+        classTargFile.parentFile.mkdirs()
+        classTargFile.writeText(bmmlVisitor.textDoc)
     }
 }

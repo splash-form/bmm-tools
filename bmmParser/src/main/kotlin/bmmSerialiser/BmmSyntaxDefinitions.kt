@@ -24,6 +24,7 @@ object BmmSyntaxDefinitions {
     const val SYM_BASE_TYPE  = "base_type"
 
     const val SYM_CONSTANT   = "const"
+    const val SYM_SINGLETON   = "singleton"
     const val SYM_PROPERTY   = "prop"
     const val SYM_FUNCTION   = "func"
     const val SYM_PROCEDURE  = "proc"
@@ -49,17 +50,13 @@ object BmmSyntaxDefinitions {
 
     const val BMM_INDENT_LENGTH = 4
 
-    fun isBlockCommentEmptyLine(line: String): Boolean {
-        return line.trim() == BLOCK_COMMENT_LEADER
-    }
-
     /**
      * Meta-type name of a BMM element in BMML syntax form.
      */
-    fun syntax_metaname(feature: BmmFeature): String {
+    fun syntaxFeatureMetaType(feature: BmmFeature): String {
         return when (feature) {
             is BmmConstant -> SYM_CONSTANT
-            is BmmSingleton -> SYM_CONSTANT
+            is BmmSingleton -> SYM_SINGLETON
             is BmmIndexedContainerProperty -> SYM_PROPERTY
             is BmmContainerProperty -> SYM_PROPERTY
             is BmmUnitaryProperty -> SYM_PROPERTY

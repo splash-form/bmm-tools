@@ -154,14 +154,14 @@ public class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext)
      */
     override fun visitBmmEnumStringValueDecl(ctx: BmmlParser.BmmEnumStringValueDeclContext) {
         bmmEnumBuildCtx.bmmEnumeration.addItem( ctx.bmmVarId().text,
-            BmmStringValue(ctx.STRING().text))
+            BmmStringValue(ctx.STRING().text.removePrefix("\"").removeSuffix("\"")))
     }
 
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
     override fun visitBmmFeatureGroup(ctx: BmmlParser.BmmFeatureGroupContext) {
-        featGroupName = ctx.bmmFeatureGroupDecl().STRING().text
+        featGroupName = ctx.bmmFeatureGroupDecl().STRING().text.removePrefix("\"").removeSuffix("\"")
         bmmClassBuildCtx.bmmClass.addFeatureGroup(featGroupName)
         this.visitChildren(ctx)
     }
@@ -187,7 +187,7 @@ public class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext)
         // visit the type, which will generate its structural form
         this.visitChildren(ctx)
 
-        bmmClassBuildCtx.bmmClass.addConstant(featGroupName, BmmConstant(
+        bmmClassBuildCtx.bmmClass.addFeature(featGroupName, BmmConstant(
             featureName, bmmClassBuildCtx.featureDoc[featureName]!!, bmmType.peek())
         )
     }
@@ -200,7 +200,7 @@ public class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext)
 
         // Create type in bmmType
         this.visitChildren(ctx)
-        bmmClassBuildCtx.bmmClass.addSingleton(featGroupName, BmmSingleton(
+        bmmClassBuildCtx.bmmClass.addFeature(featGroupName, BmmSingleton(
             featureName,
             bmmClassBuildCtx.featureDoc[featureName]!!,
             bmmType.peek())
@@ -217,7 +217,7 @@ public class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext)
         when {
             // ------ BmmIndexedContainerType ------
             (bmmType.peek() is BmmIndexedContainerType) -> {
-                bmmClassBuildCtx.bmmClass.addProperty(featGroupName, BmmIndexedContainerProperty(
+                bmmClassBuildCtx.bmmClass.addFeature(featGroupName, BmmIndexedContainerProperty(
                     featureName, bmmClassBuildCtx.featureDoc[featureName]!!,
                     bmmType.peek() as BmmIndexedContainerType,
                     ctx.SYM_NULLABLE_TYPE_DECL() != null)
@@ -225,7 +225,7 @@ public class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext)
             }
             // ------ BmmContainerType ------
             (bmmType.peek() is BmmContainerType) -> {
-                bmmClassBuildCtx.bmmClass.addProperty(featGroupName, BmmContainerProperty(
+                bmmClassBuildCtx.bmmClass.addFeature(featGroupName, BmmContainerProperty(
                     featureName, bmmClassBuildCtx.featureDoc[featureName]!!,
                     bmmType.peek() as BmmContainerType,
                     ctx.SYM_NULLABLE_TYPE_DECL() != null)
@@ -233,7 +233,7 @@ public class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext)
             }
             // ------ BmmUnitaryType ------
             else -> {
-                bmmClassBuildCtx.bmmClass.addProperty(featGroupName, BmmUnitaryProperty(
+                bmmClassBuildCtx.bmmClass.addFeature(featGroupName, BmmUnitaryProperty(
                     featureName, bmmClassBuildCtx.featureDoc[featureName]!!,
                     bmmType.peek() as BmmUnitaryType,
                     ctx.SYM_NULLABLE_TYPE_DECL() != null)
@@ -263,7 +263,7 @@ public class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext)
         // gather parameters
         this.visitChildren(ctx)
 
-        bmmClassBuildCtx.bmmClass.addProcedure(featGroupName, bmmProcedure)
+        bmmClassBuildCtx.bmmClass.addFeature(featGroupName, bmmProcedure)
     }
 
     /**
@@ -285,7 +285,7 @@ public class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext)
         if (ctx.bmmAliasBlock() != null)
             visitBmmAliasBlock(ctx.bmmAliasBlock()!!)
 
-        bmmClassBuildCtx.bmmClass.addFunction(featGroupName, bmmFunction)
+        bmmClassBuildCtx.bmmClass.addFeature(featGroupName, bmmFunction)
     }
 
     /**
@@ -316,7 +316,7 @@ public class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext)
      */
     override fun visitBmmAliasBlock(ctx: BmmlParser.BmmAliasBlockContext) {
         val symbols = ctx.bmmAliasId().map { bmmAliasId ->
-            bmmAliasId.STRING().text
+            bmmAliasId.STRING().text.removePrefix("\"").removeSuffix("\"")
         }
         bmmFunction.operatorDefinition = BmmOperator (symbols)
     }
