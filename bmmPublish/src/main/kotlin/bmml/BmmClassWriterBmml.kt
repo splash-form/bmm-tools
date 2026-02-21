@@ -46,19 +46,10 @@ class BmmClassWriterBmml() : BmmClassWriter() {
     }
 
     // Called after enterBmmClass, before enterBmmFeatureGroup
-    override fun enterBmmEnumerationInteger(element: BmmEnumerationInteger) {
+    override fun enterBmmEnumeration(element: BmmEnumeration) {
         val enumDocSb: StringBuilder = StringBuilder()
         element.itemNames.forEachIndexed { index, name ->
             enumDocSb.append("${BmmSyntaxDefinitions.BMM_INDENT2}$name (${element.itemValues[index].value})\n\n")
-        }
-        featureGroupsDoc["values"] = enumDocSb.toString()
-    }
-
-    // Called after enterBmmClass, before enterBmmFeatureGroup
-    override fun enterBmmEnumerationString(element: BmmEnumerationString) {
-        val enumDocSb: StringBuilder = StringBuilder()
-        element.itemNames.forEachIndexed { index, name ->
-            enumDocSb.append("${BmmSyntaxDefinitions.BMM_INDENT2}$name (\"${element.itemValues[index].value}\")\n\n")
         }
         featureGroupsDoc["values"] = enumDocSb.toString()
     }

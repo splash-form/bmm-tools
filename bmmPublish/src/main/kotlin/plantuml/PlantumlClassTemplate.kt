@@ -141,7 +141,7 @@ open class PlantumlClassTemplate {
     {
         return enumValueTpl
             .replace("{{itemName}}", itemName)
-            .replace("{{itemValue}}", if (itemValue.toIntOrNull() != null) itemValue else "\"$itemValue\"")
+            .replace("{{itemValue}}", itemValue)
     }
 
     /**

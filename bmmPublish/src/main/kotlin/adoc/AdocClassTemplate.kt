@@ -150,7 +150,7 @@ a|{{funcDoc}}
      */
     private val enumValueTpl: String = """
 h|
-|*{{itemName}}* = "{{itemValue}}"`
+|*{{itemName}}* = {{itemValue}}
 a|{{itemDoc}}
 """
 

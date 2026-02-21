@@ -154,7 +154,7 @@ public class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext)
      */
     override fun visitBmmEnumStringValueDecl(ctx: BmmlParser.BmmEnumStringValueDeclContext) {
         bmmEnumBuildCtx.bmmEnumeration.addItem( ctx.bmmVarId().text,
-            BmmStringValue(ctx.STRING().text.removePrefix("\"").removeSuffix("\"")))
+            BmmStringValue(ctx.STRING().text))
     }
 
     /**
