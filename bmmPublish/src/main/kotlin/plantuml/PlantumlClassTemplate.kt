@@ -8,7 +8,9 @@ open class PlantumlClassTemplate {
     /**
      * ----------------------- Class preamble -----------------------
      */
-    private val classPreambleTpl: String = ""
+    private val classPreambleTpl: String = """
+skinparam groupInheritance 2
+"""
 
     fun makeClassPreamble(): String {
         return classPreambleTpl
@@ -17,8 +19,7 @@ open class PlantumlClassTemplate {
     /**
      * ----------------------- Class start -----------------------
      */
-    private val classStartTpl: String = """
-    {{abstract}}{{classMetaType}} {{className}} {
+    private val classStartTpl: String = """{{abstract}}{{classMetaType}} {{className}} {
 """
 
     fun makeClassStart(
@@ -35,8 +36,7 @@ open class PlantumlClassTemplate {
     /**
      * ------------------ Inheritance row; conditional ------------------
      */
-    private val classInheritanceTpl: String = """
-{{classInheritanceItems}}
+    private val classInheritanceTpl: String = """{{classInheritanceItems}}
 """
 
     fun makeClassInheritanceBlock(className: String, ancestorClassNames: List<String>): String {
@@ -50,7 +50,7 @@ open class PlantumlClassTemplate {
      * Inheritance row; conditional
      */
     private val classInheritanceItemTpl: String = """
-    {{ancestorClassName}} <|-- {{className}}
+{{ancestorClassName}} <|-- {{className}}
 """
 
     fun makeClassInheritanceItem(ancestorClassName: String,
@@ -64,8 +64,7 @@ open class PlantumlClassTemplate {
     /**
      * ------------------ Feature group ------------------
      */
-    private val featureGroupTpl: String = """
-        .. {{featureGroup}} ..
+    private val featureGroupTpl: String = """        .. {{featureGroup}} ..
 """
 
     fun makeFeatureGroup(featureGroup: String): String {
@@ -76,8 +75,7 @@ open class PlantumlClassTemplate {
     /**
      * ------------------ Property row (repeating) ------------------
      */
-    private val propertyTpl: String = """
-        {{propSignature}}
+    private val propertyTpl: String = """        {{propSignature}}
 """
 
     fun makeProperty(propSignature: String): String
@@ -87,7 +85,7 @@ open class PlantumlClassTemplate {
     }
 
     private val propertyRelationSingleTpl: String = """
-    {{sourceClassName}} *--> "{{propertyName}}" {{targetClassName}}
+{{sourceClassName}} *--> "{{propertyName}}" {{targetClassName}}
 """
 
     fun makePropertyRelationSingle(
@@ -102,7 +100,7 @@ open class PlantumlClassTemplate {
     }
 
     private val propertyRelationMultipleTpl: String = """
-    {{sourceClassName}} *--> "* {{propertyName}}" {{targetClassName}}
+{{sourceClassName}} *--> "* {{propertyName}}" {{targetClassName}}
 """
 
     fun makePropertyRelationMultiple(
@@ -119,8 +117,7 @@ open class PlantumlClassTemplate {
     /**
      * ------------------ Function row (repeating) ------------------
      */
-    private val functionTpl: String = """ 
-        {{funcSignature}}
+    private val functionTpl: String = """        {{funcSignature}}
 """
 
     fun makeFunction(funcSignature: String): String
@@ -132,8 +129,7 @@ open class PlantumlClassTemplate {
     /**
      * ------------------ Enum types - value row (repeating) ------------------
      */
-    private val enumValueTpl: String = """
-        {{itemName}} = {{itemValue}}
+    private val enumValueTpl: String = """        {{itemName}} = {{itemValue}}
 """
 
     fun makeEnumValue(itemName: String,
@@ -159,8 +155,7 @@ open class PlantumlClassTemplate {
     /**
      * Invariant row (repeating)
      */
-    private val invariantTpl: String = """
-        {{invName}}: {{invExpression}}
+    private val invariantTpl: String = """        {{invName}}: {{invExpression}}
 """
 
     fun makeInvariant(invName: String, invExpression: String): String {
@@ -172,8 +167,7 @@ open class PlantumlClassTemplate {
     /**
      * ------------------ Class end ------------------
      */
-    private val classEndTpl: String = """
-    }
+    private val classEndTpl: String = """}
 """
 
     fun makeClassEnd(): String {

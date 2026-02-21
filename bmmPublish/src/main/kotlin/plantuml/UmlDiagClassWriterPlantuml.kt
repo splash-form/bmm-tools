@@ -1,11 +1,11 @@
 package plantuml
 
+import bmmModel.BasicDefinitions
+import bmmModel.definitions.BmmDefinitions
 import bmmModel.metaClass.BmmClass
 import bmmModel.feature.BmmFeature
 import bmmModel.feature.BmmFunction
 import bmmModel.metaClass.BmmEnumeration
-import bmmModel.metaClass.BmmEnumerationInteger
-import bmmModel.metaClass.BmmEnumerationString
 import bmmModel.metaClass.BmmFeatureGroup
 import bmmModel.type.BmmContainerType
 import bmmModel.type.BmmGenericType
@@ -28,7 +28,12 @@ class UmlDiagClassWriterPlantuml: BmmClassWriter() {
 
         // class inheritance row
         if (element.hasAncestors()) {
-            inheritanceDoc = classTpl.makeClassInheritanceBlock(element.name,element.ancestors.keys.toList())
+            inheritanceDoc = classTpl.makeClassInheritanceBlock(
+                className,
+                element.ancestors.values
+                    .toList()
+                    .filter{it -> !it.typeName.equals(BasicDefinitions.ANY_TYPE_NAME, ignoreCase = true)}
+                    .map {it -> it.typeBaseName})
         }
     }
 
@@ -45,6 +50,7 @@ class UmlDiagClassWriterPlantuml: BmmClassWriter() {
     override fun exitBmmClass(element: BmmClass) {
         val sb: StringBuilder = StringBuilder()
 
+        sb.append (classTpl.makeClassPreamble())
         sb.append (classStartDoc)
         featureGroupsDoc.forEach { fgName, fgDoc ->
             sb.append (fgDoc)
