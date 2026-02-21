@@ -151,13 +151,13 @@ class BmmClassIterator(visitor: BmmClassVisitor) {
 
     private fun visitEnumerationInteger(enumInt: BmmEnumerationInteger) {
         visitor.enterBmmEnumerationInteger(enumInt)
-
+        visitEnumeration(enumInt)
         visitor.exitBmmEnumerationInteger(enumInt)
     }
 
     private fun visitEnumerationString(enumStr: BmmEnumerationString) {
         visitor.enterBmmEnumerationString(enumStr)
-
+        visitEnumeration(enumStr)
         visitor.exitBmmEnumerationString(enumStr)
     }
 

@@ -5,8 +5,6 @@ import bmmModel.value.BmmStringValue
 
 /**
  * String-based enumeration type.
- *
- * Converted from Eiffel BMM_ENUMERATION_STRING class.
  */
 class BmmEnumerationString(name: String, documentation: String) :
     BmmEnumeration (name, documentation)

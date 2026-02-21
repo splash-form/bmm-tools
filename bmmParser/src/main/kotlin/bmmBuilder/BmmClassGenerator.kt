@@ -24,6 +24,7 @@ class BmmClassGenerator (bmmModelBuildContext: BmmModelBuildContext): BmmlListen
         classBaseName = ctx.classNameDecl().simpleTypeName().text
         val classDoc: String = getCommentsBeforeNode(ctx)
         val classAbstract: Boolean = ctx.SYM_ABSTRACT() != null
+        val classBuiltin: Boolean = ctx.SYM_BUILTIN() != null
 
         // initial create of the class
         val bmmClass =
@@ -31,6 +32,7 @@ class BmmClassGenerator (bmmModelBuildContext: BmmModelBuildContext): BmmlListen
                 BmmSimpleClass(classBaseName, classDoc, classAbstract)
             else
                 BmmGenericClass(classBaseName, classDoc, classAbstract)
+        bmmClass.isBuiltin = classBuiltin
 
         bmmModelAstContext.bmmClassAsts[classBaseName] = BmmClassBuildContext(bmmClass, ctx, featureDoc)
 

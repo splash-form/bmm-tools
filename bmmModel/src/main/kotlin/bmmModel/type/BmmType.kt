@@ -22,7 +22,8 @@ abstract class BmmType : BmmEntity {
 
     /**
      * Signature form of the type, which for generics includes generic parameter constrainer types
-     * E.g. Interval<T:Ordered>
+     * E.g. Interval<T:Ordered>. This form can usually be used directly or easily transformed to
+     * a declaration in a programming language.
      */
     open val typeSignature: String
         get() = typeName

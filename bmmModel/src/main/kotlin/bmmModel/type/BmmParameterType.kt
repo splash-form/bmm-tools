@@ -44,6 +44,12 @@ class BmmParameterType(aName: String) : BmmUnitaryType() {
         get() = name
 
     /**
+     * Name of base generator class, i.e. excluding any generic parts if present
+     */
+    override val typeBaseName: String
+        get() = typeName
+
+    /**
      * Signature form of the type, which for generics includes generic parameter constrainer types
      * E.g. "T:Ordered"
      */

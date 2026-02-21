@@ -1,10 +1,10 @@
-package template
+package adoc
 
 /**
  * A simple Asciidoc template for a tabbed block containing multiple views
- * of a module, i.e. class, enumeration or other.
+ * of a class, enumeration or other.
  */
-open class AdocTabbedModuleTemplate {
+open class AdocTabbedClassTemplate {
 
     /**
      * ----------------------- Heading ------------------------------

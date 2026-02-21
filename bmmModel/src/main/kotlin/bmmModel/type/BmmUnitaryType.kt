@@ -15,4 +15,9 @@ abstract class BmmUnitaryType : BmmType() {
      */
     override val unitaryType: BmmUnitaryType
         get() = this
+
+    /**
+     * Name of base generator class, i.e. excluding any generic parts if present
+     */
+    abstract val typeBaseName: String
 }

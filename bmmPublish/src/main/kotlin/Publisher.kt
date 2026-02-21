@@ -1,12 +1,15 @@
 package org.splashform.app
 
-import template.AdocTabbedModuleTemplate
+import adoc.AdocTabbedClassTemplate
+import adoc.BmmClassWriterAdoc
 import bmmModel.definitions.BmmDefinitions
 import bmmModel.metaClass.BmmClass
 import bmmModel.model.BmmModelAccess
 import bmmModel.visitor.BmmClassIterator
 import org.splashform.bmmBuilder.BmmBuilderManager
 import org.splashform.utils.Logger
+import plantuml.UmlDiagClassWriterPlantuml
+import plantuml.UmlDiagTemplate
 import java.io.File
 
 class Publisher (absSrcDir:String, absTargDir: String, srcFileExt: String) {
@@ -51,37 +54,62 @@ class Publisher (absSrcDir:String, absTargDir: String, srcFileExt: String) {
         }
 
         // publish bmml native format
-//        doPublish(BmmClassWriterBmml(),
-//            "$absTargDir",
-//            BmmDefinitions.BMM3_MODEL_FILE_EXTENSION)
+        // publishClasses(BmmClassWriterBmml(), absTargDir, BmmDefinitions.BMM3_MODEL_FILE_EXTENSION)
 
-        // publish adoc table format
-        doPublish(BmmClassWriterAdoc(),
-            "$absTargDir",
-            BmmDefinitions.ADOC_MODEL_FILE_EXTENSION)
+        // publish adoc format
+        publishClasses(BmmClassWriterAdoc(), absTargDir, BmmDefinitions.ADOC_MODEL_FILE_EXTENSION)
+
+        // publish adoc format diagrams
+        publishDiagrams(UmlDiagClassWriterPlantuml(), absTargDir, BmmDefinitions.ADOC_MODEL_FILE_EXTENSION)
+
     }
 
-    fun doPublish(bmmlVisitor: BmmClassWriter, targFilePathRoot: String, fileExt: String) {
+    fun publishClasses(bmmlVisitor: BmmClassWriter, absTargDir: String, fileExt: String) {
         bmmModelAccess.bmmModels.forEach { name, model ->
-            Logger.trace {"============== Publishing BmmModel ${name} ==============="}
+            Logger.trace {"============== Publishing BmmModel ${name} classes ==============="}
             model.classDefinitions.forEach { (name, cl) ->
-                // ---- source class (differential) ----
-                publishView(bmmlVisitor, cl, "$targFilePathRoot${File.separator}${cl.classRelFilePath(fileExt)}")
+                // Write source class (differential) to Class.adoc
+                publishView(bmmlVisitor, cl, "$absTargDir${File.separator}${cl.classRelFilePath(fileExt)}")
 
-                // ---- flat class ----
-                publishView(bmmlVisitor, cl.asFlat(), "$targFilePathRoot${File.separator}${cl.classRelFilePathFlat(fileExt)}")
+                // Write flat class to Class-flat.adoc
+                publishView(bmmlVisitor, cl.asFlat(), "$absTargDir${File.separator}${cl.classRelFilePathFlat(fileExt)}")
 
-                // ---- properties-only projection ----
-                publishView(bmmlVisitor, cl.asProperties(), "$targFilePathRoot${File.separator}${cl.classRelFilePathCustom("properties",fileExt)}")
+                // Write properties-only projection to Class-properties.adoc
+                publishView(bmmlVisitor, cl.asProperties(), "$absTargDir${File.separator}${cl.classRelFilePathCustom("properties",fileExt)}")
 
-                // ---- properties-only flat projection ----
-                publishView(bmmlVisitor, cl.asFlatProperties(), "$targFilePathRoot${File.separator}${cl.classRelFilePathCustom("properties-flat",fileExt)}")
-                
+                // Write properties-only flat projection to Class-properties-flat.adoc
+                publishView(bmmlVisitor, cl.asFlatProperties(), "$absTargDir${File.separator}${cl.classRelFilePathCustom("properties-flat",fileExt)}")
+
                 // ---- tabbed block containing both FIXME: Adoc specific for now ----
-                val sectionClassTargFile = File ("$targFilePathRoot${File.separator}${cl.classRelFilePathCustom("section", fileExt)}")
+                val sectionClassTargFile = File ("$absTargDir${File.separator}${cl.classRelFilePathCustom("section", fileExt)}")
                 sectionClassTargFile.parentFile.mkdirs()
-                val tabTpl = AdocTabbedModuleTemplate()
+                val tabTpl = AdocTabbedClassTemplate()
                 sectionClassTargFile.writeText(tabTpl.makeClassSectionTabbed(cl.metaTypeName, name))
+            }
+        }
+    }
+
+    fun publishDiagrams (bmmlVisitor: BmmClassWriter, absTargDir: String, fileExt: String) {
+        bmmModelAccess.bmmModels.forEach { name, model ->
+            Logger.trace { "============== Publishing BmmModel ${name} diagrams ===============" }
+            model.doRecursivePackages { pkg ->
+                if (pkg.classes.isNotEmpty()) {
+                    // generate file path like .../quantity/quantity-uml.adoc
+                    val filePath = "$absTargDir${File.separator}${pkg.relFilePath("uml",fileExt)}"
+                    val pkgTargFile = File (filePath)
+                    pkgTargFile.parentFile.mkdirs()
+
+                    val sb: StringBuilder = StringBuilder()
+                    pkg.classes.forEach { cl ->
+                        val classIt = BmmClassIterator(bmmlVisitor)
+                        classIt.iterate(cl)
+                        sb.append(bmmlVisitor.textDoc)
+                    }
+
+                    Logger.trace { "============== Writing UML to ${filePath} ===============" }
+                    pkgTargFile.writeText(
+                        UmlDiagTemplate().makeClassDiag("${pkg.name} Package", sb.toString()))
+                }
             }
         }
     }

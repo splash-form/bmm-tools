@@ -2,11 +2,10 @@ package bmmModel.model
 
 import bmmModel.definitions.BmmDefinitions
 import bmmModel.metaClass.BmmClass
+import java.io.File
 
 /**
  * Abstraction of a package as a tree structure whose nodes can contain other packages and classes.
- *
- * Converted from Eiffel BMM_PACKAGE class.
  */
 class BmmPackage(name: String, documentation: String) : BmmModelElement(name, documentation), BmmPackageContainer {
 
@@ -108,6 +107,24 @@ class BmmPackage(name: String, documentation: String) : BmmModelElement(name, do
     override fun toString(): String {
         val indent: String = "----".repeat(packageDepth())
         return "$indent $name"
+    }
+
+    // ------------ Factory ------------
+
+    val packageFilePath: String
+        get() = path.replace(BmmDefinitions.PACKAGE_NAME_DELIMITER, File.separatorChar)
+
+    /**
+     * Relative path to a package file, including an extension, which will add ".extension"
+     * to the end. The file name will be <package_name>-package[-<variant>].extension, e.g.
+     * quantity-package-uml.adoc.
+     * Use empty string for no extension.
+     */
+    fun relFilePath(variant: String, extension: String): String {
+        val extStr = if (extension.isEmpty()) "" else ".$extension"
+        val variantStr = if (variant.isEmpty()) "" else "-$variant"
+
+        return "$packageFilePath${File.separator}${name}-package$variantStr$extStr"
     }
 
 }

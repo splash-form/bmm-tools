@@ -1,70 +1,60 @@
-package org.splashform.app
+package adoc
 
-import template.AdocModuleTemplate
 import bmmModel.feature.BmmFeature
 import bmmModel.feature.BmmFunction
 import bmmModel.feature.BmmProperty
 import bmmModel.metaClass.BmmClass
+import bmmModel.metaClass.BmmEnumeration
 import bmmModel.metaClass.BmmEnumerationInteger
 import bmmModel.metaClass.BmmEnumerationString
 import bmmModel.metaClass.BmmFeatureGroup
 import bmmModel.type.BmmGenericType
 import bmmSerialiser.BmmSyntaxDefinitions
-import bmmSerialiser.BmmSyntaxDefinitions.BLOCK_COMMENT_MARKER
-import bmmSerialiser.BmmSyntaxDefinitions.SYM_ABSTRACT
-import bmmSerialiser.BmmSyntaxDefinitions.SYM_BUILTIN
-
+import org.splashform.app.BmmClassWriter
 
 /**
  * Write out Asciidoc syntax, including in flat form
  */
 class BmmClassWriterAdoc : BmmClassWriter() {
 
-    val adocTemplate: AdocModuleTemplate = AdocModuleTemplate()
+    val classTpl: AdocClassTemplate = AdocClassTemplate()
 
     // Will be performed on all meta-class types
     override fun enterBmmClass(element: BmmClass) {
+        // save class name, for later use
+        className = element.name
+
         val classDocSb: StringBuilder = StringBuilder()
 
         // Fixed start of table
-        classDocSb.append(adocTemplate.makeTableStart())
+        classDocSb.append(classTpl.makeClassPreamble())
 
         // Class header section
-        classDocSb.append(adocTemplate.makeModuleSectionBlock(
-            if (element.isBuiltin) "${SYM_BUILTIN} " else "",
-            if (element.isAbstract) "${SYM_ABSTRACT} " else "",
+        classDocSb.append(classTpl.makeClassStart(
+            if (element.isBuiltin) "${BmmSyntaxDefinitions.SYM_BUILTIN} " else "",
+            if (element.isAbstract) "${BmmSyntaxDefinitions.SYM_ABSTRACT} " else "",
             element.name,
             element.metaTypeName,
             element.documentation
-                .replace(BLOCK_COMMENT_MARKER, "")
-                .replace(AdocModuleTemplate.ADOC_TABLE_SEP, AdocModuleTemplate.ADOC_TABLE_SEP_QUOTED)
+                .replace(BmmSyntaxDefinitions.BLOCK_COMMENT_MARKER, "")
+                .replace(AdocClassTemplate.ADOC_TABLE_SEP, AdocClassTemplate.ADOC_TABLE_SEP_QUOTED)
                 .trim())
         )
 
         // class inheritance row
         if (element.hasAncestors()) {
-            classDocSb.append(adocTemplate.makeModuleInheritanceBlock(element.ancestors.keys.toList()))
+            inheritanceDoc = classTpl.makeClassInheritanceBlock(element.ancestors.keys.toList())
         }
 
         classStartDoc = classDocSb.toString()
     }
 
     // Called after enterBmmClass, before enterBmmFeatureGroup
-    override fun enterBmmEnumerationInteger(element: BmmEnumerationInteger) {
+    override fun enterBmmEnumeration(element: BmmEnumeration) {
         val enumDocSb: StringBuilder = StringBuilder()
-        enumDocSb.append(adocTemplate.makeFeatureGroupSectionRow("values"))
+        enumDocSb.append(classTpl.makeFeatureGroup("values"))
         element.itemNames.forEachIndexed { index, name ->
-            enumDocSb.append(adocTemplate.makeEnumValueRow(name, element.itemValues[index].valueLiteral, ""))
-        }
-        featureGroupsDoc["values"] = enumDocSb.toString()
-    }
-
-    // Called after enterBmmClass, before enterBmmFeatureGroup
-    override fun enterBmmEnumerationString(element: BmmEnumerationString) {
-        val enumDocSb: StringBuilder = StringBuilder()
-        enumDocSb.append(adocTemplate.makeFeatureGroupSectionRow("values"))
-        element.itemNames.forEachIndexed { index, name ->
-            enumDocSb.append(adocTemplate.makeEnumValueRow(name, element.itemValues[index].valueLiteral, ""))
+            enumDocSb.append(classTpl.makeEnumValue(name, element.itemValues[index].valueLiteral, ""))
         }
         featureGroupsDoc["values"] = enumDocSb.toString()
     }
@@ -73,13 +63,15 @@ class BmmClassWriterAdoc : BmmClassWriter() {
         val sb: StringBuilder = StringBuilder()
 
         sb.append (classStartDoc)
+        sb.append(inheritanceDoc)
+
         featureGroupsDoc.forEach { fgName, fgDoc ->
             sb.append (fgDoc)
         }
 
         // FIXME: invariants
 
-        sb.append(adocTemplate.makeTableEnd())
+        sb.append(classTpl.makeClassEnd())
 
         textDoc = sb.toString()
     }
@@ -89,7 +81,7 @@ class BmmClassWriterAdoc : BmmClassWriter() {
 
     override fun enterBmmFeatureGroup(element: BmmFeatureGroup) {
         currentFgName = element.name
-        featureGroupsDoc[currentFgName] = adocTemplate.makeFeatureGroupSectionRow(currentFgName)
+        featureGroupsDoc[currentFgName] = classTpl.makeFeatureGroup(currentFgName)
     }
 
     override fun enterBmmFeature(element: BmmFeature) {
@@ -97,8 +89,8 @@ class BmmClassWriterAdoc : BmmClassWriter() {
         val featureDoc: StringBuilder = StringBuilder(featureGroupsDoc[currentFgName])
 
         val featureCmt =  element.documentation
-            .replace(BLOCK_COMMENT_MARKER, "")
-            .replace(AdocModuleTemplate.ADOC_TABLE_SEP, AdocModuleTemplate.ADOC_TABLE_SEP_QUOTED)
+            .replace(BmmSyntaxDefinitions.BLOCK_COMMENT_MARKER, "")
+            .replace(AdocClassTemplate.ADOC_TABLE_SEP, AdocClassTemplate.ADOC_TABLE_SEP_QUOTED)
             .trim()
 
         val featureTypeGenerics = mutableListOf<String>()
@@ -116,7 +108,7 @@ class BmmClassWriterAdoc : BmmClassWriter() {
             }
 
             // for functions and procedures, output pre- and post-conditions
-            featureDoc.append(adocTemplate.makeFunctionRow(
+            featureDoc.append(classTpl.makeFunctionRow(
                 element.isAbstract,
                 BmmSyntaxDefinitions.syntaxFeatureMetaType(element),
                 element.name,
@@ -129,7 +121,7 @@ class BmmClassWriterAdoc : BmmClassWriter() {
                 featureCmt
             ))
         } else {
-            featureDoc.append(adocTemplate.makePropertyRow(
+            featureDoc.append(classTpl.makePropertyRow(
                 BmmSyntaxDefinitions.syntaxFeatureMetaType(element),
                 element.name,
                 "",

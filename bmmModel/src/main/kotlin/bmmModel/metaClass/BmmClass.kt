@@ -168,7 +168,7 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
     val globallyQualifiedPath: String
         get() = "${BmmDefinitions.MODEL_NAME_DELIMITER}$classPath"
 
-    val pkgFilePath: String
+    val packageFilePath: String
         get() = packagePath.replace(BmmDefinitions.PACKAGE_NAME_DELIMITER, File.separatorChar)
 
     /**
@@ -177,7 +177,7 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
      */
     fun classRelFilePath(extension: String): String {
         val extStr = if (extension.isEmpty()) "" else ".$extension"
-        return "$pkgFilePath${File.separator}${name}$extStr"
+        return "$packageFilePath${File.separator}${name}$extStr"
     }
 
     /**
@@ -187,7 +187,7 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
      */
     fun classRelFilePathFlat(extension: String): String {
         val extStr = if (extension.isEmpty()) "" else ".$extension"
-        return "$pkgFilePath${File.separator}${name}-flat$extStr"
+        return "$packageFilePath${File.separator}${name}-flat$extStr"
     }
 
     /**
@@ -197,7 +197,7 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
      */
     fun classRelFilePathCustom(variant: String, extension: String): String {
         val extStr = if (extension.isEmpty()) "" else ".$extension"
-        return "$pkgFilePath${File.separator}${name}-$variant$extStr"
+        return "$packageFilePath${File.separator}${name}-$variant$extStr"
     }
 
     /**

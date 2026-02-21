@@ -22,6 +22,6 @@ abstract class BmmBuiltinType(): BmmEffectiveType() {
         get() = false
 
     override val isBuiltin: Boolean
-        get() = false
+        get() = true
 
 }

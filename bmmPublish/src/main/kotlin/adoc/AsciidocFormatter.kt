@@ -1,4 +1,4 @@
-package org.splashform.app
+package adoc
 
 import Formatter
 

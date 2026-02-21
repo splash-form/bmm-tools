@@ -4,7 +4,7 @@ import bmmModel.visitor.BmmClassVisitor
 import elModel.visitor.ElExpressionVisitor
 
 /**
- * Write out native Bmml syntax, including in flat form
+ * Write out a BMM class, in some syntax determined by descendants
  */
 abstract class BmmClassWriter() : BmmClassVisitor() {
 
@@ -13,13 +13,26 @@ abstract class BmmClassWriter() : BmmClassVisitor() {
      */
     var textDoc: String = ""
 
-    var classStartDoc: String = ""
+    /**
+     * useful state
+     */
+    var className: String = ""
 
-    val featureGroupsDoc: MutableMap<String, String> = mutableMapOf()
+    /**
+     * input elements
+     */
+    protected var classStartDoc: String = ""
 
-    val invariantsDoc: MutableMap<String, String> = mutableMapOf()
+    protected var inheritanceDoc: String = ""
 
-    var classEndDoc: String = ""
+    protected var featureGroupsDoc: MutableMap<String, String> = mutableMapOf()
+
+    protected var invariantsDoc: MutableMap<String, String> = mutableMapOf()
+
+    protected var classEndDoc: String = ""
+
+    // use to gather relationships for a class separately from inlines features
+    protected var relationsDoc: String = ""
 
     override fun createElExpressionVisitor(): ElExpressionVisitor {
         return NullElExpressionVisitor()
@@ -30,7 +43,9 @@ abstract class BmmClassWriter() : BmmClassVisitor() {
         classStartDoc = ""
         featureGroupsDoc.clear()
         invariantsDoc.clear()
+        inheritanceDoc = ""
         classEndDoc = ""
+        relationsDoc = ""
     }
 
     /**
