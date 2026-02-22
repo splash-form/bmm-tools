@@ -74,12 +74,28 @@ bmmFeatureName: LC_ID | SYM_FOR_ALL | SYM_THERE_EXISTS | SYM_MATCHES | SYM_ASSER
 
 // nullable args not allowed - use overloads
 bmmParamsDecl: '(' bmmParamDecl ( ',' bmmParamDecl )* ')' ;
-bmmParamDecl: bmmVarId ':' typeId ;
+bmmParamDecl: bmmVarId ':' ( typeId | functionalTypeId ) ;
 
 bmmAliasBlock: SYM_ALIAS bmmAliasId ( ',' bmmAliasId )* ';' ;
 bmmAliasId: STRING ;
 bmmPrecondBlock: SYM_PRECOND bmmAssertionFunction+ ;
 bmmPostcondBlock: SYM_POSTCOND bmmAssertionFunction+ ;
+
+//
+// Functional type ids have the same form. For a procedure, use
+// 'Unit' as the return type. Currently at least one arg expected.
+// Examples:
+//
+// func taking the generic param type and returning Boolean:
+//      (v: T) -> Boolean
+//
+// func taking a String and an Integer argument and returning String:
+//      (valStr: String, valInt: Integer) -> String
+//
+// proc taking a String argument:
+//      (v: String) -> Unit
+//
+functionalTypeId: '(' bmmVarId ':' typeId ( ',' bmmVarId ':' typeId )* ')' SYM_ARROW typeId;
 
 // ------------------------------ Identifiers ----------------------------------
 
@@ -106,7 +122,7 @@ bmmVariableDecl: elInstantiableRef ':' typeId ( SYM_ASSIGNMENT elExpression )? '
 bmmAssignment: elValueGenerator SYM_ASSIGNMENT elExpression ';' ;
 
 //
-// An assertion function is parsed as an parameter-less Boolean-returning function
+// An assertion function is parsed as a parameter-less Boolean-returning function
 // consisting of just one Boolean-valued expression.
 // So we don't declare the return Type, nor do we use the 'do' keyword, or allow
 // any pre- or post-conditions.

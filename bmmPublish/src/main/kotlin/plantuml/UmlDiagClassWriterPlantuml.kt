@@ -1,7 +1,6 @@
 package plantuml
 
 import bmmModel.BasicDefinitions
-import bmmModel.definitions.BmmDefinitions
 import bmmModel.metaClass.BmmClass
 import bmmModel.feature.BmmFeature
 import bmmModel.feature.BmmFunction
@@ -15,34 +14,43 @@ import org.splashform.app.BmmClassWriter
 
 class UmlDiagClassWriterPlantuml: BmmClassWriter() {
 
-    val classTpl: PlantumlClassTemplate = PlantumlClassTemplate()
-
     // Will be performed on all meta-class types
     override fun enterBmmClass(element: BmmClass) {
-        className = element.name
+        bmmClass = element
 
-        classStartDoc = classTpl.makeClassStart(
+        classStartDoc = PlantumlClassTemplate.makeClassStart(
             element.isAbstract,
             element.metaTypeName,
             element.name)
 
-        // class inheritance row
-        if (element.hasAncestors()) {
-            inheritanceDoc = classTpl.makeClassInheritanceBlock(
-                className,
-                element.ancestors.values
-                    .toList()
-                    .filter{it -> !it.typeName.equals(BasicDefinitions.ANY_TYPE_NAME, ignoreCase = true)}
-                    .map {it -> it.typeBaseName})
+        // class inheritance row(s)
+        val ancList: List<BmmModelType> = element.ancestors.values
+            .toList()
+            .filter{it -> outputInheritanceAncestor(it)}
+
+
+        if (outputInheritance (element)) {
+            inheritanceDoc = PlantumlClassTemplate.makeClassInheritanceBlock(
+                bmmClass.name,
+                ancList.map {it -> it.typeBaseName})
         }
+
+        // If the target class is not in the same package,
+        // we need to output an empty class decl for it, so that the abstract status
+        // shows up correctly.
+        ancList.forEach { anc ->
+            if (isUmlCitedClass(anc.definingClass))
+                UmlDiagPackageContext.addExtraClass(anc.definingClass)
+        }
+
     }
 
     // Called after enterBmmClass, before enterBmmFeatureGroup
     override fun enterBmmEnumeration(element: BmmEnumeration) {
         val enumDocSb: StringBuilder = StringBuilder()
-        enumDocSb.append(classTpl.makeFeatureGroup("values"))
+        enumDocSb.append(PlantumlClassTemplate.makeFeatureGroup("values"))
         element.itemNames.forEachIndexed { index, name ->
-            enumDocSb.append(classTpl.makeEnumValue(name, element.itemValues[index].valueLiteral))
+            enumDocSb.append(PlantumlClassTemplate.makeEnumValue(name, element.itemValues[index].valueLiteral))
         }
         featureGroupsDoc["values"] = enumDocSb.toString()
     }
@@ -50,7 +58,7 @@ class UmlDiagClassWriterPlantuml: BmmClassWriter() {
     override fun exitBmmClass(element: BmmClass) {
         val sb: StringBuilder = StringBuilder()
 
-        sb.append (classTpl.makeClassPreamble())
+        sb.append (PlantumlClassTemplate.makeClassPreamble())
         sb.append (classStartDoc)
         featureGroupsDoc.forEach { fgName, fgDoc ->
             sb.append (fgDoc)
@@ -58,7 +66,7 @@ class UmlDiagClassWriterPlantuml: BmmClassWriter() {
 
         // FIXME: invariants
 
-        sb.append(classTpl.makeClassEnd())
+        sb.append(PlantumlClassTemplate.makeClassEnd())
 
         // in PlantUML, inheritance is a relationship between classes, so
         // we add after the class def
@@ -74,7 +82,7 @@ class UmlDiagClassWriterPlantuml: BmmClassWriter() {
 
     override fun enterBmmFeatureGroup(element: BmmFeatureGroup) {
         currentFgName = element.name
-        featureGroupsDoc[currentFgName] = classTpl.makeFeatureGroup(currentFgName)
+        featureGroupsDoc[currentFgName] = PlantumlClassTemplate.makeFeatureGroup(currentFgName)
     }
 
     override fun enterBmmFeature(element: BmmFeature) {
@@ -95,30 +103,77 @@ class UmlDiagClassWriterPlantuml: BmmClassWriter() {
 
                 // TODO: output pre- and post-conditions
 
-                featureDocSb.append(classTpl.makeFunction(element.signatureString))
+                featureDocSb.append(PlantumlClassTemplate.makeFunction(element.signatureString))
             }
-            element.bmmType.isBuiltin || element.bmmType is BmmParameterType -> {
-                featureDocSb.append(classTpl.makeProperty(element.signatureString))
+            isUmlAttribute (element) -> {
+                featureDocSb.append(PlantumlClassTemplate.makeProperty(element.signatureString))
             }
-            element.bmmType is BmmModelType -> {
+            isUmlUnitaryRelation (element) -> {
+                val targBmmType = (element.bmmType as BmmModelType)
                 relsDocSb.append(
-                    classTpl.makePropertyRelationSingle(className,
-                        element.name,
-                        (element.bmmType as BmmModelType).typeBaseName
-                    )
+                    PlantumlClassTemplate.makePropertyRelationSingle(bmmClass.name,
+                        element.name, targBmmType.typeBaseName)
                 )
+
+                // If the target class is not in the same package,
+                // we need to output an empty class decl for it, so that the abstract status
+                // shows up correctly.
+                if (isUmlCitedClass(targBmmType.definingClass))
+                    UmlDiagPackageContext.addExtraClass(targBmmType.definingClass)
             }
-            element.bmmType is BmmContainerType -> {
+            isUmlContainerRelation (element) -> {
+                val targBmmType = (element.bmmType as BmmContainerType).itemType
+
                 relsDocSb.append(
-                    classTpl.makePropertyRelationMultiple(className,
-                        element.name,
-                        (element.bmmType as BmmContainerType).itemType.typeBaseName
-                    )
+                    PlantumlClassTemplate.makePropertyRelationMultiple(bmmClass.name, element.name, targBmmType.typeBaseName)
                 )
+
+                // If the target class is not in the same package,
+                // we need to output an empty class decl for it, so that the abstract status
+                // shows up correctly.
+                if (targBmmType is BmmModelType && isUmlCitedClass(targBmmType.definingClass))
+                    UmlDiagPackageContext.addExtraClass(targBmmType.definingClass)
             }
         }
 
         featureGroupsDoc[currentFgName] = featureDocSb.toString()
         relationsDoc = relsDocSb.toString()
+    }
+
+    /**
+     * ----------------- UML publishing rules -------------------
+     */
+
+    /**
+     * Treat as a UML attribute, i.e. inside the class box, for various reasons.
+     */
+    private fun isUmlAttribute (element: BmmFeature): Boolean {
+        return element.bmmType.isBuiltin
+                || element.bmmType is BmmParameterType
+                || element.bmmType is BmmModelType &&
+                   !bmmClass.bmmPackage.hasClass((element.bmmType as BmmModelType).definingClass.name)
+    }
+
+    private fun isUmlUnitaryRelation (element: BmmFeature): Boolean {
+        return element.bmmType is BmmModelType
+    }
+
+    private fun isUmlContainerRelation (element: BmmFeature): Boolean {
+        return element.bmmType is BmmContainerType
+    }
+
+    /**
+     * Output inheritance except for Enum types.
+     */
+    private fun outputInheritance (element: BmmClass): Boolean {
+        return element.hasAncestors() && element !is BmmEnumeration
+    }
+
+    private fun outputInheritanceAncestor (bmmType: BmmModelType): Boolean {
+        return !bmmType.typeName.equals(BasicDefinitions.ANY_TYPE_NAME, ignoreCase = true)
+    }
+
+    private fun isUmlCitedClass (aClass: BmmClass): Boolean {
+        return !bmmClass.bmmPackage.hasClass(aClass.name) && !aClass.isBuiltin
     }
 }

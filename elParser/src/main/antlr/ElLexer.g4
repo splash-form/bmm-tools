@@ -48,7 +48,7 @@ SYM_DOUBLE_PLUS: '++' ;
 SYM_THEN     : 'then' | 'THEN' ;
 SYM_AND      : 'and' | 'AND' | '∧' ;
 SYM_OR       : 'or' | 'OR' | '∨' ;
-SYM_XOR      : 'xor' | 'XOR' ;
+SYM_XOR      : 'xor' | 'XOR' | '⊻' ;
 SYM_NOT      : 'not' | 'NOT' | '!' | '~' | '¬' ;
 SYM_IMPLIES  : 'implies' | '⇒' | '→' ;
 SYM_IFF      : '⇔' | '↔' ;

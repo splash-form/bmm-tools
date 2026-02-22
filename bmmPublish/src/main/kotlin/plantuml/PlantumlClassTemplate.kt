@@ -3,13 +3,12 @@ package plantuml
 /**
  * A simple PlantUML template for a single class or enumeration.
  */
-open class PlantumlClassTemplate {
+object PlantumlClassTemplate {
 
     /**
      * ----------------------- Class preamble -----------------------
      */
     private val classPreambleTpl: String = """
-skinparam groupInheritance 2
 """
 
     fun makeClassPreamble(): String {
@@ -174,4 +173,21 @@ skinparam groupInheritance 2
         return classEndTpl
     }
 
+    /**
+     * ----------------------- Empty class -----------------------
+     */
+    private val emptyClassTpl: String = """{{abstract}}{{classMetaType}} {{className}} {
+}
+"""
+
+    fun makeEmptyClass(
+        classAbstract: Boolean,
+        classMetaType: String,
+        className: String
+    ): String {
+        return emptyClassTpl
+            .replace("{{abstract}}", if (classAbstract) "abstract " else "")
+            .replace("{{classMetaType}}", classMetaType)
+            .replace("{{className}}", className)
+    }
 }

@@ -1,5 +1,8 @@
 package org.splashform.app
 
+import bmmModel.definitions.BmmBuiltins
+import bmmModel.definitions.BmmDefinitions
+import bmmModel.metaClass.BmmClass
 import bmmModel.visitor.BmmClassVisitor
 import elModel.visitor.ElExpressionVisitor
 
@@ -16,7 +19,7 @@ abstract class BmmClassWriter() : BmmClassVisitor() {
     /**
      * useful state
      */
-    var className: String = ""
+    var bmmClass: BmmClass = BmmBuiltins.anyClass
 
     /**
      * input elements

@@ -6,6 +6,8 @@ class UmlDiagTemplate {
 .{{diagTitle}}
 [plantuml]
 ....
+skinparam groupInheritance 2
+
 {{umlDiagContents}}
 ....
 """

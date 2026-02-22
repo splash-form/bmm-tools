@@ -67,6 +67,10 @@ class BmmPackage(name: String, documentation: String) : BmmModelElement(name, do
     val hasClasses: Boolean
         get() = classes.isNotEmpty()
 
+    fun hasClass (aClassName: String): Boolean {
+        return classes.any { it.name == aClassName }
+    }
+
     // ------------ Modification ------------
 
     /**

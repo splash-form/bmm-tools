@@ -22,7 +22,7 @@ class BmmClassWriterAdoc : BmmClassWriter() {
     // Will be performed on all meta-class types
     override fun enterBmmClass(element: BmmClass) {
         // save class name, for later use
-        className = element.name
+        bmmClass = element
 
         val classDocSb: StringBuilder = StringBuilder()
 

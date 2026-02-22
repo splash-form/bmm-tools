@@ -8,7 +8,9 @@ import bmmModel.model.BmmModelAccess
 import bmmModel.visitor.BmmClassIterator
 import org.splashform.bmmBuilder.BmmBuilderManager
 import org.splashform.utils.Logger
+import plantuml.PlantumlClassTemplate
 import plantuml.UmlDiagClassWriterPlantuml
+import plantuml.UmlDiagPackageContext
 import plantuml.UmlDiagTemplate
 import java.io.File
 
@@ -64,21 +66,21 @@ class Publisher (absSrcDir:String, absTargDir: String, srcFileExt: String) {
 
     }
 
-    fun publishClasses(bmmlVisitor: BmmClassWriter, absTargDir: String, fileExt: String) {
-        bmmModelAccess.bmmModels.forEach { name, model ->
+    fun publishClasses(bmmVisitor: BmmClassWriter, absTargDir: String, fileExt: String) {
+        bmmModelAccess.bmmModels.forEach { (name, model) ->
             Logger.trace {"============== Publishing BmmModel ${name} classes ==============="}
             model.classDefinitions.forEach { (name, cl) ->
                 // Write source class (differential) to Class.adoc
-                publishView(bmmlVisitor, cl, "$absTargDir${File.separator}${cl.classRelFilePath(fileExt)}")
+                publishView(bmmVisitor, cl, "$absTargDir${File.separator}${cl.classRelFilePath(fileExt)}")
 
                 // Write flat class to Class-flat.adoc
-                publishView(bmmlVisitor, cl.asFlat(), "$absTargDir${File.separator}${cl.classRelFilePathFlat(fileExt)}")
+                publishView(bmmVisitor, cl.asFlat(), "$absTargDir${File.separator}${cl.classRelFilePathFlat(fileExt)}")
 
                 // Write properties-only projection to Class-properties.adoc
-                publishView(bmmlVisitor, cl.asProperties(), "$absTargDir${File.separator}${cl.classRelFilePathCustom("properties",fileExt)}")
+                publishView(bmmVisitor, cl.asProperties(), "$absTargDir${File.separator}${cl.classRelFilePathCustom("properties",fileExt)}")
 
                 // Write properties-only flat projection to Class-properties-flat.adoc
-                publishView(bmmlVisitor, cl.asFlatProperties(), "$absTargDir${File.separator}${cl.classRelFilePathCustom("properties-flat",fileExt)}")
+                publishView(bmmVisitor, cl.asFlatProperties(), "$absTargDir${File.separator}${cl.classRelFilePathCustom("properties-flat",fileExt)}")
 
                 // ---- tabbed block containing both FIXME: Adoc specific for now ----
                 val sectionClassTargFile = File ("$absTargDir${File.separator}${cl.classRelFilePathCustom("section", fileExt)}")
@@ -89,8 +91,8 @@ class Publisher (absSrcDir:String, absTargDir: String, srcFileExt: String) {
         }
     }
 
-    fun publishDiagrams (bmmlVisitor: BmmClassWriter, absTargDir: String, fileExt: String) {
-        bmmModelAccess.bmmModels.forEach { name, model ->
+    fun publishDiagrams (bmmVisitor: BmmClassWriter, absTargDir: String, fileExt: String) {
+        bmmModelAccess.bmmModels.forEach { (name, model) ->
             Logger.trace { "============== Publishing BmmModel ${name} diagrams ===============" }
             model.doRecursivePackages { pkg ->
                 if (pkg.classes.isNotEmpty()) {
@@ -99,11 +101,21 @@ class Publisher (absSrcDir:String, absTargDir: String, srcFileExt: String) {
                     val pkgTargFile = File (filePath)
                     pkgTargFile.parentFile.mkdirs()
 
+                    // process this package
+                    UmlDiagPackageContext.clear()
                     val sb: StringBuilder = StringBuilder()
                     pkg.classes.forEach { cl ->
-                        val classIt = BmmClassIterator(bmmlVisitor)
+                        val classIt = BmmClassIterator(bmmVisitor)
                         classIt.iterate(cl)
-                        sb.append(bmmlVisitor.textDoc)
+                        sb.append(bmmVisitor.textDoc)
+                    }
+
+                    // process extra classes that are needed in this diagram, due to relations
+                    UmlDiagPackageContext.extraClasses.forEach { cl ->
+                        sb.append(PlantumlClassTemplate.makeEmptyClass(
+                            cl.isAbstract,
+                            cl.metaTypeName,
+                            cl.name))
                     }
 
                     Logger.trace { "============== Writing UML to ${filePath} ===============" }

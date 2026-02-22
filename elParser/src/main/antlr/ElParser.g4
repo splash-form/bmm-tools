@@ -14,7 +14,7 @@ import Cadl2Parser;
 
 // ========================== Type names ==========================
 
-typeId: simpleTypeId | genericTypeId | functionalTypeId;
+typeId: simpleTypeId | genericTypeId ;
 
 simpleTypeId: simpleTypeName typeValueConstraint? ;
 simpleTypeName: UC_ID ;
@@ -25,22 +25,6 @@ namespaceId: namespaceSegmentId ( '.' namespaceSegmentId )+ ;
 namespaceSegmentId: LC_ID | UC_ID | WEB_ID ;
 
 genericTypeId: simpleTypeName '<' typeId ( ',' typeId )* '>' ;
-
-//
-// Functional type ids have the same form. For a procedure, use
-// 'Unit' as the return type. Currently at least one arg expected.
-// Examples:
-//
-// func taking the generic param type of current class and returning Boolean:
-//      (T) -> Boolean
-//
-// func taking a String argument of current class and returning String:
-//      (String) -> String
-//
-// proc taking a String argument of current class:
-//      (String) -> Unit
-//
-functionalTypeId: '(' typeId ( ',' typeId )* ')' SYM_ARROW typeId;
 
 // ========================== EL Expressions ==========================
 

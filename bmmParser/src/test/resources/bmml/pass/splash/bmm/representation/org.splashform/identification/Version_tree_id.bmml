@@ -7,18 +7,56 @@
 |    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
 +-------------------------------------------------------------------------------------
 
-class Version_tree_id 
-    is_a Any
+|
+| Version tree identifier for one version. Lexical form:
+|
+| trunk_version [ '.' branch_number '.' branch_version ]
+|
+class Version_tree_id
+    is_a String
 
 feature_group("access")
 
     |
-    | Identifier
+    | Trunk version number; numbering starts at 1.
     |
-    prop value : String ;
+    func trunk_version: String ;
+
+    |
+    | Number of branch from the trunk point; numbering starts at 1; empty if none.
+    |
+    func branch_number: String ;
+
+    |
+    | Version of the branch; numbering starts at 1; empty if none.
+    |
+    func branch_version: String ;
+
+    |
+    | True if this version identifier represents a branch, i.e. has branch_number()
+    | and branch_version() parts.
+    |
+    func is_branch: Boolean ;
+
+    |
+    | True if this version identifier corresponds to the first version, i.e. trunk_version is 1.
+    |
+    func is_first: Boolean ;
+
+invariant
+
+    value_valid: not value.is_empty;
+
+    trunk_version_valid: ¬trunk_version.is_empty ∧ trunk_version.is_integer ∧ trunk_version.as_integer >= 1;
+
+    branch_number_valid: ¬branch_number.is_empty ⇒ branch_number.is_integer ∧ branch_number.as_integer >= 1;
+
+    branch_version_valid: ¬branch_version.is_empty ⇒ branch_version.is_integer ∧ branch_version.as_integer >= 1;
+
+    branch_validity: (branch_number.is_empty ∧ branch_version.is_empty) ⊻ (¬branch_number.is_empty ∧ ¬branch_version.is_empty);
+
+    is_branch_validity: is_branch ⊻ branch_number.is_empty;
+
+    is_first_validity: ¬is_first ⊻ trunk_version.is_equal("1");
 
 end
-
-
-
-
