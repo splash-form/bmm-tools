@@ -8,8 +8,6 @@ import bmmModel.feature.BmmFeature
 
 /**
  * Definition of a generic parameter in a class definition of a generic type.
- *
- * Converted from Eiffel BMM_PARAMETER_TYPE class.
  */
 class BmmParameterType(aName: String) : BmmUnitaryType() {
 

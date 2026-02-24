@@ -8,8 +8,6 @@ import bmmModel.metaType.BmmBuiltinType
 /**
  * Parent of type meta-types that correspond to defined types, rather than formal type parameters.
  * Represents a tuple type.
- *
- * Converted from Eiffel BMM_TUPLE_TYPE class.
  */
 class BmmTupleType(aTypes: List<BmmType>) : BmmBuiltinType(), Iterable<BmmType> {
 
@@ -28,15 +26,9 @@ class BmmTupleType(aTypes: List<BmmType>) : BmmBuiltinType(), Iterable<BmmType> 
     override val typeName: String
         get() = buildString {
             append(typeBaseName)
-            append(BmmDefinitions.TUPLE_LEFT_DELIM)
-            itemTypes.forEachIndexed { index, itemType ->
-                if (index > 0) {
-                    append(BmmDefinitions.TUPLE_SEPARATOR)
-                    append(" ")
-                }
-                append(itemType.typeName)
-            }
-            append(BmmDefinitions.TUPLE_RIGHT_DELIM)
+            append(BmmDefinitions.GENERIC_LEFT_DELIM)
+            append(itemTypes.joinToString ( ", "){ bmmType -> bmmType.typeSignature })
+            append(BmmDefinitions.GENERIC_RIGHT_DELIM)
         }
 
     // ------------ Access ------------
@@ -61,6 +53,12 @@ class BmmTupleType(aTypes: List<BmmType>) : BmmBuiltinType(), Iterable<BmmType> 
     // ------------ Iteration ------------
 
     override fun iterator(): Iterator<BmmType> = itemTypes.iterator()
+
+    // ------------ Modification ------------
+
+    fun addType(bmmType: BmmType) {
+        itemTypes.add(bmmType)
+    }
 
     // ------------ Factory ------------
 

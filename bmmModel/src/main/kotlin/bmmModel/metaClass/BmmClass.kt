@@ -300,7 +300,7 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
         require(!hasFeatureGroup(groupName)) { "Feature_group_valid" }
 
         _featureGroups[groupName] = BmmFeatureGroup(groupName)
-        
+
         clearClassCaches()
     }
 

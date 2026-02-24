@@ -95,7 +95,11 @@ bmmPostcondBlock: SYM_POSTCOND bmmAssertionFunction+ ;
 // proc taking a String argument:
 //      (v: String) -> Unit
 //
-functionalTypeId: '(' bmmVarId ':' typeId ( ',' bmmVarId ':' typeId )* ')' SYM_ARROW typeId;
+functionalTypeId: '(' functionalParamTypeId ( ',' functionalParamTypeId )* ')' SYM_ARROW functionalResultTypeId;
+
+functionalParamTypeId: typeId;
+
+functionalResultTypeId: typeId;
 
 // ------------------------------ Identifiers ----------------------------------
 

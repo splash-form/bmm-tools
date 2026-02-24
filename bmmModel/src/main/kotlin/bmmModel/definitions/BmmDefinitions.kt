@@ -33,6 +33,12 @@ object BmmDefinitions {
 
     const val GENERIC_RIGHT_DELIM: Char = '>'
 
+    const val FUNCTION_LEFT_DELIM: Char = '('
+
+    const val FUNCTION_RIGHT_DELIM: Char = ')'
+
+    const val LAMBDA_ARROW: String = " -> "
+
     const val TUPLE_LEFT_DELIM: Char = '['
 
     const val TUPLE_RIGHT_DELIM: Char = ']'

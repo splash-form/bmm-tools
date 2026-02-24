@@ -19,24 +19,20 @@ abstract class BmmRoutineType(resultType: BmmType): BmmSignature(resultType) {
     // ------------ Identification ------------
 
     /**
-     * Output a type of the form '<[T1, T2, ...], R>'
+     * Output a type of the form '(T1, T2, ...):  R'
      */
     override val typeName: String
         get() = buildString {
-            append(typeBaseName)
-            append(BmmDefinitions.GENERIC_LEFT_DELIM)
+            append(BmmDefinitions.FUNCTION_LEFT_DELIM)
+            if (argumentTypes != null)
+                append(argumentTypes!!.itemTypes.joinToString (", ") { bmmType -> bmmType.typeSignature })
 
-            // Arguments part
-            argumentTypes?.let {
-                append(BmmDefinitions.TUPLE_SEPARATOR)
-                append(" ")
-                append(it.typeName)
-            }
+            append(BmmDefinitions.FUNCTION_RIGHT_DELIM)
 
             // Result part
-            append(resultType.typeName)
+            append(BmmDefinitions.LAMBDA_ARROW)
 
-            append(BmmDefinitions.GENERIC_RIGHT_DELIM)
+            append(resultType.typeName)
         }
 
     // ------------ Access ------------
@@ -49,4 +45,14 @@ abstract class BmmRoutineType(resultType: BmmType): BmmSignature(resultType) {
     companion object {
         const val ROUTINE_META_TYPE_NAME = "Routine"
     }
+
+    // ------------ Modification ------------
+
+    fun addArgumentType(bmmType: BmmType) {
+        if (argumentTypes == null)
+            argumentTypes = BmmTupleType(mutableListOf())
+
+        argumentTypes!!.addType(bmmType)
+    }
+
 }

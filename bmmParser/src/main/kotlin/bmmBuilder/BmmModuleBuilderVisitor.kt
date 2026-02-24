@@ -1,6 +1,7 @@
 // Generated from /home/thomas/Splash/splashform/bmm-tools/bmmParser/src/main/antlr/BmmlParser.g4 by ANTLR 4.13.1
 package bmmBuilder
 
+import bmmModel.BasicDefinitions
 import bmmModel.definitions.BmmBuiltins
 import bmmModel.feature.BmmConstant
 import bmmModel.feature.BmmContainerProperty
@@ -18,11 +19,15 @@ import bmmModel.metaClass.BmmEnumerationString
 import bmmModel.metaClass.BmmGenericClass
 import bmmModel.metaClass.BmmSimpleClass
 import bmmModel.metaClass.BmmValueSetSpec
+import bmmModel.metaType.BmmFunctionType
+import bmmModel.metaType.BmmProcedureType
+import bmmModel.metaType.BmmRoutineType
 import bmmModel.type.BmmContainerType
 import bmmModel.type.BmmGenericType
 import bmmModel.type.BmmIndexedContainerType
 import bmmModel.type.BmmModelType
 import bmmModel.type.BmmParameterType
+import bmmModel.type.BmmSignature
 import bmmModel.type.BmmSimpleType
 import bmmModel.type.BmmType
 import bmmModel.type.BmmUnitaryType
@@ -327,7 +332,6 @@ class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
         Logger.debug { "  ".repeat(debugIndent) + "visitBmmParamDecl(1): POP" }
         debugIndent -= 1
         bmmType.pop()
-
     }
 
     /**
@@ -368,7 +372,33 @@ class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
     }
 
     override fun visitFunctionalTypeId(ctx: BmmlParser.FunctionalTypeIdContext) {
+        if (ctx.functionalResultTypeId().text == BasicDefinitions.UNIT_TYPE_NAME)
+            bmmRoutineType.push(BmmProcedureType())
+        else
+            bmmRoutineType.push(BmmFunctionType(BmmBuiltins.anyType))
+
         this.visitChildren(ctx)
+
+        // grab the built functional type, put it on the main type stack, and pop off the
+        // functional type stack
+        bmmType.push(bmmRoutineType.peek())
+        bmmRoutineType.pop()
+    }
+
+    override fun visitFunctionalParamTypeId(ctx: BmmlParser.FunctionalParamTypeIdContext) {
+        // get one param type
+        this.visitChildren(ctx)
+        bmmRoutineType.peek().addArgumentType(bmmType.peek())
+        bmmType.pop()
+    }
+
+    override fun visitFunctionalResultTypeId(ctx: BmmlParser.FunctionalResultTypeIdContext) {
+        // if it's a function, get result type
+        if (bmmRoutineType.peek() is BmmFunctionType) {
+            this.visitChildren(ctx)
+            (bmmRoutineType.peek() as BmmFunctionType).resultType = bmmType.peek()
+            bmmType.pop()
+        }
     }
 
     /**
@@ -1134,6 +1164,7 @@ class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
     private var abstractFlag: Boolean = false
 
     private val bmmType: Stack<BmmType> = Stack<BmmType>()
+    private val bmmRoutineType: Stack<BmmRoutineType> = Stack<BmmRoutineType>()
 
     /**
      * pre-built set of BmmClass & BmmEnumeration, from first pass

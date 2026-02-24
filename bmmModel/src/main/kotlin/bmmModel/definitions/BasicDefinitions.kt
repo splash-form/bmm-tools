@@ -6,6 +6,8 @@ import java.util.regex.Pattern
 object BasicDefinitions {
     const val NONE_TYPE_NAME: String = "None"
     const val ANY_TYPE_NAME: String = "Any"
+    const val UNIT_TYPE_NAME: String = "Unit"
+
     const val TERMINOLOGY_SEPARATOR: String = "::"
     const val REGEX_ANY_PATTERN: String = ".*"
 

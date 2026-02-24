@@ -121,33 +121,33 @@ class Publisher (absSrcDir:String, absTargDir: String, srcFileExt: String) {
                     // add missing inheritance paths between these extra classes
                     val ancGraphs: MutableMap<String, BmmInheritanceGraph> = mutableMapOf()
                     UmlDiagPackageContext.extraClasses.forEach { cl ->
-                        Logger.trace { "Build inheritance graph for  ${cl.name} class" }
+                        Logger.debug { "Build inheritance graph for  ${cl.name} class" }
                         ancGraphs[cl.name] = cl.ancestorsGraph()
                     }
                     val candInhLinks: MutableSet<Pair<BmmClass, BmmClass>> = mutableSetOf()
                     val candInhClassess: MutableSet<BmmClass> = mutableSetOf()
                     UmlDiagPackageContext.extraClasses.forEach { cl ->
-                        Logger.trace { "  Do inheritance check for  ${cl.name} in ancestors of ..." }
+                        Logger.debug { "  Do inheritance check for  ${cl.name} in ancestors of ..." }
                         ancGraphs.forEach { (ancName, ancGraph) ->
                             // if the ancestor list contains cl, build some inheritance graph
                             // from class ancName to class cl
-                            Logger.trace { "    class ${ancName} " }
+                            Logger.debug { "    class ${ancName} " }
 
                             if (ancName != cl.name && ancGraph.hasVertex(cl)) {
                                 val inhPath: List<BmmClass> = ancGraph.pathBetween(ancGraph.rootClass, cl)
-                                Logger.trace { "      inheritance chain ${inhPath.joinToString(separator = " -> ") { it.name}} " }
+                                Logger.debug { "      inheritance chain ${inhPath.joinToString(separator = " -> ") { it.name}} " }
 
                                 inhPath.forEachIndexed { idx, inhClass ->
                                     // hop through the list generating pairs of inheritance links
                                     if (idx < inhPath.lastIndex) {
                                         candInhLinks.add(Pair(inhClass, inhPath[idx + 1]))
-                                        Logger.trace { "        add inh link ${inhClass.name} -> ${inhPath[idx + 1].name} " }
+                                        Logger.debug { "        add inh link ${inhClass.name} -> ${inhPath[idx + 1].name} " }
 
                                         // add classes except for the first, and last, which is already excluded by
                                         // the previous if statement.
                                         if (idx > 0) {
                                             candInhClassess.add(inhClass)
-                                            Logger.trace { "        add inh class ${inhClass.name} " }
+                                            Logger.debug { "        add inh class ${inhClass.name} " }
                                         }
 
                                     }
