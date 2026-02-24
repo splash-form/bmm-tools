@@ -5,6 +5,7 @@ import adoc.BmmClassWriterAdoc
 import bmmModel.definitions.BmmDefinitions
 import bmmModel.metaClass.BmmClass
 import bmmModel.model.BmmModelAccess
+import bmmModel.util.BmmInheritanceGraph
 import bmmModel.visitor.BmmClassIterator
 import org.splashform.bmmBuilder.BmmBuilderManager
 import org.splashform.utils.Logger
@@ -32,13 +33,13 @@ class Publisher (absSrcDir:String, absTargDir: String, srcFileExt: String) {
             bmmBuilderManager.scanner.scan(rootDir)
 
             // ----------- build the enums -------------
-            bmmBuilderManager.bmmModelBuilders.forEach { modelId, builder ->
+            bmmBuilderManager.bmmModelBuilders.forEach { (modelId, builder) ->
                 Logger.trace { "============== Process Enums for $modelId ===============" }
                 builder.phase1Builder.processBmmEnums()
             }
 
             // ----------- build the classes -------------
-            bmmBuilderManager.bmmModelBuilders.forEach { modelId, builder ->
+            bmmBuilderManager.bmmModelBuilders.forEach { (modelId, builder) ->
                 Logger.trace { "============== Process Classes for $modelId ===============" }
                 builder.phase1Builder.processBmmClasses()
             }
@@ -63,7 +64,6 @@ class Publisher (absSrcDir:String, absTargDir: String, srcFileExt: String) {
 
         // publish adoc format diagrams
         publishDiagrams(UmlDiagClassWriterPlantuml(), absTargDir, BmmDefinitions.ADOC_MODEL_FILE_EXTENSION)
-
     }
 
     fun publishClasses(bmmVisitor: BmmClassWriter, absTargDir: String, fileExt: String) {
@@ -102,7 +102,7 @@ class Publisher (absSrcDir:String, absTargDir: String, srcFileExt: String) {
                     pkgTargFile.parentFile.mkdirs()
 
                     // process this package
-                    UmlDiagPackageContext.clear()
+                    UmlDiagPackageContext.reset()
                     val sb: StringBuilder = StringBuilder()
                     pkg.classes.forEach { cl ->
                         val classIt = BmmClassIterator(bmmVisitor)
@@ -116,6 +116,55 @@ class Publisher (absSrcDir:String, absTargDir: String, srcFileExt: String) {
                             cl.isAbstract,
                             cl.metaTypeName,
                             cl.name))
+                    }
+
+                    // add missing inheritance paths between these extra classes
+                    val ancGraphs: MutableMap<String, BmmInheritanceGraph> = mutableMapOf()
+                    UmlDiagPackageContext.extraClasses.forEach { cl ->
+                        Logger.trace { "Build inheritance graph for  ${cl.name} class" }
+                        ancGraphs[cl.name] = cl.ancestorsGraph()
+                    }
+                    val candInhLinks: MutableSet<Pair<BmmClass, BmmClass>> = mutableSetOf()
+                    val candInhClassess: MutableSet<BmmClass> = mutableSetOf()
+                    UmlDiagPackageContext.extraClasses.forEach { cl ->
+                        Logger.trace { "  Do inheritance check for  ${cl.name} in ancestors of ..." }
+                        ancGraphs.forEach { (ancName, ancGraph) ->
+                            // if the ancestor list contains cl, build some inheritance graph
+                            // from class ancName to class cl
+                            Logger.trace { "    class ${ancName} " }
+
+                            if (ancName != cl.name && ancGraph.hasVertex(cl)) {
+                                val inhPath: List<BmmClass> = ancGraph.pathBetween(ancGraph.rootClass, cl)
+                                Logger.trace { "      inheritance chain ${inhPath.joinToString(separator = " -> ") { it.name}} " }
+
+                                inhPath.forEachIndexed { idx, inhClass ->
+                                    // hop through the list generating pairs of inheritance links
+                                    if (idx < inhPath.lastIndex) {
+                                        candInhLinks.add(Pair(inhClass, inhPath[idx + 1]))
+                                        Logger.trace { "        add inh link ${inhClass.name} -> ${inhPath[idx + 1].name} " }
+
+                                        // add classes except for the first, and last, which is already excluded by
+                                        // the previous if statement.
+                                        if (idx > 0) {
+                                            candInhClassess.add(inhClass)
+                                            Logger.trace { "        add inh class ${inhClass.name} " }
+                                        }
+
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // now process the new relations and classes
+                    candInhClassess.forEach { cl ->
+                        sb.append(PlantumlClassTemplate.makeEmptyClass(
+                            cl.isAbstract,
+                            cl.metaTypeName,
+                            cl.name))
+                    }
+                    candInhLinks.forEach { (inhClass, inhTarget) ->
+                        sb.append(PlantumlClassTemplate.makeClassInheritanceItem(inhTarget.name, inhClass.name))
                     }
 
                     Logger.trace { "============== Writing UML to ${filePath} ===============" }

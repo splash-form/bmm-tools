@@ -55,8 +55,8 @@ class BmmGenericClass(name: String, documentation: String, abstractFlag: Boolean
         genericParameters[aGenParmDef.name.uppercase()] = aGenParmDef
 
         // Connect generic parm def with matching def in parent classes if any
-        if (ancestors.isNotEmpty()) {
-            for ((_, ancType) in ancestors) {
+        if (inheritanceParents.isNotEmpty()) {
+            for ((_, ancType) in inheritanceParents) {
                 if (aGenParmDef.inheritancePrecursor != null) break
                 val ancClass = ancType.definingClass
                 if (ancClass is BmmGenericClass) {

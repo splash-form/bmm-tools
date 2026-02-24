@@ -49,7 +49,7 @@ object PlantumlClassTemplate {
      * Inheritance row; conditional
      */
     private val classInheritanceItemTpl: String = """
-{{ancestorClassName}} <|-- {{className}}
+{{ancestorClassName}} <|-[#gray]- {{className}}
 """
 
     fun makeClassInheritanceItem(ancestorClassName: String,
@@ -99,7 +99,7 @@ object PlantumlClassTemplate {
     }
 
     private val propertyRelationMultipleTpl: String = """
-{{sourceClassName}} *--> "* {{propertyName}}" {{targetClassName}}
+{{sourceClassName}} *--> "0..* {{propertyName}}" {{targetClassName}}
 """
 
     fun makePropertyRelationMultiple(

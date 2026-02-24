@@ -10,6 +10,7 @@ import bmmModel.type.BmmContainerType
 import bmmModel.type.BmmGenericType
 import bmmModel.type.BmmModelType
 import bmmModel.type.BmmParameterType
+import bmmModel.type.BmmType
 import org.splashform.app.BmmClassWriter
 
 class UmlDiagClassWriterPlantuml: BmmClassWriter() {
@@ -24,7 +25,7 @@ class UmlDiagClassWriterPlantuml: BmmClassWriter() {
             element.name)
 
         // class inheritance row(s)
-        val ancList: List<BmmModelType> = element.ancestors.values
+        val ancList: List<BmmModelType> = element.inheritanceParents.values
             .toList()
             .filter{it -> outputInheritanceAncestor(it)}
 
@@ -105,34 +106,23 @@ class UmlDiagClassWriterPlantuml: BmmClassWriter() {
 
                 featureDocSb.append(PlantumlClassTemplate.makeFunction(element.signatureString))
             }
-            isUmlAttribute (element) -> {
+            isUmlAttributeType (element.bmmType) -> {
                 featureDocSb.append(PlantumlClassTemplate.makeProperty(element.signatureString))
             }
-            isUmlUnitaryRelation (element) -> {
+            isUmlUnitaryRelationType (element.bmmType) -> {
                 val targBmmType = (element.bmmType as BmmModelType)
                 relsDocSb.append(
                     PlantumlClassTemplate.makePropertyRelationSingle(bmmClass.name,
                         element.name, targBmmType.typeBaseName)
                 )
-
-                // If the target class is not in the same package,
-                // we need to output an empty class decl for it, so that the abstract status
-                // shows up correctly.
-                if (isUmlCitedClass(targBmmType.definingClass))
-                    UmlDiagPackageContext.addExtraClass(targBmmType.definingClass)
             }
-            isUmlContainerRelation (element) -> {
+            isUmlContainerRelationType (element.bmmType) -> {
                 val targBmmType = (element.bmmType as BmmContainerType).itemType
 
                 relsDocSb.append(
-                    PlantumlClassTemplate.makePropertyRelationMultiple(bmmClass.name, element.name, targBmmType.typeBaseName)
+                    PlantumlClassTemplate.makePropertyRelationMultiple(bmmClass.name,
+                        element.name, targBmmType.typeBaseName)
                 )
-
-                // If the target class is not in the same package,
-                // we need to output an empty class decl for it, so that the abstract status
-                // shows up correctly.
-                if (targBmmType is BmmModelType && isUmlCitedClass(targBmmType.definingClass))
-                    UmlDiagPackageContext.addExtraClass(targBmmType.definingClass)
             }
         }
 
@@ -147,19 +137,20 @@ class UmlDiagClassWriterPlantuml: BmmClassWriter() {
     /**
      * Treat as a UML attribute, i.e. inside the class box, for various reasons.
      */
-    private fun isUmlAttribute (element: BmmFeature): Boolean {
-        return element.bmmType.isBuiltin
-                || element.bmmType is BmmParameterType
-                || element.bmmType is BmmModelType &&
-                   !bmmClass.bmmPackage.hasClass((element.bmmType as BmmModelType).definingClass.name)
+    private fun isUmlAttributeType (bmmType: BmmType): Boolean {
+        return bmmType.isBuiltin
+            || bmmType is BmmParameterType
+            || bmmType is BmmModelType &&
+               !bmmClass.bmmPackage.hasClass(bmmType.definingClass.name)
+            || bmmType is BmmContainerType && isUmlAttributeType(bmmType.itemType)
     }
 
-    private fun isUmlUnitaryRelation (element: BmmFeature): Boolean {
-        return element.bmmType is BmmModelType
+    private fun isUmlUnitaryRelationType (bmmType: BmmType): Boolean {
+        return bmmType is BmmModelType
     }
 
-    private fun isUmlContainerRelation (element: BmmFeature): Boolean {
-        return element.bmmType is BmmContainerType
+    private fun isUmlContainerRelationType (bmmType: BmmType): Boolean {
+        return bmmType is BmmContainerType
     }
 
     /**

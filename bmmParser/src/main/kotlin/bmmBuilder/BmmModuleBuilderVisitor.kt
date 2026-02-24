@@ -35,6 +35,7 @@ import org.splashform.bmmParser.generated.BmmlParser
 import org.splashform.bmmParser.generated.BmmlParserBaseVisitor
 import org.splashform.bmmParser.generated.BmmlParserVisitor
 import org.splashform.util.BmmBuilderException
+import org.splashform.utils.Logger
 import java.util.Stack
 import kotlin.collections.contains
 
@@ -46,7 +47,7 @@ import kotlin.collections.contains
  * @param T The return type of the visit operation.
  *   Use [Unit] for operations with no return type
  */
-public class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
+class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
     BmmlParserBaseVisitor<Unit>()
 {
     /**
@@ -89,9 +90,11 @@ public class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext)
     override fun visitBmmClassInheritDecl(ctx: BmmlParser.BmmClassInheritDeclContext) {
         ctx.typeId().forEach { inhTypeIdCtx ->
             // Create type in bmmType
+            Logger.debug { "  ".repeat(debugIndent) + "visitBmmClassInheritDecl: ENTER ${inhTypeIdCtx.text}" }
+
             visitTypeId(inhTypeIdCtx)
             if (bmmType.peek() is BmmModelType) {
-                if (!(bmmType.peek() as BmmModelType).definingClass.hasAncestor(bmmClassBuildCtx.bmmClass.name))
+                if (!bmmClassBuildCtx.bmmClass.hasInheritanceParent((bmmType.peek() as BmmModelType).definingClass.name))
                     bmmClassBuildCtx.bmmClass.addAncestor(bmmType.peek() as BmmModelType)
                 else
                     throw BmmBuilderException(
@@ -100,7 +103,11 @@ public class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext)
             } else
                 throw BmmBuilderException("Error: could not create type for inherited type ${inhTypeIdCtx.text}")
 
+            Logger.debug { "  ".repeat(debugIndent) + "visitBmmClassInheritDecl(1): POP" }
+            debugIndent -= 1
+
             bmmType.pop()
+
         }
     }
 
@@ -213,6 +220,8 @@ public class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext)
     override fun visitBmmPropertyDecl(ctx: BmmlParser.BmmPropertyDeclContext) {
         val featureName = ctx.bmmVarId().text
         // Create type in bmmType stack
+        Logger.debug { "  ".repeat(debugIndent) + "visitBmmFunctionDecl: ENTER $featureName" }
+
         this.visitChildren(ctx)
         when {
             // ------ BmmIndexedContainerType ------
@@ -240,7 +249,10 @@ public class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext)
                 )
             }
         }
+        Logger.debug { "  ".repeat(debugIndent) + "visitBmmPropertyDecl(1): POP" }
+        debugIndent -= 1
         bmmType.pop()
+
     }
 
     /**
@@ -271,17 +283,19 @@ public class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext)
      */
     override fun visitBmmFunctionDecl(ctx: BmmlParser.BmmFunctionDeclContext) {
         val funcName = ctx.bmmFeatureName().text
+        Logger.debug { "  ".repeat(debugIndent) + "visitBmmFunctionDecl: ENTER" }
 
         // Creates type in bmmType
         visitTypeId(ctx.typeId())
         bmmRoutine = BmmFunction(
             funcName, bmmClassBuildCtx.featureDoc[funcName]!!, bmmType.peek(), abstractFlag)
+        Logger.debug { "  ".repeat(debugIndent) + "visitBmmFunctionDecl(1): POP" }
+        debugIndent -= 1
         bmmType.pop()
 
         if (ctx.bmmParamsDecl() != null)
             visitBmmParamsDecl(ctx.bmmParamsDecl()!!)
 
-        if (ctx.bmmAliasBlock() != null)
         if (ctx.bmmAliasBlock() != null)
             visitBmmAliasBlock(ctx.bmmAliasBlock()!!)
 
@@ -306,9 +320,14 @@ public class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext)
      */
     override fun visitBmmParamDecl(ctx: BmmlParser.BmmParamDeclContext) {
         // Create type in bmmType
+        Logger.debug { "  ".repeat(debugIndent) + "visitBmmParamDecl: ENTER" }
+
         this.visitChildren(ctx)
         bmmRoutine.addParameter(BmmParameter(ctx.bmmVarId().text, bmmType.peek()))
+        Logger.debug { "  ".repeat(debugIndent) + "visitBmmParamDecl(1): POP" }
+        debugIndent -= 1
         bmmType.pop()
+
     }
 
     /**
@@ -345,6 +364,10 @@ public class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext)
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
     override fun visitBmmStatementBlock(ctx: BmmlParser.BmmStatementBlockContext) {
+        this.visitChildren(ctx)
+    }
+
+    override fun visitFunctionalTypeId(ctx: BmmlParser.FunctionalTypeIdContext) {
         this.visitChildren(ctx)
     }
 
@@ -422,7 +445,9 @@ public class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext)
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
     override fun visitTypeId(ctx: BmmlParser.TypeIdContext) {
+        debugIndent += 1
         this.visitChildren(ctx)
+        debugIndent -= 1
     }
 
     /**
@@ -442,11 +467,18 @@ public class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext)
 
                 else -> {
                     bmmType.push (BmmSimpleType(bmmClass))
+
+                    Logger.debug { "  ".repeat(debugIndent) + "visitSimpleTypeId(1): PUSH  ${bmmType.peek().typeName}" }
+                    debugIndent += 1
+
                     bmmModelBuildContext.addType(bmmType.peek())
                 }
             }
-        } else
-            bmmType.push (BmmParameterType(simpleTypeName))
+        } else {
+            bmmType.push(BmmParameterType(simpleTypeName))
+            Logger.debug { "  ".repeat(debugIndent) + "visitSimpleTypeId(2): PUSH  ${bmmType.peek().typeName}" }
+            debugIndent += 1
+        }
 
         // process any constraint
         this.visitChildren(ctx)
@@ -482,6 +514,8 @@ public class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext)
      */
     override fun visitGenericTypeId(ctx: BmmlParser.GenericTypeIdContext) {
         val simpleTypeName = ctx.simpleTypeName().text
+        Logger.debug { "  ".repeat(debugIndent) + "visitGenericTypeId: ENTER ${ctx.text}" }
+
         val bmmClass: BmmClass? = bmmModelBuildContext.bmmClass(simpleTypeName)
         if (bmmClass == null)
             throw BmmBuilderException("No class found for type $simpleTypeName in generic type ${ctx.text}")
@@ -508,9 +542,14 @@ public class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext)
                             visitTypeId(ctx.typeId(1)!!)
                             val bmmItemType: BmmUnitaryType = bmmType.peek() as BmmUnitaryType
                             bmmModelBuildContext.addType(bmmItemType)
+                            Logger.debug { "  ".repeat(debugIndent) + "visitGenericTypeId(2): POP" }
+                            debugIndent -= 1
                             bmmType.pop()
 
                             bmmType.push(BmmIndexedContainerType(bmmItemType, bmmIndexType, bmmClass))
+                            Logger.debug { "  ".repeat(debugIndent) + "visitGenericTypeId(2): PUSH ${bmmType.peek().typeName}" }
+                            debugIndent += 1
+
                             bmmModelBuildContext.addType(bmmIndexType)
                             bmmModelBuildContext.addType(bmmType.peek())
                         } else
@@ -531,8 +570,14 @@ public class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext)
                     else -> {
                         visitTypeId(ctx.typeId(0)!!)
                         val itemType: BmmUnitaryType = bmmType.peek() as BmmUnitaryType
+                        Logger.debug { "  ".repeat(debugIndent) + "visitGenericTypeId(3): POP" }
+                        debugIndent -= 1
                         bmmType.pop()
+
                         bmmType.push(BmmContainerType(itemType, bmmClass))
+                        Logger.debug { "  ".repeat(debugIndent) + "visitGenericTypeId(3): PUSH ${bmmType.peek().typeName}" }
+                        debugIndent += 1
+
                         bmmModelBuildContext.addType(bmmType.peek())
                     }
                 }
@@ -547,6 +592,10 @@ public class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext)
                     ctx.typeId().forEach { paramTypeId ->
                         visitTypeId(paramTypeId)
                         val parmType = bmmType.peek()
+
+                        Logger.debug { "  ".repeat(debugIndent) + "visitGenericTypeId(3): POP" }
+                        debugIndent -= 1
+
                         bmmType.pop()
                         if (parmType is BmmUnitaryType)
                             genType.addGenericParameter(parmType)
@@ -554,6 +603,9 @@ public class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext)
                             throw BmmBuilderException("FIXME: class $simpleTypeName has non-Unitary paramater type ${parmType.typeName}")
                     }
                     bmmType.push(genType)
+                    Logger.debug { "  ".repeat(debugIndent) + "visitGenericTypeId(4): PUSH ${bmmType.peek().typeName}" }
+                    debugIndent += 1
+
                     bmmModelBuildContext.addType(bmmType.peek())
                 }
                 else
@@ -561,13 +613,6 @@ public class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext)
             }
         }
 
-    }
-
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
-    override fun visitFunctionalTypeId(ctx: BmmlParser.FunctionalTypeIdContext) {
-        // TODO: create BmmFunctionType or BmmProcedureType
     }
 
     /**
@@ -1108,4 +1153,6 @@ public class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext)
     }
 
     override fun defaultResult() { }
+
+    private var debugIndent: Int = 0
 }

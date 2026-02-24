@@ -1,6 +1,5 @@
 package bmmModel.metaClass
 
-import bmmModel.BasicDefinitions
 import bmmModel.model.BmmModelElement
 import bmmModel.definitions.BmmDefinitions
 import bmmModel.feature.BmmFeature
@@ -10,6 +9,7 @@ import bmmModel.transform.BmmClassFlattener
 import bmmModel.model.BmmPackage
 import bmmModel.transform.BmmClassProjection
 import bmmModel.type.BmmModelType
+import bmmModel.util.BmmInheritanceGraph
 import java.io.File
 
 /**
@@ -36,7 +36,7 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
     /**
      * List of directly inherited parent types, keyed by type name
      */
-    val ancestors: MutableMap<String, BmmModelType> = mutableMapOf()
+    val inheritanceParents: MutableMap<String, BmmModelType> = mutableMapOf()
 
 
     /**
@@ -97,19 +97,16 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
     /**
      * List of all inheritance parent class names
      */
-    val allAncestorClasses: Set<String>
-        get() {
-            if (_allAncestorClassesCache == null) {
-                val result = mutableSetOf<String>()
-                for ((_, ancType) in ancestors) {
-                    result.add(ancType.definingClass.name)
-                    result.addAll(ancType.definingClass.allAncestorClasses)
-                    result.remove(name) // remove own class name
-                }
-                _allAncestorClassesCache = result
-            }
-            return _allAncestorClassesCache!!
+    fun allAncestorClassNames(): Set<String> {
+        return ancestorsGraph().allAncestorNames
+    }
+
+    fun ancestorsGraph(): BmmInheritanceGraph {
+        if (_ancestorsGraphCache == null) {
+            _ancestorsGraphCache = BmmInheritanceGraph(this)
         }
+        return _ancestorsGraphCache!!
+    }
 
     /**
      * List of all inheritance parent type names
@@ -118,7 +115,7 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
         get() {
             if (_allAncestorTypesCache == null) {
                 val result = mutableSetOf<String>()
-                for ((key, ancType) in ancestors) {
+                for ((key, ancType) in inheritanceParents) {
                     result.add(key)
                     result.addAll(ancType.definingClass.allAncestorTypes)
                 }
@@ -238,14 +235,19 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
     fun hasDescendants(): Boolean = immediateDescendants.isNotEmpty()
 
     /**
-     * True if this class has descendants
+     * True if this class has ancestors
      */
-    fun hasAncestors(): Boolean = ancestors.isNotEmpty()
+    fun hasAncestors(): Boolean = inheritanceParents.isNotEmpty()
 
     /**
-     * True if [aClassName] is the name of an ancestor class
+     * True if [aClassName] is the name of an ancestor class; excludes Any, which is an ancestor of everything.
      */
-    fun hasAncestor(aClassName: String): Boolean = allAncestorClasses.contains(aClassName)
+    fun hasAncestor(aClassName: String): Boolean = ancestorsGraph().hasAncestor(aClassName)
+
+    /**
+     * True if [aClassName] is the name of an immediate ancestor class; excludes Any, which is an ancestor of everything.
+     */
+    fun hasInheritanceParent(aClassName: String): Boolean = inheritanceParents.containsKey(aClassName)
 
     /**
      * True if [aPropName] valid in this type
@@ -265,38 +267,26 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
         return asFlat().features[aPropName]?.bmmType?.typeName ?: BmmDefinitions.UNKNOWN_TYPE_NAME
     }
 
-    /**
-     * True if [aClassName] is among the ancestor classes
-     */
-    fun hasAncestorClass(aClassName: String): Boolean {
-        require(aClassName.isNotEmpty()) { "Class_name_valid" }
-
-        return aClassName.equals(BasicDefinitions.ANY_TYPE_NAME, ignoreCase = true) ||
-                allAncestorClasses.contains(aClassName)
-    }
-
     // ------------ Modification ------------
 
     fun setPackage(aPackage: BmmPackage) {
         bmmPackage = aPackage
-        _flatCache = null
+        clearClassCaches()
     }
 
     fun addAncestor(anAncType: BmmModelType) {
-        require(!ancestors.containsValue(anAncType)) { "New_ancestor" }
+        require(!inheritanceParents.containsValue(anAncType)) { "New_ancestor" }
         require(!anAncType.definingClass.hasAncestor(name)) {
             "No_cycles: adding inheritance from $name to ${anAncType.definingClass.name} will create a cycle"
         }
 
-        ancestors[anAncType.typeName] = anAncType
+        inheritanceParents[anAncType.typeName] = anAncType
         anAncType.definingClass.addImmediateDescendant(this)
 
-        // Clear caches
-        _allAncestorTypesCache = null
-        _allAncestorClassesCache = null
-        _flatCache = null
+        // Clear caches, including of classes below this one.
+        clearAllCaches()
 
-        check(ancestors[anAncType.typeName] == anAncType) { "Ancestor_added" }
+        check(inheritanceParents[anAncType.typeName] == anAncType) { "Ancestor_added" }
     }
 
     fun setIsOverride() {
@@ -310,7 +300,8 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
         require(!hasFeatureGroup(groupName)) { "Feature_group_valid" }
 
         _featureGroups[groupName] = BmmFeatureGroup(groupName)
-        _flatCache = null
+        
+        clearClassCaches()
     }
 
     /**
@@ -324,11 +315,7 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
         { "Feature_in_same_group: class $name: feature with name ${feature.name} already exists in group ${featureGroupOf(featureWithName(feature.name))!!.name}" }
 
         featureGroup(groupName).add(feature)
-        _flatCache = null
-        if (feature is BmmProperty) {
-            _propertiesCache = null
-            _flatPropertiesCache = null
-        }
+        clearClassCaches()
     }
 
     fun removeFeature(groupName: String, feature: BmmFeature) {
@@ -336,11 +323,8 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
         require(featureGroupOf(feature)!!.name == groupName) { "Feature_group_valid" }
 
         featureGroup(groupName).remove(feature)
-        _flatCache = null
-        if (feature is BmmProperty) {
-            _propertiesCache = null
-            _flatPropertiesCache = null
-        }
+
+        clearClassCaches()
     }
 
     // ------------ Factory ------------
@@ -411,9 +395,29 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
         }
     }
 
+    protected fun clearAllCaches() {
+        clearInheritanceCaches()
+        clearClassCaches()
+    }
+
+    protected fun clearInheritanceCaches() {
+        _allAncestorTypesCache = null
+        _ancestorsGraphCache = null
+        _allDescendantsCache = null
+
+        immediateDescendants.forEach { desc ->
+            desc.clearInheritanceCaches()
+        }
+    }
+
+    protected fun clearClassCaches() {
+        _flatCache = null
+        _propertiesCache = null
+        _flatPropertiesCache = null
+    }
 
     private var _allAncestorTypesCache: MutableSet<String>? = null
-    private var _allAncestorClassesCache: MutableSet<String>? = null
+    private var _ancestorsGraphCache: BmmInheritanceGraph? = null
     private var _allDescendantsCache: MutableSet<String>? = null
 
     protected var _flatCache: BmmClass? = null

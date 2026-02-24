@@ -328,9 +328,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
     fun isDescendantOf(aClassName: String, aParentClassName: String): Boolean {
         require(hasClassDefinition(aClassName)) { "Sub_class_valid" }
         require(hasClassDefinition(aParentClassName)) { "Parent_class_valid" }
-        return classDefinition(typeNameToClassKey(aClassName)).allAncestorClasses.any {
-            it.equals(aParentClassName, ignoreCase = true)
-        }
+        return classDefinition(typeNameToClassKey(aClassName)).hasAncestor(aParentClassName)
     }
 
     /**
@@ -398,7 +396,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
             val ancBaseClass = ancTypeName.name
 
             if (descBaseClass.equals(ancBaseClass, ignoreCase = true) ||
-                (hasClassDefinition(descBaseClass) && classDefinition(descBaseClass).hasAncestorClass(ancBaseClass))) {
+                (hasClassDefinition(descBaseClass) && classDefinition(descBaseClass).hasAncestor(ancBaseClass))) {
 
                 if (BmmDefinitions.validGenericTypeName(aDescType) &&
                     hasClassDefinition(descBaseClass) &&
@@ -515,7 +513,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
      * - abstract classes
      * - primitive classes
      * - generic classes
-     * For any class name in `ancestorClasses`, the count of children
+     * For any class name in `ancestorClasses`, the count of descendants
      */
     fun generateStatistics(ancestorClasses: List<String>) {
         statisticsTable.clear()
@@ -540,21 +538,19 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
         for ((_, classDef) in classDefinitions) {
             statisticsTable[classCountKey] = (statisticsTable[classCountKey] ?: 0) + 1
 
-            if (classDef.isBuiltin) {
+            if (classDef.isBuiltin)
                 statisticsTable[primitiveKey] = (statisticsTable[primitiveKey] ?: 0) + 1
-            }
-            if (classDef.isAbstract) {
+
+            if (classDef.isAbstract)
                 statisticsTable[abstractKey] = (statisticsTable[abstractKey] ?: 0) + 1
-            }
-            if (classDef is BmmGenericClass) {
+
+            if (classDef is BmmGenericClass)
                 statisticsTable[genericKey] = (statisticsTable[genericKey] ?: 0) + 1
-            }
 
             for (anc in ancestorClasses) {
                 val ancKey = "$anc classes"
-                if (classDef.hasAncestor(ancKey)) {
+                if (classDef.hasAncestor(ancKey))
                     statisticsTable[ancKey] = (statisticsTable[ancKey] ?: 0) + 1
-                }
             }
         }
     }

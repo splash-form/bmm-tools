@@ -23,7 +23,7 @@ class BmmClassFlattener(bmmClass: BmmClass)
         //
         // flatten featureGroups
         //
-        result.ancestors.forEach { (ancName, ancType) ->
+        result.inheritanceParents.forEach { (ancName, ancType) ->
             if (!ancName.equals(BasicDefinitions.ANY_TYPE_NAME, ignoreCase = true) && !includeAny) {
                 val flatAncBmmclass = ancType.definingClass.asFlat()
                 flatAncBmmclass.featureGroups.forEach { (groupName, ancFeatgroup) ->

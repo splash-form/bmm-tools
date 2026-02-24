@@ -4,8 +4,6 @@ import bmmModel.feature.BmmFeature
 import bmmModel.feature.BmmFunction
 import bmmModel.metaClass.BmmClass
 import bmmModel.metaClass.BmmEnumeration
-import bmmModel.metaClass.BmmEnumerationInteger
-import bmmModel.metaClass.BmmEnumerationString
 import bmmModel.metaClass.BmmFeatureGroup
 import bmmSerialiser.BmmSyntaxDefinitions
 import org.splashform.app.BmmClassWriter
@@ -32,12 +30,12 @@ class BmmClassWriterBmml() : BmmClassWriter() {
 
         if (element is BmmEnumeration) {
             classDocSb.append("${BmmSyntaxDefinitions.BMM_INDENT}${BmmSyntaxDefinitions.SYM_BASE_TYPE} ")
-            classDocSb.append(element.ancestors.keys.joinToString())
+            classDocSb.append(element.inheritanceParents.keys.joinToString())
             classDocSb.append("\n")
         } else {
             if (element.hasAncestors()) {
                 classDocSb.append("${BmmSyntaxDefinitions.BMM_INDENT}${BmmSyntaxDefinitions.SYM_INHERIT} ")
-                classDocSb.append(element.ancestors.keys.joinToString())
+                classDocSb.append(element.inheritanceParents.keys.joinToString())
                 classDocSb.append("\n")
             }
         }

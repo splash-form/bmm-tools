@@ -56,8 +56,8 @@ open class BmmEnumeration(name: String, documentation: String) :
      */
     val underlyingTypeName: String
         get() {
-            require(ancestors.size == 1) { "ancestors.count = 1" }
-            return ancestors.values.first().typeName
+            require(inheritanceParents.size == 1) { "ancestors.count = 1" }
+            return inheritanceParents.values.first().typeName
         }
 
     // ------------ Modification ------------

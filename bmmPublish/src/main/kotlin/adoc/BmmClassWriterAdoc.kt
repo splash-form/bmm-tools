@@ -5,8 +5,6 @@ import bmmModel.feature.BmmFunction
 import bmmModel.feature.BmmProperty
 import bmmModel.metaClass.BmmClass
 import bmmModel.metaClass.BmmEnumeration
-import bmmModel.metaClass.BmmEnumerationInteger
-import bmmModel.metaClass.BmmEnumerationString
 import bmmModel.metaClass.BmmFeatureGroup
 import bmmModel.type.BmmGenericType
 import bmmSerialiser.BmmSyntaxDefinitions
@@ -43,7 +41,7 @@ class BmmClassWriterAdoc : BmmClassWriter() {
 
         // class inheritance row
         if (element.hasAncestors()) {
-            inheritanceDoc = classTpl.makeClassInheritanceBlock(element.ancestors.keys.toList())
+            inheritanceDoc = classTpl.makeClassInheritanceBlock(element.inheritanceParents.keys.toList())
         }
 
         classStartDoc = classDocSb.toString()

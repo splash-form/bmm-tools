@@ -20,17 +20,17 @@ class BmmModelBuilderPhase1(bmmModelBuildContext: BmmModelBuildContext) {
 
     val bmmModelBuildContext: BmmModelBuildContext = bmmModelBuildContext
 
-    val visitor = BmmModuleBuilderVisitor(bmmModelBuildContext)
-
     // take care of enums first
     fun processBmmEnums() {
         bmmModelBuildContext.bmmEnumAsts.values.forEach { ctx ->
+            val visitor = BmmModuleBuilderVisitor(bmmModelBuildContext)
             visitor.visitBmmEnumDecl(ctx.ctx)
         }
     }
 
     fun processBmmClasses() {
         bmmModelBuildContext.bmmClassAsts.values.forEach { ctx ->
+            val visitor = BmmModuleBuilderVisitor(bmmModelBuildContext)
             visitor.visitBmmClassDecl(ctx.ctx)
         }
     }

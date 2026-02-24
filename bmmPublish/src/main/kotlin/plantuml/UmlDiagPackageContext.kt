@@ -11,5 +11,7 @@ object UmlDiagPackageContext {
 
     fun addExtraClass (aClass: BmmClass) = extraClasses.add(aClass)
 
-    fun clear() = extraClasses.clear()
+    fun reset() {
+        extraClasses.clear()
+    }
 }
