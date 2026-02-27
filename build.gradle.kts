@@ -13,6 +13,8 @@ val antlrKotlinVersion = extra["antlrKotlinVersion"]
 val antlrVersion = extra["antlrVersion"]
 
 dependencies {
+    implementation(project(":utils"))
+
     testImplementation(project(":testFixtures"))
 
     antlr("org.antlr:antlr4:$antlrVersion")

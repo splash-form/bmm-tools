@@ -5,8 +5,7 @@ import org.antlr.v4.kotlinruntime.*
 import org.antlr.v4.kotlinruntime.atn.ATNConfigSet
 import org.antlr.v4.kotlinruntime.dfa.DFA
 import org.antlr.v4.kotlinruntime.misc.Interval
-import org.slf4j.Logger
-import org.slf4j.LoggerFactory
+import org.splashform.utils.Logger
 
 class CommonErrorListener : ANTLRErrorListener {
     var isLogEnabled: Boolean = true
@@ -59,7 +58,7 @@ class CommonErrorListener : ANTLRErrorListener {
             msg
         )
         if (this.isLogEnabled) {
-            logger.warn(tagStr + error)
+            Logger.warn{tagStr + error}
         }
         if (offendingSymbol != null) {
             val offendingSymbolString = offendingSymbol.toString()
@@ -90,7 +89,7 @@ class CommonErrorListener : ANTLRErrorListener {
         val warning: String =
             String.format("FULL AMBIGUITY: %d-%d, exact: %b, input: %s", startIndex, stopIndex, exact, input)
         if (this.isLogEnabled) {
-            logger.debug(tagStr + warning)
+            Logger.debug{tagStr + warning}
         }
         errors.addWarning(tag, warning)
     }
@@ -105,7 +104,7 @@ class CommonErrorListener : ANTLRErrorListener {
     ) {
         val input = recognizer.tokenStream.getText(Interval(startIndex, stopIndex))
         if (this.isLogEnabled) {
-            logger.debug(tagStr + "FULL CONTEXT: {}-{}, alts: {}, {}", startIndex, stopIndex, conflictingAlts, input)
+            Logger.debug{"$tagStr FULL CONTEXT: $startIndex-$stopIndex, alts: $conflictingAlts, $input"}
         }
     }
 
@@ -118,11 +117,8 @@ class CommonErrorListener : ANTLRErrorListener {
         configs: ATNConfigSet
     ) {
         if (this.isLogEnabled) {
-            logger.debug(tagStr + "CONTEXT SENSITIVITY: {}-{}, prediction: {}", startIndex, stopIndex, prediction)
+            Logger.debug{"$tagStr CONTEXT SENSITIVITY: $startIndex-$stopIndex, prediction: $prediction"}
         }
     }
 
-    companion object {
-        private val logger: Logger = LoggerFactory.getLogger(CommonErrorListener::class.java)
-    }
 }
