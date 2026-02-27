@@ -20,19 +20,29 @@ class BmmModelBuilderPhase1(bmmModelBuildContext: BmmModelBuildContext) {
 
     val bmmModelBuildContext: BmmModelBuildContext = bmmModelBuildContext
 
-    // take care of enums first
-    fun processBmmEnums() {
+    internal fun process () {
+        // build all the class definitions
         bmmModelBuildContext.bmmEnumAsts.values.forEach { ctx ->
             val visitor = BmmModuleBuilderVisitor(bmmModelBuildContext)
             visitor.visitBmmEnumDecl(ctx.ctx)
         }
-    }
 
-    fun processBmmClasses() {
         bmmModelBuildContext.bmmClassAsts.values.forEach { ctx ->
             val visitor = BmmModuleBuilderVisitor(bmmModelBuildContext)
             visitor.visitBmmClassDecl(ctx.ctx)
         }
+
+        // perform some validation
+        bmmModelBuildContext.bmmClassAsts.values.forEach { ctx ->
+            val bmmClass = ctx.bmmClass
+            if (bmmClass is BmmGenericClass && bmmClass.genericParameters.isEmpty())
+                throw BmmBuilderException(
+                    "Class ${bmmClass.name} is generic but has no generic parameters"
+                )
+        }
+
+        // mark classes as built; they will start caching computed values
+
     }
 
 }

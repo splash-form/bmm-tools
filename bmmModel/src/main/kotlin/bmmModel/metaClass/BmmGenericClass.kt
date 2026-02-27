@@ -1,8 +1,10 @@
 package bmmModel.metaClass
 
+import bmmModel.feature.BmmUnitaryProperty
 import bmmModel.transform.BmmClassFlattener
 import bmmModel.type.BmmGenericType
 import bmmModel.type.BmmParameterType
+import bmmModel.type.BmmUnitaryType
 
 /**
  * Definition of a generic class in an object model.
@@ -41,7 +43,7 @@ class BmmGenericClass(name: String, documentation: String, abstractFlag: Boolean
      */
     fun hasGenericParameter(aGenParmName: String): Boolean {
         require(aGenParmName.isNotEmpty()) { "Generic_parameter_name_valid" }
-        return genericParameters.containsKey(aGenParmName.uppercase())
+        return genericParameters.containsKey(aGenParmName)
     }
 
     // ------------ Modification ------------
@@ -52,24 +54,44 @@ class BmmGenericClass(name: String, documentation: String, abstractFlag: Boolean
     fun addGenericParameter(aGenParmDef: BmmParameterType) {
         require(!hasGenericParameter(aGenParmDef.name)) { "New_gen_parm_def" }
 
-        genericParameters[aGenParmDef.name.uppercase()] = aGenParmDef
+        genericParameters[aGenParmDef.name] = aGenParmDef
 
         // Connect generic parm def with matching def in parent classes if any
-        if (inheritanceParents.isNotEmpty()) {
-            for ((_, ancType) in inheritanceParents) {
-                if (aGenParmDef.inheritancePrecursor != null) break
-                val ancClass = ancType.definingClass
-                if (ancClass is BmmGenericClass) {
-                    if (ancClass.hasGenericParameter(aGenParmDef.name)) {
-                        ancClass.genericParameters[aGenParmDef.name.uppercase()]?.let { genParm ->
-                            aGenParmDef.setInheritancePrecursor(genParm)
+        for ((_, ancType) in inheritanceParents) {
+            val ancClass = ancType.definingClass
+            if (ancClass is BmmGenericClass && ancClass.hasGenericParameter(aGenParmDef.name)) {
+                aGenParmDef.setInheritancePrecursor(ancClass.genericParameters[aGenParmDef.name]!!)
+                break
+            }
+        }
+
+        // Add synthesised properties for any open type properties whose constrainer types redefine
+        // the constrainer types of the corresponding parent. For example if this class is Interval; <T:Ordered>
+        // and it has a parent Interval <T: PartOrdered>, where Ordered further constrains PartOrdered, then any
+        // properties from Interval of type T should be recreated in Interval.
+        inheritanceParents.values.forEach { ancType ->
+            if (ancType.definingClass is BmmGenericClass) {
+                val ancGenCLass = ancType.definingClass as BmmGenericClass
+                ancGenCLass.genericParameters.values.forEach { ancGenParmType ->
+                    if (ancGenParmType.name.equals(aGenParmDef.name, ignoreCase = true)
+                        && aGenParmDef.isConstrained
+                        && aGenParmDef.inheritancePrecursor != null
+                        && aGenParmDef.effectiveType.typeName != aGenParmDef.inheritancePrecursor!!.effectiveType.typeName
+                    )
+                        ancGenCLass.asFlatProperties().properties().forEach { (propName, prop) ->
+                            if (prop is BmmUnitaryProperty
+                                && prop.unitaryBmmType == aGenParmDef.inheritancePrecursor!!
+                            ) {
+                                // create a new property with the synthesised generic parameter type
+                                val newProp: BmmUnitaryProperty = prop.createDuplicate()
+                                replaceFeature(newProp)
+                            }
                         }
-                    }
                 }
             }
         }
 
-        check(genericParameters[aGenParmDef.name.uppercase()] == aGenParmDef) { "generic parameter added" }
+        check(genericParameters[aGenParmDef.name] == aGenParmDef) { "generic parameter added" }
     }
 
     // ------------ Factory ------------
@@ -77,13 +99,12 @@ class BmmGenericClass(name: String, documentation: String, abstractFlag: Boolean
     /**
      * Generate a fully open generic type that corresponds to this class definition
      */
-    override val type: BmmGenericType by lazy {
-        val result = BmmGenericType(this)
-        for ((_, genParm) in genericParameters) {
-            result.addGenericParameter(genParm)
+    override val type: BmmGenericType
+        get()  {
+            val result = BmmGenericType(this)
+            genericParameters.values.forEach { result.addGenericParameter(it) }
+            return result
         }
-        result
-    }
 
     /**
      * inheritance flattened form of class

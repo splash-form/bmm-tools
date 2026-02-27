@@ -18,6 +18,7 @@ class BmmClassProjection(bmmClass: BmmClass)
     fun properties(includeAny: Boolean = false): BmmClass {
         // make a shallow clone
         val result: BmmClass = bmmClass.clone()
+        result.markNotBuilt()
 
         //
         // remove all non-properties
@@ -42,7 +43,7 @@ class BmmClassProjection(bmmClass: BmmClass)
 
         // flatten invariants
 
-
+        result.markIsBuilt()
         return result
     }
 

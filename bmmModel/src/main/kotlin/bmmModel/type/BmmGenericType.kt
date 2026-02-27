@@ -9,6 +9,9 @@ import bmmModel.feature.BmmFunction
 import bmmModel.feature.BmmProcedure
 import bmmModel.feature.BmmSingleton
 import bmmModel.feature.BmmUnitaryProperty
+import kotlin.collections.component1
+import kotlin.collections.component2
+import kotlin.collections.iterator
 
 /**
  * Meta-type based on a non-container generic class, e.g. `Packet<Header>`.
@@ -36,12 +39,7 @@ class BmmGenericType(aClass: BmmGenericClass) : BmmModelType(aClass) {
         get() = buildString {
             append(definingClass.name)
             append(BmmDefinitions.GENERIC_LEFT_DELIM)
-            genericParameters.forEachIndexed { index, param ->
-                append(param.typeName)
-                if (index < genericParameters.size - 1) {
-                    append(BmmDefinitions.GENERIC_SEPARATOR)
-                }
-            }
+            genericParameters.joinToString(",") { p -> p.typeName }
             append(BmmDefinitions.GENERIC_RIGHT_DELIM)
         }
 
@@ -53,12 +51,7 @@ class BmmGenericType(aClass: BmmGenericClass) : BmmModelType(aClass) {
         get() = buildString {
             append(definingClass.name)
             append(BmmDefinitions.GENERIC_LEFT_DELIM)
-            genericParameters.forEachIndexed { index, param ->
-                append(param.typeSignature)
-                if (index < genericParameters.size - 1) {
-                    append(BmmDefinitions.GENERIC_SEPARATOR)
-                }
-            }
+            append(genericParameters.joinToString(",") { p -> p.typeSignature })
             append(BmmDefinitions.GENERIC_RIGHT_DELIM)
         }
 
@@ -170,6 +163,7 @@ class BmmGenericType(aClass: BmmGenericClass) : BmmModelType(aClass) {
      * Add a generic parameter
      */
     fun addGenericParameter(aGenParm: BmmUnitaryType) {
+        require(!genericParameters.any { it -> it.typeName == aGenParm.typeName} ) { "Duplicate_generic_parameter" }
         genericParameters.add(aGenParm)
     }
 

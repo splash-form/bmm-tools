@@ -40,17 +40,8 @@ class BmmScannerTest {
                 }
             }
 
-            // ----------- build the enums -------------
-            bmmBuilderManager.bmmModelBuilders.forEach { modelId, builder ->
-                println("============== Process Enums for ${modelId} ===============")
-                builder.phase1Builder.processBmmEnums()
-            }
-
             // ----------- build the classes -------------
-            bmmBuilderManager.bmmModelBuilders.forEach { modelId, builder ->
-                println("============== Process Classes for ${modelId} ===============")
-                builder.phase1Builder.processBmmClasses()
-            }
+            bmmBuilderManager.buildModels()
 
             // ----------- Output the inheritance structure -------------
             bmmBuilderManager.bmmModelAccess.bmmModels.forEach { name, model ->

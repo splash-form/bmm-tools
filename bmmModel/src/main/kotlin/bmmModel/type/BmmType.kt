@@ -20,6 +20,12 @@ abstract class BmmType : BmmEntity {
      */
     abstract val typeName: String
 
+
+    /**
+     * Name of base generator class, i.e. excluding any generic parts if present
+     */
+    abstract val typeBaseName: String
+
     /**
      * Signature form of the type, which for generics includes generic parameter constrainer types
      * E.g. Interval<T:Ordered>. This form can usually be used directly or easily transformed to

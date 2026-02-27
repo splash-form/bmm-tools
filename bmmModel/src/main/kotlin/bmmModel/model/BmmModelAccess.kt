@@ -5,8 +5,6 @@ package bmmModel.model
  *
  * Placeholder class - the full implementation depends on file system and schema parsing
  * infrastructure that is outside the scope of the core BMM library.
- *
- * Converted from Eiffel BMM_MODEL_ACCESS class.
  */
 class BmmModelAccess {
 

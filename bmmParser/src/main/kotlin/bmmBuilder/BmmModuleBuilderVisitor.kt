@@ -23,11 +23,11 @@ import bmmModel.metaType.BmmFunctionType
 import bmmModel.metaType.BmmProcedureType
 import bmmModel.metaType.BmmRoutineType
 import bmmModel.type.BmmContainerType
+import bmmModel.type.BmmEffectiveType
 import bmmModel.type.BmmGenericType
 import bmmModel.type.BmmIndexedContainerType
 import bmmModel.type.BmmModelType
 import bmmModel.type.BmmParameterType
-import bmmModel.type.BmmSignature
 import bmmModel.type.BmmSimpleType
 import bmmModel.type.BmmType
 import bmmModel.type.BmmUnitaryType
@@ -86,6 +86,21 @@ class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
      */
     override fun visitBmmClassDecl(ctx: BmmlParser.BmmClassDeclContext) {
         bmmClassBuildCtx  = bmmModelBuildContext.bmmClassAstContext(ctx.classNameDecl().simpleTypeName().text)!!
+        if (bmmModelBuildContext.bmmTypes.containsKey(BasicDefinitions.ANY_TYPE_NAME)) {
+            val anyType: BmmType = bmmModelBuildContext.bmmTypes[BasicDefinitions.ANY_TYPE_NAME]!!
+            if (anyType !is BmmSimpleType)
+                throw BmmBuilderException(
+                    "Found ${BasicDefinitions.ANY_TYPE_NAME} but is not BmmSimpleType"
+                )
+            else
+                bmmAnyType = anyType
+        } else
+            throw BmmBuilderException("Could not find ${BasicDefinitions.ANY_TYPE_NAME} type")
+
+        this.visitChildren(ctx)
+    }
+
+    override fun visitClassGenParmsDecl(ctx: BmmlParser.ClassGenParmsDeclContext) {
         this.visitChildren(ctx)
     }
 
@@ -100,7 +115,7 @@ class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
             visitTypeId(inhTypeIdCtx)
             if (bmmType.peek() is BmmModelType) {
                 if (!bmmClassBuildCtx.bmmClass.hasInheritanceParent((bmmType.peek() as BmmModelType).definingClass.name))
-                    bmmClassBuildCtx.bmmClass.addAncestor(bmmType.peek() as BmmModelType)
+                    bmmClassBuildCtx.bmmClass.addInheritanceParent(bmmType.peek() as BmmModelType)
                 else
                     throw BmmBuilderException(
                         "Error: adding type ${(bmmType.peek() as BmmModelType).definingClass.name} as ancestor of ${bmmClassBuildCtx.bmmClass.name} will create a cycle"
@@ -134,9 +149,9 @@ class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
         if (ctx.simpleTypeId().text.equals(
                 BmmEnumerationString.STRING_ENUM_TYPE_NAME, ignoreCase = true)
         )
-            bmmEnumBuildCtx.bmmEnumeration.addAncestor(bmmModelBuildContext.bmmClassAsts[BmmEnumerationString.STRING_ENUM_TYPE_NAME]!!.bmmClass.type)
+            bmmEnumBuildCtx.bmmEnumeration.addInheritanceParent(bmmModelBuildContext.bmmClassAsts[BmmEnumerationString.STRING_ENUM_TYPE_NAME]!!.bmmClass.type)
         else
-            bmmEnumBuildCtx.bmmEnumeration.addAncestor(bmmModelBuildContext.bmmClassAsts[BmmEnumerationInteger.INTEGER_ENUM_TYPE_NAME]!!.bmmClass.type)
+            bmmEnumBuildCtx.bmmEnumeration.addInheritanceParent(bmmModelBuildContext.bmmClassAsts[BmmEnumerationInteger.INTEGER_ENUM_TYPE_NAME]!!.bmmClass.type)
     }
 
     /**
@@ -425,8 +440,25 @@ class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
-    override fun visitClassGenParmName(ctx: BmmlParser.ClassGenParmNameContext) {
+    override fun visitClassGenParmDecl(ctx: BmmlParser.ClassGenParmDeclContext) {
         this.visitChildren(ctx)
+        if (bmmClassBuildCtx.bmmClass is BmmGenericClass) {
+            val bmmGenClass: BmmGenericClass = bmmClassBuildCtx.bmmClass as BmmGenericClass
+            if (ctx.typeId() != null) {
+                bmmGenClass.addGenericParameter(
+                    BmmParameterType(ctx.simpleTypeName().text,
+                        bmmType.peek() as BmmEffectiveType,
+                        bmmAnyType))
+
+                Logger.debug { "  ".repeat(debugIndent) + "visitClassGenParmDecl(2): POP" }
+                debugIndent -= 1
+                bmmType.pop()
+            } else
+                bmmGenClass.addGenericParameter(
+                    BmmParameterType(ctx.simpleTypeName().text, bmmAnyType))
+        }
+        else
+            throw BmmBuilderException("Class ${bmmClassBuildCtx.bmmClass} should be BmmGenericClass but is not")
     }
 
     /**
@@ -1166,6 +1198,7 @@ class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
     private val bmmType: Stack<BmmType> = Stack<BmmType>()
     private val bmmRoutineType: Stack<BmmRoutineType> = Stack<BmmRoutineType>()
 
+    private lateinit var bmmAnyType: BmmSimpleType
     /**
      * pre-built set of BmmClass & BmmEnumeration, from first pass
      */

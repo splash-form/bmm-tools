@@ -7,6 +7,7 @@ class UmlDiagTemplate {
 [plantuml]
 ....
 skinparam groupInheritance 2
+skinparam citedClassColor #FDFDFD
 
 {{umlDiagContents}}
 ....

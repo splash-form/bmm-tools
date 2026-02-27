@@ -38,6 +38,13 @@ open class BmmContainerType(itemType: BmmUnitaryType, aContainerClass: BmmGeneri
     override val typeName: String
         get() = "${containerClass.name}${BmmDefinitions.GENERIC_LEFT_DELIM}${itemType.typeName}${BmmDefinitions.GENERIC_RIGHT_DELIM}"
 
+
+    /**
+     * Name of base generator class, i.e. excluding any generic parts if present
+     */
+    override val typeBaseName: String
+        get() = containerClass.name
+
     // ------------ Access ------------
 
     /**

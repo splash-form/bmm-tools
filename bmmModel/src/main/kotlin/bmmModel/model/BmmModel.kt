@@ -604,21 +604,20 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
         val genClassDef = typeClassDefinition(aTypeName.name) as BmmGenericClass
         val result = BmmGenericType(genClassDef)
 
-        if (aTypeName.isGeneric) {
-            for (genType in aTypeName.genericParameters) {
+        if (aTypeName.isGeneric)
+            aTypeName.genericParameters.forEach { genType ->
                 if (genType.isFormalTypeParameter) {
                     val genParmDef = genClassDef.genericParameters[genType.name]!!
                     result.addGenericParameter(genParmDef)
-                } else {
+                } else
                     result.addGenericParameter(createBmmTypeFromBmmTypeName(genType))
-                }
             }
-        } else {
+        else
             // Got the name of a generic class, but without the generic params part
-            for ((_, genParm) in genClassDef.genericParameters) {
+            genClassDef.genericParameters.forEach { (_, genParm) ->
                 result.addGenericParameter(genParm)
             }
-        }
+
         return result
     }
 

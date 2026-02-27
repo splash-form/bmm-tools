@@ -17,6 +17,7 @@ class BmmClassFlattener(bmmClass: BmmClass)
         // make a shallow clone; already contains a shallow clone of differential features
         val result: BmmClass = bmmClass.clone()
         result.isFlat = true
+        result.markNotBuilt()
 
         // flatten class level elements
 
@@ -50,7 +51,7 @@ class BmmClassFlattener(bmmClass: BmmClass)
 
         // flatten invariants
 
-
+        result.markIsBuilt()
         return result
     }
 

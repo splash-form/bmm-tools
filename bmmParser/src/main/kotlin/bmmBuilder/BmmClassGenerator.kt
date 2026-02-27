@@ -28,7 +28,7 @@ class BmmClassGenerator (bmmModelBuildContext: BmmModelBuildContext): BmmlListen
 
         // initial create of the class
         val bmmClass =
-            if (ctx.classNameDecl().SYM_GT() == null)
+            if (ctx.classNameDecl().classGenParmsDecl() == null)
                 BmmSimpleClass(classBaseName, classDoc, classAbstract)
             else
                 BmmGenericClass(classBaseName, classDoc, classAbstract)

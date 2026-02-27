@@ -22,7 +22,7 @@ class UmlDiagClassWriterPlantuml: BmmClassWriter() {
         classStartDoc = PlantumlClassTemplate.makeClassStart(
             element.isAbstract,
             element.metaTypeName,
-            element.name)
+            element.type.typeSignature)
 
         // class inheritance row(s)
         val ancList: List<BmmModelType> = element.inheritanceParents.values
@@ -90,13 +90,6 @@ class UmlDiagClassWriterPlantuml: BmmClassWriter() {
         // feature documentation block comment
         val featureDocSb: StringBuilder = StringBuilder(featureGroupsDoc[currentFgName])
         val relsDocSb: StringBuilder = StringBuilder(relationsDoc)
-
-
-        val featureTypeGenerics = mutableListOf<String>()
-        if (element.bmmType is BmmGenericType)
-            featureTypeGenerics.addAll ((element.bmmType as BmmGenericType).genericParameters
-                .map {it -> it.typeName}
-                .toList())
 
         when {
             element is BmmFunction -> {

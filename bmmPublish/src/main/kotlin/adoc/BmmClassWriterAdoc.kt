@@ -6,7 +6,9 @@ import bmmModel.feature.BmmProperty
 import bmmModel.metaClass.BmmClass
 import bmmModel.metaClass.BmmEnumeration
 import bmmModel.metaClass.BmmFeatureGroup
+import bmmModel.type.BmmContainerType
 import bmmModel.type.BmmGenericType
+import bmmModel.type.BmmIndexedContainerType
 import bmmSerialiser.BmmSyntaxDefinitions
 import org.splashform.app.BmmClassWriter
 
@@ -31,7 +33,7 @@ class BmmClassWriterAdoc : BmmClassWriter() {
         classDocSb.append(classTpl.makeClassStart(
             if (element.isBuiltin) "${BmmSyntaxDefinitions.SYM_BUILTIN} " else "",
             if (element.isAbstract) "${BmmSyntaxDefinitions.SYM_ABSTRACT} " else "",
-            element.name,
+            element.type.typeSignature,
             element.metaTypeName,
             element.documentation
                 .replace(BmmSyntaxDefinitions.BLOCK_COMMENT_MARKER, "")
@@ -41,7 +43,9 @@ class BmmClassWriterAdoc : BmmClassWriter() {
 
         // class inheritance row
         if (element.hasAncestors()) {
-            inheritanceDoc = classTpl.makeClassInheritanceBlock(element.inheritanceParents.keys.toList())
+            inheritanceDoc = classTpl.makeClassInheritanceBlock(element.inheritanceParents
+                .map { it -> it.value.typeSignature }
+                .toList())
         }
 
         classStartDoc = classDocSb.toString()
@@ -91,11 +95,24 @@ class BmmClassWriterAdoc : BmmClassWriter() {
             .replace(AdocClassTemplate.ADOC_TABLE_SEP, AdocClassTemplate.ADOC_TABLE_SEP_QUOTED)
             .trim()
 
+        // Have t do the generic parameters separately because we are adding links to them
+        // TODO: replace with use of BMM visitor that wraps every class with a link text
         val featureTypeGenerics = mutableListOf<String>()
-        if (element.bmmType is BmmGenericType)
-            featureTypeGenerics.addAll ((element.bmmType as BmmGenericType).genericParameters
-            .map {it -> it.typeName}
-            .toList())
+        when (element.bmmType) {
+            is BmmGenericType ->
+                featureTypeGenerics.addAll(
+                    (element.bmmType as BmmGenericType).genericParameters
+                    .map { it -> it.typeSignature }
+                    .toList())
+
+            is BmmIndexedContainerType -> {
+                featureTypeGenerics.add((element.bmmType as BmmIndexedContainerType).indexType.typeSignature)
+                featureTypeGenerics.add((element.bmmType as BmmIndexedContainerType).itemType.typeSignature)
+            }
+
+            is BmmContainerType ->
+                featureTypeGenerics.add((element.bmmType as BmmContainerType).itemType.typeSignature)
+        }
 
         if (element is BmmFunction){
             // for functions, see if there are aliases
@@ -114,7 +131,7 @@ class BmmClassWriterAdoc : BmmClassWriter() {
                     .map {it -> it.signatureString}
                     .toList(),
                 "",
-                element.bmmType.typeName,
+                element.bmmType.typeBaseName,
                 featureTypeGenerics,
                 featureCmt
             ))
@@ -123,7 +140,7 @@ class BmmClassWriterAdoc : BmmClassWriter() {
                 BmmSyntaxDefinitions.syntaxFeatureMetaType(element),
                 element.name,
                 "",
-                element.bmmType.typeName,
+                element.bmmType.typeBaseName,
                 featureTypeGenerics,
                 if (element is BmmProperty && element.isNullable) "0..1" else "",
                 featureCmt

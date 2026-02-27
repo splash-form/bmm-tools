@@ -176,16 +176,18 @@ object PlantumlClassTemplate {
     /**
      * ----------------------- Empty class -----------------------
      */
-    private val emptyClassTpl: String = """{{abstract}}{{classMetaType}} {{className}} {
+    private val emptyClassTpl: String = """{{abstract}}{{classMetaType}} "{{classPackage}}.\n{{className}}" as {{className}} #FDFDFD {
 }
 """
 
     fun makeEmptyClass(
+        classPackage: String,
         classAbstract: Boolean,
         classMetaType: String,
         className: String
     ): String {
         return emptyClassTpl
+            .replace("{{classPackage}}", classPackage)
             .replace("{{abstract}}", if (classAbstract) "abstract " else "")
             .replace("{{classMetaType}}", classMetaType)
             .replace("{{className}}", className)

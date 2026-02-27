@@ -16,6 +16,10 @@ class BmmModelBuilderController(bmmModel: BmmModel) {
     /**
      * Phase-1 BmmModel builder
      */
-    val phase1Builder: BmmModelBuilderPhase1 = BmmModelBuilderPhase1(bmmModelBuildContext)
+    private val phase1Builder: BmmModelBuilderPhase1 = BmmModelBuilderPhase1(bmmModelBuildContext)
 
+    fun doPhase1() {
+        phase1Builder.process()
+        bmmModel.classDefinitions.forEach { (clName, cl) -> cl.markIsBuilt() }
+    }
 }

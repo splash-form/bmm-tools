@@ -38,7 +38,6 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
      */
     val inheritanceParents: MutableMap<String, BmmModelType> = mutableMapOf()
 
-
     /**
      * List of all feature groups defined in this class, keyed by name
      */
@@ -102,10 +101,15 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
     }
 
     fun ancestorsGraph(): BmmInheritanceGraph {
-        if (_ancestorsGraphCache == null) {
-            _ancestorsGraphCache = BmmInheritanceGraph(this)
-        }
-        return _ancestorsGraphCache!!
+        var result: BmmInheritanceGraph
+        if (_ancestorsGraphCache != null)
+            result = _ancestorsGraphCache!!
+        else
+            result = BmmInheritanceGraph(this)
+        if (isBuilt)
+            _ancestorsGraphCache = result
+
+        return result
     }
 
     /**
@@ -113,15 +117,19 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
      */
     val allAncestorTypes: Set<String>
         get() {
-            if (_allAncestorTypesCache == null) {
-                val result = mutableSetOf<String>()
-                for ((key, ancType) in inheritanceParents) {
+            var result = mutableSetOf<String>()
+            if (_allAncestorTypesCache != null)
+                result = _allAncestorTypesCache!!
+            else {
+                inheritanceParents.forEach { (key, ancType) ->
                     result.add(key)
                     result.addAll(ancType.definingClass.allAncestorTypes)
                 }
-                _allAncestorTypesCache = result
             }
-            return _allAncestorTypesCache!!
+            if (isBuilt)
+                _allAncestorTypesCache = result
+
+            return result
         }
 
     /**
@@ -134,15 +142,20 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
      */
     val allDescendants: Set<String>
         get() {
-            if (_allDescendantsCache == null) {
-                val result = mutableSetOf<String>()
-                for (desc in immediateDescendants) {
+            var result = mutableSetOf<String>()
+
+            if (_allDescendantsCache != null)
+                result = _allDescendantsCache!!
+            else
+                immediateDescendants.forEach { desc ->
                     result.add(desc.name)
                     result.addAll(desc.allDescendants)
                 }
+
+            if (isBuilt)
                 _allDescendantsCache = result
-            }
-            return _allDescendantsCache!!
+
+            return result
         }
 
     /**
@@ -270,11 +283,13 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
     // ------------ Modification ------------
 
     fun setPackage(aPackage: BmmPackage) {
+        require (!isBuilt) {"class is already built"}
+
         bmmPackage = aPackage
-        clearClassCaches()
     }
 
-    fun addAncestor(anAncType: BmmModelType) {
+    fun addInheritanceParent(anAncType: BmmModelType) {
+        require (!isBuilt) {"class is already built"}
         require(!inheritanceParents.containsValue(anAncType)) { "New_ancestor" }
         require(!anAncType.definingClass.hasAncestor(name)) {
             "No_cycles: adding inheritance from $name to ${anAncType.definingClass.name} will create a cycle"
@@ -282,9 +297,6 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
 
         inheritanceParents[anAncType.typeName] = anAncType
         anAncType.definingClass.addImmediateDescendant(this)
-
-        // Clear caches, including of classes below this one.
-        clearAllCaches()
 
         check(inheritanceParents[anAncType.typeName] == anAncType) { "Ancestor_added" }
     }
@@ -297,11 +309,10 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
      * Create an empty feature group with name 'groupName'
      */
     fun addFeatureGroup(groupName: String) {
+        require (!isBuilt) {"class is already built"}
         require(!hasFeatureGroup(groupName)) { "Feature_group_valid" }
 
         _featureGroups[groupName] = BmmFeatureGroup(groupName)
-
-        clearClassCaches()
     }
 
     /**
@@ -309,22 +320,28 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
      * it must be in the same feature group, and it will replace it.
      */
     fun addFeature(groupName: String, feature: BmmFeature) {
+        require (!isBuilt) {"class is already built"}
         require(hasFeatureGroup(groupName)) { "Feature_group_valid" }
         require(!hasFeatureWithName(feature.name)
                 || featureGroupOf(featureWithName(feature.name))!!.name == groupName)
         { "Feature_in_same_group: class $name: feature with name ${feature.name} already exists in group ${featureGroupOf(featureWithName(feature.name))!!.name}" }
 
         featureGroup(groupName).add(feature)
-        clearClassCaches()
+    }
+
+    fun replaceFeature(feature: BmmFeature) {
+        require (!isBuilt) {"class is already built"}
+        require(hasFeatureWithName(feature.name)) { "Feature_valid" }
+        val fg = featureGroupOf(feature)
+        fg!!.add(feature)
     }
 
     fun removeFeature(groupName: String, feature: BmmFeature) {
+        require (!isBuilt) {"class is already built"}
         require(hasFeature(feature)) { "Feature_valid" }
         require(featureGroupOf(feature)!!.name == groupName) { "Feature_group_valid" }
 
         featureGroup(groupName).remove(feature)
-
-        clearClassCaches()
     }
 
     // ------------ Factory ------------
@@ -359,36 +376,54 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
      * inheritance flattened form of class
      */
     open fun asFlat():BmmClass {
-        if (_flatCache == null)
-            _flatCache = BmmClassFlattener(this).flatten()
+        var result: BmmClass
+        if (_flatCache != null)
+            result = _flatCache!!
+        else
+            result = BmmClassFlattener(this).flatten()
 
-        return _flatCache!!
+        if (isBuilt)
+            _flatCache = result
+
+        return result
     }
 
     /**
      * properties-only projection of class
      */
     open fun asProperties():BmmClass {
-        if (_propertiesCache == null)
-            _propertiesCache = BmmClassProjection(this).properties()
+        var result: BmmClass
+        if (_propertiesCache != null)
+            result = _propertiesCache!!
+        else
+            result = BmmClassProjection(this).properties()
 
-        return _propertiesCache!!
+        if (isBuilt)
+            _propertiesCache = result
+
+        return result
     }
-
 
     /**
      * inheritance-flattened, properties-only projection of class
      */
-    open fun asFlatProperties():BmmClass {
-        if (_flatPropertiesCache == null)
-            _flatPropertiesCache = BmmClassProjection(asFlat()).properties()
+    open fun asFlatProperties(): BmmClass {
+        var result: BmmClass
+        if (_flatPropertiesCache != null)
+            result = _flatPropertiesCache!!
+        else
+            result = BmmClassProjection(asFlat()).properties()
 
-        return _flatPropertiesCache!!
+        if (isBuilt)
+            _flatPropertiesCache = result
+
+        return result
     }
 
     // ------------ Implementation ------------
 
     internal fun addImmediateDescendant(aClass: BmmClass) {
+        require (!isBuilt) {"class is already built"}
         if (!immediateDescendants.contains(aClass)) {
             immediateDescendants.add(aClass)
             _allDescendantsCache = null

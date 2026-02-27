@@ -1,17 +1,24 @@
 package org.splashform.bmmBuilder
 
+import bmmModel.BasicDefinitions
+import bmmModel.definitions.BmmBuiltins
 import bmmModel.metaClass.BmmClass
+import bmmModel.type.BmmSimpleType
 import bmmModel.type.BmmType
 import org.splashform.bmmParser.generated.BmmlParser
 import org.splashform.utils.Logger
 
-data class BmmModelBuildContext(
-    var bmmClassAsts: MutableMap<String, BmmClassBuildContext> = mutableMapOf(),
-    var bmmEnumAsts: MutableMap<String, BmmEnumBuildContext> = mutableMapOf(),
-    var bmmTypes: MutableMap<String, BmmType> = mutableMapOf(),
+class BmmModelBuildContext {
+    var bmmClassAsts: MutableMap<String, BmmClassBuildContext> = mutableMapOf()
+    var bmmEnumAsts: MutableMap<String, BmmEnumBuildContext> = mutableMapOf()
+    var bmmTypes: MutableMap<String, BmmType> = mutableMapOf()
     var bmmImports: MutableMap<String, BmmlParser.BmmModuleImportIdContext> = mutableMapOf()
-)
-{
+
+    init {
+        // add a default Any type to the types table
+        bmmTypes[BasicDefinitions.ANY_TYPE_NAME] = BmmBuiltins.anyType
+    }
+
     fun bmmClassAstContext(className: String): BmmClassBuildContext? {
         if (bmmClassAsts.containsKey(className))
             return bmmClassAsts[className]

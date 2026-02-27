@@ -106,8 +106,9 @@ functionalResultTypeId: typeId;
 bmmVarId: LC_ID ;
 bmmStaticId: UC_ID ;
 
-classNameDecl: simpleTypeName ( '<' classGenParmName ( ',' classGenParmName )* '>' )? ;
-classGenParmName: simpleTypeName ( ':' typeId )? ;
+classNameDecl: simpleTypeName classGenParmsDecl? ;
+classGenParmsDecl: '<' classGenParmDecl ( ',' classGenParmDecl )* '>' ;
+classGenParmDecl: simpleTypeName ( ':' typeId )? ;
 
 // ------------------------------ invariants -----------------------------------
 

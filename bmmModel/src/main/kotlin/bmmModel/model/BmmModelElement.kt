@@ -1,7 +1,5 @@
 package bmmModel.model
 
-import bmmModel.definitions.BmmDefinitions
-
 /**
  * Ancestor type of all BMM model element types.
  *
@@ -21,4 +19,15 @@ abstract class BmmModelElement(name: String, documentation: String) {
      */
     open var documentation: String = documentation
 
+    // ------------ Lifecycle management ------------
+
+    var _isBuilt: Boolean = false
+    val isBuilt: Boolean
+        get() = _isBuilt
+    fun markIsBuilt() {
+        _isBuilt = true
+    }
+    fun markNotBuilt() {
+        _isBuilt = false
+    }
 }

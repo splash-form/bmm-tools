@@ -29,7 +29,7 @@ class BmmUnitaryProperty(aName: String, aDoc: String, aBmmType: BmmUnitaryType, 
 
     // ------------ Factory ------------
 
-    override fun createDuplicate(): BmmProperty {
+    override fun createDuplicate(): BmmUnitaryProperty {
         return BmmUnitaryProperty(this)
     }
 }

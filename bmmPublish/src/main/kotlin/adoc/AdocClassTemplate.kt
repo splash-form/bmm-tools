@@ -99,7 +99,9 @@ a|{{propDoc}}
                         propMultiplicity: String,
                         propDoc: String): String
     {
-        val genParamsStr: String = propTypeGenerics.joinToString(separator = ",")
+        var genParamsStr: String = propTypeGenerics.joinToString(separator = ",")
+        if (genParamsStr.isNotEmpty())
+            genParamsStr = "<$genParamsStr>"
 
         return propertyTpl
             .replace("{{metaType}}", metaType)
@@ -132,7 +134,10 @@ a|{{funcDoc}}
         var paramsStr: String = funcParams.joinToString(separator = ",")
         if (paramsStr.length > 1)
             paramsStr = "(${paramsStr})"
-        val genParamsStr: String = funcTypeGenerics.joinToString(separator = ",")
+        var genParamsStr: String = funcTypeGenerics.joinToString(separator = ",")
+        if (genParamsStr.isNotEmpty())
+            genParamsStr = "<$genParamsStr>"
+
 
         return functionTpl
             .replace("{{abstract}}", if (abstractFlag) BmmSyntaxDefinitions.SYM_ABSTRACT else "")

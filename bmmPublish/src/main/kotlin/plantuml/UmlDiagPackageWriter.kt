@@ -1,0 +1,99 @@
+package plantuml
+
+import bmmModel.metaClass.BmmClass
+import bmmModel.model.BmmPackage
+import bmmModel.util.BmmInheritanceGraph
+import bmmModel.visitor.BmmClassIterator
+import org.splashform.app.BmmClassWriter
+import org.splashform.utils.Logger
+import java.io.File
+import kotlin.collections.component1
+import kotlin.collections.component2
+import kotlin.collections.forEach
+
+/**
+ * Write a BMM package out s a UML diagram.
+ */
+class UmlDiagPackageWriter {
+
+    fun publishPackageDiagram (pkg: BmmPackage, bmmVisitor: BmmClassWriter, absTargDir: String, fileExt: String) {
+        // generate file path like .../quantity/quantity-uml.adoc
+        val filePath = "$absTargDir${File.separator}${pkg.relFilePath("uml",fileExt)}"
+        val pkgTargFile = File (filePath)
+        pkgTargFile.parentFile.mkdirs()
+
+        // process this package
+        UmlDiagPackageContext.reset()
+        val sb: StringBuilder = StringBuilder()
+        pkg.classes.forEach { cl ->
+            val classIt = BmmClassIterator(bmmVisitor)
+            classIt.iterate(cl)
+            sb.append(bmmVisitor.textDoc)
+        }
+
+        // process extra classes that are needed in this diagram, due to relations
+        UmlDiagPackageContext.extraClasses.forEach { cl ->
+            sb.append(PlantumlClassTemplate.makeEmptyClass(
+                cl.packagePath,
+                cl.isAbstract,
+                cl.metaTypeName,
+                cl.name))
+        }
+
+        // add missing inheritance paths between these extra classes
+        val ancGraphs: MutableMap<String, BmmInheritanceGraph> = mutableMapOf()
+        UmlDiagPackageContext.extraClasses.forEach { cl ->
+            Logger.debug { "Build inheritance graph for  ${cl.name} class" }
+            ancGraphs[cl.name] = cl.ancestorsGraph()
+        }
+        val candInhLinks: MutableSet<Pair<BmmClass, BmmClass>> = mutableSetOf()
+        val candInhClassess: MutableSet<BmmClass> = mutableSetOf()
+        UmlDiagPackageContext.extraClasses.forEach { cl ->
+            Logger.debug { "  Do inheritance check for  ${cl.name} in ancestors of ..." }
+            ancGraphs.forEach { (ancName, ancGraph) ->
+                // if the ancestor list contains cl, build some inheritance graph
+                // from class ancName to class cl
+                Logger.debug { "    class ${ancName} " }
+
+                if (ancName != cl.name && ancGraph.hasVertex(cl)) {
+                    val inhPath: List<BmmClass> = ancGraph.pathBetween(ancGraph.rootClass, cl)
+                    Logger.debug { "      inheritance chain ${inhPath.joinToString(separator = " -> ") { it.name}} " }
+
+                    inhPath.forEachIndexed { idx, inhClass ->
+                        // hop through the list generating pairs of inheritance links
+                        if (idx < inhPath.lastIndex) {
+                            candInhLinks.add(Pair(inhClass, inhPath[idx + 1]))
+                            Logger.debug { "        add inh link ${inhClass.name} -> ${inhPath[idx + 1].name} " }
+
+                            // add classes except for the first, and last, which is already excluded by
+                            // the previous if statement.
+                            if (idx > 0) {
+                                candInhClassess.add(inhClass)
+                                Logger.debug { "        add inh class ${inhClass.name} " }
+                            }
+
+                        }
+                    }
+                }
+            }
+        }
+
+        // now process the new relations and classes
+        candInhClassess.forEach { cl ->
+            sb.append(PlantumlClassTemplate.
+            makeEmptyClass(
+                cl.packagePath,
+                cl.isAbstract,
+                cl.metaTypeName,
+                cl.name))
+        }
+        candInhLinks.forEach { (inhClass, inhTarget) ->
+            sb.append(PlantumlClassTemplate.makeClassInheritanceItem(inhTarget.name, inhClass.name))
+        }
+
+        Logger.trace { "============== Writing UML to ${filePath} ===============" }
+        pkgTargFile.writeText(
+            UmlDiagTemplate().makeClassDiag("${pkg.name} Package", sb.toString()))
+    }
+
+}
