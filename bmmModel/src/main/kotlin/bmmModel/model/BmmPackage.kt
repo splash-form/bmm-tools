@@ -88,10 +88,12 @@ class BmmPackage(name: String, documentation: String) : BmmModelElement(name, do
      * Add a child package (overrides BmmPackageContainer default)
      */
     override fun addPackage(aPkg: BmmPackage) {
-        require(!packages.containsValue(aPkg) && !packages.containsKey(aPkg.name.uppercase())) { "Valid_package" }
-        packages[aPkg.name.uppercase()] = aPkg
+        require(!packages.containsValue(aPkg) && !packages.containsKey(aPkg.name)) { "Valid_package" }
+        if (packages.containsValue(aPkg) || packages.containsKey(aPkg.name))
+            println ("ERROR")
+        packages[aPkg.name] = aPkg
         aPkg.parent = this
-        check(packages[aPkg.name.uppercase()] === aPkg) { "Package_added" }
+        check(packages[aPkg.name] === aPkg) { "Package_added" }
     }
 
     fun setParent(aParent: BmmPackage) {

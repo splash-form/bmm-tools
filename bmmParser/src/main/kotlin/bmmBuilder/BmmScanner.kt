@@ -7,6 +7,7 @@ import org.antlr.v4.kotlinruntime.CharStreams
 import org.splashform.bmmParser.BmmlReader
 import org.splashform.util.BmmBuilderException
 import org.splashform.utils.Logger
+import splash.SplashDefinitions
 import java.io.File
 
 /**
@@ -74,7 +75,7 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
         val dirList: List<String> = rootDir.listFiles()!!
             .filter { it.isDirectory }
             .map { it.name }
-        return dirList.containsAll(modelComponents)
+        return dirList.containsAll(SplashDefinitions.modelComponents)
     }
 
     /**
@@ -85,7 +86,7 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
         require(validRepository(rootDir)) {"Root directory must contain 'domain', 'foundation' and 'representation' directories: ${rootDir.path}"}
 
         // look in /directory, and for each package found there, create a separate model
-        val domainDir: File = File("${rootDir.path}/$DOMAIN_COMPONENT_NAME")
+        val domainDir: File = File("${rootDir.path}/${SplashDefinitions.DOMAIN_COMPONENT_NAME}")
         val publisherDir: File = domainDir.listFiles()
             ?.filter { it.isDirectory }!!.first()
 
@@ -99,17 +100,4 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
         bmmBuilderManager.mergeModels(rootDir)
     }
 
-    companion object {
-        const val DOMAIN_COMPONENT_NAME = "domain"
-        const val REPRESENTATION_COMPONENT_NAME = "representation"
-        const val FOUNDATION_COMPONENT_NAME = "foundation"
-        const val INFOSTRUCTURE_COMPONENT_NAME = "infostructure"
-
-        val modelComponents: List<String> = listOf(
-            DOMAIN_COMPONENT_NAME,
-            REPRESENTATION_COMPONENT_NAME,
-            FOUNDATION_COMPONENT_NAME,
-            INFOSTRUCTURE_COMPONENT_NAME
-        )
-    }
 }

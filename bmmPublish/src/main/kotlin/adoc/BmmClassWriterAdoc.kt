@@ -1,5 +1,6 @@
 package adoc
 
+import bmmModel.definitions.BmmDefinitions
 import bmmModel.feature.BmmFeature
 import bmmModel.feature.BmmFunction
 import bmmModel.feature.BmmProperty
@@ -9,6 +10,9 @@ import bmmModel.metaClass.BmmFeatureGroup
 import bmmModel.type.BmmContainerType
 import bmmModel.type.BmmGenericType
 import bmmModel.type.BmmIndexedContainerType
+import bmmModel.type.BmmModelType
+import bmmModel.type.BmmParameterType
+import bmmModel.type.BmmType
 import bmmSerialiser.BmmSyntaxDefinitions
 import org.splashform.app.BmmClassWriter
 
@@ -44,7 +48,7 @@ class BmmClassWriterAdoc : BmmClassWriter() {
         // class inheritance row
         if (element.hasAncestors()) {
             inheritanceDoc = classTpl.makeClassInheritanceBlock(element.inheritanceParents
-                .map { it -> it.value.typeSignature }
+                .map { it -> it.value.definingClass }
                 .toList())
         }
 
@@ -130,8 +134,7 @@ class BmmClassWriterAdoc : BmmClassWriter() {
                 element.parameters
                     .map {it -> it.signatureString}
                     .toList(),
-                "",
-                element.bmmType.typeBaseName,
+                baseClassOfType(element.bmmType),
                 featureTypeGenerics,
                 featureCmt
             ))
@@ -139,8 +142,7 @@ class BmmClassWriterAdoc : BmmClassWriter() {
             featureDoc.append(classTpl.makePropertyRow(
                 BmmSyntaxDefinitions.syntaxFeatureMetaType(element),
                 element.name,
-                "",
-                element.bmmType.typeBaseName,
+                baseClassOfType(element.bmmType),
                 featureTypeGenerics,
                 if (element is BmmProperty && element.isNullable) "0..1" else "",
                 featureCmt
@@ -151,5 +153,18 @@ class BmmClassWriterAdoc : BmmClassWriter() {
         //featureDoc.append("${BmmSyntaxDefinitions.syntax_metaname(element)} ${element.signatureString}")
 
         featureGroupsDoc[currentFgName] = featureDoc.toString()
+    }
+
+    /**
+     * Generate a technical base class from a BmmType.
+     * TODO: we don't need this when we replace the type link injection with a visitor
+     */
+    private fun baseClassOfType(bmmType: BmmType): BmmClass? {
+        return when (bmmType) {
+            is BmmModelType -> bmmType.definingClass
+            is BmmIndexedContainerType -> bmmType.containerClass
+            is BmmContainerType -> bmmType.containerClass
+            else -> null
+        }
     }
 }

@@ -1,6 +1,11 @@
 package adoc
 
+import bmmModel.definitions.BmmDefinitions
+import bmmModel.metaClass.BmmClass
+import bmmModel.type.BmmModelType
+import bmmModel.type.BmmType
 import bmmSerialiser.BmmSyntaxDefinitions
+import splash.SplashDefinitions
 
 /**
  * A simple Asciidoc template for a single class or enumeration.
@@ -49,12 +54,12 @@ h|*Description*
      */
     private val classInheritanceTpl: String = """
 h|*Inherit*
-2+|`{{moduleInheritanceItems}}`
+2+|{{moduleInheritanceItems}}
 """
 
-    fun makeClassInheritanceBlock(classNames: List<String>): String {
-        val str: String = classNames.joinToString(separator = ",") {
-            it -> makeClassInheritanceItem(it)
+    fun makeClassInheritanceBlock(classes: List<BmmClass>): String {
+        val str = classes.joinToString(",") { it ->
+            linkForClass(it)
         }
         return classInheritanceTpl.replace("{{moduleInheritanceItems}}", str)
     }
@@ -62,10 +67,11 @@ h|*Inherit*
     /**
      * Inheritance row; conditional
      */
-    private val classInheritanceItemTpl: String = "<<{{className}}_class,{{className}}>>"
+    private val classInheritanceItemTpl: String = "{{classNameLink}}"
 
-    fun makeClassInheritanceItem(className: String): String {
-        return classInheritanceItemTpl.replace("{{className}}", className)
+    fun makeClassInheritanceItem(classNameLink: String): String {
+        return classInheritanceItemTpl
+            .replace("{{classNameLink}}", classNameLink)
     }
 
     /**
@@ -87,14 +93,13 @@ h|
     private val propertyTpl: String = """
 h|{{metaType}} +
   {{propMultiplicity}}
-|*{{propName}}*: `link:{{propTypeLink}}[{{propTypeBase}}^]{{propTypeGenerics}}`
+|*{{propName}}*: {{propTypeLink}}{{propTypeGenerics}}
 a|{{propDoc}}
 """
 
     fun makePropertyRow(metaType: String,
                         propName: String,
-                        propTypeLink: String,
-                        propTypeBase: String,
+                        propTypeClass: BmmClass?,
                         propTypeGenerics: List<String>,
                         propMultiplicity: String,
                         propDoc: String): String
@@ -106,8 +111,7 @@ a|{{propDoc}}
         return propertyTpl
             .replace("{{metaType}}", metaType)
             .replace("{{propName}}", propName)
-            .replace("{{propTypeLink}}", propTypeLink)
-            .replace("{{propTypeBase}}", propTypeBase)
+            .replace("{{propTypeLink}}", if (propTypeClass != null) linkForClass(propTypeClass) else "")
             .replace("{{propTypeGenerics}}", genParamsStr)
             .replace("{{propMultiplicity}}", propMultiplicity)
             .replace("{{propDoc}}", propDoc)
@@ -118,7 +122,7 @@ a|{{propDoc}}
      */
     private val functionTpl: String = """
 h|{{abstract}} {{metaType}}
-|*{{funcName}}*{{funcParams}}: `link:{{funcTypeLink}}[{{funcTypeBase}}^]{{funcTypeGenerics}}`
+|*{{funcName}}*{{funcParams}}: {{funcTypeLink}}{{funcTypeGenerics}}
 a|{{funcDoc}}
 """
 
@@ -126,8 +130,7 @@ a|{{funcDoc}}
                         metaType: String,
         funcName: String,
         funcParams: List<String>,
-        funcTypeLink: String,
-        funcTypeBase: String,
+                        funcTypeClass: BmmClass?,
         funcTypeGenerics: List<String>,
         funcDoc: String): String
     {
@@ -144,8 +147,7 @@ a|{{funcDoc}}
             .replace("{{metaType}}", metaType)
             .replace("{{funcName}}", funcName)
             .replace("{{funcParams}}", paramsStr)
-            .replace("{{funcTypeLink}}", funcTypeLink)
-            .replace("{{funcTypeBase}}", funcTypeBase)
+            .replace("{{funcTypeLink}}", if (funcTypeClass != null) linkForClass(funcTypeClass) else "")
             .replace("{{funcTypeGenerics}}", genParamsStr)
             .replace("{{funcDoc}}", funcDoc)
     }
@@ -209,5 +211,30 @@ h|*Invariants*
     companion object {
         const val ADOC_TABLE_SEP = "|"
         const val ADOC_TABLE_SEP_QUOTED = "\\|"
+    }
+
+    /**
+     * convert a type to a link pointing to the documentation of its class
+     */
+    private fun linkForClass (bmmClass: BmmClass): String {
+        val pkgChain = bmmClass.packagePath.split(BmmDefinitions.PACKAGE_NAME_DELIMITER)
+        val xrefTail = ".adoc#_class_${bmmClass.name.lowercase()}[${bmmClass.name}]"
+
+        //
+        // In the SPLASH system, the 'domain' level has top-level packages that are the names of
+        // domains, e.g. 'healthcare'; the names of pages for this level follow the structure
+        //   domain:domain-healthcare-care_record.adoc, where the first 'domain' is an Antora
+        // component name.
+        //
+        // For other levels, the pattern is:
+        //   foundation:foundation-social_entity.adoc
+        //
+        val xrefHead =
+            if (pkgChain[0] == SplashDefinitions.DOMAIN_COMPONENT_NAME)
+                "xref:${pkgChain[0]}:${pkgChain[0]}-${pkgChain[1]}-${pkgChain[2]}"
+            else
+                "xref:${pkgChain[0]}:${pkgChain[0]}-${pkgChain[1]}"
+
+        return "$xrefHead$xrefTail"
     }
 }

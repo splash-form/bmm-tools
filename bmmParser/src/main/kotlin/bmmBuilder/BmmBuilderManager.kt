@@ -5,11 +5,10 @@ import bmmModel.model.BmmModel
 import bmmModel.model.BmmModelAccess
 import bmmModel.model.BmmPackage
 import org.antlr.v4.kotlinruntime.CharStreams
-import org.splashform.bmmBuilder.BmmScanner.Companion.DOMAIN_COMPONENT_NAME
-import org.splashform.bmmBuilder.BmmScanner.Companion.modelComponents
 import org.splashform.bmmParser.BmmlReader
 import org.splashform.util.BmmBuilderException
 import org.splashform.utils.Logger
+import splash.SplashDefinitions
 import java.io.File
 
 /**
@@ -43,12 +42,8 @@ class BmmBuilderManager {
         addModelBuilder(builder)
 
         // add the root package of the model: 'domain'
-        val topPkg = BmmPackage(DOMAIN_COMPONENT_NAME, "$DOMAIN_COMPONENT_NAME package")
+        val topPkg = BmmPackage(SplashDefinitions.DOMAIN_COMPONENT_NAME, "${SplashDefinitions.DOMAIN_COMPONENT_NAME} package")
         bmmModel.addPackage(topPkg)
-
-        // add the root package of the model, which will be something like 'care_record'
-//        val rootPackage = BmmPackage(modelId, "$modelId package")
-//        topPkg.addPackage(rootPackage)
 
         // process the top package of the model (i.e. has same name as model)
         processBmmFile(builder,topPkg,File("$publisherDir/$modelId"))
@@ -61,7 +56,7 @@ class BmmBuilderManager {
             builder.bmmImports().forEach { it ->
                 Logger.trace {"    Importing ${it.text} --------------"}
                 val modelComponent = it.bmmModelComponent().text
-                if (!modelComponents.contains(modelComponent))
+                if (!SplashDefinitions.modelComponents.contains(modelComponent))
                     throw BmmBuilderException("ERROR: Imported component $modelComponent is not a valid model level")
                 else {
                     val importPath = "$rootDir/$modelComponent/${it.namespaceId().text}"
@@ -102,8 +97,7 @@ class BmmBuilderManager {
                 ?.forEach { file ->
                     processBmmFile(builder,newChildPackage,file)
                 }
-        }
-        else {
+        } else {
             Logger.debug{"        ${indent}class ${childFile.name} --------------"}
 
             val reader = BmmlReader(true, true)
