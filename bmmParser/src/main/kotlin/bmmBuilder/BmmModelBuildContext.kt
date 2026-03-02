@@ -3,14 +3,13 @@ package org.splashform.bmmBuilder
 import bmmModel.BasicDefinitions
 import bmmModel.definitions.BmmBuiltins
 import bmmModel.metaClass.BmmClass
-import bmmModel.type.BmmSimpleType
 import bmmModel.type.BmmType
 import org.splashform.bmmParser.generated.BmmlParser
 import org.splashform.utils.Logger
 
 class BmmModelBuildContext {
     var bmmClassAsts: MutableMap<String, BmmClassBuildContext> = mutableMapOf()
-    var bmmEnumAsts: MutableMap<String, BmmEnumBuildContext> = mutableMapOf()
+    var bmmEnumAsts: MutableMap<String, BmmEnumerationBuildContext> = mutableMapOf()
     var bmmTypes: MutableMap<String, BmmType> = mutableMapOf()
     var bmmImports: MutableMap<String, BmmlParser.BmmModuleImportIdContext> = mutableMapOf()
 
@@ -26,7 +25,7 @@ class BmmModelBuildContext {
             return null
     }
 
-    fun bmmEnumAstContext(className: String): BmmEnumBuildContext? {
+    fun bmmEnumAstContext(className: String): BmmEnumerationBuildContext? {
         if (bmmEnumAsts.containsKey(className))
             return bmmEnumAsts[className]
         else

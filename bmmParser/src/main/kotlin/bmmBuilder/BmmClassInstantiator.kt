@@ -8,9 +8,10 @@ import org.splashform.bmmParser.BmmlListener
 import org.splashform.bmmParser.generated.BmmlParser
 
 /**
- * Create minimal BmmClass objects, and save with associated Antlr parser AST context.
+ * Create minimal BmmClass objects, and save with associated Antlr parser AST context for
+ * next pass.
  */
-class BmmClassGenerator (bmmModelBuildContext: BmmModelBuildContext): BmmlListener() {
+class BmmClassInstantiator (bmmModelBuildContext: BmmModelBuildContext): BmmlListener() {
 
     var bmmModelAstContext = bmmModelBuildContext
     var classBaseName: String = ""
@@ -53,7 +54,7 @@ class BmmClassGenerator (bmmModelBuildContext: BmmModelBuildContext): BmmlListen
             else
                 BmmEnumerationInteger(classBaseName, classDoc)
 
-        bmmModelAstContext.bmmEnumAsts[classBaseName] = BmmEnumBuildContext(bmmClass, ctx, featureDoc)
+        bmmModelAstContext.bmmEnumAsts[classBaseName] = BmmEnumerationBuildContext(bmmClass, ctx, featureDoc)
         featureDoc = mutableMapOf()
     }
 

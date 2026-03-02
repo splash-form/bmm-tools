@@ -3,6 +3,7 @@ package bmmParser
 import bmmModel.metaClass.BmmClass
 import org.junit.jupiter.api.Test
 import org.splashform.bmmBuilder.BmmBuilderManager
+import org.splashform.utils.Logger
 import java.io.File
 import java.io.IOException
 
@@ -25,16 +26,16 @@ class BmmScannerTest {
         if (bmmBuilderManager.scanner.validRepository(rootDir)) {
 
             // ----------- scan the class files in -------------
-            bmmBuilderManager.scanner.scan(rootDir)
+            bmmBuilderManager.scanner.scanAndMerge(rootDir)
 
             // ----------- debug: output the file system package structure -----------
             bmmBuilderManager.bmmModelAccess.bmmModels.forEach { name, model ->
                 println("============== ${model.documentation} PACKAGE STRUCTURE ===============")
                 model.packages.forEach { name, pkg -> pkg.doRecursivePackages { it ->
-                        println(it.toString())
+                        Logger.debug{it.toString()}
                         it.classes.forEach { cl ->
                             val indent: String = "....".repeat(it.packageDepth() + 1)
-                            println("$indent ${cl.name}")
+                            Logger.debug{"$indent ${cl.name}"}
                         }
                     }
                 }

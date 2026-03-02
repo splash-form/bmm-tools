@@ -1,12 +1,5 @@
 package org.splashform.bmmBuilder
 
-import bmmModel.definitions.BmmDefinitions
-import bmmModel.model.BmmModel
-import bmmModel.model.BmmPackage
-import org.antlr.v4.kotlinruntime.CharStreams
-import org.splashform.bmmParser.BmmlReader
-import org.splashform.util.BmmBuilderException
-import org.splashform.utils.Logger
 import splash.SplashDefinitions
 import java.io.File
 
@@ -81,8 +74,12 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
     /**
      * Scan a directory structure for BMM files. It must find the immediate children
      * 'domain', 'foundation' and 'representation' directories.
+     * Then merge all imported packages upwards into the models that import them.
+     *
+     * The result is minimally created BmmClass objects populating each BmmModel, where
+     * a BmmModel corresponds to one top-level directory in 'domain'.
      */
-    fun scan(rootDir: File) {
+    fun scanAndMerge(rootDir: File) {
         require(validRepository(rootDir)) {"Root directory must contain 'domain', 'foundation' and 'representation' directories: ${rootDir.path}"}
 
         // look in /directory, and for each package found there, create a separate model

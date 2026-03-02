@@ -5,15 +5,11 @@ import adoc.BmmClassWriterAdoc
 import bmmModel.definitions.BmmDefinitions
 import bmmModel.metaClass.BmmClass
 import bmmModel.model.BmmModelAccess
-import bmmModel.util.BmmInheritanceGraph
 import bmmModel.visitor.BmmClassIterator
 import org.splashform.bmmBuilder.BmmBuilderManager
 import org.splashform.utils.Logger
-import plantuml.PlantumlClassTemplate
 import plantuml.UmlDiagClassWriterPlantuml
-import plantuml.UmlDiagPackageContext
 import plantuml.UmlDiagPackageWriter
-import plantuml.UmlDiagTemplate
 import java.io.File
 
 class Publisher (absSrcDir:String, absTargDir: String, srcFileExt: String) {
@@ -33,7 +29,7 @@ class Publisher (absSrcDir:String, absTargDir: String, srcFileExt: String) {
         if (bmmBuilderManager.scanner.validRepository(rootDir)) {
 
             // ----------- scan the class files in -------------
-            bmmBuilderManager.scanner.scan(rootDir)
+            bmmBuilderManager.scanner.scanAndMerge(rootDir)
 
             // ----------- build the classes -------------
             bmmBuilderManager.buildModels()

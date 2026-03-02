@@ -34,7 +34,7 @@ import bmmModel.type.BmmUnitaryType
 import bmmModel.value.BmmIntegerValue
 import bmmModel.value.BmmStringValue
 import org.splashform.bmmBuilder.BmmClassBuildContext
-import org.splashform.bmmBuilder.BmmEnumBuildContext
+import org.splashform.bmmBuilder.BmmEnumerationBuildContext
 import org.splashform.bmmBuilder.BmmModelBuildContext
 import org.splashform.bmmParser.generated.BmmlParser
 import org.splashform.bmmParser.generated.BmmlParserBaseVisitor
@@ -52,7 +52,7 @@ import kotlin.collections.contains
  * @param T The return type of the visit operation.
  *   Use [Unit] for operations with no return type
  */
-class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
+class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
     BmmlParserBaseVisitor<Unit>()
 {
     /**
@@ -1182,7 +1182,7 @@ class BmmModuleBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
     }
 
     private lateinit var bmmClassBuildCtx: BmmClassBuildContext
-    private lateinit var bmmEnumBuildCtx: BmmEnumBuildContext
+    private lateinit var bmmEnumBuildCtx: BmmEnumerationBuildContext
 
     private lateinit var featGroupName: String
 

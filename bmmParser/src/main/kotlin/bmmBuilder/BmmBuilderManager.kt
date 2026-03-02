@@ -1,12 +1,8 @@
 package org.splashform.bmmBuilder
 
-import bmmModel.definitions.BmmDefinitions
 import bmmModel.model.BmmModel
 import bmmModel.model.BmmModelAccess
 import bmmModel.model.BmmPackage
-import org.antlr.v4.kotlinruntime.CharStreams
-import org.splashform.bmmParser.BmmlReader
-import org.splashform.util.BmmBuilderException
 import org.splashform.utils.Logger
 import splash.SplashDefinitions
 import java.io.File
@@ -25,10 +21,10 @@ class BmmBuilderManager {
     /**
      * BmmModel builders table
      */
-    private val bmmModelBuilders: MutableMap<String, BmmModelBuilderController> = mutableMapOf()
+    private val bmmModelBuilders: MutableMap<String, BmmModelInstantiator> = mutableMapOf()
 
     /**
-     * Create a BmmModel builder object.
+     * Create a BmmModelBuilderController object.
      */
     fun createBmmModelBuilder (publisherDir: File, modelId: String) {
         // create a new BmmModel object
@@ -38,7 +34,7 @@ class BmmBuilderManager {
         bmmModelAccess.addModel(bmmModel)
 
         // create a BmmModelBuilderController for this model
-        val builder = BmmModelBuilderController(bmmModel)
+        val builder = BmmModelInstantiator(bmmModel)
         addModelBuilder(builder)
 
         // add the root package of the model: 'domain'
@@ -46,83 +42,18 @@ class BmmBuilderManager {
         bmmModel.addPackage(topPkg)
 
         // process the top package of the model (i.e. has same name as model)
-        processBmmFile(builder,topPkg,File("$publisherDir/$modelId"))
+        builder.processBmmFile(topPkg,File("$publisherDir/$modelId"))
+    }
+
+    fun addModelBuilder(modelBuilder: BmmModelInstantiator) {
+        bmmModelBuilders[modelBuilder.modelId()] = modelBuilder
     }
 
     fun mergeModels (rootDir: File) {
         // now we process the import statements to include lower level classes from 'foundation' and 'representation'
-        bmmModelBuilders.forEach { modelId, builder ->
-            Logger.trace {"============== Process Imports for $modelId ==============="}
-            builder.bmmImports().forEach { it ->
-                Logger.trace {"    Importing ${it.text} --------------"}
-                val modelComponent = it.bmmModelComponent().text
-                if (!SplashDefinitions.modelComponents.contains(modelComponent))
-                    throw BmmBuilderException("ERROR: Imported component $modelComponent is not a valid model level")
-                else {
-                    val importPath = "$rootDir/$modelComponent/${it.namespaceId().text}"
-                    val importDir = File (importPath)
-                    if(!importDir.exists())
-                        throw BmmBuilderException("ERROR: Imported component $importPath does not exist")
-                    else {
-                        // add the root package of the component: 'foundation', etc
-                        val topPkg = BmmPackage(modelComponent, "$modelComponent package")
-                        if (builder.bmmModel.hasPackagePath(topPkg.name))
-                            throw BmmBuilderException("ERROR: component-level package ${topPkg.name} already in model ${modelId}")
-
-                        builder.bmmModel.addPackage(topPkg)
-
-                        // iterate on the contents of a path like 'foundation/org.splashform'
-                        File(importPath).listFiles()!!
-                            .filter { it.isFile && it.extension == BmmDefinitions.BMM3_MODEL_FILE_EXTENSION || it.isDirectory }
-                            .forEach { file -> processBmmFile(builder,topPkg,file) }
-                    }
-                }
-            }
+        bmmModelBuilders.forEach { (modelId, builder) ->
+            builder.mergeModels(rootDir, modelId)
         }
-    }
-
-    private var debugDepth: Int = 0
-
-    private fun processBmmFile (builder: BmmModelBuilderController, parentPkg: BmmPackage, childFile: File) {
-        debugDepth++
-        val indent = " ".repeat(debugDepth * 4)
-
-        if (childFile.isDirectory) {
-            Logger.trace{"    ${indent}package ${childFile.name} --------------"}
-
-            val newChildPackage = BmmPackage(childFile.name, childFile.name)
-            parentPkg.addPackage(newChildPackage)
-            childFile.listFiles()
-                ?.filter { it.isFile && it.extension == BmmDefinitions.BMM3_MODEL_FILE_EXTENSION || it.isDirectory }
-                ?.forEach { file ->
-                    processBmmFile(builder,newChildPackage,file)
-                }
-        } else {
-            Logger.debug{"        ${indent}class ${childFile.name} --------------"}
-
-            val reader = BmmlReader(true, true)
-            val listener = BmmClassGenerator(builder.bmmModelBuildContext)
-            reader.read(CharStreams.fromFileName(childFile.path, Charsets.UTF_8),
-                "bmml", 0, listener)
-
-            // report results
-            if (reader.errors.hasErrors()) {
-                Logger.error{"ERRORS: ----------------- $childFile ----------------"}
-                throw BmmBuilderException(childFile.path + ": " + reader.errors.errors()[0].qualifiedMessage()) // first error only
-            } else {
-                if (reader.errors.hasWarnings()) {
-                    Logger.warn{"WARNINGS:  ----------------- $childFile ----------------"}
-                    Logger.warn{childFile.path + ": " + reader.errors.warnings()[0].qualifiedMessage()} // first error only
-                }
-                val bmmClass = builder.bmmModelBuildContext.bmmClass(listener.classBaseName)
-                builder.bmmModel.addClassDefinition(bmmClass!!, parentPkg)
-            }
-        }
-        debugDepth--
-    }
-
-    fun addModelBuilder(modelBuilder: BmmModelBuilderController) {
-        bmmModelBuilders[modelBuilder.modelId()] = modelBuilder
     }
 
     fun buildModels() {
