@@ -84,17 +84,19 @@ object PlantumlClassTemplate {
     }
 
     private val propertyRelationSingleTpl: String = """
-{{sourceClassName}} *--> "{{propertyName}}" {{targetClassName}}
+{{sourceClassName}} *--> "{{propMultiplicity}} {{propertyName}}" {{targetClassName}}
 """
 
     fun makePropertyRelationSingle(
         sourceClassName: String,
         propertyName: String,
+        propMultiplicity: String,
         targetClassName: String): String
     {
         return propertyRelationSingleTpl
             .replace("{{sourceClassName}}", sourceClassName)
             .replace("{{propertyName}}", propertyName)
+            .replace("{{propMultiplicity}}", propMultiplicity)
             .replace("{{targetClassName}}", targetClassName)
     }
 

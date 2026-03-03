@@ -4,6 +4,7 @@ import bmmModel.BasicDefinitions
 import bmmModel.metaClass.BmmClass
 import bmmModel.feature.BmmFeature
 import bmmModel.feature.BmmFunction
+import bmmModel.feature.BmmProperty
 import bmmModel.metaClass.BmmEnumeration
 import bmmModel.metaClass.BmmFeatureGroup
 import bmmModel.type.BmmContainerType
@@ -105,8 +106,11 @@ class UmlDiagClassWriterPlantuml: BmmClassWriter() {
             isUmlUnitaryRelationType (element.bmmType) -> {
                 val targBmmType = (element.bmmType as BmmModelType)
                 relsDocSb.append(
-                    PlantumlClassTemplate.makePropertyRelationSingle(bmmClass.name,
-                        element.name, targBmmType.typeBaseName)
+                    PlantumlClassTemplate.makePropertyRelationSingle(
+                        bmmClass.name,
+                        element.name,
+                        (element as BmmProperty).objectMultiplicity.toString(),
+                        targBmmType.typeBaseName)
                 )
             }
             isUmlContainerRelationType (element.bmmType) -> {
