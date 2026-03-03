@@ -1,6 +1,7 @@
 package bmmModel.type
 
 import bmmModel.definitions.BmmDefinitions
+import bmmModel.metaClass.BmmClass
 import bmmModel.metaClass.BmmGenericClass
 
 /**
@@ -29,7 +30,21 @@ class BmmIndexedContainerType(
      * Formal name of the type in form "Container<K, V>"
      */
     override val typeName: String
-        get() = "${containerClass.name}${BmmDefinitions.GENERIC_LEFT_DELIM}${indexType.typeName}${BmmDefinitions.GENERIC_SEPARATOR}${itemType.typeName}${BmmDefinitions.GENERIC_RIGHT_DELIM}"
+        get() = buildString {
+            append ("${containerClass.name})")
+            append ("${BmmDefinitions.GENERIC_LEFT_DELIM}${indexType.typeName}${BmmDefinitions.GENERIC_SEPARATOR}")
+            append ("${itemType.typeName}${BmmDefinitions.GENERIC_RIGHT_DELIM}")
+        }
+
+    override fun typeSignatureAssociatedClass (func: (BmmClass) -> String): String {
+        return buildString {
+            append(func(containerClass))
+            append("${BmmDefinitions.GENERIC_LEFT_DELIM}")
+            append("${func(indexType.definingClass)}${BmmDefinitions.GENERIC_SEPARATOR}")
+            append(itemType.typeSignatureAssociatedClass(func))
+            append("${BmmDefinitions.GENERIC_RIGHT_DELIM}")
+        }
+    }
 
     // ------------ Status Report ------------
 

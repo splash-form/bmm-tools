@@ -1,6 +1,7 @@
 package bmmModel.feature
 
 import bmmModel.definitions.BmmDefinitions
+import bmmModel.metaClass.BmmClass
 import bmmModel.metaType.BmmFunctionType
 import bmmModel.type.BmmParameterType
 import bmmModel.type.BmmTupleType
@@ -42,4 +43,21 @@ class BmmFunction(name: String, documentation: String, aBmmType: BmmType , abstr
                 return BmmFunctionType(bmmType)
         }
 
+    /**
+     * Formal signature of this element, in the form 'name(param: Type, param: Type, ...): Type'
+     */
+    override val signatureString: String
+        get() {
+            val sb = StringBuilder(super.signatureString)
+            sb.append("${BmmDefinitions.TYPE_DELIMITER}${bmmType.typeSignature}")
+
+            return sb.toString()
+        }
+
+    override fun signatureTypeAssociatedClass (func: (BmmClass) -> String): String {
+        val sb = StringBuilder(super.signatureTypeAssociatedClass (func))
+        sb.append("${BmmDefinitions.TYPE_DELIMITER}\n${bmmType.typeSignatureAssociatedClass(func)}")
+
+        return sb.toString()
+    }
 }

@@ -1,6 +1,7 @@
 package bmmModel.type
 
 import bmmModel.feature.BmmFeature
+import bmmModel.metaClass.BmmClass
 import bmmModel.metaClass.BmmEntity
 
 /**
@@ -33,6 +34,12 @@ abstract class BmmType : BmmEntity {
      */
     open val typeSignature: String
         get() = typeName
+
+    /**
+     *
+     * Visit all elements of the type, calling func on associated class.
+     */
+    abstract fun typeSignatureAssociatedClass (func: (BmmClass) -> String): String
 
     // ------------ Access ------------
 

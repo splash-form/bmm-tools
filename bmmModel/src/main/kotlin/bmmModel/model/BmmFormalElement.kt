@@ -1,6 +1,7 @@
 package bmmModel.model
 
 import bmmModel.definitions.BmmBuiltins
+import bmmModel.metaClass.BmmClass
 import bmmModel.type.BmmSignature
 import bmmModel.type.BmmType
 
@@ -32,5 +33,11 @@ abstract class BmmFormalElement(
      * Signature of this feature in String form. Computed.
      */
     abstract val signatureString: String
+
+    /**
+     *
+     * Visit all elements of the type part of signatureString, calling func on associated class.
+     */
+    abstract fun signatureTypeAssociatedClass (func: (BmmClass) -> String): String
 
 }

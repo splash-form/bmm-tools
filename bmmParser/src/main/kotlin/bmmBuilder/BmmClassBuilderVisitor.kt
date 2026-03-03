@@ -45,12 +45,9 @@ import java.util.Stack
 import kotlin.collections.contains
 
 /**
- * This class provides an empty implementation of [BmmlParserVisitor],
- * which can be extended to create a visitor which only needs to handle a subset
- * of the available methods.
- *
- * @param T The return type of the visit operation.
- *   Use [Unit] for operations with no return type
+ * This class is an implementation of [BmmlParserVisitor], that is used to build BmmClass
+ * objects from their initial instantiated but empty state. This phase builds a full BmmClass
+ * or BmmEnumeration.
  */
 class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
     BmmlParserBaseVisitor<Unit>()

@@ -1,5 +1,7 @@
 package bmmModel.type
 
+import bmmModel.definitions.BmmDefinitions
+import bmmModel.metaClass.BmmClass
 import bmmModel.metaClass.BmmSimpleClass
 
 /**
@@ -20,6 +22,10 @@ class BmmSimpleType(aClass: BmmSimpleClass) : BmmModelType(aClass) {
      */
     override val typeName: String
         get() = definingClass.name
+
+    override fun typeSignatureAssociatedClass (func: (BmmClass) -> String): String {
+        return func(definingClass)
+    }
 
     // ------------ Access ------------
 

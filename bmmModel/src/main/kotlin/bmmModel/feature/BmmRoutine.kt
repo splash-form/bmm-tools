@@ -43,11 +43,19 @@ abstract class BmmRoutine(name: String, documentation: String, aBmmType: BmmType
                 sb.append(parameters.joinToString(", ") { it -> it.signatureString })
                 sb.append(')')
             }
-            sb.append(BmmDefinitions.TYPE_DELIMITER)
-            sb.append(bmmType.typeSignature)
-
             return sb.toString()
         }
+
+    override fun signatureTypeAssociatedClass (func: (BmmClass) -> String): String {
+        val sb = StringBuilder()
+        sb.append(name)
+        if (parameters.isNotEmpty()) {
+            sb.append("(")
+            sb.append(parameters.joinToString(", ") { it -> it.signatureTypeAssociatedClass(func) })
+            sb.append(')')
+        }
+        return sb.toString()
+    }
 
     /**
      * Specifies the routine, using a concrete descendant of BmmRoutineSpecification.

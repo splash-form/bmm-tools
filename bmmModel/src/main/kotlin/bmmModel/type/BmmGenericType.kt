@@ -9,6 +9,7 @@ import bmmModel.feature.BmmFunction
 import bmmModel.feature.BmmProcedure
 import bmmModel.feature.BmmSingleton
 import bmmModel.feature.BmmUnitaryProperty
+import bmmModel.metaClass.BmmClass
 import kotlin.collections.component1
 import kotlin.collections.component2
 import kotlin.collections.iterator
@@ -54,6 +55,15 @@ class BmmGenericType(aClass: BmmGenericClass) : BmmModelType(aClass) {
             append(genericParameters.joinToString(",") { p -> p.typeSignature })
             append(BmmDefinitions.GENERIC_RIGHT_DELIM)
         }
+
+    override fun typeSignatureAssociatedClass (func: (BmmClass) -> String): String {
+        return buildString {
+            append(func(definingClass))
+            append(BmmDefinitions.GENERIC_LEFT_DELIM)
+            append(genericParameters.joinToString(",") { p -> p.typeSignatureAssociatedClass (func) })
+            append(BmmDefinitions.GENERIC_RIGHT_DELIM)
+        }
+    }
 
     // ------------ Access ------------
 

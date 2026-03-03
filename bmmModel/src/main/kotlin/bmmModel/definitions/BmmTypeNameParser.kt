@@ -12,11 +12,11 @@ object BmmTypeNameParser {
      * Parse a type string and return a BmmTypeName, or null if invalid
      */
     fun execute(aTypeString: String): BmmTypeName? {
-        val trimmed = aTypeString.trim()
-        if (trimmed.isEmpty()) return null
+        val typeString = aTypeString.trim()
+        if (typeString.isEmpty()) return null
 
         return try {
-            parseTypeName(trimmed)
+            parseTypeName(typeString)
         } catch (e: Exception) {
             null
         }

@@ -1,20 +1,37 @@
 package adoc
 
 import bmmModel.definitions.BmmDefinitions
+import bmmModel.feature.BmmConstant
+import bmmModel.feature.BmmContainerProperty
 import bmmModel.feature.BmmFeature
 import bmmModel.feature.BmmFunction
+import bmmModel.feature.BmmIndexedContainerProperty
+import bmmModel.feature.BmmProcedure
 import bmmModel.feature.BmmProperty
+import bmmModel.feature.BmmRoutine
+import bmmModel.feature.BmmSingleton
+import bmmModel.feature.BmmUnitaryProperty
 import bmmModel.metaClass.BmmClass
 import bmmModel.metaClass.BmmEnumeration
 import bmmModel.metaClass.BmmFeatureGroup
+import bmmModel.metaType.BmmFunctionType
+import bmmModel.metaType.BmmProcedureType
+import bmmModel.metaType.BmmRoutineType
 import bmmModel.type.BmmContainerType
+import bmmModel.type.BmmEffectiveType
 import bmmModel.type.BmmGenericType
 import bmmModel.type.BmmIndexedContainerType
 import bmmModel.type.BmmModelType
 import bmmModel.type.BmmParameterType
+import bmmModel.type.BmmPropertySignature
+import bmmModel.type.BmmSimpleType
+import bmmModel.type.BmmTupleType
 import bmmModel.type.BmmType
+import bmmModel.type.BmmUnitType
+import bmmModel.type.BmmUnitaryType
 import bmmSerialiser.BmmSyntaxDefinitions
 import org.splashform.app.BmmClassWriter
+import splash.SplashDefinitions
 
 /**
  * Write out Asciidoc syntax, including in flat form
@@ -48,7 +65,7 @@ class BmmClassWriterAdoc : BmmClassWriter() {
         // class inheritance row
         if (element.hasAncestors()) {
             inheritanceDoc = classTpl.makeClassInheritanceBlock(element.inheritanceParents
-                .map { it -> it.value.definingClass }
+                .map { it -> linkForClass(it.value.definingClass) }
                 .toList())
         }
 
@@ -92,79 +109,116 @@ class BmmClassWriterAdoc : BmmClassWriter() {
 
     override fun enterBmmFeature(element: BmmFeature) {
         // feature documentation block comment
-        val featureDoc: StringBuilder = StringBuilder(featureGroupsDoc[currentFgName])
+        featureDoc = StringBuilder(featureGroupsDoc[currentFgName])
 
-        val featureCmt =  element.documentation
+        featureCmt = element.documentation
             .replace(BmmSyntaxDefinitions.BLOCK_COMMENT_MARKER, "")
             .replace(AdocClassTemplate.ADOC_TABLE_SEP, AdocClassTemplate.ADOC_TABLE_SEP_QUOTED)
             .trim()
 
-        // Have t do the generic parameters separately because we are adding links to them
-        // TODO: replace with use of BMM visitor that wraps every class with a link text
-        val featureTypeGenerics = mutableListOf<String>()
-        when (element.bmmType) {
-            is BmmGenericType ->
-                featureTypeGenerics.addAll(
-                    (element.bmmType as BmmGenericType).genericParameters
-                    .map { it -> it.typeSignature }
-                    .toList())
-
-            is BmmIndexedContainerType -> {
-                featureTypeGenerics.add((element.bmmType as BmmIndexedContainerType).indexType.typeSignature)
-                featureTypeGenerics.add((element.bmmType as BmmIndexedContainerType).itemType.typeSignature)
-            }
-
-            is BmmContainerType ->
-                featureTypeGenerics.add((element.bmmType as BmmContainerType).itemType.typeSignature)
-        }
-
-        if (element is BmmFunction){
-            // for functions, see if there are aliases
-            if (element.operatorDefinition != null) {
-//                featureDoc.append("\n${BMM_INDENT2}${SYM_ALIAS}\n${BMM_INDENT3}")
-//                featureDoc.append(element.operatorDefinition!!.symbols.joinToString())
-//                featureDoc.append(" ${SYM_STMT_TERMINATOR}\n${BMM_INDENT2}")
-            }
-
-            // for functions and procedures, output pre- and post-conditions
-            featureDoc.append(classTpl.makeFunctionRow(
-                element.isAbstract,
-                BmmSyntaxDefinitions.syntaxFeatureMetaType(element),
-                element.name,
-                element.parameters
-                    .map {it -> it.signatureString}
-                    .toList(),
-                baseClassOfType(element.bmmType),
-                featureTypeGenerics,
-                featureCmt
-            ))
-        } else {
-            featureDoc.append(classTpl.makePropertyRow(
-                BmmSyntaxDefinitions.syntaxFeatureMetaType(element),
-                element.name,
-                baseClassOfType(element.bmmType),
-                featureTypeGenerics,
-                if (element is BmmProperty && element.isNullable) "0..1" else "",
-                featureCmt
-            ))
-        }
-
         // 'prop', 'func' etc, then the signature
         //featureDoc.append("${BmmSyntaxDefinitions.syntax_metaname(element)} ${element.signatureString}")
-
+    }
+    override fun exitBmmFeature(element: BmmFeature) {
         featureGroupsDoc[currentFgName] = featureDoc.toString()
     }
 
-    /**
-     * Generate a technical base class from a BmmType.
-     * TODO: we don't need this when we replace the type link injection with a visitor
-     */
-    private fun baseClassOfType(bmmType: BmmType): BmmClass? {
-        return when (bmmType) {
-            is BmmModelType -> bmmType.definingClass
-            is BmmIndexedContainerType -> bmmType.containerClass
-            is BmmContainerType -> bmmType.containerClass
-            else -> null
+    override fun exitBmmProperty(element: BmmProperty) {
+        exitInstantiableFeature(element)
+    }
+
+    override fun exitBmmUnitaryProperty(element: BmmUnitaryProperty) {
+        exitInstantiableFeature(element)
+    }
+
+    override fun exitBmmContainerProperty(element: BmmContainerProperty) {
+        exitInstantiableFeature(element)
+    }
+
+    override fun exitBmmIndexedContainerProperty(element: BmmIndexedContainerProperty) {
+        exitInstantiableFeature(element)
+    }
+
+    override fun exitBmmConstant(element: BmmConstant) {
+        exitInstantiableFeature(element)
+    }
+
+    override fun exitBmmSingleton(element: BmmSingleton) {
+        exitInstantiableFeature(element)
+    }
+
+    override fun exitBmmFunction(element: BmmFunction) {
+        // for functions, see if there are aliases
+        if (element.operatorDefinition != null) {
+//                featureDoc.append("\n${BMM_INDENT2}${SYM_ALIAS}\n${BMM_INDENT3}")
+//                featureDoc.append(element.operatorDefinition!!.symbols.joinToString())
+//                featureDoc.append(" ${SYM_STMT_TERMINATOR}\n${BMM_INDENT2}")
         }
+
+        // for functions and procedures, output pre- and post-conditions
+        featureDoc.append(classTpl.makeFunctionRow(
+            element.isAbstract,
+            BmmSyntaxDefinitions.syntaxFeatureMetaType(element),
+            element.name,
+            element.parameters.map { p -> p.signatureTypeAssociatedClass(::linkForClass)}.toList(),
+            element.bmmType.typeSignatureAssociatedClass(::linkForClass),
+            featureCmt
+        ))
+    }
+
+    override fun exitBmmProcedure(element: BmmProcedure) {
+        // for functions and procedures, output pre- and post-conditions
+        featureDoc.append(classTpl.makeProcedureRow(
+            element.isAbstract,
+            BmmSyntaxDefinitions.syntaxFeatureMetaType(element),
+            element.name,
+            element.parameters.map { p -> p.signatureTypeAssociatedClass(::linkForClass)}.toList(),
+            featureCmt
+        ))
+    }
+
+    private fun exitInstantiableFeature(element:BmmFeature) {
+        featureDoc.append(classTpl.makePropertyRow(
+            BmmSyntaxDefinitions.syntaxFeatureMetaType(element),
+            element.name,
+            element.bmmType.typeSignatureAssociatedClass(::linkForClass),
+            if (element is BmmProperty && element.isNullable) "0..1" else "",
+            featureCmt
+        ))
+    }
+
+    private var featureDoc = StringBuilder()
+    private var featureCmt =  ""
+
+    /**
+     * Wrapper for linkForClass()
+     */
+    private fun linkAnnotatedForType (bmmType: BmmType): String {
+        return bmmType.typeSignatureAssociatedClass(::linkForClass)
+    }
+
+    /**
+     * convert a type to a link pointing to the documentation of its class
+     */
+    private fun linkForClass (bmmClass: BmmClass): String {
+        val pkgChain = bmmClass.packagePath.split(BmmDefinitions.PACKAGE_NAME_DELIMITER)
+        val xrefTail = ".adoc#_class_${bmmClass.name.lowercase()}[${bmmClass.name}]"
+
+        //
+        // In the SPLASH system, the 'domain' level has top-level packages that are the names of
+        // domains, e.g. 'healthcare'; the names of pages for this level follow the structure
+        //   domain:domain-healthcare-care_record.adoc, where the first 'domain' is an Antora
+        // component name.
+        //
+        // For other levels, the pattern is:
+        //   foundation:foundation-social_entity.adoc
+        //
+        val xrefHead =
+            if (pkgChain[0] == SplashDefinitions.DOMAIN_COMPONENT_NAME)
+                "xref:${pkgChain[0]}:${pkgChain[0]}-${pkgChain[1]}-${pkgChain[2]}"
+            else
+                "xref:${pkgChain[0]}:${pkgChain[0]}-${pkgChain[1]}"
+
+        return "$xrefHead$xrefTail"
     }
 }

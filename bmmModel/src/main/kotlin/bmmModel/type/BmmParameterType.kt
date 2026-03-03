@@ -4,6 +4,7 @@ import bmmModel.BasicDefinitions
 import bmmModel.definitions.BmmBuiltins
 import bmmModel.definitions.BmmDefinitions
 import bmmModel.feature.BmmFeature
+import bmmModel.metaClass.BmmClass
 
 
 /**
@@ -60,6 +61,10 @@ class BmmParameterType(aName: String) : BmmUnitaryType() {
                 name
             }
         }
+
+    override fun typeSignatureAssociatedClass (func: (BmmClass) -> String): String {
+        return name
+    }
 
     // ------------ Access ------------
 

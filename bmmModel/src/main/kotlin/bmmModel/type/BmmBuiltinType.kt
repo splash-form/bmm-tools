@@ -3,6 +3,7 @@ package bmmModel.metaType
 import bmmModel.feature.BmmConstant
 import bmmModel.feature.BmmFeature
 import bmmModel.feature.BmmProperty
+import bmmModel.metaClass.BmmClass
 import bmmModel.type.BmmEffectiveType
 
 abstract class BmmBuiltinType(): BmmEffectiveType() {
@@ -15,6 +16,10 @@ abstract class BmmBuiltinType(): BmmEffectiveType() {
     override val features: Map<String, BmmFeature> = emptyMap()
 
     override val flatFeatures: Map<String, BmmFeature> = emptyMap()
+
+    override fun typeSignatureAssociatedClass (func: (BmmClass) -> String): String {
+        return typeSignature
+    }
 
     // ------------ Status Report ------------
 

@@ -57,10 +57,8 @@ h|*Inherit*
 2+|{{moduleInheritanceItems}}
 """
 
-    fun makeClassInheritanceBlock(classes: List<BmmClass>): String {
-        val str = classes.joinToString(",") { it ->
-            linkForClass(it)
-        }
+    fun makeClassInheritanceBlock(classes: List<String>): String {
+        val str = classes.joinToString(",")
         return classInheritanceTpl.replace("{{moduleInheritanceItems}}", str)
     }
 
@@ -93,26 +91,20 @@ h|
     private val propertyTpl: String = """
 h|{{metaType}} +
   {{propMultiplicity}}
-|*{{propName}}*: {{propTypeLink}}{{propTypeGenerics}}
+|*{{propName}}*: {{propType}}
 a|{{propDoc}}
 """
 
     fun makePropertyRow(metaType: String,
                         propName: String,
-                        propTypeClass: BmmClass?,
-                        propTypeGenerics: List<String>,
+                        propType: String,
                         propMultiplicity: String,
                         propDoc: String): String
     {
-        var genParamsStr: String = propTypeGenerics.joinToString(separator = ",")
-        if (genParamsStr.isNotEmpty())
-            genParamsStr = "<$genParamsStr>"
-
         return propertyTpl
             .replace("{{metaType}}", metaType)
-            .replace("{{propName}}", propName)
-            .replace("{{propTypeLink}}", if (propTypeClass != null) linkForClass(propTypeClass) else "")
-            .replace("{{propTypeGenerics}}", genParamsStr)
+            .replace("{{propName}}",  propName)
+            .replace("{{propType}}",  propType)
             .replace("{{propMultiplicity}}", propMultiplicity)
             .replace("{{propDoc}}", propDoc)
     }
@@ -122,34 +114,50 @@ a|{{propDoc}}
      */
     private val functionTpl: String = """
 h|{{abstract}} {{metaType}}
-|*{{funcName}}*{{funcParams}}: {{funcTypeLink}}{{funcTypeGenerics}}
-a|{{funcDoc}}
+|*{{routName}}* {{routParams}}: {{routType}}
+a|{{routDoc}}
 """
 
     fun makeFunctionRow(abstractFlag: Boolean,
                         metaType: String,
-        funcName: String,
-        funcParams: List<String>,
-                        funcTypeClass: BmmClass?,
-        funcTypeGenerics: List<String>,
-        funcDoc: String): String
+                        routName: String,
+                        routParams: List<String>,
+                        routType: String,
+                        routDoc: String): String
     {
-        var paramsStr: String = funcParams.joinToString(separator = ",")
-        if (paramsStr.length > 1)
-            paramsStr = "(${paramsStr})"
-        var genParamsStr: String = funcTypeGenerics.joinToString(separator = ",")
-        if (genParamsStr.isNotEmpty())
-            genParamsStr = "<$genParamsStr>"
-
-
+        val routParamsStr = if (routParams.size > 1) "( +\n" + routParams.joinToString(", +\n") + ")" else ""
         return functionTpl
             .replace("{{abstract}}", if (abstractFlag) BmmSyntaxDefinitions.SYM_ABSTRACT else "")
             .replace("{{metaType}}", metaType)
-            .replace("{{funcName}}", funcName)
-            .replace("{{funcParams}}", paramsStr)
-            .replace("{{funcTypeLink}}", if (funcTypeClass != null) linkForClass(funcTypeClass) else "")
-            .replace("{{funcTypeGenerics}}", genParamsStr)
-            .replace("{{funcDoc}}", funcDoc)
+            .replace("{{routName}}", routName)
+            .replace("{{routParams}}", routParamsStr)
+            .replace("{{routType}}", routType)
+            .replace("{{routDoc}}", routDoc)
+    }
+
+    /**
+     * ------------------ Procedure row (repeating) ------------------
+     */
+    private val procedureTpl: String = """
+h|{{abstract}} {{metaType}}
+|*{{routName}}* {{routParams}}
+a|{{routDoc}}
+"""
+
+    fun makeProcedureRow(abstractFlag: Boolean,
+                        metaType: String,
+                         routName: String,
+                         routParams: List<String>,
+                        routDoc: String): String
+    {
+        val routParamsStr = if (routParams.size > 1) "( +\n" + routParams.joinToString(", +\n") + ")" else ""
+
+        return procedureTpl
+            .replace("{{abstract}}", if (abstractFlag) BmmSyntaxDefinitions.SYM_ABSTRACT else "")
+            .replace("{{metaType}}", metaType)
+            .replace("{{routName}}", routName)
+            .replace("{{routParams}}", routParamsStr)
+            .replace("{{routDoc}}", routDoc)
     }
 
     /**
@@ -213,28 +221,4 @@ h|*Invariants*
         const val ADOC_TABLE_SEP_QUOTED = "\\|"
     }
 
-    /**
-     * convert a type to a link pointing to the documentation of its class
-     */
-    private fun linkForClass (bmmClass: BmmClass): String {
-        val pkgChain = bmmClass.packagePath.split(BmmDefinitions.PACKAGE_NAME_DELIMITER)
-        val xrefTail = ".adoc#_class_${bmmClass.name.lowercase()}[${bmmClass.name}]"
-
-        //
-        // In the SPLASH system, the 'domain' level has top-level packages that are the names of
-        // domains, e.g. 'healthcare'; the names of pages for this level follow the structure
-        //   domain:domain-healthcare-care_record.adoc, where the first 'domain' is an Antora
-        // component name.
-        //
-        // For other levels, the pattern is:
-        //   foundation:foundation-social_entity.adoc
-        //
-        val xrefHead =
-            if (pkgChain[0] == SplashDefinitions.DOMAIN_COMPONENT_NAME)
-                "xref:${pkgChain[0]}:${pkgChain[0]}-${pkgChain[1]}-${pkgChain[2]}"
-            else
-                "xref:${pkgChain[0]}:${pkgChain[0]}-${pkgChain[1]}"
-
-        return "$xrefHead$xrefTail"
-    }
 }

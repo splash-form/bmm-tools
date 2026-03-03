@@ -6,6 +6,7 @@ import bmmModel.metaClass.BmmGenericClass
 import bmmModel.feature.BmmProperty
 import bmmModel.feature.BmmConstant
 import bmmModel.feature.BmmFeature
+import bmmModel.metaClass.BmmClass
 
 
 /**
@@ -38,12 +39,15 @@ open class BmmContainerType(itemType: BmmUnitaryType, aContainerClass: BmmGeneri
     override val typeName: String
         get() = "${containerClass.name}${BmmDefinitions.GENERIC_LEFT_DELIM}${itemType.typeName}${BmmDefinitions.GENERIC_RIGHT_DELIM}"
 
-
     /**
      * Name of base generator class, i.e. excluding any generic parts if present
      */
     override val typeBaseName: String
         get() = containerClass.name
+
+    override fun typeSignatureAssociatedClass (func: (BmmClass) -> String): String {
+        return "${func(containerClass)}${BmmDefinitions.GENERIC_LEFT_DELIM}${itemType.typeSignatureAssociatedClass(func)}${BmmDefinitions.GENERIC_RIGHT_DELIM}"
+    }
 
     // ------------ Access ------------
 

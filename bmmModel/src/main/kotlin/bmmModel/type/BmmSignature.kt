@@ -5,6 +5,7 @@ import bmmModel.definitions.BmmDefinitions
 import bmmModel.feature.BmmFeature
 import bmmModel.metaClass.BmmEntity
 import bmmModel.feature.BmmProperty
+import bmmModel.metaClass.BmmClass
 import bmmModel.metaType.BmmBuiltinType
 
 /**

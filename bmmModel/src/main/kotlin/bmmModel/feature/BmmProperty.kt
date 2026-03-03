@@ -1,6 +1,7 @@
 package bmmModel.feature
 
 import bmmModel.definitions.BmmDefinitions
+import bmmModel.metaClass.BmmClass
 import bmmModel.type.BmmContainerType
 import bmmModel.type.BmmPropertySignature
 import bmmModel.type.BmmType
@@ -77,6 +78,10 @@ abstract class BmmProperty(name: String, documentation: String, aBmmType: BmmTyp
      */
     override val signatureString: String
         get() = "$name${BmmDefinitions.TYPE_DELIMITER} ${bmmType.typeSignature}"
+
+    override fun signatureTypeAssociatedClass (func: (BmmClass) -> String): String {
+        return "$name${BmmDefinitions.TYPE_DELIMITER} ${bmmType.typeSignatureAssociatedClass(func)}"
+    }
 
     // ------------ Status Report ------------
 

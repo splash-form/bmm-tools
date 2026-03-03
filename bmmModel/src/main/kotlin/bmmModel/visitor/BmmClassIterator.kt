@@ -179,12 +179,10 @@ class BmmClassIterator(visitor: BmmClassVisitor) {
             is BmmIndexedContainerProperty -> visitIndexedContainerProperty(feature)
             is BmmContainerProperty -> visitContainerProperty(feature)
             is BmmUnitaryProperty -> visitUnitaryProperty(feature)
-            is BmmProperty -> visitProperty(feature)
             is BmmConstant -> visitConstant(feature)
             is BmmSingleton -> visitSingleton(feature)
             is BmmFunction -> visitFunction(feature)
             is BmmProcedure -> visitProcedure(feature)
-            is BmmRoutine -> visitRoutine(feature)
         }
 
         visitor.exitBmmFeature(feature)
@@ -257,9 +255,6 @@ class BmmClassIterator(visitor: BmmClassVisitor) {
             visitLocal(local)
         }
 
-        // Visit return type
-        visitType(routine.bmmType)
-
         // Visit specification if present
         routine.specification?.let { spec ->
             visitRoutineSpecification(spec)
@@ -271,15 +266,9 @@ class BmmClassIterator(visitor: BmmClassVisitor) {
     private fun visitFunction(function: BmmFunction) {
         visitor.enterBmmFunction(function)
 
-        // Visit parameters
-        function.parameters.forEach { param ->
-            visitParameter(param)
-        }
+        visitRoutine(function)
 
-        // Visit locals
-        function.locals.forEach { local ->
-            visitLocal(local)
-        }
+        // TODO: Visit aliases
 
         // Visit result
         visitResult(function.result)
@@ -287,31 +276,13 @@ class BmmClassIterator(visitor: BmmClassVisitor) {
         // Visit return type
         visitType(function.bmmType)
 
-        // Visit specification if present
-        function.specification?.let { spec ->
-            visitRoutineSpecification(spec)
-        }
-
         visitor.exitBmmFunction(function)
     }
 
     private fun visitProcedure(procedure: BmmProcedure) {
         visitor.enterBmmProcedure(procedure)
 
-        // Visit parameters
-        procedure.parameters.forEach { param ->
-            visitParameter(param)
-        }
-
-        // Visit locals
-        procedure.locals.forEach { local ->
-            visitLocal(local)
-        }
-
-        // Visit specification if present
-        procedure.specification?.let { spec ->
-            visitRoutineSpecification(spec)
-        }
+        visitRoutine(procedure)
 
         visitor.exitBmmProcedure(procedure)
     }
@@ -426,6 +397,9 @@ class BmmClassIterator(visitor: BmmClassVisitor) {
     private fun visitContainerType(containerType: BmmContainerType) {
         visitor.enterBmmContainerType(containerType)
 
+        // Visit the container type
+        visitType(containerType.containerClass.type)
+
         // Visit the item type
         visitType(containerType.itemType)
 
@@ -434,6 +408,9 @@ class BmmClassIterator(visitor: BmmClassVisitor) {
 
     private fun visitIndexedContainerType(indexedType: BmmIndexedContainerType) {
         visitor.enterBmmIndexedContainerType(indexedType)
+
+        // Visit the container type
+        visitType(indexedType.containerClass.type)
 
         // Visit the index type
         visitType(indexedType.indexType)
