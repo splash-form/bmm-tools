@@ -31,7 +31,7 @@ class BmmIndexedContainerType(
      */
     override val typeName: String
         get() = buildString {
-            append ("${containerClass.name})")
+            append (containerClass.name)
             append ("${BmmDefinitions.GENERIC_LEFT_DELIM}${indexType.typeName}${BmmDefinitions.GENERIC_SEPARATOR}")
             append ("${itemType.typeName}${BmmDefinitions.GENERIC_RIGHT_DELIM}")
         }
