@@ -1,6 +1,5 @@
 package bmmModel.type
 
-import bmmModel.definitions.BmmDefinitions
 import bmmModel.metaClass.BmmClass
 import bmmModel.metaClass.BmmSimpleClass
 

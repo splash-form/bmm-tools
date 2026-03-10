@@ -9,12 +9,12 @@ import bmmModel.type.BmmType
  *
  * Converted from EL_STATIC_REF class.
  */
-class ElStaticRef(definition: BmmStatic): ElFeatureRef() {
+class ElStaticRef(name: String): ElFeatureRef(name) {
 
     /**
      * The BMM static member definition this expression refers to.
      */
-    val definition: BmmStatic = definition
+    lateinit var definition: BmmStatic
 
     // ------------ Status Report ------------
 

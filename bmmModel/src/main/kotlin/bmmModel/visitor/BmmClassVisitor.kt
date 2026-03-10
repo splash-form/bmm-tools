@@ -12,6 +12,7 @@ import bmmModel.feature.BmmProperty
 import bmmModel.feature.BmmResult
 import bmmModel.feature.BmmRoutine
 import bmmModel.feature.BmmSingleton
+import bmmModel.feature.BmmTaggedExpression
 import bmmModel.feature.BmmUnitaryProperty
 import bmmModel.feature.BmmVariable
 import bmmModel.metaClass.BmmClass
@@ -136,6 +137,10 @@ abstract class BmmClassVisitor {
 
     open fun enterBmmProcedure(element: BmmProcedure) {}
     open fun exitBmmProcedure(element: BmmProcedure) {}
+
+
+    open fun enterInvariant(inv: BmmTaggedExpression) {}
+    open fun exitInvariant(inv: BmmTaggedExpression) {}
 
     // ============== BmmVariable hierarchy ==============
 

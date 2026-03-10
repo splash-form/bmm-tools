@@ -78,8 +78,9 @@ bmmParamDecl: bmmVarId ':' ( typeId | functionalTypeId ) ;
 
 bmmAliasBlock: SYM_ALIAS bmmAliasId ( ',' bmmAliasId )* ';' ;
 bmmAliasId: STRING ;
-bmmPrecondBlock: SYM_PRECOND bmmAssertionFunction+ ;
-bmmPostcondBlock: SYM_POSTCOND bmmAssertionFunction+ ;
+
+bmmPrecondBlock: SYM_PRECOND bmmRoutineAssertion+ ;
+bmmPostcondBlock: SYM_POSTCOND bmmRoutineAssertion+ ;
 
 //
 // Functional type ids have the same form. For a procedure, use
@@ -112,7 +113,7 @@ classGenParmDecl: simpleTypeName ( ':' typeId )? ;
 
 // ------------------------------ invariants -----------------------------------
 
-bmmInvariantDecl: SYM_INVARIANT bmmAssertionFunction+ ;
+bmmInvariantDecl: SYM_INVARIANT bmmClassAssertion+ ;
 
 
 // ------------------------------ Statements -----------------------------------
@@ -120,25 +121,32 @@ bmmInvariantDecl: SYM_INVARIANT bmmAssertionFunction+ ;
 bmmStatementBlock: SYM_DO bmmStatement+ ;
 
 // elRoutineCall corresponds to a procedure call
-bmmStatement: bmmVariableDecl | bmmAssignment | elRoutineCall | bmmAssertion ;
+bmmStatement: bmmVariableDecl | bmmAssignment | elRoutineCall | bmmAssertionStatement ;
 
 bmmVariableDecl: elInstantiableRef ':' typeId ( SYM_ASSIGNMENT elExpression )? ';' ;
 
 bmmAssignment: elValueGenerator SYM_ASSIGNMENT elExpression ';' ;
 
 //
-// An assertion function is parsed as a parameter-less Boolean-returning function
+// A routine assertion is parsed as a parameter-less Boolean-returning function
 // consisting of just one Boolean-valued expression.
 // So we don't declare the return Type, nor do we use the 'do' keyword, or allow
-// any pre- or post-conditions.
+// any pre- or post-conditions. Creates a BmmRoutineAssertion
 //
-bmmAssertionFunction: LC_ID ':' elBooleanExpr ';' ;
+bmmRoutineAssertion: LC_ID ':' elBooleanExpr ';' ;
 
 //
-// An assertion is a wrapper of an Assertion function that when executed
+// A class assertion is parsed as a parameter-less Boolean-returning function
+// consisting of just one Boolean-valued expression.
+// We don't declare the return Type, nor do we use the 'do' keyword, or allow
+// any pre- or post-conditions. Creates a BmmFunction.
+//
+bmmClassAssertion: LC_ID ':' elBooleanExpr ';' ;
+
+//
+// An assertion statement is a wrapper of an Assertion expression that when executed
 // will cause an exception if it fails, and may generate a message.
 //
-
-bmmAssertion: LC_ID '(' bmmAssertionFunction ',' bmmAssertionMessage ')' ;
+bmmAssertionStatement: LC_ID '(' elBooleanExpr ',' bmmAssertionMessage ')' ;
 
 bmmAssertionMessage: STRING ;

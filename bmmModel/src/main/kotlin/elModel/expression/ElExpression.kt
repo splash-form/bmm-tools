@@ -6,8 +6,6 @@ import bmmModel.type.BmmType
  * Abstract parent of all Expression Language meta-types. An expression is a
  * meta-type that denotes a value-returning entity within a statement or other
  * expression.
- *
- * Converted from EL_EXPRESSION class.
  */
 abstract class ElExpression {
 
@@ -31,4 +29,5 @@ abstract class ElExpression {
         check(result == (evalType().typeName == "Boolean")) { "Post_is_boolean" }
         return result
     }
+
 }

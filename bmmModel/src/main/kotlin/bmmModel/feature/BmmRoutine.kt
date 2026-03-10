@@ -1,14 +1,11 @@
 package bmmModel.feature
 
-import bmmModel.definitions.BmmDefinitions
 import bmmModel.metaClass.BmmClass
 import bmmModel.statement.BmmRoutineSpecification
 import bmmModel.type.BmmType
 
 /**
  * Ancestor meta-type of routine definition types.
- *
- * Converted from Eiffel BMM_ROUTINE class.
  */
 abstract class BmmRoutine(name: String, documentation: String, aBmmType: BmmType, abstractFlag: Boolean) :
     BmmFeature(name, documentation, aBmmType)
@@ -30,6 +27,30 @@ abstract class BmmRoutine(name: String, documentation: String, aBmmType: BmmType
      * Class in which this routine is defined.
      */
     var scope: BmmClass? = null
+
+    /**
+     * Function preconditions, defined as a simple Boolean-returning BmmFunctions
+     */
+    val preConditions: MutableList<BmmTaggedExpression> = mutableListOf()
+
+    fun addPreCondition(preCond: BmmTaggedExpression) {
+        preConditions.add(preCond)
+    }
+
+    /**
+     * Function postconditions, defined as a simple Boolean-returning BmmFunctions
+     */
+    val postConditions: MutableList<BmmTaggedExpression> = mutableListOf()
+
+    fun addPostCondition(postCond: BmmTaggedExpression) {
+        postConditions.add(postCond)
+    }
+
+    /**
+     * specification of routine, which might be inline statements, or a built in,
+     * or an external call to a library in another language
+     */
+    lateinit var definition: BmmRoutineSpecification
 
     /**
      * Formal signature of this element, in the form 'name(param: Type, param: Type, ...): Type'

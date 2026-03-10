@@ -1,9 +1,9 @@
 package bmmModel.model
 
 import bmmModel.BasicDefinitions
-import bmmModel.definitions.BmmBuiltins
-import bmmModel.definitions.BmmDefinitions
-import bmmModel.definitions.BmmTypeName
+import definitions.BmmBuiltins
+import definitions.BmmDefinitions
+import bmmModel.type.BmmTypeName
 import bmmModel.metaClass.*
 import bmmModel.feature.BmmProperty
 import bmmModel.type.*

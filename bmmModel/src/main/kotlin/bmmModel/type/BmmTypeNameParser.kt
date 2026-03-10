@@ -1,4 +1,6 @@
-package bmmModel.definitions
+package bmmModel.type
+
+import definitions.BmmDefinitions
 
 /**
  * Simple parser for BMM type name strings.

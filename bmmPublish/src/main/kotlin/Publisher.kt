@@ -2,7 +2,7 @@ package org.splashform.app
 
 import adoc.AdocTabbedClassTemplate
 import adoc.BmmClassWriterAdoc
-import bmmModel.definitions.BmmDefinitions
+import definitions.BmmDefinitions
 import bmmModel.metaClass.BmmClass
 import bmmModel.model.BmmModelAccess
 import bmmModel.visitor.BmmClassIterator

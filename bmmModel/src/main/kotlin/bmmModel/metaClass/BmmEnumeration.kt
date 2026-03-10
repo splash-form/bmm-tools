@@ -1,6 +1,6 @@
 package bmmModel.metaClass
 
-import bmmModel.definitions.BmmDefinitions
+import definitions.BmmDefinitions
 import bmmModel.value.BmmPrimitiveValue
 
 /**

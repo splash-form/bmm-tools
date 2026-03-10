@@ -1,4 +1,6 @@
-package bmmModel.definitions
+package bmmModel.type
+
+import definitions.BmmDefinitions
 
 /**
  * Structured representation of a type name, which may be generic.

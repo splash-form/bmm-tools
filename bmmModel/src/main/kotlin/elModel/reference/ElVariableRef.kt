@@ -7,12 +7,12 @@ import elModel.expression.ElValueGenerator
 /**
  * Abstract expression meta-type for references to variables.
  */
-abstract class ElVariableRef (definition: BmmVariable) : ElValueGenerator() {
+abstract class ElVariableRef (name: String) : ElValueGenerator(name) {
 
     /**
      * The BMM variable definition this expression refers to.
      */
-    open val definition: BmmVariable = definition
+    open lateinit var definition: BmmVariable
 
     // ------------ Access ------------
 
@@ -21,4 +21,7 @@ abstract class ElVariableRef (definition: BmmVariable) : ElValueGenerator() {
      */
     override fun evalType(): BmmType = definition.bmmType
 
+    override fun toString(): String {
+        return name
+    }
 }

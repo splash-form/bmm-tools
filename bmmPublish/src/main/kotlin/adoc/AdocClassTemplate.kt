@@ -1,11 +1,6 @@
 package adoc
 
-import bmmModel.definitions.BmmDefinitions
-import bmmModel.metaClass.BmmClass
-import bmmModel.type.BmmModelType
-import bmmModel.type.BmmType
 import bmmSerialiser.BmmSyntaxDefinitions
-import splash.SplashDefinitions
 
 /**
  * A simple Asciidoc template for a single class or enumeration.
@@ -184,19 +179,20 @@ a|{{itemDoc}}
      */
     private val invariantSectionTpl: String = """
 h|*Invariants*
+{{invariants}}
 """
 
-    fun makeInvariantSection(className: String, moduleMetaTypeName: String): String {
+    fun makeInvariantSection(invariants: List<String>): String {
         return invariantSectionTpl
-            .replace("{{className}}", className)
-            .replace("{{moduleMetaTypeName}}", moduleMetaTypeName)
+            .replace("{{invariants}}", invariants.joinToString("\n"))
     }
     
     /**
      * Invariant row (repeating)
      */
     private val invariantTpl: String = """
-2+a|__{{invName}}__: `{{invExpression}}`
+h|
+2+a|{{invName}}: `{{invExpression}}`
 """
 
     fun makeInvariant(invName: String, invExpression: String): String {

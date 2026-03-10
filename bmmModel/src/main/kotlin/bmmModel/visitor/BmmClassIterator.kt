@@ -13,6 +13,7 @@ import bmmModel.feature.BmmResult
 import bmmModel.feature.BmmRoutine
 import bmmModel.feature.BmmSingleton
 import bmmModel.feature.BmmStatic
+import bmmModel.feature.BmmTaggedExpression
 import bmmModel.feature.BmmUnitaryProperty
 import bmmModel.feature.BmmVariable
 import bmmModel.metaClass.BmmClass
@@ -116,6 +117,10 @@ class BmmClassIterator(visitor: BmmClassVisitor) {
         // Visit feature groups
         bmmClass.featureGroups.values.forEach { group ->
             visitFeatureGroup(group)
+        }
+
+        bmmClass.invariants.values.forEach { invariant ->
+            visitInvariant (invariant)
         }
 
         visitor.exitBmmClass(bmmClass)
@@ -321,6 +326,11 @@ class BmmClassIterator(visitor: BmmClassVisitor) {
         visitType(result.bmmType)
 
         visitor.exitBmmResult(result)
+    }
+
+    private fun visitInvariant (inv: BmmTaggedExpression) {
+        visitor.enterInvariant(inv)
+        visitor.exitInvariant(inv)
     }
 
     private fun visitType(type: BmmType) {

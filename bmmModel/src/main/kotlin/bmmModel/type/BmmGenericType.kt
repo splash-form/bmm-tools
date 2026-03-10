@@ -1,6 +1,6 @@
 package bmmModel.type
 
-import bmmModel.definitions.BmmDefinitions
+import definitions.BmmDefinitions
 import bmmModel.feature.BmmConstant
 import bmmModel.metaClass.BmmGenericClass
 import bmmModel.feature.BmmProperty
@@ -12,7 +12,6 @@ import bmmModel.feature.BmmUnitaryProperty
 import bmmModel.metaClass.BmmClass
 import kotlin.collections.component1
 import kotlin.collections.component2
-import kotlin.collections.iterator
 
 /**
  * Meta-type based on a non-container generic class, e.g. `Packet<Header>`.

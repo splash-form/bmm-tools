@@ -7,10 +7,8 @@ import elModel.agent.ElFunctionAgent
  * Expression meta-type for function calls. A function call is both a feature
  * reference (to the called function) and an agent call (it invokes an agent
  * with all arguments closed).
- *
- * Converted from EL_FUNCTION_CALL class.
  */
-class ElFunctionCall(agent: ElFunctionAgent): ElFeatureRef(), ElAgentCall {
+class ElFunctionCall(name: String, agent: ElFunctionAgent): ElFeatureRef(name), ElAgentCall {
 
     /**
      * The function agent being called.
@@ -39,10 +37,10 @@ class ElFunctionCall(agent: ElFunctionAgent): ElFeatureRef(), ElAgentCall {
      */
     override fun reference(): String {
         val sc = scoper
-        return if (sc != null) {
+        return if (sc != null)
             "${sc.reference()}.${agent.name}"
-        } else {
+        else
             agent.name
-        }
+
     }
 }

@@ -7,10 +7,8 @@ import bmmModel.metaType.BmmFunctionType
  * Expression meta-type for agent references to functions. The eval_type
  * is a BmmFunctionType corresponding to the signature of the referenced
  * function.
- *
- * Converted from EL_FUNCTION_AGENT class.
  */
-class ElFunctionAgent : ElAgent() {
+class ElFunctionAgent(name: String) : ElAgent(name) {
 
     // ------------ Access ------------
 
@@ -18,8 +16,8 @@ class ElFunctionAgent : ElAgent() {
      * The function definition this agent refers to. Convenience typed accessor
      * for the inherited definition property.
      */
-    var functionDefinition: BmmFunction?
-        get() = definition as? BmmFunction
+    var functionDefinition: BmmFunction
+        get() = definition as BmmFunction
         set(value) { definition = value }
 
     /**

@@ -1,27 +1,26 @@
 package elModel.expression
 
+import bmmModel.feature.BmmOperator
 import elModel.ElFunctionCall
 
 /**
  * Expression meta-type for binary operator expressions, i.e. operators with
  * two operands, such as 'x + y' or 'a and b'.
- *
- * Converted from EL_BINARY_OPERATOR class.
  */
-class ElBinaryOperator(leftOperand: ElExpression, rightOperand: ElExpression, call: ElFunctionCall): ElOperator() {
+class ElBinaryOperator(operator: BmmOperator, leftOperand: ElExpression, rightOperand: ElExpression): ElOperator(operator) {
 
     /**
      * The left operand of this binary operator.
      */
-    val leftOperand: ElExpression = leftOperand
+    var leftOperand: ElExpression = leftOperand
 
     /**
      * The right operand of this binary operator.
      */
-    val rightOperand: ElExpression = rightOperand
+    var rightOperand: ElExpression = rightOperand
 
-    /**
-     * The equivalent function call.
-     */
-    override val call: ElFunctionCall = call
+    override fun toString(): String {
+        val expr = "$leftOperand $operator $rightOperand"
+        return if (precedenceOverridden) "($expr)" else expr
+    }
 }

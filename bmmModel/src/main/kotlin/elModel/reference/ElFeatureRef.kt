@@ -5,10 +5,8 @@ import elModel.expression.ElValueGenerator
 /**
  * Abstract expression meta-type for references to features (properties,
  * routines) within a class.
- *
- * Converted from EL_FEATURE_REF class.
  */
-abstract class ElFeatureRef : ElValueGenerator() {
+abstract class ElFeatureRef(name: String): ElValueGenerator(name) {
 
     // ------------ Access ------------
 
@@ -25,10 +23,13 @@ abstract class ElFeatureRef : ElValueGenerator() {
      */
     override fun reference(): String {
         val sc = scoper
-        return if (sc != null) {
+        return if (sc != null)
             "${sc.reference()}.${name}"
-        } else {
+        else
             name
-        }
+    }
+
+    override fun toString(): String {
+        return reference()
     }
 }

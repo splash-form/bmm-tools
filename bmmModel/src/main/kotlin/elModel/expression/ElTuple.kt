@@ -6,8 +6,6 @@ import bmmModel.type.BmmType
 /**
  * Expression meta-type for tuple instances, i.e. anonymous compound values
  * consisting of named or positional items.
- *
- * Converted from EL_TUPLE class.
  */
 class ElTuple(items: List<ElTupleItem>? = null, type: BmmTupleType): ElExpression() {
 

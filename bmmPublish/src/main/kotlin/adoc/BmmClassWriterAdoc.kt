@@ -1,6 +1,6 @@
 package adoc
 
-import bmmModel.definitions.BmmDefinitions
+import definitions.BmmDefinitions
 import bmmModel.feature.BmmConstant
 import bmmModel.feature.BmmContainerProperty
 import bmmModel.feature.BmmFeature
@@ -8,27 +8,13 @@ import bmmModel.feature.BmmFunction
 import bmmModel.feature.BmmIndexedContainerProperty
 import bmmModel.feature.BmmProcedure
 import bmmModel.feature.BmmProperty
-import bmmModel.feature.BmmRoutine
 import bmmModel.feature.BmmSingleton
+import bmmModel.feature.BmmTaggedExpression
 import bmmModel.feature.BmmUnitaryProperty
 import bmmModel.metaClass.BmmClass
 import bmmModel.metaClass.BmmEnumeration
 import bmmModel.metaClass.BmmFeatureGroup
-import bmmModel.metaType.BmmFunctionType
-import bmmModel.metaType.BmmProcedureType
-import bmmModel.metaType.BmmRoutineType
-import bmmModel.type.BmmContainerType
-import bmmModel.type.BmmEffectiveType
-import bmmModel.type.BmmGenericType
-import bmmModel.type.BmmIndexedContainerType
-import bmmModel.type.BmmModelType
-import bmmModel.type.BmmParameterType
-import bmmModel.type.BmmPropertySignature
-import bmmModel.type.BmmSimpleType
-import bmmModel.type.BmmTupleType
 import bmmModel.type.BmmType
-import bmmModel.type.BmmUnitType
-import bmmModel.type.BmmUnitaryType
 import bmmSerialiser.BmmSyntaxDefinitions
 import org.splashform.app.BmmClassWriter
 import splash.SplashDefinitions
@@ -92,7 +78,8 @@ class BmmClassWriterAdoc : BmmClassWriter() {
             sb.append (fgDoc)
         }
 
-        // FIXME: invariants
+        if (invariantsDoc.isNotEmpty())
+            sb.append(classTpl.makeInvariantSection(invariantsDoc))
 
         sb.append(classTpl.makeClassEnd())
 
@@ -190,11 +177,8 @@ class BmmClassWriterAdoc : BmmClassWriter() {
     private var featureDoc = StringBuilder()
     private var featureCmt =  ""
 
-    /**
-     * Wrapper for linkForClass()
-     */
-    private fun linkAnnotatedForType (bmmType: BmmType): String {
-        return bmmType.typeSignatureAssociatedClass(::linkForClass)
+    override fun enterInvariant(inv: BmmTaggedExpression) {
+        invariantsDoc.add(classTpl.makeInvariant( inv.name, invariantsDoc.toString()))
     }
 
     /**

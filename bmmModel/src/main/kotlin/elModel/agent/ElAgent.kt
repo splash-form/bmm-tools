@@ -9,10 +9,8 @@ import elModel.expression.ElTuple
  * Abstract expression meta-type for agent (delayed routine) references.
  * An agent is a first-class reference to a routine that may have some
  * arguments closed (bound) and some open (unbound).
- *
- * Converted from EL_AGENT class.
  */
-abstract class ElAgent : ElFeatureRef() {
+abstract class ElAgent(name: String) : ElFeatureRef(name) {
 
     // ------------ Access ------------
 
@@ -29,12 +27,7 @@ abstract class ElAgent : ElFeatureRef() {
     /**
      * The routine definition this agent refers to.
      */
-    open var definition: BmmRoutine? = null
-
-    /**
-     * Redefined name obtained from the definition.
-     */
-    override var name: String = ""
+    lateinit var definition: BmmRoutine
 
     // ------------ Status Report ------------
 
@@ -49,8 +42,7 @@ abstract class ElAgent : ElFeatureRef() {
      * Post: definition /= Void implies Result /= Void
      */
     override fun evalType(): BmmType {
-        val result = definition!!.signature
-        check(definition == null || true) { "Post_eval_type" }
+        val result = definition.signature
         return result
     }
 

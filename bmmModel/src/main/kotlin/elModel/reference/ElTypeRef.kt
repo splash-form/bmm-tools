@@ -6,10 +6,8 @@ import elModel.expression.ElValueGenerator
 /**
  * Expression meta-type for references to types, used where a type itself
  * is the value in an expression, e.g. in a type test.
- *
- * Converted from EL_TYPE_REF class.
  */
-class ElTypeRef(type: BmmType): ElValueGenerator() {
+class ElTypeRef(name: String, type: BmmType): ElValueGenerator(name) {
 
     /**
      * The type being referenced.
@@ -32,4 +30,8 @@ class ElTypeRef(type: BmmType): ElValueGenerator() {
      * Effective type of this expression.
      */
     override fun evalType(): BmmType = type
+
+    override fun toString(): String {
+        return type.typeName
+    }
 }

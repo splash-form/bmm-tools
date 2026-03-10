@@ -1,8 +1,6 @@
 package bmmModel.type
 
-import bmmModel.definitions.BmmDefinitions
-import bmmModel.metaClass.BmmEntity
-import bmmModel.feature.BmmProperty
+import definitions.BmmDefinitions
 import bmmModel.metaType.BmmBuiltinType
 
 /**

@@ -1,6 +1,6 @@
 package org.splashform.bmmBuilder
 
-import bmmModel.definitions.BmmDefinitions
+import definitions.BmmDefinitions
 import bmmModel.model.BmmModel
 import bmmModel.model.BmmPackage
 import org.antlr.v4.kotlinruntime.CharStreams

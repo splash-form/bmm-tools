@@ -1,6 +1,7 @@
 package elModel
 
 import bmmModel.feature.BmmProperty
+import bmmModel.feature.BmmStatic
 import bmmModel.type.BmmType
 
 /**
@@ -8,12 +9,12 @@ import bmmModel.type.BmmType
  *
  * Converted from EL_PROPERTY_REF class.
  */
-class ElPropertyRef(definition: BmmProperty): ElFeatureRef() {
+class ElPropertyRef(name: String): ElFeatureRef(name) {
 
     /**
      * The BMM property definition this expression refers to.
      */
-    val definition: BmmProperty = definition
+    lateinit var definition: BmmProperty
 
     // ------------ Status Report ------------
 

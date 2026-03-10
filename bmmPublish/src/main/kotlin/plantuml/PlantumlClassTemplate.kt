@@ -18,18 +18,20 @@ object PlantumlClassTemplate {
     /**
      * ----------------------- Class start -----------------------
      */
-    private val classStartTpl: String = """{{abstract}}{{classMetaType}} {{className}} {
+    private val classStartTpl: String = """{{abstract}}{{classMetaType}} {{className}} [[{{classLink}}]] {
 """
 
     fun makeClassStart(
         classAbstract: Boolean,
         classMetaType: String,
-        className: String
+        className: String,
+        classLink: String
         ): String {
         return classStartTpl
             .replace("{{abstract}}", if (classAbstract) "abstract " else "")
             .replace("{{classMetaType}}", classMetaType)
             .replace("{{className}}", className)
+            .replace("{{classLink}}", classLink)
     }
 
     /**
@@ -178,7 +180,7 @@ object PlantumlClassTemplate {
     /**
      * ----------------------- Empty class -----------------------
      */
-    private val emptyClassTpl: String = """{{abstract}}{{classMetaType}} "{{classPackage}}.\n{{className}}" as {{className}} #FDFDFD {
+    private val emptyClassTpl: String = """{{abstract}}{{classMetaType}} "{{classPackage}}.\n{{className}}" as {{className}}  [[{{classLink}}]] #FDFDFD {
 }
 """
 
@@ -186,12 +188,14 @@ object PlantumlClassTemplate {
         classPackage: String,
         classAbstract: Boolean,
         classMetaType: String,
-        className: String
+        className: String,
+        classLink: String
     ): String {
         return emptyClassTpl
             .replace("{{classPackage}}", classPackage)
             .replace("{{abstract}}", if (classAbstract) "abstract " else "")
             .replace("{{classMetaType}}", classMetaType)
             .replace("{{className}}", className)
+            .replace("{{classLink}}", classLink)
     }
 }

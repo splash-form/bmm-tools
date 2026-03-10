@@ -1,6 +1,5 @@
 package bmmModel.model
 
-import bmmModel.definitions.BmmBuiltins
 import bmmModel.metaClass.BmmClass
 import bmmModel.type.BmmSignature
 import bmmModel.type.BmmType

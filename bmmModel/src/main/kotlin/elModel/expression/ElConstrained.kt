@@ -5,8 +5,6 @@ import bmmModel.type.BmmType
 /**
  * Abstract expression meta-type for constrained expressions, i.e. expressions
  * that wrap a base expression with an additional constraint.
- *
- * Converted from EL_CONSTRAINED class.
  */
 abstract class ElConstrained(baseExpression: ElExpression): ElExpression() {
 

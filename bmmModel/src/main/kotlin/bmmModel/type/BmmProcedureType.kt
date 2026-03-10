@@ -1,11 +1,7 @@
 package bmmModel.metaType
 
-import bmmModel.definitions.BmmBuiltins
-import bmmModel.metaType.BmmRoutineType
-import bmmModel.type.BmmSignature
+import definitions.BmmBuiltins
 import bmmModel.type.BmmTupleType
-import bmmModel.type.BmmType
-import bmmModel.type.BmmUnitType
 
 class BmmProcedureType(): BmmRoutineType(BmmBuiltins.unitType) {
 

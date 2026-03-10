@@ -1,6 +1,6 @@
 package bmmModel.metaClass
 
-import bmmModel.definitions.BmmDefinitions
+import definitions.BmmDefinitions
 
 /**
  * Specification of a value set constraint on a property.

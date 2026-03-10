@@ -1,8 +1,7 @@
 package bmmModel.value
 
-import bmmModel.definitions.BmmBuiltins
+import definitions.BmmBuiltins
 import bmmModel.type.BmmContainerType
-import bmmModel.type.BmmSimpleType
 
 /**
  * Instance value for container types.

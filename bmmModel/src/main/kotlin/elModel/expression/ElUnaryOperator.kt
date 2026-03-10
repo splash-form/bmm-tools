@@ -1,5 +1,6 @@
 package elModel.expression
 
+import bmmModel.feature.BmmOperator
 import elModel.ElFunctionCall
 
 /**
@@ -8,15 +9,15 @@ import elModel.ElFunctionCall
  *
  * Converted from EL_UNARY_OPERATOR class.
  */
-class ElUnaryOperator(operand: ElExpression, call: ElFunctionCall): ElOperator() {
+class ElUnaryOperator(operator: BmmOperator, operand: ElExpression): ElOperator(operator) {
 
     /**
      * The single operand of this unary operator.
      */
-    val operand: ElExpression = operand
+    var operand: ElExpression = operand
 
-    /**
-     * The equivalent function call.
-     */
-    override val call: ElFunctionCall = call
+    override fun toString(): String {
+        val expr = "$operator$operand"
+        return if (precedenceOverridden) "($expr)" else expr
+    }
 }

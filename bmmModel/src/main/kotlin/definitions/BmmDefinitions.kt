@@ -1,6 +1,8 @@
-package bmmModel.definitions
+package definitions
 
 import bmmModel.BasicDefinitions
+import bmmModel.type.BmmTypeName
+import bmmModel.type.BmmTypeNameParser
 
 
 /**

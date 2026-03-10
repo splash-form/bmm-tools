@@ -1,16 +1,13 @@
 package bmmModel.feature
 
-import bmmModel.definitions.BmmDefinitions
+import definitions.BmmDefinitions
 import bmmModel.metaClass.BmmClass
 import bmmModel.metaType.BmmFunctionType
-import bmmModel.type.BmmParameterType
 import bmmModel.type.BmmTupleType
 import bmmModel.type.BmmType
 
 /**
  * Meta-type representing a function definition.
- *
- * Converted from Eiffel BMM_FUNCTION class.
  */
 class BmmFunction(name: String, documentation: String, aBmmType: BmmType , abstractFlag: Boolean) :
     BmmRoutine(name, documentation, aBmmType, abstractFlag) {

@@ -10,25 +10,25 @@ import elModel.ElFunctionCall
  *
  * Converted from EL_OPERATOR class.
  */
-abstract class ElOperator : ElExpression() {
+abstract class ElOperator(operator: BmmOperator) : ElExpression() {
 
     // ------------ Access ------------
 
     /**
      * True if the natural precedence of this operator has been overridden
-     * by parentheses or other means. Void if not set.
+     * by parentheses or other means.
      */
-    var precedenceOverridden: Boolean? = null
+    var precedenceOverridden: Boolean = false
 
     /**
-     * The operator symbol, e.g. "+", "and", etc.
+     * The operator, e.g. "+", "and", etc.
      */
-    var symbol: String? = null
+    var operator: BmmOperator = operator
 
     /**
      * The function call that this operator expression is equivalent to.
      */
-    abstract val call: ElFunctionCall
+    lateinit var call: ElFunctionCall
 
     // ------------ Access ------------
 
@@ -36,11 +36,6 @@ abstract class ElOperator : ElExpression() {
      * The operator definition from the model.
      */
     fun operatorDefinition(): BmmOperator? = call.agent.functionDefinition?.operatorDefinition
-
-    /**
-     * The equivalent function call for this operator expression.
-     */
-    fun equivalentCall(): ElFunctionCall = call
 
     // ------------ Access ------------
 

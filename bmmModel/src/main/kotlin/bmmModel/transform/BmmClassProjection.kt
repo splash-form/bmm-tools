@@ -1,6 +1,5 @@
 package bmmModel.transform
 
-import bmmModel.BasicDefinitions
 import bmmModel.feature.BmmFeature
 import bmmModel.feature.BmmProperty
 import bmmModel.metaClass.BmmClass

@@ -5,15 +5,13 @@ import bmmModel.value.BmmLiteralValue
 
 /**
  * Expression meta-type for literal values, e.g. integers, strings, etc.
- *
- * Converted from EL_LITERAL class.
  */
-class ElLiteral(value: BmmLiteralValue<BmmType>): ElSimple() {
+class ElLiteral(value: BmmLiteralValue<out BmmType>): ElSimple() {
 
     /**
      * The literal value.
      */
-    val value: BmmLiteralValue<BmmType> = value
+    val value: BmmLiteralValue<out BmmType> = value
 
     // ------------ Access ------------
 
@@ -21,4 +19,8 @@ class ElLiteral(value: BmmLiteralValue<BmmType>): ElSimple() {
      * Effective type of this expression, obtained from the literal value.
      */
     override fun evalType(): BmmType = value.bmmType
+
+    override fun toString(): String {
+        return value.valueLiteral
+    }
 }

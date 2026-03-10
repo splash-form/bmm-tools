@@ -18,4 +18,8 @@ class BmmOperator(symbols: List<String>) {
      * Position infix or prefix.
      */
     var position: BmmOperatorPosition = BmmOperatorPosition.INFIX
+
+    override fun toString(): String {
+        return symbols.joinToString(", ")
+    }
 }

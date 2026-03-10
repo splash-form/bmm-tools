@@ -1,7 +1,6 @@
 package bmmModel.metaType
 
-import bmmModel.definitions.BmmBuiltins
-import bmmModel.definitions.BmmDefinitions
+import definitions.BmmDefinitions
 import bmmModel.type.BmmSignature
 import bmmModel.type.BmmTupleType
 import bmmModel.type.BmmType

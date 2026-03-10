@@ -10,7 +10,7 @@ import bmmModel.metaType.BmmProcedureType
  *
  * Converted from EL_PROCEDURE_AGENT class.
  */
-class ElProcedureAgent : ElAgent() {
+class ElProcedureAgent(name: String) : ElAgent(name) {
 
     // ------------ Access ------------
 
@@ -18,8 +18,8 @@ class ElProcedureAgent : ElAgent() {
      * The procedure definition this agent refers to. Convenience typed accessor
      * for the inherited definition property.
      */
-    var procedureDefinition: BmmProcedure?
-        get() = definition as? BmmProcedure
+    var procedureDefinition: BmmProcedure
+        get() = definition as BmmProcedure
         set(value) { definition = value }
 
     /**

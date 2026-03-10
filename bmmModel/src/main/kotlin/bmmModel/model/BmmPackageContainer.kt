@@ -1,6 +1,6 @@
 package bmmModel.model
 
-import bmmModel.definitions.BmmDefinitions
+import definitions.BmmDefinitions
 
 /**
  * Abstraction of a model component that contains packages and classes.

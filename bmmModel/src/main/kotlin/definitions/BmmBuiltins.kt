@@ -1,4 +1,4 @@
-package bmmModel.definitions
+package definitions
 
 import bmmModel.BasicDefinitions
 import bmmModel.metaClass.BmmGenericClass
@@ -8,6 +8,8 @@ import bmmModel.model.BmmPackage
 import bmmModel.type.BmmContainerType
 import bmmModel.type.BmmGenericType
 import bmmModel.type.BmmUnitType
+import bmmModel.value.BmmBooleanValue
+import bmmModel.value.BmmLiteralValue
 
 /**
  * Definition concepts for built-in types in the basic meta-model.
@@ -117,6 +119,8 @@ object BmmBuiltins {
     // ------------ Boolean Type ------------
 
     const val BOOLEAN_TYPE_NAME: String = "Boolean"
+    const val BOOLEAN_FALSE_VALUE: String = "false"
+    const val BOOLEAN_TRUE_VALUE: String = "true"
 
     /**
      * Built-in class definition corresponding to the 'Boolean' class
@@ -131,6 +135,8 @@ object BmmBuiltins {
     val booleanType: BmmSimpleType by lazy {
         BmmSimpleType(booleanClass)
     }
+
+    val booleanFalseValue = BmmBooleanValue(BOOLEAN_FALSE_VALUE)
 
     // ------------ List<Any> Type ------------
 

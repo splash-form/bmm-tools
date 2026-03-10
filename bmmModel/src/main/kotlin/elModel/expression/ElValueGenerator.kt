@@ -4,17 +4,15 @@ package elModel.expression
  * Expression meta-type for value-generating entities, i.e. entities that
  * reference a model element and may generate a value at runtime. This includes
  * variables, feature references, and type references.
- *
- * Converted from EL_VALUE_GENERATOR class.
  */
-abstract class ElValueGenerator : ElSimple() {
+abstract class ElValueGenerator(name: String) : ElSimple() {
 
     // ------------ Access ------------
 
     /**
      * Name of the referent of this value generator.
      */
-    open var name: String = ""
+    open val name: String = name
 
     // ------------ Status Report ------------
 

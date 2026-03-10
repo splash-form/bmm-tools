@@ -1,6 +1,6 @@
 package bmmModel.model
 
-import bmmModel.definitions.BmmDefinitions
+import definitions.BmmDefinitions
 import bmmModel.metaClass.BmmClass
 import java.io.File
 

@@ -1,7 +1,6 @@
 package org.splashform.app
 
-import bmmModel.definitions.BmmBuiltins
-import bmmModel.definitions.BmmDefinitions
+import definitions.BmmBuiltins
 import bmmModel.metaClass.BmmClass
 import bmmModel.visitor.BmmClassVisitor
 import elModel.visitor.ElExpressionVisitor
@@ -30,7 +29,7 @@ abstract class BmmClassWriter() : BmmClassVisitor() {
 
     protected var featureGroupsDoc: MutableMap<String, String> = mutableMapOf()
 
-    protected var invariantsDoc: MutableMap<String, String> = mutableMapOf()
+    protected var invariantsDoc: MutableList<String> = mutableListOf()
 
     protected var classEndDoc: String = ""
 

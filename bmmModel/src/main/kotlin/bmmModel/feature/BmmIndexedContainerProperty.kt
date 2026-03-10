@@ -1,6 +1,6 @@
 package bmmModel.feature
 
-import bmmModel.definitions.BmmDefinitions
+import definitions.BmmDefinitions
 import bmmModel.type.BmmIndexedContainerType
 
 /**

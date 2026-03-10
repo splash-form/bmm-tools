@@ -6,6 +6,7 @@ import bmmModel.util.BmmInheritanceGraph
 import bmmModel.visitor.BmmClassIterator
 import org.splashform.app.BmmClassWriter
 import org.splashform.utils.Logger
+import splash.SplashPublishDefinitions
 import java.io.File
 import kotlin.collections.component1
 import kotlin.collections.component2
@@ -37,7 +38,8 @@ class UmlDiagPackageWriter {
                 cl.packagePath,
                 cl.isAbstract,
                 cl.metaTypeName,
-                cl.name))
+                cl.name,
+                SplashPublishDefinitions.linkForClass(cl)))
         }
 
         // add missing inheritance paths between these extra classes
@@ -85,7 +87,8 @@ class UmlDiagPackageWriter {
                 cl.packagePath,
                 cl.isAbstract,
                 cl.metaTypeName,
-                cl.name))
+                cl.name,
+                SplashPublishDefinitions.linkForClass(cl)))
         }
         candInhLinks.forEach { (inhClass, inhTarget) ->
             sb.append(PlantumlClassTemplate.makeClassInheritanceItem(inhTarget.name, inhClass.name))

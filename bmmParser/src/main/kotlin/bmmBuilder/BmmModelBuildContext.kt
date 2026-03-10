@@ -1,7 +1,7 @@
 package org.splashform.bmmBuilder
 
 import bmmModel.BasicDefinitions
-import bmmModel.definitions.BmmBuiltins
+import definitions.BmmBuiltins
 import bmmModel.metaClass.BmmClass
 import bmmModel.type.BmmType
 import org.splashform.bmmParser.generated.BmmlParser

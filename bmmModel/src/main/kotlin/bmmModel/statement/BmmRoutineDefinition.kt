@@ -7,4 +7,5 @@ class BmmRoutineDefinition: BmmRoutineSpecification() {
 
     val body: MutableList<BmmStatement> = mutableListOf()
 
+    fun addStatement(statement: BmmStatement) {body.add(statement)}
 }

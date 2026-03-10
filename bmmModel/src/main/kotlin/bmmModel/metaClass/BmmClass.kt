@@ -1,10 +1,11 @@
 package bmmModel.metaClass
 
 import bmmModel.model.BmmModelElement
-import bmmModel.definitions.BmmDefinitions
+import definitions.BmmDefinitions
 import bmmModel.feature.BmmFeature
 import bmmModel.feature.BmmFunction
 import bmmModel.feature.BmmProperty
+import bmmModel.feature.BmmTaggedExpression
 import bmmModel.transform.BmmClassFlattener
 import bmmModel.model.BmmPackage
 import bmmModel.transform.BmmClassProjection
@@ -213,9 +214,9 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
     /**
      * List of invariants, keyed by name
      */
-    private var _invariants: MutableMap<String, BmmFunction> = mutableMapOf()
+    private var _invariants: MutableMap<String, BmmTaggedExpression> = mutableMapOf()
 
-    val invariants: Map<String, BmmFunction>
+    val invariants: Map<String, BmmTaggedExpression>
         get() = _invariants
 
     // ------------ Status Report ------------
@@ -342,6 +343,11 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
         require(featureGroupOf(feature)!!.name == groupName) { "Feature_group_valid" }
 
         featureGroup(groupName).remove(feature)
+    }
+
+    fun addInvariant (inv: BmmTaggedExpression) {
+        require (!isBuilt) {"class is already built"}
+        _invariants.put(inv.name, inv)
     }
 
     // ------------ Factory ------------

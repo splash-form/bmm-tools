@@ -8,11 +8,11 @@ import bmmModel.feature.BmmProperty
 import bmmModel.metaClass.BmmEnumeration
 import bmmModel.metaClass.BmmFeatureGroup
 import bmmModel.type.BmmContainerType
-import bmmModel.type.BmmGenericType
 import bmmModel.type.BmmModelType
 import bmmModel.type.BmmParameterType
 import bmmModel.type.BmmType
 import org.splashform.app.BmmClassWriter
+import splash.SplashPublishDefinitions
 
 class UmlDiagClassWriterPlantuml: BmmClassWriter() {
 
@@ -23,7 +23,8 @@ class UmlDiagClassWriterPlantuml: BmmClassWriter() {
         classStartDoc = PlantumlClassTemplate.makeClassStart(
             element.isAbstract,
             element.metaTypeName,
-            element.type.typeSignature)
+            element.type.typeSignature,
+            SplashPublishDefinitions.linkForClass(element))
 
         // class inheritance row(s)
         val ancList: List<BmmModelType> = element.inheritanceParents.values
@@ -164,4 +165,6 @@ class UmlDiagClassWriterPlantuml: BmmClassWriter() {
     private fun isUmlCitedClass (aClass: BmmClass): Boolean {
         return !bmmClass.bmmPackage.hasClass(aClass.name) && !aClass.isBuiltin
     }
+
+
 }

@@ -1,8 +1,6 @@
 package elModel.expression
 
 /**
- * Expression meta-type for atomic (simple) terminal entities.
- *
- * Converted from EL_SIMPLE class.
+ * Expression meta-type for logically atomic (simple) terminal entities.
  */
 abstract class ElSimple : ElTerminal()

@@ -1,7 +1,6 @@
 package bmmModel.feature
 
-import bmmModel.definitions.BmmDefinitions
-import bmmModel.feature.BmmResult.Companion.RESULT_VARIABLE_NAME
+import definitions.BmmDefinitions
 import bmmModel.metaClass.BmmClass
 import bmmModel.model.BmmFormalElement
 import bmmModel.type.BmmPropertySignature
