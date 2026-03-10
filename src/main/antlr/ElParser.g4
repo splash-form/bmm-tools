@@ -33,11 +33,11 @@ genericTypeId: simpleTypeName '<' typeId ( ',' typeId )* '>' ;
 //
 elExpression:
       elTerminal
-    | elOperatorExpression
+    | elOperatorExpr
     | elTuple
     ;
 
-elOperatorExpression:
+elOperatorExpr:
       elBooleanExpr
     | elArithmeticExpr
     ;
@@ -54,7 +54,7 @@ elBooleanExpr:
     | elBooleanExpr SYM_XOR elBooleanExpr
     | elBooleanExpr SYM_OR elBooleanExpr
     | elBooleanExpr SYM_IMPLIES elBooleanExpr
-    | elBooleanExpr ( SYM_IFF | SYM_EQ ) elBooleanExpr
+    | elBooleanExpr SYM_EQ elBooleanExpr
     | elBooleanLeaf
     ;
 
@@ -67,12 +67,15 @@ elBooleanLeaf:
     | elThereExistsExpr
     | elArithmeticConstraintExpr
     | elGeneralConstraintExpr
-    | '(' elBooleanExpr ')'
-    | SYM_THERE_EXISTS elValueGenerator
+    | elBooleanLeafParen
+    | elBooleanLeafThereExists
     | elArithmeticComparisonExpr
     | elObjectComparisonExpr
     | elValueGenerator
     ;
+
+elBooleanLeafParen: '(' elBooleanExpr ')' ;
+elBooleanLeafThereExists: SYM_THERE_EXISTS elValueGenerator ;
 
 //
 //  Universal and existential quantifier
@@ -119,19 +122,21 @@ elComparisonBinop:
 // Expressions evaluating to values of arithmetic types, using standard precedence
 //
 elArithmeticExpr:
-      <assoc=right> elArithmeticExpr '^' elArithmeticExpr
-    | elArithmeticExpr ( '/' | SYM_ASTERISK | '%' ) elArithmeticExpr
-    | elArithmeticExpr ( '+' | '-' ) elArithmeticExpr
-    | elArithmeticLeaf
+      <assoc=right> elArithmeticExpr '^' elArithmeticExpr            #elArithmeticExprExp
+    | elArithmeticExpr ( '/' | SYM_ASTERISK | '%' ) elArithmeticExpr #elArithmeticExprMultDiv
+    | elArithmeticExpr ( '+' | '-' ) elArithmeticExpr                #elArithmeticExprAddSub
+    | elArithmeticLeaf                                               #elArithmeticExprLeaf
     ;
 
 // TODO: need to be able to plug in terminal to allow decision tables in expressions
 elArithmeticLeaf:
       elArithmeticValue
-    | '(' elArithmeticExpr ')'
+    | elArithmeticLeafParen
     | elValueGenerator
     | dlSimpleCaseTable
     ;
+
+elArithmeticLeafParen: '(' elArithmeticExpr ')' ;
 
 elArithmeticValue:
       integerValue
@@ -226,9 +231,9 @@ elConstantId: UC_ID ;
 //
 // Function calls
 //
-elRoutineCall: LC_ID ( '(' elExprList ')' )? ;
+elRoutineCall: LC_ID '(' elArgsList? ')' ;
 
-elExprList: elExpression ( ',' elExpression )* ;
+elArgsList: elExpression ( ',' elExpression )* ;
 
 //
 // -------------------------- decision tables -----------------------------
