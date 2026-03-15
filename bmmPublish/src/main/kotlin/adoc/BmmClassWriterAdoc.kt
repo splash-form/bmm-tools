@@ -147,10 +147,13 @@ class BmmClassWriterAdoc : BmmClassWriter() {
             element.isAbstract,
             BmmSyntaxDefinitions.syntaxFeatureMetaType(element),
             element.name,
-            element.parameters.map { p -> p.signatureTypeAssociatedClass(::linkForClass)}.toList(),
+            element.parameters.values.map { p -> p.signatureTypeAssociatedClass(::linkForClass)}.toList(),
             element.bmmType.typeSignatureAssociatedClass(::linkForClass),
-            featureCmt
-        ))
+            featureCmt,
+            element.preConditions.map { it -> it.toString() }.toList(),
+            element.postConditions.map { it -> it.toString() }.toList(),
+            if (element.operatorDefinition != null) element.operatorDefinition!!.symbols.joinToString(", ") else ""
+            ))
     }
 
     override fun exitBmmProcedure(element: BmmProcedure) {
@@ -159,8 +162,10 @@ class BmmClassWriterAdoc : BmmClassWriter() {
             element.isAbstract,
             BmmSyntaxDefinitions.syntaxFeatureMetaType(element),
             element.name,
-            element.parameters.map { p -> p.signatureTypeAssociatedClass(::linkForClass)}.toList(),
-            featureCmt
+            element.parameters.values.map { p -> p.signatureTypeAssociatedClass(::linkForClass)}.toList(),
+            featureCmt,
+            element.preConditions.map { it -> it.toString() }.toList(),
+            element.postConditions.map { it -> it.toString() }.toList()
         ))
     }
 
@@ -178,7 +183,7 @@ class BmmClassWriterAdoc : BmmClassWriter() {
     private var featureCmt =  ""
 
     override fun enterInvariant(inv: BmmTaggedExpression) {
-        invariantsDoc.add(classTpl.makeInvariant( inv.name, invariantsDoc.toString()))
+        invariantsDoc.add(classTpl.makeInvariant( inv.toString()))
     }
 
     /**

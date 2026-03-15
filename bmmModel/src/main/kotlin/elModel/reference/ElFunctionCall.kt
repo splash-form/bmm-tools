@@ -36,11 +36,8 @@ class ElFunctionCall(name: String, agent: ElFunctionAgent): ElFeatureRef(name), 
      * Reference form of this function call.
      */
     override fun reference(): String {
-        val sc = scoper
-        return if (sc != null)
-            "${sc.reference()}.${agent.name}"
-        else
-            agent.name
+        val scoperStr = if (scoper != null) "${scoper!!.reference()}." else ""
 
+        return "$scoperStr${agent.reference()}"
     }
 }

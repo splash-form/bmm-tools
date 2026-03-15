@@ -16,8 +16,9 @@ abstract class ElAgent(name: String) : ElFeatureRef(name) {
 
     /**
      * Closed (bound) arguments of the agent call, if any.
+     * FIXME: re-implement closed and open args in single list
      */
-    var closedArgs: ElTuple? = null
+    var closedArgs: ElTuple = ElTuple(listOf())
 
     /**
      * Open (unbound) argument names of the agent, if any.
@@ -61,11 +62,16 @@ abstract class ElAgent(name: String) : ElFeatureRef(name) {
      * Reference form of this agent, including scoper and arguments.
      */
     override fun reference(): String {
-        val sc = scoper
-        return if (sc != null) {
-            "${sc.reference()}.${name}"
-        } else {
-            name
-        }
+        val resultSb = StringBuilder()
+        resultSb.append(if (scoper != null) "${scoper!!.reference()}.${name}" else name)
+
+        resultSb.append("(")
+
+        // handle args
+        resultSb.append(closedArgs.toString())
+
+        resultSb.append(")")
+
+        return resultSb.toString()
     }
 }

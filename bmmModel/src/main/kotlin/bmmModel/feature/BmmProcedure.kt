@@ -18,7 +18,7 @@ class BmmProcedure (name: String, documentation: String, abstractFlag: Boolean) 
 
     constructor(other: BmmProcedure, genericParamName: String, substType: BmmType):
             this(other.name, other.documentation, other.isAbstract) {
-        parameters.forEach { param ->
+        parameters.values.forEach { param ->
             if (param.name == genericParamName)
                 param.bmmType.substituteFormalGenericType(genericParamName, substType)
         }
@@ -30,7 +30,7 @@ class BmmProcedure (name: String, documentation: String, abstractFlag: Boolean) 
     override val signature: BmmProcedureType
         get() {
             if (parameters.isNotEmpty())
-                return BmmProcedureType(BmmTupleType(parameters.map { it.bmmType }.toMutableList()))
+                return BmmProcedureType(BmmTupleType(parameters.values.map { it.bmmType }.toMutableList()))
             else
                 return BmmProcedureType()
         }

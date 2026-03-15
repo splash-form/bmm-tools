@@ -20,7 +20,16 @@ class ElBinaryOperator(operator: BmmOperator, leftOperand: ElExpression, rightOp
     var rightOperand: ElExpression = rightOperand
 
     override fun toString(): String {
-        val expr = "$leftOperand $operator $rightOperand"
-        return if (precedenceOverridden) "($expr)" else expr
+        val exprSb = StringBuilder()
+        if (precedenceOverridden)
+            exprSb.append('(')
+
+        exprSb.append(leftOperand.toString())
+        exprSb.append(" $operator ")
+        exprSb.append(rightOperand.toString())
+
+        if (precedenceOverridden)
+            exprSb.append(')')
+        return exprSb.toString()
     }
 }

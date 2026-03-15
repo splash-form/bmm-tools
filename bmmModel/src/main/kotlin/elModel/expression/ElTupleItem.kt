@@ -3,18 +3,27 @@ package elModel.expression
 /**
  * A single item within a tuple expression, consisting of an optional name
  * and an optional expression value.
- *
- * Converted from EL_TUPLE_ITEM class.
  */
-class ElTupleItem(item: ElExpression? = null, name: String? = null) {
+class ElTupleItem(item: ElExpression) {
+
+    constructor(item: ElExpression, name: String) : this(item) {
+        this.name = name
+    }
 
     /**
      * The expression value of this tuple item.
      */
-    val item: ElExpression? = item
+    val item: ElExpression = item
 
     /**
      * Optional name of this tuple item, used for named tuple arguments.
      */
-    val name: String? = name
+    var name: String = ""
+
+    override fun toString(): String {
+        val resultSb = StringBuilder()
+        resultSb.append(if (!name.isEmpty()) "$name: " else "")
+        resultSb.append(item.toString())
+        return resultSb.toString()
+    }
 }

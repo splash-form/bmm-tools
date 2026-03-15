@@ -14,8 +14,8 @@ class BmmFunction(name: String, documentation: String, aBmmType: BmmType , abstr
 
     constructor(other: BmmFunction, genericParamName: String, substType: BmmType):
         this(other.name, other.documentation, substType, other.isAbstract) {
-            parameters.forEach { param ->
-                if (param.name == genericParamName)
+            parameters.values.forEach { param ->
+                if (name == genericParamName)
                     param.bmmType.substituteFormalGenericType(genericParamName, substType)
             }
         }
@@ -35,7 +35,7 @@ class BmmFunction(name: String, documentation: String, aBmmType: BmmType , abstr
     override val signature: BmmFunctionType
         get() {
             if (parameters.isNotEmpty())
-                return BmmFunctionType(BmmTupleType(parameters.map { it.bmmType }.toMutableList()), bmmType)
+                return BmmFunctionType(BmmTupleType(parameters.values.map { it.bmmType }.toMutableList()), bmmType)
             else
                 return BmmFunctionType(bmmType)
         }

@@ -31,7 +31,9 @@ class ElTypeRef(name: String, type: BmmType): ElValueGenerator(name) {
      */
     override fun evalType(): BmmType = type
 
-    override fun toString(): String {
-        return type.typeName
-    }
+    /**
+     * Reference form of this value generator, typically the name.
+     */
+    override fun reference(): String = type.typeName
+
 }

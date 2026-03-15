@@ -121,11 +121,16 @@ bmmInvariantDecl: SYM_INVARIANT bmmClassAssertion+ ;
 bmmStatementBlock: SYM_DO bmmStatement+ ;
 
 // elRoutineCall corresponds to a procedure call
-bmmStatement: bmmVariableDecl | bmmAssignment | elRoutineCall | bmmAssertionStatement ;
+bmmStatement: bmmVariableDecl | bmmAssignment | bmmProcedureCall | bmmAssertionStatement ;
 
 bmmVariableDecl: elInstantiableRef ':' typeId ( SYM_ASSIGNMENT elExpression )? ';' ;
 
 bmmAssignment: elValueGenerator SYM_ASSIGNMENT elExpression ';' ;
+
+//
+// Procedure calls: Build a BmmProcedureCall object
+//
+bmmProcedureCall: LC_ID '(' elArgsList? ')' ;
 
 //
 // A routine assertion is parsed as a parameter-less Boolean-returning function

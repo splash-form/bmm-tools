@@ -37,13 +37,21 @@ import bmmModel.value.BmmIntegerValue
 import bmmModel.value.BmmStringValue
 import definitions.ElDefinitions.SYM_RESULT
 import definitions.ElDefinitions.SYM_SELF
+import elModel.ElFeatureRef
+import elModel.ElFunctionCall
+import elModel.ElPropertyRef
 import elModel.ElStaticRef
+import elModel.agent.ElFunctionAgent
 import elModel.expression.ElBinaryOperator
 import elModel.expression.ElExpression
 import elModel.expression.ElLiteral
 import elModel.expression.ElOperator
+import elModel.expression.ElTuple
+import elModel.expression.ElTupleItem
 import elModel.expression.ElUnaryOperator
+import elModel.expression.ElValueGenerator
 import elModel.reference.ElReadonlyVariableRef
+import elModel.reference.ElTypeRef
 import elModel.reference.ElWritableVariableRef
 import org.splashform.bmmBuilder.BmmClassBuildContext
 import org.splashform.bmmBuilder.BmmEnumerationBuildContext
@@ -249,7 +257,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
     override fun visitBmmPropertyDecl(ctx: BmmlParser.BmmPropertyDeclContext) {
         val featureName = ctx.bmmVarId().text
         // Create type in bmmType stack
-        Logger.debug { "  ".repeat(bmmTypeStackDebugIndent) + "visitBmmFunctionDecl: ENTER $featureName" }
+        Logger.debug { "  ".repeat(bmmTypeStackDebugIndent) + "visitBmmPropertyDecl: ENTER $featureName" }
 
         this.visitChildren(ctx)
         when {
@@ -290,6 +298,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
     override fun visitBmmRoutineDecl(ctx: BmmlParser.BmmRoutineDeclContext) {
         abstractFlag = ctx.SYM_ABSTRACT() != null
         this.visitChildren(ctx)
+        bmmRoutine = null
     }
 
     /**
@@ -352,7 +361,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
         Logger.debug { "  ".repeat(bmmTypeStackDebugIndent) + "visitBmmParamDecl: ENTER" }
 
         this.visitChildren(ctx)
-        bmmRoutine.addParameter(BmmParameter(ctx.bmmVarId().text, bmmType.peek()))
+        bmmRoutine!!.addParameter(BmmParameter(ctx.bmmVarId().text, bmmType.peek()))
         Logger.debug { "  ".repeat(bmmTypeStackDebugIndent) + "visitBmmParamDecl(1): POP" }
         bmmTypeStackDebugIndent -= 1
         bmmType.pop()
@@ -380,17 +389,26 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
     override fun visitBmmPrecondBlock(ctx: BmmlParser.BmmPrecondBlockContext) {
         // following this call, there should be a routineAssertionFunction to add to the
         // current routine
+        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitBmmPrecondBlock: ENTER ${ctx.text}" }
+
+        buildingPrecond = true
+
         this.visitChildren(ctx)
 
-        bmmRoutine.addPreCondition(bmmTaggedExpression)
+        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitBmmPrecondBlock: EXIT" }
     }
 
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
     override fun visitBmmPostcondBlock(ctx: BmmlParser.BmmPostcondBlockContext) {
+        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitBmmPostcondBlock: ENTER ${ctx.text}" }
+
+        buildingPrecond = false
+
         this.visitChildren(ctx)
-        bmmRoutine.addPostCondition(bmmTaggedExpression)
+
+        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitBmmPostcondBlock: EXIT" }
     }
 
     /**
@@ -489,8 +507,6 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
      */
     override fun visitBmmInvariantDecl(ctx: BmmlParser.BmmInvariantDeclContext) {
         this.visitChildren(ctx)
-
-        bmmClassBuildCtx.bmmClass.addInvariant(bmmTaggedExpression)
     }
 
     /**
@@ -518,29 +534,43 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
     override fun visitBmmRoutineAssertion(ctx: BmmlParser.BmmRoutineAssertionContext) {
-        // create a BmmTaggedExpression object to represent the assertion function
-        bmmTaggedExpression = BmmTaggedExpression(ctx.LC_ID().text)
+        // create a bmmRoutineTaggedExpression object to represent the assertion function
+        bmmRoutineTaggedExpr = BmmTaggedExpression(ctx.LC_ID().text)
 
         this.visitChildren(ctx)
 
-        bmmTaggedExpression.expression = elExpression.peek()
+        bmmRoutineTaggedExpr!!.expression = elExpression.peek()
 
-        Logger.debug { "  ".repeat(bmmTypeStackDebugIndent) + "visitBmmRoutineAssertion: POP" }
-        bmmTypeStackDebugIndent -= 1
+        if (buildingPrecond)
+            bmmRoutine!!.addPreCondition(bmmRoutineTaggedExpr!!)
+        else
+            bmmRoutine!!.addPostCondition(bmmRoutineTaggedExpr!!)
+
+        bmmRoutineTaggedExpr = null
+
+        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitBmmRoutineAssertion: POP" }
+        elExpressionStackDebugIndent -= 1
         elExpression.pop()
     }
 
     override fun visitBmmClassAssertion(ctx: BmmlParser.BmmClassAssertionContext) {
-        // create a BmmTaggedExpression object to represent the assertion function
-        bmmTaggedExpression = BmmTaggedExpression(ctx.LC_ID().text)
+        // create a bmmInvariantTaggedExpression object to represent the assertion function
+        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitBmmClassAssertion: ENTER ${ctx.text}" }
+
+        bmmInvariantTaggedExpression = BmmTaggedExpression(ctx.LC_ID().text)
 
         this.visitChildren(ctx)
 
-        bmmTaggedExpression.expression = elExpression.peek()
+        // get the built expression
+        bmmInvariantTaggedExpression!!.expression = elExpression.peek()
+        bmmClassBuildCtx.bmmClass.addInvariant(bmmInvariantTaggedExpression!!)
+        bmmInvariantTaggedExpression = null
 
-        Logger.debug { "  ".repeat(bmmTypeStackDebugIndent) + "visitBmmClassAssertion: POP" }
-        bmmTypeStackDebugIndent -= 1
+        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitBmmClassAssertion: POP" }
+        elExpressionStackDebugIndent -= 1
         elExpression.pop()
+
+        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitBmmClassAssertion: EXIT" }
     }
 
     /**
@@ -734,7 +764,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
-    override fun visitElOperatorExpression(ctx: BmmlParser.ElOperatorExpressionContext) {
+    override fun visitElOperatorExpr(ctx: BmmlParser.ElOperatorExprContext) {
         this.visitChildren(ctx)
     }
 
@@ -752,17 +782,15 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
                     ElLiteral(BmmBooleanValue(BmmBuiltins.BOOLEAN_FALSE_VALUE)))
 
                 elExpression.push(newElUnop)
-                Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElBooleanExpr(1): PUSH unop ${ctx.SYM_NOT()!!.text}" }
+                Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElBooleanExpr(1): PUSH unop ${ctx.text}" }
                 elExpressionStackDebugIndent += 1
 
                 this.visitChildren(ctx)
 
                 newElUnop.operand = elExpression.peek()
-                Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElBooleanExpr(2): POP" }
+                Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElBooleanExpr(2): POP operand ${elExpression.peek()}" }
                 elExpressionStackDebugIndent -= 1
                 elExpression.pop()
-
-//                check(elExpression.peek() == newElUnop)
             }
 
             // binary operator, create with a default expression, just the Boolean 'false' value
@@ -782,22 +810,20 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
                 )
 
                 elExpression.push(newElBinop)
-                Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElBooleanExpr(3): PUSH binop $binOpSymbol" }
+                Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElBooleanExpr(3): PUSH binop ${ctx.text}" }
                 elExpressionStackDebugIndent += 1
 
                 this.visitChildren(ctx)
 
                 newElBinop.rightOperand = elExpression.peek()
-                Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElBooleanExpr(4): POP" }
+                Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElBooleanExpr(4): POP RHS ${elExpression.peek()}" }
                 elExpressionStackDebugIndent -= 1
                 elExpression.pop()
 
                 newElBinop.leftOperand = elExpression.peek()
-                Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElBooleanExpr(5): POP" }
+                Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElBooleanExpr(5): POP LHS ${elExpression.peek()}" }
                 elExpressionStackDebugIndent -= 1
                 elExpression.pop()
-
-//                check(elExpression.peek() == newElBinop)
             }
         }
     }
@@ -859,15 +885,35 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
     override fun visitElArithmeticComparisonExpr(ctx: BmmlParser.ElArithmeticComparisonExprContext) {
+
+        val newElBinop = ElBinaryOperator(
+            BmmOperator(listOf<String>(ctx.elComparisonBinop().text)),
+            ElLiteral(BmmIntegerValue("0")),
+            ElLiteral(BmmIntegerValue("0"))
+        )
+
+        elExpression.push(newElBinop)
+        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElArithmeticComparisonExpr(1): PUSH binop ${ctx.text}" }
+        elExpressionStackDebugIndent += 1
+
         this.visitChildren(ctx)
+
+        newElBinop.rightOperand = elExpression.peek()
+        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElArithmeticComparisonExpr(2): POP RHS ${elExpression.peek()}" }
+        elExpressionStackDebugIndent -= 1
+        elExpression.pop()
+
+        newElBinop.leftOperand = elExpression.peek()
+        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElArithmeticComparisonExpr(3): POP LHS ${elExpression.peek()}" }
+        elExpressionStackDebugIndent -= 1
+        elExpression.pop()
+
+        check (elExpression.peek() == newElBinop) {"visitElArithmeticComparisonExpr(4): Expression on stack should be current operatpr"}
+
+        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElArithmeticComparisonExpr(5): EXIT - built ${elExpression.peek()}" }
     }
 
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
-    override fun visitElComparisonBinop(ctx: BmmlParser.ElComparisonBinopContext) {
-        this.visitChildren(ctx)
-    }
+    override fun visitElComparisonBinop(ctx: BmmlParser.ElComparisonBinopContext) { }
 
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
@@ -879,19 +925,101 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
     override fun visitElArithmeticExprExp(ctx: BmmlParser.ElArithmeticExprExpContext) {
+
+        val newElBinop = ElBinaryOperator(
+            BmmOperator(listOf<String>(ctx.SYM_CARET().text)),
+            ElLiteral(BmmIntegerValue("0")),
+            ElLiteral(BmmIntegerValue("0"))
+        )
+
+        elExpression.push(newElBinop)
+        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElArithmeticExprExp(1): PUSH binop ${ctx.text}" }
+        elExpressionStackDebugIndent += 1
+
         this.visitChildren(ctx)
+
+        newElBinop.rightOperand = elExpression.peek()
+        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElArithmeticExprExp(2): POP RHS ${elExpression.peek()}" }
+        elExpressionStackDebugIndent -= 1
+        elExpression.pop()
+
+        newElBinop.leftOperand = elExpression.peek()
+        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElArithmeticExprExp(3): POP LHS ${elExpression.peek()}" }
+        elExpressionStackDebugIndent -= 1
+        elExpression.pop()
+
+        check (elExpression.peek() == newElBinop) {"visitElArithmeticExprExp: Expression on stack should be current operator"}
+
     }
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
+
     override fun visitElArithmeticExprAddSub(ctx: BmmlParser.ElArithmeticExprAddSubContext) {
+        var binOpSymbol = ""
+
+        when {
+            ctx.SYM_PLUS() != null   -> binOpSymbol = ctx.SYM_PLUS()!!.text
+            ctx.SYM_MINUS() != null   -> binOpSymbol = ctx.SYM_MINUS()!!.text
+        }
+
+        val newElBinop = ElBinaryOperator(
+            BmmOperator(listOf<String>(binOpSymbol)),
+            ElLiteral(BmmIntegerValue("0")),
+            ElLiteral(BmmIntegerValue("0"))
+        )
+
+        elExpression.push(newElBinop)
+        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElArithmeticExprAddSub(1): PUSH binop ${ctx.text}" }
+        elExpressionStackDebugIndent += 1
+
         this.visitChildren(ctx)
+
+        newElBinop.rightOperand = elExpression.peek()
+        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElArithmeticExprAddSub(2): POP RHS ${elExpression.peek()}" }
+        elExpressionStackDebugIndent -= 1
+        elExpression.pop()
+
+        newElBinop.leftOperand = elExpression.peek()
+        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElArithmeticExprAddSub(3): POP LHS ${elExpression.peek()}" }
+        elExpressionStackDebugIndent -= 1
+        elExpression.pop()
+
+        check (elExpression.peek() == newElBinop) {"visitElArithmeticExprAddSub: Expression on stack should be current operator"}
     }
+
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
     override fun visitElArithmeticExprMultDiv(ctx: BmmlParser.ElArithmeticExprMultDivContext) {
+        var binOpSymbol = ""
+
+        when {
+            ctx.SYM_SLASH() != null   -> binOpSymbol = ctx.SYM_SLASH()!!.text
+            ctx.SYM_PERCENT() != null   -> binOpSymbol = ctx.SYM_PERCENT()!!.text
+            ctx.SYM_ASTERISK() != null   -> binOpSymbol = ctx.SYM_ASTERISK()!!.text
+        }
+
+        val newElBinop = ElBinaryOperator(
+            BmmOperator(listOf<String>(binOpSymbol)),
+            ElLiteral(BmmIntegerValue("0")),
+            ElLiteral(BmmIntegerValue("0"))
+        )
+
+        elExpression.push(newElBinop)
+        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElArithmeticExprMultDiv(1): PUSH binop ${ctx.text}" }
+        elExpressionStackDebugIndent += 1
+
         this.visitChildren(ctx)
+
+        newElBinop.rightOperand = elExpression.peek()
+        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElArithmeticExprMultDiv(2): POP RHS ${elExpression.peek()}" }
+        elExpressionStackDebugIndent -= 1
+        elExpression.pop()
+
+        newElBinop.leftOperand = elExpression.peek()
+        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElArithmeticExprMultDiv(3): POP LHS ${elExpression.peek()}" }
+        elExpressionStackDebugIndent -= 1
+        elExpression.pop()
+
+        check (elExpression.peek() == newElBinop) {"visitElArithmeticExprAddSub: Expression on stack should be current operator"}
     }
 
     /**
@@ -906,6 +1034,11 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
      */
     override fun visitElArithmeticLeafParen(ctx: BmmlParser.ElArithmeticLeafParenContext) {
         this.visitChildren(ctx)
+
+        require (elExpression.peek() is ElOperator) {
+            "Class ${bmmClassBuildCtx.bmmClass.name}: Parentheses only available on operators (expr = ${elExpression.peek()})"
+        }
+        (elExpression.peek() as ElOperator).precedenceOverridden = true
     }
 
     /**
@@ -926,7 +1059,34 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
     override fun visitElEqualityBinop(ctx: BmmlParser.ElEqualityBinopContext) {
+        var binOpSymbol = ""
+
+        when {
+            ctx.SYM_EQ() != null   -> binOpSymbol = ctx.SYM_EQ()!!.text
+            ctx.SYM_NE() != null   -> binOpSymbol = ctx.SYM_NE()!!.text
+        }
+
+        val newElBinop = ElBinaryOperator(
+            BmmOperator(listOf<String>(binOpSymbol)),
+            ElLiteral(BmmIntegerValue("0")),
+            ElLiteral(BmmIntegerValue("0"))
+        )
+
+        elExpression.push(newElBinop)
+        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElArithmeticExprMultDiv(1): PUSH binop ${ctx.text}" }
+        elExpressionStackDebugIndent += 1
+
         this.visitChildren(ctx)
+
+        newElBinop.rightOperand = elExpression.peek()
+        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElArithmeticExprMultDiv(2): POP RHS ${elExpression.peek()}" }
+        elExpressionStackDebugIndent -= 1
+        elExpression.pop()
+
+        newElBinop.leftOperand = elExpression.peek()
+        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElArithmeticExprMultDiv(3): POP LHS ${elExpression.peek()}" }
+        elExpressionStackDebugIndent -= 1
+        elExpression.pop()
     }
 
     /**
@@ -974,13 +1134,32 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
     override fun visitElInstantiableRef(ctx: BmmlParser.ElInstantiableRefContext) {
-        elExpression.push (when {
-            ctx.SYM_RESULT() != null-> ElWritableVariableRef(SYM_RESULT)
-            ctx.elBoundVariableId() != null-> ElWritableVariableRef(ctx.elBoundVariableId()!!.text)
-            ctx.elLocalVariableId() != null-> ElWritableVariableRef(ctx.elLocalVariableId()!!.text)
-            else -> ElWritableVariableRef("(ClassBuilderVisitor:Unknown)")
-        })
-        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElInstantiableRef: PUSH ${(elExpression.peek() as ElWritableVariableRef).name}" }
+        //
+        // Here we have to work out what kind of reference we have. If we are in a class invariant,
+        // there are no variables like Result or local variables only class properties or func calls;
+        // If we are in a pre- or post-condition or statement, it can be any of
+        //   Result -> ElWritableVariableRef
+        //   Self -> ElReadonlyVariableRef (taken care of already in visitElValueGenerator)
+        //   Param -> ElReadonlyVariableRef - check by looking up param list of routine
+        //   Property -> ElPropertyRef - check by looking up property list in class
+        //   Local var -> ElWritableVariableRef - if nothing else matches
+        //
+        if (bmmInvariantTaggedExpression != null) {
+            elExpression.push (ElPropertyRef(ctx.elVariableId()!!.text))
+        } else {
+            check (bmmRoutine != null)
+            when {
+                ctx.SYM_RESULT() != null-> elExpression.push (ElWritableVariableRef(SYM_RESULT))
+                ctx.elBoundVariableId() != null-> elExpression.push (ElWritableVariableRef(ctx.elBoundVariableId()!!.text))
+                ctx.elVariableId() != null-> when {
+                    bmmRoutine!!.parameters.containsKey(ctx.elVariableId()!!.text) -> elExpression.push (ElReadonlyVariableRef(ctx.elVariableId()!!.text))
+                    bmmRoutine!!.locals.containsKey(ctx.elVariableId()!!.text) -> elExpression.push (ElWritableVariableRef(ctx.elVariableId()!!.text))
+                    else -> elExpression.push (ElPropertyRef(ctx.elVariableId()!!.text))
+                }
+            }
+        }
+
+        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElInstantiableRef: PUSH ${elExpression.peek()}" }
         elExpressionStackDebugIndent += 1
     }
 
@@ -988,7 +1167,51 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
     override fun visitElScopedFeatureRef(ctx: BmmlParser.ElScopedFeatureRefContext) {
+        // after visiting children here, we should have any scopers on the ElExpression stack, and
+        // potentially a BmmType, if that was present - these will all be under the root BareRef!
         this.visitChildren(ctx)
+
+        // so first we take off the root bareRef
+        check (elExpression.peek() is ElFeatureRef)
+        val rootBareRef: ElFeatureRef = elExpression.peek() as ElFeatureRef
+        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElScopedFeatureRef: POP root bareRef ${elExpression.peek()}" }
+        elExpressionStackDebugIndent -= 1
+        elExpression.pop()
+
+        // then scoop up the scopers, then we put the scoped expr back on the stack
+        val scoperList = mutableListOf<ElValueGenerator>()
+        for (i in 1..ctx.elScoper().elBareRef().size) {
+            check (elExpression.peek() is ElValueGenerator)
+            scoperList.add(elExpression.peek() as ElValueGenerator)
+
+            Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElScopedFeatureRef: POP scoper ${elExpression.peek()}" }
+            elExpressionStackDebugIndent -= 1
+            elExpression.pop()
+        }
+
+        // Now add this scoper chain to the root Expr
+        var csr: ElValueGenerator = rootBareRef
+        scoperList.forEach { it ->
+            check (csr is ElFeatureRef)
+                csr.scoper = it
+            csr = it
+        }
+
+        // there could be a leading class name, e.g. a ref like StatisticalCalc.stdDev()
+        if (ctx.elScoper().typeId() != null) {
+            check (csr is ElFeatureRef)
+            csr.scoper = ElTypeRef(bmmType.peek().typeName, bmmType.peek())
+
+            Logger.debug { "  ".repeat(bmmTypeStackDebugIndent) + "visitElScopedFeatureRef(2): POP BmmType ${bmmType.peek()}" }
+            bmmTypeStackDebugIndent -= 1
+            bmmType.pop()
+        }
+
+        // Now we put the scoped expr back on the stack
+        elExpression.push (rootBareRef)
+        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElInstantiableRef: PUSH scoped expr back ${elExpression.peek()}" }
+        elExpressionStackDebugIndent += 1
+
     }
 
     /**
@@ -1008,7 +1231,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
-    override fun visitElLocalVariableId(ctx: BmmlParser.ElLocalVariableIdContext) {
+    override fun visitElVariableId(ctx: BmmlParser.ElVariableIdContext) {
         this.visitChildren(ctx)
     }
 
@@ -1024,14 +1247,43 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
-    override fun visitElRoutineCall(ctx: BmmlParser.ElRoutineCallContext) {
+    override fun visitElFunctionCall(ctx: BmmlParser.ElFunctionCallContext) {
+        val funcCall = ElFunctionCall(ctx.LC_ID().text, ElFunctionAgent(ctx.LC_ID().text))
+        elExpression.push(funcCall)
+        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElFunctionCall: PUSH blank func call for ${ctx.text}" }
+        elExpressionStackDebugIndent += 1
+
+        // after visiting the children, all the arguments expressions will be on the stack, in reverse order
+        this.visitChildren(ctx)
+
+        // gather the arguments into the call object
+        val argsListCtx = ctx.elArgsList()
+        if (argsListCtx != null) {
+            val argsTupleList =  mutableListOf<ElTupleItem>()
+            argsListCtx.elExpression().forEach { exp ->
+                Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElFunctionCall: ARG expr :${exp.text}:" }
+
+                argsTupleList.add(0, ElTupleItem(elExpression.peek()))
+
+                Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElFunctionCall: POP arg ${elExpression.peek()}" }
+                elExpressionStackDebugIndent -= 1
+                elExpression.pop()
+            }
+            funcCall.agent.closedArgs = ElTuple(argsTupleList)
+        }
+    }
+
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitBmmProcedureCall(ctx: BmmlParser.BmmProcedureCallContext) {
         this.visitChildren(ctx)
     }
 
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
-    override fun visitElExprList(ctx: BmmlParser.ElExprListContext) {
+    override fun visitElArgsList(ctx: BmmlParser.ElArgsListContext) {
         this.visitChildren(ctx)
     }
 
@@ -1343,19 +1595,297 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
         this.visitChildren(ctx)
     }
 
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitPrimitiveObject(ctx: BmmlParser.PrimitiveObjectContext) {
+        this.visitChildren(ctx)
+    }
+
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitPrimitiveValue(ctx: BmmlParser.PrimitiveValueContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitPrimitiveList(ctx: BmmlParser.PrimitiveListContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitPrimitiveArray(ctx: BmmlParser.PrimitiveArrayContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitPrimitiveSet(ctx: BmmlParser.PrimitiveSetContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitPrimitiveValues(ctx: BmmlParser.PrimitiveValuesContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitPrimitiveInterval(ctx: BmmlParser.PrimitiveIntervalContext) {
+        this.visitChildren(ctx)
+    }
+
+    override fun visitStringValue(ctx: BmmlParser.StringValueContext) {
+        elExpression.push(ElLiteral(BmmStringValue(ctx.text)))
+
+        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitStringValue: PUSH string ${ctx.text}" }
+        elExpressionStackDebugIndent += 1
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitStringValues(ctx: BmmlParser.StringValuesContext) {
+        this.visitChildren(ctx)
+    }
+
+    override fun visitIntegerValue(ctx: BmmlParser.IntegerValueContext) {
+        elExpression.push(ElLiteral(BmmIntegerValue(ctx.text)))
+
+        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitIntegerValue: PUSH integer ${ctx.text}" }
+        elExpressionStackDebugIndent += 1
+
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitIntegerValues(ctx: BmmlParser.IntegerValuesContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitIntegerInterval(ctx: BmmlParser.IntegerIntervalContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitIntegerIntervalRange(ctx: BmmlParser.IntegerIntervalRangeContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitIntegerIntervals(ctx: BmmlParser.IntegerIntervalsContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitRealValue(ctx: BmmlParser.RealValueContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitRealValues(ctx: BmmlParser.RealValuesContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitRealInterval(ctx: BmmlParser.RealIntervalContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitRealIntervalRange(ctx: BmmlParser.RealIntervalRangeContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitRealIntervals(ctx: BmmlParser.RealIntervalsContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitBooleanValue(ctx: BmmlParser.BooleanValueContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitBooleanValues(ctx: BmmlParser.BooleanValuesContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitCharacterValue(ctx: BmmlParser.CharacterValueContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitCharacterValues(ctx: BmmlParser.CharacterValuesContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitDateValue(ctx: BmmlParser.DateValueContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitDateValues(ctx: BmmlParser.DateValuesContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitDateInterval(ctx: BmmlParser.DateIntervalContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitDateIntervalRange(ctx: BmmlParser.DateIntervalRangeContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitDateIntervals(ctx: BmmlParser.DateIntervalsContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitTimeValue(ctx: BmmlParser.TimeValueContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitTimeValues(ctx: BmmlParser.TimeValuesContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitTimeInterval(ctx: BmmlParser.TimeIntervalContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitTimeIntervalRange(ctx: BmmlParser.TimeIntervalRangeContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitTimeIntervals(ctx: BmmlParser.TimeIntervalsContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitDateTimeValue(ctx: BmmlParser.DateTimeValueContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitDateTimeValues(ctx: BmmlParser.DateTimeValuesContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitDateTimeInterval(ctx: BmmlParser.DateTimeIntervalContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitDateTimeIntervalRange(ctx: BmmlParser.DateTimeIntervalRangeContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitDateTimeIntervals(ctx: BmmlParser.DateTimeIntervalsContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitDurationValue(ctx: BmmlParser.DurationValueContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitDurationValues(ctx: BmmlParser.DurationValuesContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitDurationInterval(ctx: BmmlParser.DurationIntervalContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitDurationIntervalRange(ctx: BmmlParser.DurationIntervalRangeContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitDurationIntervals(ctx: BmmlParser.DurationIntervalsContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitTermCodeValue(ctx: BmmlParser.TermCodeValueContext) {
+        this.visitChildren(ctx)
+    }
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitTermCodeListValue(ctx: BmmlParser.TermCodeListValueContext) {
+        this.visitChildren(ctx)
+    }
+    
     private lateinit var bmmClassBuildCtx: BmmClassBuildContext
     private lateinit var bmmEnumBuildCtx: BmmEnumerationBuildContext
 
     private lateinit var featGroupName: String
 
-    private lateinit var bmmRoutine: BmmRoutine
+    private var bmmRoutine: BmmRoutine? = null
     private val bmmFunction: BmmFunction
         get() = bmmRoutine as BmmFunction
 
     private val bmmProcedure: BmmProcedure
         get() = bmmRoutine as BmmProcedure
 
-    private lateinit var bmmTaggedExpression: BmmTaggedExpression
+    private var buildingPrecond: Boolean = true
+    private var bmmRoutineTaggedExpr: BmmTaggedExpression? = null
+    private var bmmInvariantTaggedExpression: BmmTaggedExpression? = null
+
 
     private var abstractFlag: Boolean = false
 

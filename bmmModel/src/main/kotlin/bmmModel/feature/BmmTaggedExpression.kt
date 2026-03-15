@@ -12,4 +12,6 @@ class BmmTaggedExpression(name: String) {
     val name: String = name
 
     lateinit var expression: ElExpression
+
+    override fun toString() = "$name: $expression"
 }

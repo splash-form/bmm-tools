@@ -16,12 +16,12 @@ abstract class BmmRoutine(name: String, documentation: String, aBmmType: BmmType
     /**
      * Routine parameters.
      */
-    var parameters: MutableList<BmmParameter> = mutableListOf()
+    var parameters: MutableMap<String, BmmParameter> = mutableMapOf()
 
     /**
      * Routine local variables.
      */
-    var locals: MutableList<BmmLocal> = mutableListOf()
+    var locals: MutableMap<String, BmmLocal> = mutableMapOf()
 
     /**
      * Class in which this routine is defined.
@@ -61,7 +61,7 @@ abstract class BmmRoutine(name: String, documentation: String, aBmmType: BmmType
             sb.append(name)
             if (parameters.isNotEmpty()) {
                 sb.append('(')
-                sb.append(parameters.joinToString(", ") { it -> it.signatureString })
+                sb.append(parameters.values.joinToString(", ") { it -> it.signatureString })
                 sb.append(')')
             }
             return sb.toString()
@@ -72,7 +72,7 @@ abstract class BmmRoutine(name: String, documentation: String, aBmmType: BmmType
         sb.append(name)
         if (parameters.isNotEmpty()) {
             sb.append("(")
-            sb.append(parameters.joinToString(", ") { it -> it.signatureTypeAssociatedClass(func) })
+            sb.append(parameters.values.joinToString(", ") { it -> it.signatureTypeAssociatedClass(func) })
             sb.append(')')
         }
         return sb.toString()
@@ -93,7 +93,7 @@ abstract class BmmRoutine(name: String, documentation: String, aBmmType: BmmType
     // ------------ Modification ------------
 
     fun addParameter(parameter: BmmParameter) {
-        parameters.add(parameter)
+        parameters.put(parameter.name, parameter)
     }
 
 }

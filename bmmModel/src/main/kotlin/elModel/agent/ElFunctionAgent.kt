@@ -4,7 +4,7 @@ import bmmModel.feature.BmmFunction
 import bmmModel.metaType.BmmFunctionType
 
 /**
- * Expression meta-type for agent references to functions. The eval_type
+ * Expression meta-type for agent references to functions. The eval_type()
  * is a BmmFunctionType corresponding to the signature of the referenced
  * function.
  */

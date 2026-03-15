@@ -103,13 +103,32 @@ a|{{propDoc}}
             .replace("{{propMultiplicity}}", propMultiplicity)
             .replace("{{propDoc}}", propDoc)
     }
-    
+
+    /**
+     * ------------------ Pre and post-conditions ------------------
+     */
+    private val precondTpl: String = """ +
+ +
+  *pre_cond* +
+{{conds}}
+"""
+
+    private val postcondTpl: String = """ +
+ +
+  *post_cond* +
+{{conds}}
+"""
+
+    private val aliasesTpl: String = """ +
+  *alias* {{aliases}}
+"""
+
     /**
      * ------------------ Function row (repeating) ------------------
      */
     private val functionTpl: String = """
 h|{{abstract}} {{metaType}}
-|*{{routName}}* {{routParams}}: {{routType}}
+|*{{routName}}* {{routParams}}: {{routType}}{{aliases}}{{preconds}}{{postconds}}
 a|{{routDoc}}
 """
 
@@ -118,16 +137,40 @@ a|{{routDoc}}
                         routName: String,
                         routParams: List<String>,
                         routType: String,
-                        routDoc: String): String
+                        routDoc: String,
+                        preconds: List<String>,
+                        postconds: List<String>,
+                        aliases: String
+    ): String
     {
-        val routParamsStr = if (routParams.size > 1) "( +\n" + routParams.joinToString(", +\n") + ")" else ""
+        val routParamsStr = if (routParams.size > 0) "( +\n" + routParams.joinToString(", +\n") + ")" else ""
+
+        val precondsStr =
+            if (preconds.isNotEmpty())
+                precondTpl.replace("{{conds}}", preconds.joinToString("; +\n    ", "    ", ";"))
+            else ""
+
+        val postcondsStr =
+            if (postconds.isNotEmpty())
+                postcondTpl.replace("{{conds}}", postconds.joinToString("; +\n    ", "    ", ";"))
+            else ""
+
+        val aliasesStr =
+            if (aliases.isNotEmpty())
+                aliasesTpl.replace("{{aliases}}", aliases)
+            else ""
+
         return functionTpl
-            .replace("{{abstract}}", if (abstractFlag) BmmSyntaxDefinitions.SYM_ABSTRACT else "")
-            .replace("{{metaType}}", metaType)
-            .replace("{{routName}}", routName)
-            .replace("{{routParams}}", routParamsStr)
-            .replace("{{routType}}", routType)
-            .replace("{{routDoc}}", routDoc)
+                .replace("{{abstract}}", if (abstractFlag) BmmSyntaxDefinitions.SYM_ABSTRACT else "")
+                .replace("{{metaType}}", metaType)
+                .replace("{{routName}}", routName)
+                .replace("{{routParams}}", routParamsStr)
+                .replace("{{routType}}", routType)
+                .replace("{{routDoc}}", routDoc)
+                .replace("{{preconds}}", precondsStr)
+                .replace("{{postconds}}", postcondsStr)
+                .replace("{{aliases}}", aliasesStr)
+
     }
 
     /**
@@ -135,7 +178,7 @@ a|{{routDoc}}
      */
     private val procedureTpl: String = """
 h|{{abstract}} {{metaType}}
-|*{{routName}}* {{routParams}}
+|*{{routName}}* {{routParams}}{{preconds}}{{postconds}}
 a|{{routDoc}}
 """
 
@@ -143,9 +186,22 @@ a|{{routDoc}}
                         metaType: String,
                          routName: String,
                          routParams: List<String>,
-                        routDoc: String): String
+                        routDoc: String,
+                         preconds: List<String>,
+                         postconds: List<String>
+    ): String
     {
-        val routParamsStr = if (routParams.size > 1) "( +\n" + routParams.joinToString(", +\n") + ")" else ""
+        val routParamsStr = if (routParams.size > 0) "( +\n" + routParams.joinToString(", +\n") + ")" else ""
+
+        val precondsStr =
+            if (preconds.isNotEmpty())
+                precondTpl.replace("{{conds}}", preconds.joinToString("; +\n    ", "    ", ";"))
+            else ""
+
+        val postcondsStr =
+            if (postconds.isNotEmpty())
+                postcondTpl.replace("{{conds}}", postconds.joinToString("; +\n    ", "    ", ";"))
+            else ""
 
         return procedureTpl
             .replace("{{abstract}}", if (abstractFlag) BmmSyntaxDefinitions.SYM_ABSTRACT else "")
@@ -153,6 +209,9 @@ a|{{routDoc}}
             .replace("{{routName}}", routName)
             .replace("{{routParams}}", routParamsStr)
             .replace("{{routDoc}}", routDoc)
+            .replace("{{preconds}}", precondsStr)
+            .replace("{{postconds}}", postcondsStr)
+
     }
 
     /**
@@ -179,12 +238,13 @@ a|{{itemDoc}}
      */
     private val invariantSectionTpl: String = """
 h|*Invariants*
+2+a|
 {{invariants}}
 """
 
     fun makeInvariantSection(invariants: List<String>): String {
         return invariantSectionTpl
-            .replace("{{invariants}}", invariants.joinToString("\n"))
+            .replace("{{invariants}}", invariants.joinToString(""))
     }
     
     /**
@@ -192,12 +252,11 @@ h|*Invariants*
      */
     private val invariantTpl: String = """
 h|
-2+a|{{invName}}: `{{invExpression}}`
+2+a|{{invExpression}};
 """
 
-    fun makeInvariant(invName: String, invExpression: String): String {
+    fun makeInvariant(invExpression: String): String {
         return invariantTpl
-            .replace("{{invName}}", invName)
             .replace("{{invExpression}}", invExpression)
     }
     

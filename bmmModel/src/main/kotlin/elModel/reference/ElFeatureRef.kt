@@ -16,20 +16,14 @@ abstract class ElFeatureRef(name: String): ElValueGenerator(name) {
      */
     var scoper: ElValueGenerator? = null
 
-    // ------------ Access ------------
-
     /**
      * Reference form of this feature ref, including scoper if present.
      */
     override fun reference(): String {
-        val sc = scoper
-        return if (sc != null)
-            "${sc.reference()}.${name}"
+        return if (scoper != null)
+            "${scoper!!.reference()}.${name}"
         else
             name
     }
 
-    override fun toString(): String {
-        return reference()
-    }
 }

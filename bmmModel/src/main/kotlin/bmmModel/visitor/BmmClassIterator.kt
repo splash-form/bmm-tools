@@ -251,12 +251,12 @@ class BmmClassIterator(visitor: BmmClassVisitor) {
         visitor.enterBmmRoutine(routine)
 
         // Visit parameters
-        routine.parameters.forEach { param ->
+        routine.parameters.values.forEach { param ->
             visitParameter(param)
         }
 
         // Visit locals
-        routine.locals.forEach { local ->
+        routine.locals.values.forEach { local ->
             visitLocal(local)
         }
 

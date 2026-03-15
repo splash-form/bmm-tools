@@ -80,9 +80,9 @@ elBooleanLeafThereExists: SYM_THERE_EXISTS elValueGenerator ;
 //
 //  Universal and existential quantifier
 //
-elForAllExpr: SYM_FOR_ALL elLocalVariableId ':' elValueGenerator '¦' elBooleanExpr ;
+elForAllExpr: SYM_FOR_ALL elVariableId ':' elValueGenerator '¦' elBooleanExpr ;
 
-elThereExistsExpr: SYM_THERE_EXISTS elLocalVariableId ':' elValueGenerator '¦' elBooleanExpr ;
+elThereExistsExpr: SYM_THERE_EXISTS elVariableId ':' elValueGenerator '¦' elBooleanExpr ;
 
 // Constraint expressions
 // This provides a way of using one operator (matches) to compare a
@@ -195,7 +195,7 @@ elValueGenerator:
 //
 elBareRef:
       elInstantiableRef
-    | elRoutineCall
+    | elFunctionCall
     | elConstantId
     ;
 
@@ -205,18 +205,17 @@ elBareRef:
 elInstantiableRef:
       SYM_RESULT
     | elBoundVariableId
-    | elLocalVariableId
+    | elVariableId
     ;
 
 
 //
 // Scoped feature references. Has to have at least one scoping element, either a
-// class name in {} or else a baseRef name; then any number of bareRefs.
-// Will map to any EL_FEATURE_REF (scoped)
+// class name and then any number of bareRefs. Will map to any ElValueGenerator (scoped)
 //
 elScopedFeatureRef: elScoper elBareRef ;
 
-elScoper: ( '{' typeId '}' | elBareRef ) '.'  ( elBareRef '.' )* ;
+elScoper: ( typeId '.' )?  ( elBareRef '.' )+ ;
 
 //
 // A variable bound to a data source, lexical form '$xxxx'
@@ -224,14 +223,19 @@ elScoper: ( '{' typeId '}' | elBareRef ) '.'  ( elBareRef '.' )* ;
 //
 elBoundVariableId: BOUND_VARIABLE_ID ;
 
-elLocalVariableId: LC_ID ;
+//
+// A 'variable' reference could be to a property; parameter; local variable. The parser cannot know
+// which one, it depends on the context e.g. being in an invariant or being in a routine pre-condition
+// or statement.
+//
+elVariableId: LC_ID ;
 
 elConstantId: UC_ID ;
 
 //
-// Function calls
+// Function calls: Build a BmmFunctionCall object
 //
-elRoutineCall: LC_ID '(' elArgsList? ')' ;
+elFunctionCall: LC_ID '(' elArgsList? ')' ;
 
 elArgsList: elExpression ( ',' elExpression )* ;
 
@@ -246,7 +250,7 @@ dlDecisionTable:
     ;
 
 dlCaseTable:
-    | dlSimpleCaseTable
+      dlSimpleCaseTable
     | dlGeneralCaseTable
     ;
 

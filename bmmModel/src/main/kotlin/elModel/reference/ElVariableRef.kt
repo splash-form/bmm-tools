@@ -21,7 +21,4 @@ abstract class ElVariableRef (name: String) : ElValueGenerator(name) {
      */
     override fun evalType(): BmmType = definition.bmmType
 
-    override fun toString(): String {
-        return name
-    }
 }

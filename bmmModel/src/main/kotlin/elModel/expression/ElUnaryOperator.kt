@@ -17,7 +17,7 @@ class ElUnaryOperator(operator: BmmOperator, operand: ElExpression): ElOperator(
     var operand: ElExpression = operand
 
     override fun toString(): String {
-        val expr = "$operator$operand"
+        val expr = "$operator $operand"
         return if (precedenceOverridden) "($expr)" else expr
     }
 }
