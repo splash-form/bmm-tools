@@ -56,6 +56,8 @@ SYM_BASE_TYPE : 'base_type' ;
 SYM_CONSTANT  : 'const' ;
 SYM_SINGLETON : 'singleton' ;
 SYM_PROPERTY  : 'prop' ;
+SYM_REF       : 'ref' ;
+
 SYM_FUNCTION  : 'func' ;
 SYM_PROCEDURE : 'proc' ;
 

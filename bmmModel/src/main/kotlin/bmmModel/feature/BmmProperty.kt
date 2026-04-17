@@ -9,8 +9,6 @@ import utils.MultiplicityInterval
 
 /**
  * Abstract idea of a property definition within a class definition.
- *
- * Converted from Eiffel BMM_PROPERTY class.
  */
 abstract class BmmProperty(name: String, documentation: String, aBmmType: BmmType, isNullableFlag: Boolean) :
     BmmInstantiable(name, documentation, aBmmType)
@@ -34,22 +32,27 @@ abstract class BmmProperty(name: String, documentation: String, aBmmType: BmmTyp
 
     // ------------ Access ------------
 
-
     /**
-     * True if this element can be null at execution time.
+     * True if this property can be null at execution time.
      * May be interpreted as optionality in subtypes.
      */
     var isNullable: Boolean = isNullableFlag
+
+
+    /**
+     * True if this property represents a logical reference to another
+     * entity, rather than a sub-part of this entity. Defaults to false.
+     */
+    var isReference: Boolean = false
 
     /**
      * Interval form of 0..1, 1..1 etc, generated from isNullable
      */
     val existence: MultiplicityInterval
-        get() = if (isNullable) {
+        get() = if (isNullable)
             MultiplicityInterval.makeBounded(0, 1)
-        } else {
+        else
             MultiplicityInterval.makePoint(1)
-        }
 
     /**
      * Return the effective child object multiplicity of the property definition.
@@ -104,15 +107,5 @@ abstract class BmmProperty(name: String, documentation: String, aBmmType: BmmTyp
      * Create a copy of this property object
      */
     abstract fun createDuplicate(): BmmProperty
-
-    // ------------ Comparison ------------
-
-    /**
-     * True if this property conforms to `other` such that it could be used to override it
-     */
-    fun bmmConformsTo(other: BmmProperty): Boolean {
-        // FIXME: to be implemented
-        return true
-    }
 
 }

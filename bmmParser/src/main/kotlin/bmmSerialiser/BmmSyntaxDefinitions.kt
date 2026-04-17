@@ -26,6 +26,7 @@ object BmmSyntaxDefinitions {
     const val SYM_CONSTANT   = "const"
     const val SYM_SINGLETON   = "singleton"
     const val SYM_PROPERTY   = "prop"
+    const val SYM_REF   = "ref"
     const val SYM_FUNCTION   = "func"
     const val SYM_PROCEDURE  = "proc"
 
@@ -57,9 +58,18 @@ object BmmSyntaxDefinitions {
         return when (feature) {
             is BmmConstant -> SYM_CONSTANT
             is BmmSingleton -> SYM_SINGLETON
-            is BmmIndexedContainerProperty -> SYM_PROPERTY
-            is BmmContainerProperty -> SYM_PROPERTY
-            is BmmUnitaryProperty -> SYM_PROPERTY
+            is BmmIndexedContainerProperty -> when {
+                (feature.isReference) -> SYM_REF
+                else -> SYM_PROPERTY
+            }
+            is BmmContainerProperty -> when {
+                (feature.isReference) -> SYM_REF
+                else -> SYM_PROPERTY
+            }
+            is BmmUnitaryProperty -> when {
+                (feature.isReference) -> SYM_REF
+                else -> SYM_PROPERTY
+            }
             is BmmFunction -> SYM_FUNCTION
             is BmmProcedure -> SYM_PROCEDURE
             else -> ""

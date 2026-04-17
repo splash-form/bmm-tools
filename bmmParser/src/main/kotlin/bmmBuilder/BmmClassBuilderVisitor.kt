@@ -10,6 +10,7 @@ import bmmModel.feature.BmmIndexedContainerProperty
 import bmmModel.feature.BmmOperator
 import bmmModel.feature.BmmParameter
 import bmmModel.feature.BmmProcedure
+import bmmModel.feature.BmmProperty
 import bmmModel.feature.BmmRoutine
 import bmmModel.feature.BmmTaggedExpression
 import bmmModel.feature.BmmSingleton
@@ -286,6 +287,11 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
                 )
             }
         }
+
+        // If the property represents a reference, set the appropriate flag
+        if (ctx.SYM_REF() != null)
+            (bmmClassBuildCtx.bmmClass.featureWithName(featureName) as BmmProperty).isReference = true
+
         Logger.debug { "  ".repeat(bmmTypeStackDebugIndent) + "visitBmmPropertyDecl(1): POP" }
         bmmTypeStackDebugIndent -= 1
         bmmType.pop()

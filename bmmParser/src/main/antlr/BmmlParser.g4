@@ -51,12 +51,26 @@ bmmFeatureGroupDecl: SYM_FEATURE_GROUP '(' STRING ')' ;
 
 bmmFeatureDecl: bmmConstantDecl | bmmSingletonDecl | bmmPropertyDecl | bmmRoutineDecl ;
 
+//
+// A constant declaration consists of a type declaration and an assignment that sets
+// its value, e.g.
+//
+//    Max_speed: Quantity = Quantity (100, 'km/h') ;
+//
 bmmConstantDecl: SYM_CONSTANT bmmStaticId ':' typeId SYM_EQ elExpression ;
 
+//
+// A singleton declaration consists of a type declaration and a do-block.
+//
 bmmSingletonDecl: SYM_SINGLETON bmmStaticId ':' typeId bmmStatementBlock ;
 
-// Only properties are nullable
-bmmPropertyDecl: SYM_PROPERTY bmmVarId ( ':' | ':?' ) typeId ( SYM_ASSIGNMENT elExpression )? ;
+//
+// Properties are nullable. A property declaration consists of a type declaration and
+// optionally an assignment that sets its initial value, e.g.
+//
+//    is_built: Boolean := false ;
+//
+bmmPropertyDecl: (SYM_REF | SYM_PROPERTY) bmmVarId ( ':' | ':?' ) typeId ( SYM_ASSIGNMENT elExpression )? ;
 
 
 // ------------------------------ routines -----------------------------------
