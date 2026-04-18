@@ -58,7 +58,18 @@ class BmmClassInstantiator (bmmModelBuildContext: BmmModelBuildContext): BmmlLis
         featureDoc = mutableMapOf()
     }
 
+    // ------------------- get enum value comment blocks -------------------
+
+    override fun exitBmmEnumStringValueDecl(ctx: BmmlParser.BmmEnumStringValueDeclContext) {
+        featureDoc[ctx.bmmVarId().text] = getCommentsBeforeNode(ctx).toString()
+    }
+
+    override fun exitBmmEnumIntegerValueDecl(ctx: BmmlParser.BmmEnumIntegerValueDeclContext) {
+        featureDoc[ctx.bmmVarId().text] = getCommentsBeforeNode(ctx).toString()
+    }
+
     // ------------------- get feature comment blocks -------------------
+
     override fun exitBmmConstantDecl(ctx: BmmlParser.BmmConstantDeclContext) {
         featureDoc[ctx.bmmStaticId().text] = getCommentsBeforeNode(ctx).toString()
     }

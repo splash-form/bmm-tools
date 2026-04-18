@@ -39,6 +39,12 @@ open class BmmEnumeration(name: String, documentation: String) :
     open val itemValueLiterals: List<Any>
         get() = _itemValues.map { it.value }
 
+
+    /**
+     * The list of documentation of the enumeration items.
+     */
+    val itemDocs: MutableList<String> = mutableListOf()
+
     /**
      * Map of item_values (string form) to item_names
      */
@@ -82,10 +88,11 @@ open class BmmEnumeration(name: String, documentation: String) :
     /**
      * set one item name / value pair
      */
-    fun addItem(aName: String, aValue: BmmPrimitiveValue) {
+    fun addItem(aName: String, aValue: BmmPrimitiveValue, aDoc: String) {
         require(!itemNames.contains(aName)) {"Item_name_not_already_used: $aName"}
         itemNames.add(aName)
         _itemValues.add(aValue)
+        itemDocs.add(aDoc)
     }
 
 }

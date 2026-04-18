@@ -153,7 +153,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
     override fun visitBmmEnumDecl(ctx: BmmlParser.BmmEnumDeclContext) {
-        bmmEnumBuildCtx  = bmmModelBuildContext.bmmEnumAstContext(ctx.classNameDecl().simpleTypeName().text)!!
+        bmmEnumBuildCtx = bmmModelBuildContext.bmmEnumAstContext(ctx.classNameDecl().simpleTypeName().text)!!
         this.visitChildren(ctx)
 
         // add the type to the type table
@@ -190,16 +190,20 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
     override fun visitBmmEnumIntegerValueDecl(ctx: BmmlParser.BmmEnumIntegerValueDeclContext) {
-        bmmEnumBuildCtx.bmmEnumeration.addItem( ctx.bmmVarId().text,
-            BmmIntegerValue(ctx.INTEGER().text))
+        val featureName = ctx.bmmVarId().text
+        bmmEnumBuildCtx.bmmEnumeration.addItem( featureName,
+            BmmIntegerValue(ctx.INTEGER().text),
+            bmmEnumBuildCtx.featureDoc[featureName]!!)
     }
 
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
     override fun visitBmmEnumStringValueDecl(ctx: BmmlParser.BmmEnumStringValueDeclContext) {
-        bmmEnumBuildCtx.bmmEnumeration.addItem( ctx.bmmVarId().text,
-            BmmStringValue(ctx.STRING().text))
+        val featureName = ctx.bmmVarId().text
+        bmmEnumBuildCtx.bmmEnumeration.addItem( featureName,
+            BmmStringValue(ctx.STRING().text),
+            bmmEnumBuildCtx.featureDoc[featureName]!!)
     }
 
     /**

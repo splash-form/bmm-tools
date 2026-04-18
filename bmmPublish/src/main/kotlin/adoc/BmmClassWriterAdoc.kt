@@ -63,7 +63,11 @@ class BmmClassWriterAdoc : BmmClassWriter() {
         val enumDocSb: StringBuilder = StringBuilder()
         enumDocSb.append(classTpl.makeFeatureGroup("values"))
         element.itemNames.forEachIndexed { index, name ->
-            enumDocSb.append(classTpl.makeEnumValue(name, element.itemValues[index].valueLiteral, ""))
+            val itemDoc = element.itemDocs[index].replace(BmmSyntaxDefinitions.BLOCK_COMMENT_MARKER, "")
+
+            enumDocSb.append(classTpl.makeEnumValue(name,
+                element.itemValues[index].valueLiteral,
+                itemDoc))
         }
         featureGroupsDoc["values"] = enumDocSb.toString()
     }
