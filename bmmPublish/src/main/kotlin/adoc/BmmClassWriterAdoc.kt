@@ -139,13 +139,6 @@ class BmmClassWriterAdoc : BmmClassWriter() {
     }
 
     override fun exitBmmFunction(element: BmmFunction) {
-        // for functions, see if there are aliases
-        if (element.operatorDefinition != null) {
-//                featureDoc.append("\n${BMM_INDENT2}${SYM_ALIAS}\n${BMM_INDENT3}")
-//                featureDoc.append(element.operatorDefinition!!.symbols.joinToString())
-//                featureDoc.append(" ${SYM_STMT_TERMINATOR}\n${BMM_INDENT2}")
-        }
-
         // for functions and procedures, output pre- and post-conditions
         featureDoc.append(classTpl.makeFunctionRow(
             element.isAbstract,

@@ -79,10 +79,10 @@ class BmmClassInstantiator (bmmModelBuildContext: BmmModelBuildContext): BmmlLis
     override fun exitBmmPropertyDecl(ctx: BmmlParser.BmmPropertyDeclContext) {
         featureDoc[ctx.bmmVarId().text] = getCommentsBeforeNode(ctx).toString()
     }
-    override fun exitBmmFunctionDecl(ctx: BmmlParser.BmmFunctionDeclContext) {
-        featureDoc[ctx.bmmFeatureName().text] = getCommentsBeforeNode(ctx).toString()
-    }
-    override fun exitBmmProcedureDecl(ctx: BmmlParser.BmmProcedureDeclContext) {
-        featureDoc[ctx.bmmFeatureName().text] = getCommentsBeforeNode(ctx).toString()
+    override fun exitBmmRoutineDecl(ctx: BmmlParser.BmmRoutineDeclContext) {
+        if (ctx.bmmFunctionDecl() != null)
+            featureDoc[ctx.bmmFunctionDecl()!!.bmmFeatureName().text] = getCommentsBeforeNode(ctx).toString()
+        else
+            featureDoc[ctx.bmmProcedureDecl()!!.bmmFeatureName().text] = getCommentsBeforeNode(ctx).toString()
     }
 }
