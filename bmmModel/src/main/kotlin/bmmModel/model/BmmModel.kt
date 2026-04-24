@@ -36,9 +36,8 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
         get() {
             val result = mutableSetOf<String>()
             for ((_, classDef) in classDefinitions) {
-                if (classDef.isBuiltin) {
+                if (classDef.isBuiltin)
                     result.add(classDef.name)
-                }
             }
             return result
         }
@@ -50,9 +49,8 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
         get() {
             val result = mutableSetOf<String>()
             for ((_, classDef) in classDefinitions) {
-                if (classDef is BmmEnumeration) {
+                if (classDef is BmmEnumeration)
                     result.add(classDef.name)
-                }
             }
             return result
         }
@@ -63,11 +61,10 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
     val anyClassDefinition: BmmSimpleClass
         get() {
             val classDef = classDefinition(BasicDefinitions.ANY_TYPE_NAME)
-            return if (classDef is BmmSimpleClass) {
+            return if (classDef is BmmSimpleClass)
                 classDef
-            } else {
+            else
                 BmmBuiltins.anyClass
-            }
         }
 
     /**
@@ -90,6 +87,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
      */
     fun typeClassDefinition(aTypeName: String): BmmClass {
         require(hasTypeClassDefinition(aTypeName)) { "Type_name_valid: has_type_class_definition($aTypeName)" }
+
         return classDefinitions[typeNameToClassKey(aTypeName)]!!
     }
 
@@ -98,6 +96,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
      */
     fun enumerationDefinition(aTypeName: String): BmmEnumeration {
         require(hasEnumerationDefinition(aTypeName)) { "Type_name_valid: has_enumeration_definition($aTypeName)" }
+
         return classDefinition(aTypeName) as BmmEnumeration
     }
 
@@ -120,6 +119,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
     fun propertyObjectMultiplicity(aTypeName: String, aPropPath: String): MultiplicityInterval {
         require(hasClassDefinition(aTypeName)) { "Type_name_valid" }
         require(hasPropertyPath(aTypeName, aPropPath)) { "Property_valid" }
+
         val propDef = propertyAtPath(aTypeName, aPropPath)
         return propDef.objectMultiplicity
     }
@@ -131,6 +131,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
     fun effectivePropertyType(aTypeName: String, aPropName: String): String {
         require(hasClassDefinition(aTypeName)) { "Type_name_valid" }
         require(hasProperty(aTypeName, aPropName)) { "Property_valid" }
+
         return classDefinition(typeNameToClassKey(aTypeName)).effectivePropertyType(aPropName)
     }
 
@@ -151,6 +152,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
     fun classAtPath(aTypeName: String, aPropPath: String): BmmClass {
         require(hasClassDefinition(aTypeName)) { "Type_name_valid" }
         require(hasPropertyPath(aTypeName, aPropPath)) { "Property_path_valid" }
+
         val pathParts = aPropPath.split("/").filter { it.isNotEmpty() }
         return doClassAtPath(classDefinition(typeNameToClassKey(aTypeName)), pathParts, 0)
     }

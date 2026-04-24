@@ -6,7 +6,7 @@ import bmmModel.metaClass.BmmClass
 import bmmModel.metaClass.BmmEnumeration
 import bmmModel.metaClass.BmmFeatureGroup
 import bmmSerialiser.BmmSyntaxDefinitions
-import org.splashform.app.BmmClassWriter
+import publisher.BmmClassWriter
 
 /**
  * Write out native Bmml syntax, including in flat form

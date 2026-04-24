@@ -1,4 +1,4 @@
-package org.splashform.app
+package publisher
 
 import adoc.AdocTabbedClassTemplate
 import adoc.BmmClassWriterAdoc

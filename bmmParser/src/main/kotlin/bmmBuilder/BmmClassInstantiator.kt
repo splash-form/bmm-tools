@@ -6,6 +6,7 @@ import bmmModel.metaClass.BmmGenericClass
 import bmmModel.metaClass.BmmSimpleClass
 import org.splashform.bmmParser.BmmlListener
 import org.splashform.bmmParser.generated.BmmlParser
+import org.splashform.utils.Logger
 
 /**
  * Create minimal BmmClass objects, and save with associated Antlr parser AST context for
@@ -21,6 +22,16 @@ class BmmClassInstantiator (bmmModelBuildContext: BmmModelBuildContext): BmmlLis
         bmmModelAstContext.addImport(ctx)
     }
 
+    override fun enterBmmClassDecl (ctx: BmmlParser.BmmClassDeclContext) {
+        classBaseName = ctx.classNameDecl().simpleTypeName().text
+        Logger.debug {"            CREATE class & antlr AST -> $classBaseName"}
+    }
+
+    override fun enterBmmEnumDecl (ctx: BmmlParser.BmmEnumDeclContext) {
+        classBaseName = ctx.classNameDecl().simpleTypeName().text
+        Logger.debug {"            CREATE enumeration & antlr AST -> $classBaseName"}
+    }
+
     override fun exitBmmClassDecl (ctx: BmmlParser.BmmClassDeclContext) {
         classBaseName = ctx.classNameDecl().simpleTypeName().text
         val classDoc: String = getCommentsBeforeNode(ctx)
@@ -28,6 +39,7 @@ class BmmClassInstantiator (bmmModelBuildContext: BmmModelBuildContext): BmmlLis
         val classBuiltin: Boolean = ctx.SYM_BUILTIN() != null
 
         // initial create of the class
+
         val bmmClass =
             if (ctx.classNameDecl().classGenParmsDecl() == null)
                 BmmSimpleClass(classBaseName, classDoc, classAbstract)

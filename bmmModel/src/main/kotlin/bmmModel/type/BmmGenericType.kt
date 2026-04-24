@@ -172,7 +172,6 @@ class BmmGenericType(aClass: BmmGenericClass) : BmmModelType(aClass) {
      * Add a generic parameter
      */
     fun addGenericParameter(aGenParm: BmmUnitaryType) {
-        require(!genericParameters.any { it -> it.typeName == aGenParm.typeName} ) { "Duplicate_generic_parameter" }
         genericParameters.add(aGenParm)
     }
 

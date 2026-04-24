@@ -68,7 +68,9 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
         val dirList: List<String> = rootDir.listFiles()!!
             .filter { it.isDirectory }
             .map { it.name }
-        return dirList.containsAll(SplashDefinitions.modelComponents)
+
+        // FIXME: this is pretty arbitrary; fix when we have a better model
+        return dirList.containsAll(SplashDefinitions.minimalModelComponents)
     }
 
     /**

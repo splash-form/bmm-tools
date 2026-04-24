@@ -1,4 +1,4 @@
-import Formatter
+package publisher
 
 interface Formatter {
 

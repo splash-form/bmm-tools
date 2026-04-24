@@ -42,7 +42,7 @@ class BmmBuilderManager {
         bmmModel.addPackage(topPkg)
 
         // process the top package of the model (i.e. has same name as model)
-        builder.processBmmFile(topPkg,File("$publisherDir/$modelId"))
+        builder.parseBmmFile(topPkg,File("$publisherDir/$modelId"))
     }
 
     fun addModelBuilder(modelBuilder: BmmModelInstantiator) {

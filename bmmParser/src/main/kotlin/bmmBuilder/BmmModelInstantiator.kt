@@ -45,7 +45,7 @@ class BmmModelInstantiator(bmmModel: BmmModel) {
                     // iterate on the contents of a path like 'foundation/org.splashform'
                     File(importPath).listFiles()!!
                         .filter { it.isFile && it.extension == BmmDefinitions.BMM3_MODEL_FILE_EXTENSION || it.isDirectory }
-                        .forEach { file -> processBmmFile(topPkg,file) }
+                        .forEach { file -> parseBmmFile(topPkg,file) }
                 }
             }
         }
@@ -53,7 +53,13 @@ class BmmModelInstantiator(bmmModel: BmmModel) {
 
     private var debugDepth: Int = 0
 
-    internal fun processBmmFile (parentPkg: BmmPackage, childFile: File) {
+    /**
+     * We do first pass parsing here. Syntax errors will be reported, and cause the process to stop.
+     * For classes that have no errors (might have warnings), a BmmClass instance will be instantiated
+     * and saved. This ensures that there is a BmmClass for every class in the model, so that processing
+     * of mentions of types in inheritance and feature declarations can occur.
+     */
+    internal fun parseBmmFile (parentPkg: BmmPackage, childFile: File) {
         debugDepth++
         val indent = " ".repeat(debugDepth * 4)
 
@@ -65,13 +71,13 @@ class BmmModelInstantiator(bmmModel: BmmModel) {
             childFile.listFiles()
                 ?.filter { it.isFile && it.extension == BmmDefinitions.BMM3_MODEL_FILE_EXTENSION || it.isDirectory }
                 ?.forEach { file ->
-                    processBmmFile(newChildPackage,file)
+                    parseBmmFile(newChildPackage,file)
                 }
         } else {
-            Logger.debug{"        ${indent}class ${childFile.name} --------------"}
-
             val reader = BmmlReader(true, true)
             val listener = BmmClassInstantiator(bmmModelBuildContext)
+
+            Logger.debug {"    Phase 0 PARSE file -> ${childFile.path}"}
             reader.read(CharStreams.fromFileName(childFile.path, Charsets.UTF_8),
                 "bmml", 0, listener)
 
@@ -93,10 +99,13 @@ class BmmModelInstantiator(bmmModel: BmmModel) {
 
 
     /**
-     * Phase-1 BmmModel builder
+     * Phase-1 BmmModel builder.
      */
     private val phase1Builder: BmmModelBuilderPhase1 = BmmModelBuilderPhase1(bmmModelBuildContext)
 
+    /**
+     * Populate instantiated (but empty) classes.
+     */
     fun doPhase1() {
         phase1Builder.process()
         bmmModel.classDefinitions.forEach { (clName, cl) -> cl.markIsBuilt() }

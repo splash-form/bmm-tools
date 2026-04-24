@@ -11,7 +11,7 @@ import bmmModel.type.BmmContainerType
 import bmmModel.type.BmmModelType
 import bmmModel.type.BmmParameterType
 import bmmModel.type.BmmType
-import org.splashform.app.BmmClassWriter
+import publisher.BmmClassWriter
 import splash.SplashPublishDefinitions
 
 class UmlDiagClassWriterPlantuml: BmmClassWriter() {

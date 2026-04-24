@@ -4,6 +4,7 @@ import bmmBuilder.BmmClassBuilderVisitor
 import bmmModel.metaClass.BmmGenericClass
 
 import org.splashform.util.BmmBuilderException
+import org.splashform.utils.Logger
 
 class BmmModelBuilderPhase1(bmmModelBuildContext: BmmModelBuildContext) {
 
@@ -13,11 +14,15 @@ class BmmModelBuilderPhase1(bmmModelBuildContext: BmmModelBuildContext) {
         // build all the class definitions
         bmmModelBuildContext.bmmEnumAsts.values.forEach { ctx ->
             val visitor = BmmClassBuilderVisitor(bmmModelBuildContext)
+            Logger.debug {"     Phase 1: BUILD enumeration for ${ctx.bmmEnumeration.name}"}
+
             visitor.visitBmmEnumDecl(ctx.ctx)
         }
 
         bmmModelBuildContext.bmmClassAsts.values.forEach { ctx ->
             val visitor = BmmClassBuilderVisitor(bmmModelBuildContext)
+            Logger.debug {"     Phase 1: BUILD class for ${ctx.bmmClass.name}"}
+
             visitor.visitBmmClassDecl(ctx.ctx)
         }
 

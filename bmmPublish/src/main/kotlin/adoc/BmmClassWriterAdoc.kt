@@ -14,9 +14,8 @@ import bmmModel.feature.BmmUnitaryProperty
 import bmmModel.metaClass.BmmClass
 import bmmModel.metaClass.BmmEnumeration
 import bmmModel.metaClass.BmmFeatureGroup
-import bmmModel.type.BmmType
 import bmmSerialiser.BmmSyntaxDefinitions
-import org.splashform.app.BmmClassWriter
+import publisher.BmmClassWriter
 import splash.SplashDefinitions
 
 /**

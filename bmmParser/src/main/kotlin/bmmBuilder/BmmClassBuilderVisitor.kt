@@ -612,7 +612,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
                     throw BmmBuilderException("No class found for type ${simpleTypeName}")
 
                 (bmmClass !is BmmSimpleClass) ->
-                    throw BmmBuilderException("Class found for type ${simpleTypeName} should be BmmSimpleClass")
+                    throw BmmBuilderException("Class found for type ${simpleTypeName} should be BmmSimpleClass, or else declaration should be generic")
 
                 else -> {
                     bmmType.push (BmmSimpleType(bmmClass))

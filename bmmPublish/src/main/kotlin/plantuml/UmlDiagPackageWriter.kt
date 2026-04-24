@@ -4,8 +4,8 @@ import bmmModel.metaClass.BmmClass
 import bmmModel.model.BmmPackage
 import bmmModel.util.BmmInheritanceGraph
 import bmmModel.visitor.BmmClassIterator
-import org.splashform.app.BmmClassWriter
 import org.splashform.utils.Logger
+import publisher.BmmClassWriter
 import splash.SplashPublishDefinitions
 import java.io.File
 import kotlin.collections.component1

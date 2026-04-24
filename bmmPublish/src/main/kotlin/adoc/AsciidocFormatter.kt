@@ -1,6 +1,6 @@
 package adoc
 
-import Formatter
+import publisher.Formatter
 
 class AsciidocFormatter : Formatter {
     override fun bold(text: String): String {

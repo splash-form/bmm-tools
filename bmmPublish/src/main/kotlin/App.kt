@@ -1,13 +1,12 @@
-package org.splashform.app
-
 import org.splashform.utils.LogLevel
 import org.splashform.utils.LoggerConfig
+import publisher.Publisher
 import java.io.File
 
 
 fun main(args: Array<String>) {
 
-    LoggerConfig.toConsole(LogLevel.TRACE)
+    LoggerConfig.toConsole(LogLevel.DEBUG)
 
     val programName = "BmmPublisher"  // hardcoded application name
     if (args.size < 2) {
@@ -26,7 +25,7 @@ fun main(args: Array<String>) {
         throw IllegalArgumentException("Error: '$absSrcDir' is not a valid directory")
     }
 
-    val publisher = Publisher( absSrcDir, absTargetDir, srcfileExt)
+    val publisher = Publisher(absSrcDir, absTargetDir, srcfileExt)
     publisher.readBmmLibrary()
     publisher.publishBmmModels()
 }
