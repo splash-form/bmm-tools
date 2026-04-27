@@ -20,16 +20,25 @@ class BmmClassProjection(bmmClass: BmmClass)
         result.markNotBuilt()
 
         //
-        // remove all non-properties
+        // remove all non-properties, and also feature groups that end up
+        // empty due to this operation
         //
+        val featGroupRemoveList: MutableList<String> = mutableListOf()
         result.featureGroups.forEach { (groupName, featureGroup) ->
-            val removeList: MutableList<BmmFeature> = mutableListOf()
+            val featRemoveList: MutableList<BmmFeature> = mutableListOf()
             featureGroup.features.forEach { (_, feature) ->
                 if (feature !is BmmProperty)
-                    removeList.add(feature)
+                    featRemoveList.add(feature)
             }
-            removeList.forEach { feature -> result.removeFeature(groupName, feature) }
+            featRemoveList.forEach { feature -> result.removeFeature(groupName, feature) }
+            if (featureGroup.features.isEmpty())
+                featGroupRemoveList.add(groupName)
         }
+
+        featGroupRemoveList.forEach { fgName ->
+            result.removeFeatureGroup(fgName)
+        }
+
 
         // now re-order this list using the standard order
         result.featureGroups.values.sortedWith(
@@ -48,7 +57,6 @@ class BmmClassProjection(bmmClass: BmmClass)
 
 
     companion object {
-
         //
         // List of Regexes of feature group names to establish ordering in flattened output
         //
@@ -61,7 +69,9 @@ class BmmClassProjection(bmmClass: BmmClass)
             "[cC]omparison".toRegex(),
             "[mM]odification".toRegex(),
             "[sS]erialisation".toRegex(),
-            "[iI]mplementation".toRegex()
+            "[iI]mplementation".toRegex(),
+            "[cC]onversion".toRegex(),
+            "[fF]actory".toRegex()
         )
     }
 }

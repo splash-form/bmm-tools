@@ -316,6 +316,13 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
         _featureGroups[groupName] = BmmFeatureGroup(groupName)
     }
 
+    fun removeFeatureGroup(groupName: String) {
+        require (!isBuilt) {"class is already built"}
+        require(hasFeatureGroup(groupName)) { "Feature_group_valid" }
+
+        _featureGroups.remove(groupName)
+    }
+
     /**
      * Add a feature to a feature group. If the feature has the same name as an existing feature,
      * it must be in the same feature group, and it will replace it.
