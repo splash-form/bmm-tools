@@ -68,22 +68,51 @@ elBooleanLeaf:
     | elArithmeticConstraintExpr
     | elGeneralConstraintExpr
     | elBooleanLeafParen
-    | elBooleanLeafThereExists
+    | elVoidComparison
     | elArithmeticComparisonExpr
     | elObjectComparisonExpr
     | elValueGenerator
     ;
 
-elBooleanLeafParen: '(' elBooleanExpr ')' ;
-elBooleanLeafThereExists: SYM_THERE_EXISTS elValueGenerator ;
 
 //
-//  Universal and existential quantifier
+// This is the equivalent of aaa /= Void, or similar. We use instead the form ∃aaa
+//
+elVoidComparison: SYM_THERE_EXISTS elValueGenerator ;
+
+//
+// Parenthesis on an expression makes it a unitary node.
+//
+elBooleanLeafParen: '(' elBooleanExpr ')' ;
+
+
+//
+// Universal quantifier expression of the form:
+//
+//    ∀ i:list_of_i ¦ <boolean expression on i>
+//
+// This will be converted to a functional structure of the form:
+//
+//    list_of_i.for_all (agent (i))
+//
+// where agent(i) is an inline function containing a call like i.aaa() or aaa(i)
 //
 elForAllExpr: SYM_FOR_ALL elVariableId ':' elValueGenerator '¦' elBooleanExpr ;
 
+//
+// Existential quantifier expression of the form:
+//
+//    ∃ i:list_of_i ¦ <boolean expression on i>
+//
+// This will be converted to a functional structure of the form:
+//
+//    list_of_i.there_exists (func (i))
+//
+// where agent(i) is an inline function containing a call like i.aaa() or aaa(i)
+//
 elThereExistsExpr: SYM_THERE_EXISTS elVariableId ':' elValueGenerator '¦' elBooleanExpr ;
 
+//
 // Constraint expressions
 // This provides a way of using one operator (matches) to compare a
 // value (LHS) with a value range (RHS). As per ADL, the value range
@@ -97,7 +126,7 @@ elThereExistsExpr: SYM_THERE_EXISTS elVariableId ':' elValueGenerator '¦' elBoo
 // The matches operator can be used to generate a Boolean value that
 // may be used within an expression like any other Boolean (hence it
 // is a booleanLeaf).
-// TODO: non-primitive objects might be supported on the RHS in future.
+//
 elArithmeticConstraintExpr: elArithmeticLeaf SYM_MATCHES '{' cInlineOrderedObject '}' ;
 
 elGeneralConstraintExpr: elSimpleTerminal SYM_MATCHES '{' cObjectMatcher '}' ;
@@ -105,7 +134,7 @@ elGeneralConstraintExpr: elSimpleTerminal SYM_MATCHES '{' cObjectMatcher '}' ;
 // --------------------------- Arithmetic operator expressions --------------------------
 
 //
-// Comparison expressions of arithmetic operands generating Boolean results
+// The usual binary comparison operators.
 //
 elArithmeticComparisonExpr: elArithmeticExpr elComparisonBinop elArithmeticExpr ;
 
