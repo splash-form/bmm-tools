@@ -5,8 +5,6 @@ import bmmModel.type.BmmSimpleType
 
 /**
  * Meta-type for an Integer value, for which type is fixed to the BMM_TYPE representing Integer.
- *
- * Converted from Eiffel BMM_INTEGER_VALUE class.
  */
 class BmmIntegerValue(aValueLiteral: String)  : BmmPrimitiveValue(aValueLiteral) {
 

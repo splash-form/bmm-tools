@@ -116,6 +116,24 @@ object BmmBuiltins {
         BmmSimpleType(integerClass)
     }
 
+    // ------------ Integer Type ------------
+
+    const val DECIMAL_TYPE_NAME: String = "Decimal"
+
+    /**
+     * Built-in class definition corresponding to the 'Decimal' class
+     */
+    val decimalClass: BmmSimpleClass by lazy {
+        BmmSimpleClass(DECIMAL_TYPE_NAME, "Built-in Decimal class", false)
+    }
+
+    /**
+     * Built-in type definition corresponding to the 'Decimal' class
+     */
+    val decimalType: BmmSimpleType by lazy {
+        BmmSimpleType(decimalClass)
+    }
+
     // ------------ Boolean Type ------------
 
     const val BOOLEAN_TYPE_NAME: String = "Boolean"

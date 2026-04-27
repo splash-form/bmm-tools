@@ -25,8 +25,12 @@ object ElDefinitions {
 //    const val SYM_NOT      = "not" | "NOT" | "~" | "¬" ;
 //    const val SYM_IMPLIES  = "implies" | "⇒" | "→" ;
 //    const val SYM_IFF      = "⇔" | "↔" ;
-//    const val SYM_FOR_ALL  = "for_all" | "∀" ;
-//    const val SYM_THERE_EXISTS= "there_exists" | "∃" ;
+    const val SYM_FOR_ALL_TEXT  = "for_all" ;
+    const val SYM_FOR_ALL_SYMBOL  = "∀" ;
+
+    const val SYM_THERE_EXISTS_TEXT = "there_exists" ;
+    const val SYM_THERE_EXISTS_SYMBOL = "∃" ;
+
 //    const val SYM_MATCHES  = "matches" | "is_in" | "∈" ;
 
     /**
