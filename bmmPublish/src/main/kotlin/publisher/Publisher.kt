@@ -1,5 +1,6 @@
 package publisher
 
+import adoc.AdocPackageNavWriter
 import adoc.AdocTabbedClassTemplate
 import adoc.BmmClassWriterAdoc
 import definitions.BmmDefinitions
@@ -12,13 +13,17 @@ import plantuml.UmlDiagClassWriterPlantuml
 import plantuml.UmlDiagPackageWriter
 import java.io.File
 
-class Publisher (absSrcDir:String, absTargDir: String, srcFileExt: String) {
+class Publisher (absSrcDir:String, absTargGenDir: String, absTargSiteDir: String, srcFileExt: String) {
 
     val absSrcDir: String = absSrcDir
-    val absTargDir: String = absTargDir
+    val absTargGenDir: String = absTargGenDir
+    val absTargSiteDir: String = absTargSiteDir
+
     val srcFileExt: String = srcFileExt
 
     val umlPackageWriter: UmlDiagPackageWriter = UmlDiagPackageWriter()
+
+    val navPackageWriter: AdocPackageNavWriter = AdocPackageNavWriter()
 
     var bmmModelAccess = BmmModelAccess()
 
@@ -40,7 +45,7 @@ class Publisher (absSrcDir:String, absTargDir: String, srcFileExt: String) {
 
     fun publishBmmModels() {
         // wipe out current contents of publishing area
-        File(absTargDir).listFiles()?.forEach { child ->
+        File(absTargGenDir).listFiles()?.forEach { child ->
             child.deleteRecursively()
         }
 
@@ -48,16 +53,18 @@ class Publisher (absSrcDir:String, absTargDir: String, srcFileExt: String) {
         // publishClasses(BmmClassWriterBmml(), absTargDir, BmmDefinitions.BMM3_MODEL_FILE_EXTENSION)
 
         // publish adoc format
-        publishClasses(BmmClassWriterAdoc(), absTargDir, BmmDefinitions.ADOC_MODEL_FILE_EXTENSION)
+        publishClasses(BmmClassWriterAdoc(), absTargGenDir, BmmDefinitions.ADOC_MODEL_FILE_EXTENSION)
 
         // publish adoc format diagrams
+        publishDiagrams(UmlDiagClassWriterPlantuml(), absTargGenDir, BmmDefinitions.ADOC_MODEL_FILE_EXTENSION)
 
-        publishDiagrams(UmlDiagClassWriterPlantuml(), absTargDir, BmmDefinitions.ADOC_MODEL_FILE_EXTENSION)
+        // publish navigation files
+        publishNavigation(absTargSiteDir, BmmDefinitions.ADOC_MODEL_FILE_EXTENSION)
     }
 
     fun publishClasses(bmmVisitor: BmmClassWriter, absTargDir: String, fileExt: String) {
         bmmModelAccess.bmmModels.forEach { (name, model) ->
-            Logger.trace {"============== Publishing BmmModel ${name} classes ==============="}
+            Logger.trace {"============== Generating BmmModel ${name} classes ==============="}
             model.classDefinitions.forEach { (name, cl) ->
                 // Write source class (differential) to Class.adoc
                 publishView(bmmVisitor, cl, "$absTargDir${File.separator}${cl.classRelFilePath(fileExt)}")
@@ -82,25 +89,30 @@ class Publisher (absSrcDir:String, absTargDir: String, srcFileExt: String) {
 
     fun publishDiagrams (bmmVisitor: BmmClassWriter, absTargDir: String, fileExt: String) {
         bmmModelAccess.bmmModels.forEach { (name, model) ->
-            Logger.trace { "============== Publishing BmmModel ${name} diagrams ===============" }
+            Logger.trace { "============== Generating BmmModel ${name} diagrams ===============" }
             model.doRecursivePackages { pkg ->
                 if (!pkg.classes.isEmpty())
-                    umlPackageWriter.publishPackageDiagram(pkg,
-                        UmlDiagClassWriterPlantuml(),
-                        absTargDir,
-                        BmmDefinitions.ADOC_MODEL_FILE_EXTENSION
-                    )
+                    umlPackageWriter.publishPackageDiagram(pkg, bmmVisitor, absTargDir, fileExt)
             }
         }
     }
 
     private fun publishView(bmmlVisitor: BmmClassWriter, cl: BmmClass, filePath: String) {
-        // ---- source class (differential) ----
         val classIt = BmmClassIterator(bmmlVisitor)
         classIt.iterate(cl)
 
         val classTargFile = File (filePath)
         classTargFile.parentFile.mkdirs()
         classTargFile.writeText(bmmlVisitor.textDoc)
+    }
+
+    private fun publishNavigation(absTargDir: String, fileExt: String){
+        bmmModelAccess.bmmModels.forEach { (name, model) ->
+            Logger.trace { "============== Generating BmmModel ${name} navigation files ===============" }
+            model.packages.forEach { (pkgName, pkg) ->
+                if (!pkg.classes.isEmpty())
+                    navPackageWriter.publishPackage(pkg, absTargDir, fileExt)
+            }
+        }
     }
 }

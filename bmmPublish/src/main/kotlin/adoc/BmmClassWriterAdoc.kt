@@ -17,6 +17,7 @@ import bmmModel.metaClass.BmmFeatureGroup
 import bmmSerialiser.BmmSyntaxDefinitions
 import publisher.BmmClassWriter
 import splash.SplashDefinitions
+import splash.SplashPublishDefinitions
 
 /**
  * Write out Asciidoc syntax, including in flat form
@@ -50,7 +51,7 @@ class BmmClassWriterAdoc : BmmClassWriter() {
         // class inheritance row
         if (element.hasAncestors()) {
             inheritanceDoc = classTpl.makeClassInheritanceBlock(element.inheritanceParents
-                .map { it -> linkForClass(it.value.definingClass) }
+                .map { it -> SplashPublishDefinitions.adocLinkForClass(it.value.definingClass) }
                 .toList())
         }
 
@@ -143,8 +144,8 @@ class BmmClassWriterAdoc : BmmClassWriter() {
             element.isAbstract,
             BmmSyntaxDefinitions.syntaxFeatureMetaType(element),
             element.name,
-            element.parameters.values.map { p -> p.signatureTypeAssociatedClass(::linkForClass)}.toList(),
-            element.bmmType.typeSignatureAssociatedClass(::linkForClass),
+            element.parameters.values.map { p -> p.signatureTypeAssociatedClass(SplashPublishDefinitions::adocLinkForClass)}.toList(),
+            element.bmmType.typeSignatureAssociatedClass(SplashPublishDefinitions::adocLinkForClass),
             featureCmt,
             element.preConditions.map { it -> it.toString() }.toList(),
             element.postConditions.map { it -> it.toString() }.toList(),
@@ -158,7 +159,7 @@ class BmmClassWriterAdoc : BmmClassWriter() {
             element.isAbstract,
             BmmSyntaxDefinitions.syntaxFeatureMetaType(element),
             element.name,
-            element.parameters.values.map { p -> p.signatureTypeAssociatedClass(::linkForClass)}.toList(),
+            element.parameters.values.map { p -> p.signatureTypeAssociatedClass(SplashPublishDefinitions::adocLinkForClass)}.toList(),
             featureCmt,
             element.preConditions.map { it -> it.toString() }.toList(),
             element.postConditions.map { it -> it.toString() }.toList()
@@ -169,7 +170,7 @@ class BmmClassWriterAdoc : BmmClassWriter() {
         featureDoc.append(classTpl.makePropertyRow(
             BmmSyntaxDefinitions.syntaxFeatureMetaType(element),
             element.name,
-            element.bmmType.typeSignatureAssociatedClass(::linkForClass),
+            element.bmmType.typeSignatureAssociatedClass(SplashPublishDefinitions::adocLinkForClass),
             if (element is BmmProperty && element.isNullable) "0..1" else "",
             featureCmt
         ))
@@ -182,28 +183,4 @@ class BmmClassWriterAdoc : BmmClassWriter() {
         invariantsDoc.add(classTpl.makeInvariant( inv.toString()))
     }
 
-    /**
-     * convert a type to a link pointing to the documentation of its class
-     */
-    private fun linkForClass (bmmClass: BmmClass): String {
-        val pkgChain = bmmClass.packagePath.split(BmmDefinitions.PACKAGE_NAME_DELIMITER)
-        val xrefTail = ".adoc#_class_${bmmClass.name.lowercase()}[${bmmClass.name}]"
-
-        //
-        // In the SPLASH system, the 'domain' level has top-level packages that are the names of
-        // domains, e.g. 'healthcare'; the names of pages for this level follow the structure
-        //   domain:domain-healthcare-care_record.adoc, where the first 'domain' is an Antora
-        // component name.
-        //
-        // For other levels, the pattern is:
-        //   foundation:foundation-social_entity.adoc
-        //
-        val xrefHead =
-            if (pkgChain[0] == SplashDefinitions.DOMAIN_COMPONENT_NAME)
-                "xref:${pkgChain[0]}:${pkgChain[0]}-${pkgChain[1]}-${pkgChain[2]}"
-            else
-                "xref:${pkgChain[0]}:${pkgChain[0]}-${pkgChain[1]}"
-
-        return "$xrefHead$xrefTail"
-    }
 }

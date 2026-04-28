@@ -13,7 +13,7 @@ import kotlin.collections.component2
 import kotlin.collections.forEach
 
 /**
- * Write a BMM package out s a UML diagram.
+ * Write a BMM package out as a UML diagram.
  */
 class UmlDiagPackageWriter {
 
@@ -39,7 +39,7 @@ class UmlDiagPackageWriter {
                 cl.isAbstract,
                 cl.metaTypeName,
                 cl.name,
-                SplashPublishDefinitions.linkForClass(cl)))
+                SplashPublishDefinitions.htmlLinkForClass(cl)))
         }
 
         // add missing inheritance paths between these extra classes
@@ -88,7 +88,7 @@ class UmlDiagPackageWriter {
                 cl.isAbstract,
                 cl.metaTypeName,
                 cl.name,
-                SplashPublishDefinitions.linkForClass(cl)))
+                SplashPublishDefinitions.htmlLinkForClass(cl)))
         }
         candInhLinks.forEach { (inhClass, inhTarget) ->
             sb.append(PlantumlClassTemplate.makeClassInheritanceItem(inhTarget.name, inhClass.name))

@@ -41,7 +41,4 @@ include::{{className}}-properties-flat.adoc[]
             .replace("{{className}}", className)
     }
 
-    companion object {
-        const val ANTORA_MODULE_ROOT = "ROOT:example\$bmm"
-    }
 }
