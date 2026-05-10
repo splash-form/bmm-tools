@@ -257,20 +257,34 @@ elBoundVariableId: BOUND_VARIABLE_ID ;
 // which one, it depends on the context e.g. being in an invariant or being in a routine pre-condition
 // or statement.
 //
-elVariableId: LC_ID ;
+elVariableId: elLcId ;
 
 elConstantId: UC_ID ;
 
 //
 // Function calls: Build a BmmFunctionCall object
 //
-elFunctionCall: LC_ID '(' elArgsList? ')' ;
+elFunctionCall: elLcId '(' elArgsList? ')' ;
 
 elArgsList: elExpression ( ',' elExpression )* ;
 
 //
 // -------------------------- decision tables -----------------------------
 //
+
+// Ugly, but we need to allow certain keywords as routine names; the following
+// is a hard-wired list of names that will have been matched as keyowods, rather than
+// LC_ID
+elLcId:
+          LC_ID
+        | SYM_FOR_ALL
+        | SYM_THERE_EXISTS
+        | SYM_MATCHES
+        | SYM_ASSERT
+        | SYM_CARDINALITY
+        | SYM_EXISTENCE
+        | SYM_OCCURRENCES
+        ;
 
 dlDecisionTable:
       dlBinaryChoice

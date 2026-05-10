@@ -62,7 +62,7 @@ bmmConstantDecl: SYM_CONSTANT bmmStaticId ':' typeId SYM_EQ elExpression ;
 //
 // A singleton declaration consists of a type declaration and a do-block.
 //
-bmmSingletonDecl: SYM_SINGLETON bmmStaticId ':' typeId bmmStatementBlock ;
+bmmSingletonDecl: SYM_SINGLETON bmmStaticId ':' typeId bmmStatementBlock? ;
 
 //
 // Properties are nullable. A property declaration consists of a type declaration and
@@ -70,8 +70,7 @@ bmmSingletonDecl: SYM_SINGLETON bmmStaticId ':' typeId bmmStatementBlock ;
 //
 //    is_built: Boolean := false ;
 //
-bmmPropertyDecl: (SYM_REF | SYM_PROPERTY) bmmVarId ( ':' | ':?' ) typeId ( SYM_ASSIGNMENT elExpression )? ;
-
+bmmPropertyDecl: (SYM_REF | SYM_PROPERTY) bmmFeatureName ( ':' | ':?' ) typeId ( SYM_ASSIGNMENT elExpression )? ;
 
 // ------------------------------ routines -----------------------------------
 
@@ -81,10 +80,9 @@ bmmProcedureDecl: SYM_PROCEDURE bmmFeatureName bmmParamsDecl? ;
 
 bmmFunctionDecl: SYM_FUNCTION bmmFeatureName bmmParamsDecl? ':' typeId bmmAliasBlock? ;
 
-// A bit ugly, but we need to allow certain keywords as routine names; the following
-// is a hard-wired list of names that will have been matched as keyowods, rather than
-// LC_ID
-bmmFeatureName: LC_ID | SYM_FOR_ALL | SYM_THERE_EXISTS | SYM_MATCHES | SYM_ASSERT ;
+// Re-use a form of LC_ID that has some keywords allowed as well; plus we allow others defined
+// only in BmmLexer
+bmmFeatureName: elLcId | SYM_ALIAS;
 
 // nullable args not allowed - use overloads
 bmmParamsDecl: '(' bmmParamDecl ( ',' bmmParamDecl )* ')' ;

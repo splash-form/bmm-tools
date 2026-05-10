@@ -9,6 +9,8 @@ plugins {
 }
 
 dependencies {
+    implementation("org.jetbrains.kotlinx:kotlinx-cli:0.3.6")
+
     implementation(project(":bmmParser"))
     implementation(project(":elParser"))
     implementation(project(":bmmModel"))

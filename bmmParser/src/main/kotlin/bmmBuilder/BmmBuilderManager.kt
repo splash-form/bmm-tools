@@ -26,23 +26,27 @@ class BmmBuilderManager {
     /**
      * Create a BmmModelBuilderController object.
      */
-    fun createBmmModelBuilder (publisherDir: File, modelId: String) {
+    fun createBmmModelBuilder (publisherDir: File, domainId: String) {
         // create a new BmmModel object
-        Logger.trace {"============== MODEL ${modelId}=============="}
+        Logger.trace {"============== MODEL ${domainId}=============="}
 
-        val bmmModel = BmmModel(modelId, "${publisherDir.name}-$modelId model")
+        val bmmModel = BmmModel(domainId, "${publisherDir.name}-$domainId model")
         bmmModelAccess.addModel(bmmModel)
 
         // create a BmmModelBuilderController for this model
         val builder = BmmModelInstantiator(bmmModel)
         addModelBuilder(builder)
 
-        // add the root package of the model: 'domain'
-        val topPkg = BmmPackage(SplashDefinitions.DOMAIN_COMPONENT_NAME, "${SplashDefinitions.DOMAIN_COMPONENT_NAME} package")
+        // add the root package of the model: 'domain-xxxx'
+        val topPkg = BmmPackage(domainId, "$domainId package")
         bmmModel.addPackage(topPkg)
 
-        // process the top package of the model (i.e. has same name as model)
-        builder.parseBmmFile(topPkg,File("$publisherDir/$modelId"))
+        // bypass the publisher directory (since we included it in the model name), and add
+        // all packages found beneath the publisher directory.
+        publisherDir.listFiles()
+            ?.forEach {pkg ->
+                builder.parseBmmFile(topPkg,pkg)
+            }
     }
 
     fun addModelBuilder(modelBuilder: BmmModelInstantiator) {

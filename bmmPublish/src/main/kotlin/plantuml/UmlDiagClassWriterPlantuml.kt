@@ -24,7 +24,7 @@ class UmlDiagClassWriterPlantuml: BmmClassWriter() {
             element.isAbstract,
             element.metaTypeName,
             element.type.typeSignature,
-            SplashPublishDefinitions.htmlLinkForClass(element))
+            SplashPublishDefinitions.htmlLinkForClass(element, AppConfig.relDocRoot))
 
         // class inheritance row(s)
         val ancList: List<BmmModelType> = element.inheritanceParents.values

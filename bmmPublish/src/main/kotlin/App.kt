@@ -4,42 +4,109 @@ import publisher.Publisher
 import splash.SplashPublishDefinitions
 import java.io.File
 
+import kotlinx.cli.ArgParser
+import kotlinx.cli.ArgType
+import kotlinx.cli.default
+import kotlinx.cli.required
+import splash.SplashDefinitions.SOURCE_FILE_EXT
+import kotlin.io.path.Path
+import kotlin.io.path.name
+import kotlin.system.exitProcess
+
+object AppConfig {
+    var source: String = "."
+    var output: String = "/tmp"
+    var navGen: Boolean = false
+    var logging: String = "warn"
+    var relDocRoot: String = "/"
+}
+
+private val parser = ArgParser("BmmPublisher")
+
+fun parseArgs(args: Array<String>) {
+
+    val source by parser.option(
+        type = ArgType.String,
+        fullName = "source",
+        shortName = "s",
+        description = "source BMM directory (absolute)"
+    ).required()
+
+    val output by parser.option(
+        type = ArgType.String,
+        fullName = "output",
+        shortName = "o",
+        description = "output directory (absolute)"
+    ).required()
+
+    val navGen by parser.option(
+        type = ArgType.Boolean,
+        fullName = "nav-gen",
+        shortName = "n",
+        description = "Generate navigation files"
+    ).default(false)
+
+    val logging by parser.option(
+        type = ArgType.String,
+        fullName = "logging level: debug | trace | info | warn | error",
+        shortName = "l",
+        description = "Enable logging"
+    ).default("warn")
+
+    parser.parse(args)
+
+    // set the global config
+    AppConfig.source = source
+    AppConfig.output = output
+    AppConfig.navGen = navGen
+    AppConfig.logging = logging
+}
+
+fun parseOrExit(args: Array<String>) {
+    try {
+        parseArgs(args)
+    } catch (e: Exception) {
+        System.err.println("Error: ${e.message}")
+        System.err.println()
+        System.err.println("Usage:")
+        System.err.println("  ${parser.programName} -s|--source <source-dir> -o|--output <output-dir> [--nav-gen] [--logging <debug | trace | info | warn | error>]")
+        exitProcess(2)
+    }
+}
 
 fun main(args: Array<String>) {
 
-    val programName = "BmmPublisher"  // hardcoded application name
-    if (args.size < 3) {
-        throw IllegalArgumentException("""
-        Usage: $programName <BMM absolute source root> <absolute publish root> <extension> ["ERROR" | "WARN" | "TRACE" | "DEBUG"]")
-        Example: $programName /path/src/bmm /home/thomas/openEHR/openehr-doc bmml "DEBUG"
-        """)
-    }
+    parseOrExit(args)
 
-    val absSrcDir = args[0]
+    // check if source directory actually valid
+    val absSrcDir = AppConfig.source
+    val absSrcDirFile = File(absSrcDir)
+    if (!absSrcDirFile.exists() || !absSrcDirFile.isDirectory) {
+        throw IllegalArgumentException("Error: '$absSrcDir' is not a valid directory")
+    }
 
     // this is the location for generated class and UML files, which for an Antora
     // site, go under /modules/ROOT/examples; in our case, we add /bmm to the end,
     // since /ROOT/examples can contain anything
-    val absTargetGenDir = "args[1]${SplashPublishDefinitions.antoraRelativeGenDir}"
+    val absTargetGenDir = "${AppConfig.output}${SplashPublishDefinitions.antoraRelativeGenDir}"
+    val absTargetGenDirFile = File(absTargetGenDir)
+    if (!absTargetGenDirFile.exists() || !absTargetGenDirFile.isDirectory) {
+        absTargetGenDirFile.mkdirs()
+    }
 
     // this is the location for the Antora site itself, which is under /modules
     // This publisher generates default site files.
-    val absTargetSiteDir = "args[1]${SplashPublishDefinitions.antoraRelativeSiteDir}"
+    val absTargetSiteDir = "${AppConfig.output}${SplashPublishDefinitions.antoraRelativeSiteDir}"
+    val targetSiteRootPath = Path (AppConfig.output)
 
-    val srcfileExt = args[2].removePrefix(".")  // handle both "txt" and ".txt"
+    // create a site relative doc root path like /splash-doc/latest
+    AppConfig.relDocRoot = "${File.separator}${targetSiteRootPath.name}"
 
-    if (args.size == 4) {
-        LoggerConfig.toConsole(LogLevel.entries.firstOrNull { it ->
-            it.name.equals(args[3], ignoreCase = true)
-        } ?: LogLevel.WARN)
-    }
+    LoggerConfig.toConsole(LogLevel.entries.firstOrNull { it ->
+        it.name.equals(AppConfig.logging, ignoreCase = true)
+    } ?: LogLevel.WARN)
 
-    val fullDir = File(absSrcDir)
-    if (!fullDir.exists() || !fullDir.isDirectory) {
-        throw IllegalArgumentException("Error: '$absSrcDir' is not a valid directory")
-    }
-
-    val publisher = Publisher(absSrcDir, absTargetGenDir, absTargetSiteDir, srcfileExt)
+    val publisher = Publisher(absSrcDir, absTargetGenDir, absTargetSiteDir)
     publisher.readBmmLibrary()
     publisher.publishBmmModels()
 }

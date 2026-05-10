@@ -19,14 +19,14 @@ import java.io.File
  *     |     +--- <publisher>
  *     |           +--- <package> // qual_pkg_id = <publisher>.foundation.<package>
  *     |                 +--- <class>.bmml
- *     +--- domain
- *     |     +--- <publisher>
- *     |     |     +--- <package>  // model_id = <publisher>.domain.<package>
+ *     +--- domain-xxxx
+ *     |     +--- <publisher> // model_id = domain-xxx.<publisher>
+ *     |     |     +--- <package>
  *     |     |     |     +--- <class>.bmml
  *     |     |     |     +--- <class>.bmml
  *     |     |     +--- <package>
- *     |     +--- <publisher>
- *     |           +--- <package>  // model_id = <publisher>.domain.<package>
+ *     |     +--- <publisher>  // model_id = domain-xxx.<publisher>
+ *     |           +--- <package>
  *     |                 +--- <class>.bmml
  *     +--- enterprise
  *     +--- sector
@@ -36,8 +36,8 @@ import java.io.File
  *
  * domain models
  *     +--- <publisher>:<package>   // from under domain/; e.g. org.splashform:ehr
- *     |     +--- domain
- *     |     |     +--- <package>   // there will only be one package here, e.g. ehr
+ *     |     +--- domain-xxx
+ *     |     |     +--- <package>
  *     |     |           +--- <class>.bmml
  *     |     |           +--- <class>.bmml
  *     |     |           +--- <package>
@@ -70,33 +70,39 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
             .map { it.name }
 
         // FIXME: this is pretty arbitrary; fix when we have a better model
-        return dirList.containsAll(SplashDefinitions.minimalModelComponents)
+        return dirList.any { dir ->
+            dir.startsWith(SplashDefinitions.DOMAIN_COMPONENT_NAME)
+        }
     }
 
     /**
      * Scan a directory structure for BMM files. It must find the immediate children
-     * 'domain', 'foundation' and 'representation' directories.
+     * 'domain-xxx', 'foundation' and 'representation' directories.
      * Then merge all imported packages upwards into the models that import them.
      *
      * The result is minimally created BmmClass objects populating each BmmModel, where
      * a BmmModel corresponds to one top-level directory in 'domain'.
      */
     fun scanAndMerge(rootDir: File) {
-        require(validRepository(rootDir)) {"Root directory must contain 'domain', 'foundation' and 'representation' directories: ${rootDir.path}"}
+        require(validRepository(rootDir)) { "Root directory must contain 'domain-xxx', 'foundation' and 'representation' directories: ${rootDir.path}" }
 
-        // look in /directory, and for each package found there, create a separate model
-        val domainDir: File = File("${rootDir.path}/${SplashDefinitions.DOMAIN_COMPONENT_NAME}")
-        val publisherDir: File = domainDir.listFiles()
-            ?.filter { it.isDirectory }!!.first()
+        // look in root area for directories like 'domain-xxx', as well as infrastructure directories
+        rootDir.listFiles()
+            ?.filter { domain -> domain.isDirectory && SplashDefinitions.topLevelDirsPatternRegex.matches(domain.name) }
+            ?.forEach { domain ->
 
-        // Create a top-level BmmModel builder for each top-level model directory under
-        // domain/<publisher>/
-        publisherDir.listFiles()
-            ?.filter { it.isDirectory }
-            ?.forEach { bmmBuilderManager.createBmmModelBuilder ( publisherDir,it.name) }
+                // iterate across publishers
+                domain.listFiles()
+                    ?.filter { publisher -> publisher.isDirectory }
+                    ?.forEach { publisher ->
+                        // Create a BmmModel builder for each top-level domain directory under
+                        // domain-xxx/<publisher>/
+                        bmmBuilderManager.createBmmModelBuilder ( publisher,domain.name)
 
-        // now we process the import statements to include lower level classes from 'foundation' and 'representation'
-        bmmBuilderManager.mergeModels(rootDir)
+                        // now we process the import statements to include lower level classes from 'foundation' and 'representation'
+                        bmmBuilderManager.mergeModels(rootDir)
+                    }
+            }
     }
 
 }

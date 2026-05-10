@@ -7,11 +7,19 @@ package splash
  */
 object SplashDefinitions {
 
+    const val SOURCE_FILE_EXT = "bmml"
+
     const val DOMAIN_COMPONENT_NAME = "domain"
     const val REPRESENTATION_COMPONENT_NAME = "representation"
     const val FOUNDATION_COMPONENT_NAME = "foundation"
     const val INFOSTRUCTURE_COMPONENT_NAME = "infostructure"
     const val LANGUAGES_COMPONENT_NAME = "languages"
+
+    // patterns for domain directories, of the form "domain-healthcare", "domain-finance" etc"
+    val domainDirPattern = "${SplashDefinitions.DOMAIN_COMPONENT_NAME}-.+"
+
+    val topLevelDirsPattern = "$domainDirPattern|$LANGUAGES_COMPONENT_NAME"
+    val topLevelDirsPatternRegex = Regex(topLevelDirsPattern)
 
     val modelComponents: List<String> = listOf(
         DOMAIN_COMPONENT_NAME,

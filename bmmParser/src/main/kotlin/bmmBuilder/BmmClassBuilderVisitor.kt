@@ -34,6 +34,7 @@ import bmmModel.type.BmmSimpleType
 import bmmModel.type.BmmType
 import bmmModel.type.BmmUnitaryType
 import bmmModel.value.BmmBooleanValue
+import bmmModel.value.BmmCharacterValue
 import bmmModel.value.BmmDecimalValue
 import bmmModel.value.BmmIntegerValue
 import bmmModel.value.BmmStringValue
@@ -262,7 +263,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
     override fun visitBmmPropertyDecl(ctx: BmmlParser.BmmPropertyDeclContext) {
-        val featureName = ctx.bmmVarId().text
+        val featureName = ctx.bmmFeatureName().text
         // Create type in bmmType stack
         Logger.debug { "  ".repeat(bmmTypeStackDebugIndent) + "visitBmmPropertyDecl: ENTER $featureName" }
 
@@ -1352,7 +1353,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
     override fun visitElFunctionCall(ctx: BmmlParser.ElFunctionCallContext) {
-        val funcCall = ElFunctionCall(ctx.LC_ID().text, ElFunctionAgent(ctx.LC_ID().text))
+        val funcCall = ElFunctionCall(ctx.elLcId().text, ElFunctionAgent(ctx.elLcId().text))
         elExpression.push(funcCall)
         Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElFunctionCall: PUSH blank func call for ${ctx.text}" }
         elExpressionStackDebugIndent += 1
@@ -1835,7 +1836,10 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
     override fun visitCharacterValue(ctx: BmmlParser.CharacterValueContext) {
-        this.visitChildren(ctx)
+        elExpression.push(ElLiteral(BmmCharacterValue(ctx.text)))
+
+        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitCharacterValue: PUSH character ${ctx.text}" }
+        elExpressionStackDebugIndent += 1
     }
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].

@@ -17,15 +17,36 @@ import kotlin.collections.forEach
  */
 class UmlDiagPackageWriter {
 
+    private val sb: StringBuilder = StringBuilder()
+
     fun publishPackageDiagram (pkg: BmmPackage, bmmVisitor: BmmClassWriter, absTargDir: String, fileExt: String) {
         // generate file path like .../quantity/quantity-uml.adoc
         val filePath = "$absTargDir${File.separator}${pkg.relFilePath("uml",fileExt)}"
         val pkgTargFile = File (filePath)
         pkgTargFile.parentFile.mkdirs()
 
-        // process this package
         UmlDiagPackageContext.reset()
-        val sb: StringBuilder = StringBuilder()
+        sb.clear()
+
+        // generate the class diagrams for this package
+        buildClassDiagram (pkg, bmmVisitor)
+
+        // generate package diagrams for next level down of packages
+        // We do this using the leaf package paths, because PlantUML is smart
+        // enough to create the recursive parent package structure.
+        pkg.leafPackages().forEach { (pkgPath, pkg) ->
+            sb.append(PlantumlPackagesTemplate.makePackage(pkgPath))
+        }
+
+        Logger.trace { "============== Writing UML to ${filePath} ===============" }
+        pkgTargFile.writeText(
+            UmlDiagTemplate().makeClassDiag("${pkg.name} Package", sb.toString()))
+    }
+
+    /**
+     * Build the class part of the diagram for this package.
+     */
+    private fun buildClassDiagram (pkg: BmmPackage, bmmVisitor: BmmClassWriter) {
         pkg.classes.forEach { cl ->
             val classIt = BmmClassIterator(bmmVisitor)
             classIt.iterate(cl)
@@ -39,7 +60,7 @@ class UmlDiagPackageWriter {
                 cl.isAbstract,
                 cl.metaTypeName,
                 cl.name,
-                SplashPublishDefinitions.htmlLinkForClass(cl)))
+                SplashPublishDefinitions.htmlLinkForClass(cl, AppConfig.relDocRoot)))
         }
 
         // add missing inheritance paths between these extra classes
@@ -88,15 +109,11 @@ class UmlDiagPackageWriter {
                 cl.isAbstract,
                 cl.metaTypeName,
                 cl.name,
-                SplashPublishDefinitions.htmlLinkForClass(cl)))
+                SplashPublishDefinitions.htmlLinkForClass(cl, AppConfig.relDocRoot)))
         }
         candInhLinks.forEach { (inhClass, inhTarget) ->
             sb.append(PlantumlClassTemplate.makeClassInheritanceItem(inhTarget.name, inhClass.name))
         }
-
-        Logger.trace { "============== Writing UML to ${filePath} ===============" }
-        pkgTargFile.writeText(
-            UmlDiagTemplate().makeClassDiag("${pkg.name} Package", sb.toString()))
     }
 
 }

@@ -7,28 +7,15 @@ object SplashPublishDefinitions {
 
     /**
      * convert a type to a link pointing to a relative HTML link for the documentation of
-     * its class in the Antora site
+     * its class in the Antora site. The relDocRoot provides a relative path to the root of
+     * the site, e.g. "/splashlang-doc".
      */
-    fun htmlLinkForClass (bmmClass: BmmClass): String {
+    fun htmlLinkForClass (bmmClass: BmmClass, relDocRoot: String): String {
         val pkgChain = bmmClass.packagePath.split(BmmDefinitions.PACKAGE_NAME_DELIMITER)
         val xrefTail = ".html#_class_${bmmClass.name.lowercase()}"
+        val xrefHead = "${pkgChain[0]}/${pkgChain[1]}${genMod()}"
 
-        //
-        // In the SPLASH system, the 'domain' level has top-level packages that are the names of
-        // domains, e.g. 'healthcare'; the names of pages for this level follow the structure
-        //   domain:domain-healthcare-care_record.adoc, where the first 'domain' is an Antora
-        // component name.
-        //
-        // For other levels, the pattern is:
-        //   foundation:foundation-social_entity.adoc
-        //
-        val xrefHead =
-            if (pkgChain[0] == SplashDefinitions.DOMAIN_COMPONENT_NAME)
-                "${pkgChain[0]}/${pkgChain[0]}-${pkgChain[1]}-${pkgChain[2]}"
-            else
-                "${pkgChain[0]}/${pkgChain[0]}-${pkgChain[1]}"
-
-        return "/splashlang-doc/latest/$xrefHead$xrefTail"
+        return "$relDocRoot$antoraLatest$xrefHead$xrefTail"
     }
 
 
@@ -39,20 +26,11 @@ object SplashPublishDefinitions {
         val pkgChain = bmmClass.packagePath.split(BmmDefinitions.PACKAGE_NAME_DELIMITER)
         val xrefTail = ".adoc#_class_${bmmClass.name.lowercase()}[${bmmClass.name}]"
 
-        //
-        // In the SPLASH system, the 'domain' level has top-level packages that are the names of
-        // domains, e.g. 'healthcare'; the names of pages for this level follow the structure
-        //   domain:domain-healthcare-care_record.adoc, where the first 'domain' is an Antora
-        // component name.
-        //
-        // For other levels, the pattern is:
-        //   foundation:foundation-social_entity.adoc
-        //
-        val xrefHead =
-            if (pkgChain[0] == SplashDefinitions.DOMAIN_COMPONENT_NAME)
-                "xref:${pkgChain[0]}:${pkgChain[0]}-${pkgChain[1]}-${pkgChain[2]}"
-            else
-                "xref:${pkgChain[0]}:${pkgChain[0]}-${pkgChain[1]}"
+        // The following generates a ref whose last part is the name of a 'specifications',
+        // i.e. a standalone document in which the '#_class_xxx' will be found. For a machine
+        // generated site, we have to used the 'xxx-gen' form of the name, based on the command line
+        // config.
+        val xrefHead = "xref:${pkgChain[0]}:${pkgChain[1]}${genMod()}"
 
         return "$xrefHead$xrefTail"
     }
@@ -62,5 +40,15 @@ object SplashPublishDefinitions {
     //
     val antoraRelativeGenDir = "/modules/ROOT/examples/bmm"
     val antoraRelativeSiteDir = "/modules"
+
+    // Antora's relative directory for the latest version, which we need to form links,
+    // is "/$relSiteRoot/latest/" e.g. "/splashlang-doc/latest/"
+    val antoraLatest = "/latest/"
+
+    // modify file names with this if the site specifications and navigation are generated
+    val generatedFileModifier = "-gen"
+    fun genMod(): String {
+        return if (AppConfig.navGen) generatedFileModifier else ""
+    }
 
 }

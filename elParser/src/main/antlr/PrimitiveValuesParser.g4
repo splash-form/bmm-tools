@@ -15,6 +15,7 @@ primitiveObject :
     | primitiveSet
     | primitiveInterval
     | primitiveValue
+    | primitiveMap
     ;
 
 primitiveValue :
@@ -30,11 +31,17 @@ primitiveValue :
     | durationValue
     ;
 
-primitiveList: '(' primitiveValues ')' ;
+primitiveList: '(' primitiveValues? ')' ;
 
-primitiveArray: '[' primitiveValues ']' ;
+primitiveArray: '[' primitiveValues? ']' ;
 
-primitiveSet: '{' primitiveValues '}' ;
+primitiveSet: '{' primitiveValues? '}' ;
+
+primitiveMap: '{' primitiveMapEntry ( ',' primitiveMapEntry )* '}' ;
+
+primitiveMapEntry: primitiveMapKey ':' primitiveObject ;
+
+primitiveMapKey: stringValue | integerValue | realValue ;
 
 primitiveValues :
       stringValues
@@ -58,7 +65,7 @@ primitiveInterval:
     | durationInterval
     ;
 
-stringValue : STRING ;
+stringValue : STRING | STRING_LIT ;
 stringValues : stringValue ( ',' stringValue )* ;
 
 integerValue : ( SYM_PLUS | SYM_MINUS )? ( INTEGER | SCI_INTEGER ) ;

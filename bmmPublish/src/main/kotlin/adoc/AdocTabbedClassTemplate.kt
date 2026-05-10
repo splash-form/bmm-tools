@@ -10,7 +10,7 @@ open class AdocTabbedClassTemplate {
      * ----------------------- Heading ------------------------------
      */
     val classSectionTabbed: String = """
-=== {{moduleMetaTypeName}} {{className}}
+=== {{moduleMetaTypeName.sc}} {{className}}
 
 [tabs]
 ======
@@ -37,7 +37,7 @@ include::{{className}}-properties-flat.adoc[]
         className: String
     ): String {
         return classSectionTabbed
-            .replace("{{moduleMetaTypeName}}", moduleMetaTypeName)
+            .replace("{{moduleMetaTypeName.sc}}", moduleMetaTypeName.replaceFirstChar { it.uppercase() })
             .replace("{{className}}", className)
     }
 

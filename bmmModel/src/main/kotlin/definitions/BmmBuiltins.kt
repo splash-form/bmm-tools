@@ -98,6 +98,24 @@ object BmmBuiltins {
         BmmSimpleType(stringClass)
     }
 
+    // ------------ Character Type ------------
+
+    const val CHARACTER_TYPE_NAME: String = "Character"
+
+    /**
+     * Built-in class definition corresponding to the 'String' class
+     */
+    val characterClass: BmmSimpleClass by lazy {
+        BmmSimpleClass(CHARACTER_TYPE_NAME, "Built-in Character class", false)
+    }
+
+    /**
+     * Built-in type definition corresponding to the 'String' class
+     */
+    val characterType: BmmSimpleType by lazy {
+        BmmSimpleType(characterClass)
+    }
+
     // ------------ Integer Type ------------
 
     const val INTEGER_TYPE_NAME: String = "Integer"

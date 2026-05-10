@@ -11,15 +11,19 @@ import org.splashform.bmmBuilder.BmmBuilderManager
 import org.splashform.utils.Logger
 import plantuml.UmlDiagClassWriterPlantuml
 import plantuml.UmlDiagPackageWriter
+import splash.SplashPublishDefinitions
 import java.io.File
+import java.nio.file.Files
+import kotlin.collections.component1
+import kotlin.collections.component2
+import kotlin.io.path.deleteIfExists
+import kotlin.io.path.isRegularFile
 
-class Publisher (absSrcDir:String, absTargGenDir: String, absTargSiteDir: String, srcFileExt: String) {
+class Publisher (absSrcDir:String, absTargGenDir: String, absTargSiteDir: String) {
 
     val absSrcDir: String = absSrcDir
     val absTargGenDir: String = absTargGenDir
     val absTargSiteDir: String = absTargSiteDir
-
-    val srcFileExt: String = srcFileExt
 
     val umlPackageWriter: UmlDiagPackageWriter = UmlDiagPackageWriter()
 
@@ -32,7 +36,6 @@ class Publisher (absSrcDir:String, absTargGenDir: String, absTargSiteDir: String
         val rootDir = File(absSrcDir)
 
         if (bmmBuilderManager.scanner.validRepository(rootDir)) {
-
             // ----------- scan the class files in -------------
             bmmBuilderManager.scanner.scanAndMerge(rootDir)
 
@@ -44,9 +47,21 @@ class Publisher (absSrcDir:String, absTargGenDir: String, absTargSiteDir: String
     }
 
     fun publishBmmModels() {
-        // wipe out current contents of publishing area
+        // Wipe out current contents of publishing area under ROOT/examples
         File(absTargGenDir).listFiles()?.forEach { child ->
             child.deleteRecursively()
+        }
+
+        // Wipe out previously generated navigation files (xxx-gen.adoc) under modules/xxx
+        bmmModelAccess.bmmModels.forEach { (name, model) ->
+            model.packages.forEach { (pkgName, componentPkg) ->
+                val componentPkgName = pkgName.lowercase()
+                Files.walk(File("$absTargSiteDir${File.separator}${componentPkgName}").toPath()).use { paths ->
+                    paths
+                        .filter { it.isRegularFile() && genFilePattern.matches(it.toString()) }
+                        .forEach { it.deleteIfExists() }
+                }
+            }
         }
 
         // publish bmml native format
@@ -59,7 +74,8 @@ class Publisher (absSrcDir:String, absTargGenDir: String, absTargSiteDir: String
         publishDiagrams(UmlDiagClassWriterPlantuml(), absTargGenDir, BmmDefinitions.ADOC_MODEL_FILE_EXTENSION)
 
         // publish navigation files
-        publishNavigation(absTargSiteDir, BmmDefinitions.ADOC_MODEL_FILE_EXTENSION)
+        if (AppConfig.navGen)
+            publishNavigation()
     }
 
     fun publishClasses(bmmVisitor: BmmClassWriter, absTargDir: String, fileExt: String) {
@@ -91,7 +107,7 @@ class Publisher (absSrcDir:String, absTargGenDir: String, absTargSiteDir: String
         bmmModelAccess.bmmModels.forEach { (name, model) ->
             Logger.trace { "============== Generating BmmModel ${name} diagrams ===============" }
             model.doRecursivePackages { pkg ->
-                if (!pkg.classes.isEmpty())
+                if (!pkg.isEmpty)
                     umlPackageWriter.publishPackageDiagram(pkg, bmmVisitor, absTargDir, fileExt)
             }
         }
@@ -106,13 +122,52 @@ class Publisher (absSrcDir:String, absTargGenDir: String, absTargSiteDir: String
         classTargFile.writeText(bmmlVisitor.textDoc)
     }
 
-    private fun publishNavigation(absTargDir: String, fileExt: String){
+    private fun publishNavigation() {
         bmmModelAccess.bmmModels.forEach { (name, model) ->
             Logger.trace { "============== Generating BmmModel ${name} navigation files ===============" }
-            model.packages.forEach { (pkgName, pkg) ->
-                if (!pkg.classes.isEmpty())
-                    navPackageWriter.publishPackage(pkg, absTargDir, fileExt)
+            model.packages.forEach { (pkgName, componentPkg) ->
+
+                val componentPkgName = pkgName.lowercase()
+
+                //
+                // Publish a component level part of the RM, e.g. 'domain', 'foundation', 'representation' etc.
+                //
+                Logger.trace { "   ---- Generating Nav pages for component ${componentPkg.name} ----" }
+                componentPkg.packages.forEach { (specPkgName, specPkg) ->
+                    navPackageWriter.publishSpecification(componentPkgName, specPkg)
+                    writeSpecFile(navPackageWriter.specDoc, componentPkgName, specPkgName)
+                }
+
+                // now create nav.adoc file in the component directory
+                val componentNavFileSb = StringBuilder()
+                componentNavFileSb.append(".$componentPkgName\n")
+                File("$absTargSiteDir${File.separator}$componentPkgName${File.separator}pages").listFiles()
+                    ?.filter { it.isFile && genFilePattern.matches(it.name) }
+                    ?.forEach { file ->
+                        componentNavFileSb.append("* xref:${componentPkgName}:${file.name}[]")
+                        componentNavFileSb.append("\n")
+                    }
+                val componentNavFile = File("$absTargSiteDir${File.separator}${componentPkgName}${File.separator}nav${SplashPublishDefinitions.genMod()}.adoc")
+                componentNavFile.parentFile.mkdirs()
+                componentNavFile.writeText(componentNavFileSb.toString())
             }
         }
+
+    }
+
+    //
+    // location will be something like '/modules/<component>/pages/index-<components>.adoc'
+    //
+    private fun writeSpecFile(specDocSb: String, component: String, specPkg: String) {
+        val path = "$absTargSiteDir${File.separator}${component}${File.separator}pages${File.separator}${specPkg}${SplashPublishDefinitions.genMod()}.adoc"
+        Logger.trace { "   -- Writing $path --" }
+
+        val specTargFile = File (path)
+        specTargFile.parentFile.mkdirs()
+        specTargFile.writeText(specDocSb)
+    }
+
+    companion object {
+        val genFilePattern = Regex(""".+${SplashPublishDefinitions.genMod()}\.adoc""")
     }
 }

@@ -51,13 +51,39 @@ class BmmPackage(name: String, documentation: String) : BmmModelElement(name, do
     val path: String
         get() {
             val parts = mutableListOf<String>()
-            var current: BmmPackage? = this
-            while (current != null) {
-                parts.add(0, current.name)
-                current = current.parent
+            var csr: BmmPackage? = this
+            while (csr != null) {
+                parts.add(0, csr.name)
+                csr = csr.parent
             }
             return parts.joinToString(BmmDefinitions.PACKAGE_NAME_DELIMITER.toString())
         }
+
+
+    /**
+     * generate the path of this package relative to aPkg, which must be a parent.
+     */
+    fun relativePath(parentPkg: BmmPackage): String {
+        val parts = mutableListOf<String>()
+        var csr: BmmPackage? = this
+        while (csr != parentPkg && csr != null) {
+            parts.add(0, csr.name)
+            csr = csr.parent
+        }
+        return parts.joinToString(BmmDefinitions.PACKAGE_NAME_DELIMITER.toString())
+    }
+
+    /**
+     * Return a map of leaf packages, keyed by their paths relative to this package.
+     */
+    fun leafPackages(): Map<String, BmmPackage> {
+        val result = mutableMapOf<String, BmmPackage>()
+        doRecursivePackages { it ->
+            if (it != this && it.packages.isEmpty())
+                result[it.relativePath(this)] = it
+        }
+        return result
+    }
 
     // ------------ Status Report ------------
 
@@ -71,6 +97,9 @@ class BmmPackage(name: String, documentation: String) : BmmModelElement(name, do
         return classes.any { it.name == aClassName }
     }
 
+    val isEmpty: Boolean
+        get() = packages.isEmpty() && classes.isEmpty()
+
     // ------------ Modification ------------
 
     /**
@@ -78,8 +107,10 @@ class BmmPackage(name: String, documentation: String) : BmmModelElement(name, do
      */
     fun addClass(aClass: BmmClass) {
         require(!classes.contains(aClass)) { "New_class" }
+
         classes.add(aClass)
         aClass.setPackage(this)
+
         check(classes.contains(aClass)) { "Class_added" }
         check(aClass.bmmPackage == this) { "Parent_set" }
     }
@@ -89,8 +120,7 @@ class BmmPackage(name: String, documentation: String) : BmmModelElement(name, do
      */
     override fun addPackage(aPkg: BmmPackage) {
         require(!packages.containsValue(aPkg) && !packages.containsKey(aPkg.name)) { "Valid_package" }
-        if (packages.containsValue(aPkg) || packages.containsKey(aPkg.name))
-            println ("ERROR")
+
         packages[aPkg.name] = aPkg
         aPkg.parent = this
         check(packages[aPkg.name] === aPkg) { "Package_added" }
