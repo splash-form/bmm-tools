@@ -110,7 +110,12 @@ fragment E_SUFFIX : [eE][+-]? DIGIT+ ;
 fragment P10_SUFFIX : [ ]* 'x' [ ]* '10' [ ]* '^' [ ]* DIGIT+ ;
 
 STRING : '"' STRING_CHAR*? '"' ;
+
+// triple quoted strings, used for multiline text, and good for regexes
+// because no overloaded quoting needed. No interpretation is done.
+STRING_LIT: '"""' STRING_LIT_CHAR* '"""';
 fragment STRING_CHAR : ~["\\] | ESCAPE_SEQ | UTF8CHAR ; // strings can be multi-line
+fragment STRING_LIT_CHAR : '"' '"'? | ~'"' | UTF8CHAR ; // strings can be multi-line
 
 CHARACTER : '\'' CHAR '\'' ;
 fragment CHAR : ~['\\\r\n] | ESCAPE_SEQ | UTF8CHAR  ;
