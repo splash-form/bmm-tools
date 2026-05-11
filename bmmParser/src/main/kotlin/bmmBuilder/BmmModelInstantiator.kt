@@ -11,6 +11,12 @@ import org.splashform.utils.Logger
 import splash.SplashDefinitions
 import java.io.File
 
+/**
+ * A model instantiator for one model. Here, 'instantiate' means to just create the
+ * class objects, but not to build them. Essentially this is the first pass, needed
+ * so that we have class objects so that targets of references (inheritance, typing)
+ * functions.
+ */
 class BmmModelInstantiator(bmmModel: BmmModel) {
 
     private val bmmModel: BmmModel = bmmModel;
@@ -21,28 +27,35 @@ class BmmModelInstantiator(bmmModel: BmmModel) {
 
     fun bmmImports(): List<BmmlParser.BmmModuleImportIdContext> = bmmModelBuildContext.bmmImports.values.toList()
 
-    // process the import statements to include lower level classes from 'foundation' and 'representation'
-    fun mergeModels (rootDir: File, modelId: String) {
-        Logger.trace {"============== Process Imports for $modelId ==============="}
+    /**
+     * Pprocess the import statements for this model to include lower level classes from 'foundation' and 'representation'.
+     */
+    fun mergeImports (rootDir: File) {
+        Logger.trace {"============== Process Imports for ${bmmModel.name} ==============="}
         bmmImports().forEach { it ->
             Logger.trace {"    Importing ${it.text} --------------"}
+
+            //
+            // The modelComponent() is the 'representation' part from the following statement.
+            //      import org.openehr:representation ;
+            //
             val modelComponent = it.bmmModelComponent().text
             if (!SplashDefinitions.modelComponents.contains(modelComponent))
-                throw BmmBuilderException("ERROR: Imported component $modelComponent is not a valid model level")
+                throw BmmBuilderException("ERROR: Imported component $modelComponent is not a valid model component")
             else {
                 val importPath = "$rootDir/$modelComponent/${it.namespaceId().text}"
                 val importDir = File (importPath)
                 if(!importDir.exists())
                     throw BmmBuilderException("ERROR: Imported component $importPath does not exist")
                 else {
-                    // add the root package of the component: 'foundation', etc
+                    // add the root package of the component: 'representation', etc
                     val topPkg = BmmPackage(modelComponent, "$modelComponent package")
                     if (bmmModel.hasPackagePath(topPkg.name))
-                        throw BmmBuilderException("ERROR: component-level package ${topPkg.name} already in model ${modelId}")
+                        throw BmmBuilderException("ERROR: component-level package ${topPkg.name} already in model ${bmmModel.name}")
 
                     bmmModel.addPackage(topPkg)
 
-                    // iterate on the contents of a path like 'foundation/org.splashform'
+                    // iterate on the contents of a path like 'representation/org.splashform'
                     File(importPath).listFiles()!!
                         .filter { it.isFile && it.extension == BmmDefinitions.BMM3_MODEL_FILE_EXTENSION || it.isDirectory }
                         .forEach { file -> parseBmmFile(topPkg,file) }

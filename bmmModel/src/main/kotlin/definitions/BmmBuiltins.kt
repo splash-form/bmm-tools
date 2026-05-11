@@ -7,6 +7,7 @@ import bmmModel.type.BmmSimpleType
 import bmmModel.model.BmmPackage
 import bmmModel.type.BmmContainerType
 import bmmModel.type.BmmGenericType
+import bmmModel.type.BmmIndexedContainerType
 import bmmModel.type.BmmUnitType
 import bmmModel.value.BmmBooleanValue
 import bmmModel.value.BmmLiteralValue
@@ -184,10 +185,26 @@ object BmmBuiltins {
     }
 
     /**
-     * Built-in type definition corresponding to the 'list<T>' class
+     * Built-in type definition corresponding to the 'List<T>' class
      */
     val listType: BmmContainerType by lazy {
         BmmContainerType(anyType, listClass)
+    }
+
+    // ------------ Map<T:Ordered, Any> Type ------------
+
+    /**
+     * Built-in class definition corresponding to the 'Map<K,V>' class
+     */
+    val mapClass: BmmGenericClass by lazy {
+        BmmGenericClass(BUILTIN_MAP_TYPE_NAME, "Built-in Map class", false)
+    }
+
+    /**
+     * Built-in type definition corresponding to the 'Map<K,V>' class
+     */
+    val mapType: BmmIndexedContainerType by lazy {
+        BmmIndexedContainerType(anyType, anyType, mapClass)
     }
 
     // ------------ List<Any> Type ------------

@@ -81,28 +81,31 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
      * Then merge all imported packages upwards into the models that import them.
      *
      * The result is minimally created BmmClass objects populating each BmmModel, where
-     * a BmmModel corresponds to one top-level directory in 'domain'.
+     * a BmmModel corresponds to one top-level directory in 'domain-xxx', or another
+     * top-level such as 'languages'.
      */
     fun scanAndMerge(rootDir: File) {
         require(validRepository(rootDir)) { "Root directory must contain 'domain-xxx', 'foundation' and 'representation' directories: ${rootDir.path}" }
 
-        // look in root area for directories like 'domain-xxx', as well as infrastructure directories
+        // look in root area for directories like 'domain-xxx', as well as infrastructure directories,
+        // 'tld' = top-level directory
         rootDir.listFiles()
-            ?.filter { domain -> domain.isDirectory && SplashDefinitions.topLevelDirsPatternRegex.matches(domain.name) }
-            ?.forEach { domain ->
-
+            ?.filter { tld ->
+                tld.isDirectory && SplashDefinitions.topLevelDirsPatternRegex.matches(tld.name)
+            }
+            ?.forEach { tld ->
                 // iterate across publishers
-                domain.listFiles()
+                tld.listFiles()
                     ?.filter { publisher -> publisher.isDirectory }
                     ?.forEach { publisher ->
-                        // Create a BmmModel builder for each top-level domain directory under
-                        // domain-xxx/<publisher>/
-                        bmmBuilderManager.createBmmModelBuilder ( publisher,domain.name)
-
-                        // now we process the import statements to include lower level classes from 'foundation' and 'representation'
-                        bmmBuilderManager.mergeModels(rootDir)
+                        // Create a BmmModel builder for each top-level domain directory formed by
+                        //  domain-<domain>, <publisher>
+                        //  languages, <publisher>
+                        // and so on.
+                        bmmBuilderManager.createBmmModelBuilder ( publisher,tld.name)
                     }
             }
+        // now we process the import statements to include lower level classes from 'foundation' and 'representation'
+        bmmBuilderManager.mergeImports(rootDir)
     }
-
 }

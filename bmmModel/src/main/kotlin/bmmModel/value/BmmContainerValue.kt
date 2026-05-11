@@ -2,11 +2,12 @@ package bmmModel.value
 
 import definitions.BmmBuiltins
 import bmmModel.type.BmmContainerType
+import bmmModel.type.BmmIndexedContainerType
+import bmmModel.type.BmmSimpleType
+import bmmModel.type.BmmUnitaryType
 
 /**
  * Instance value for container types.
- *
- * Converted from Eiffel BMM_CONTAINER_VALUE class.
  */
 class BmmContainerValue(aValueLiteral: String): BmmLiteralValue<BmmContainerType>(aValueLiteral) {
 
@@ -17,12 +18,18 @@ class BmmContainerValue(aValueLiteral: String): BmmLiteralValue<BmmContainerType
      */
     override var bmmType: BmmContainerType = BmmBuiltins.listType
 
+    private val _value: MutableList<BmmLiteralValue<BmmUnitaryType>> = mutableListOf()
+
     /**
      * The actual value
      */
-    override val value: List<Any>
+    override val value: List<BmmLiteralValue<BmmUnitaryType>>
         get() {
-            TODO()
+            return _value
         }
+
+    fun addItem (v: BmmLiteralValue<BmmUnitaryType>) {
+        _value.add(v)
+    }
 
 }

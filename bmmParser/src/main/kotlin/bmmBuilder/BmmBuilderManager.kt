@@ -4,7 +4,6 @@ import bmmModel.model.BmmModel
 import bmmModel.model.BmmModelAccess
 import bmmModel.model.BmmPackage
 import org.splashform.utils.Logger
-import splash.SplashDefinitions
 import java.io.File
 
 /**
@@ -30,7 +29,8 @@ class BmmBuilderManager {
         // create a new BmmModel object
         Logger.trace {"============== MODEL ${domainId}=============="}
 
-        val bmmModel = BmmModel(domainId, "${publisherDir.name}-$domainId model")
+        val modelId = "${publisherDir.name}:$domainId"
+        val bmmModel = BmmModel(modelId, "$modelId model")
         bmmModelAccess.addModel(bmmModel)
 
         // create a BmmModelBuilderController for this model
@@ -53,10 +53,14 @@ class BmmBuilderManager {
         bmmModelBuilders[modelBuilder.modelId()] = modelBuilder
     }
 
-    fun mergeModels (rootDir: File) {
-        // now we process the import statements to include lower level classes from 'foundation' and 'representation'
+    /**
+     * merge imported models into each model.
+     */
+    fun mergeImports (rootDir: File) {
+        // now we process the import statements to include lower level classes from other locations
+        // e.g. 'representation'
         bmmModelBuilders.forEach { (modelId, builder) ->
-            builder.mergeModels(rootDir, modelId)
+            builder.mergeImports(rootDir)
         }
     }
 

@@ -7,6 +7,9 @@ import bmmModel.type.BmmType
 import org.splashform.bmmParser.generated.BmmlParser
 import org.splashform.utils.Logger
 
+/**
+ * Build context for one model.
+ */
 class BmmModelBuildContext {
     var bmmClassAsts: MutableMap<String, BmmClassBuildContext> = mutableMapOf()
     var bmmEnumAsts: MutableMap<String, BmmEnumerationBuildContext> = mutableMapOf()
