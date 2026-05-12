@@ -18,18 +18,21 @@ class BmmContainerValue(aValueLiteral: String): BmmLiteralValue<BmmContainerType
      */
     override var bmmType: BmmContainerType = BmmBuiltins.listType
 
-    private val _value: MutableList<BmmLiteralValue<BmmUnitaryType>> = mutableListOf()
+    private val _value: MutableList<BmmLiteralValue<out BmmUnitaryType>> = mutableListOf()
 
     /**
      * The actual value
      */
-    override val value: List<BmmLiteralValue<BmmUnitaryType>>
+    override val value: List<BmmLiteralValue<out BmmUnitaryType>>
         get() {
             return _value
         }
 
-    fun addItem (v: BmmLiteralValue<BmmUnitaryType>) {
+    fun addItem (v: BmmLiteralValue<out BmmUnitaryType>) {
         _value.add(v)
     }
 
+    override fun toString(): String {
+        return value.joinToString (", ") {item  -> item.toString()}
+    }
 }

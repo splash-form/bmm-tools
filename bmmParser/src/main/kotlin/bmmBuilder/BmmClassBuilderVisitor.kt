@@ -42,6 +42,7 @@ import bmmModel.value.BmmIntegerValue
 import bmmModel.value.BmmLiteralValue
 import bmmModel.value.BmmPrimitiveValue
 import bmmModel.value.BmmStringValue
+import definitions.BmmDefinitions
 import definitions.ElDefinitions
 import definitions.ElDefinitions.SYM_RESULT
 import definitions.ElDefinitions.SYM_SELF
@@ -115,7 +116,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
             val anyType: BmmType = bmmModelBuildContext.bmmTypes[BasicDefinitions.ANY_TYPE_NAME]!!
             if (anyType !is BmmSimpleType)
                 throw BmmBuilderException(
-                    "Found ${BasicDefinitions.ANY_TYPE_NAME} but is not BmmSimpleType"
+                    "In ${bmmClassBuildCtx.bmmClass}, found ${BasicDefinitions.ANY_TYPE_NAME} but is not BmmSimpleType"
                 )
             else
                 bmmAnyType = anyType
@@ -146,7 +147,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
                         "Error: adding type ${(bmmType.peek() as BmmModelType).definingClass.name} as ancestor of ${bmmClassBuildCtx.bmmClass.name} will create a cycle"
                     )
             } else
-                throw BmmBuilderException("Error: could not create type for inherited type ${inhTypeIdCtx.text}")
+                throw BmmBuilderException("In ${bmmClassBuildCtx.bmmClass}, could not create type for inherited type ${inhTypeIdCtx.text}")
 
             popBmmType("visitBmmClassInheritDecl(1): POP")
         }
@@ -606,10 +607,10 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
             val bmmClass: BmmClass? = bmmModelBuildContext.bmmClass(simpleTypeName)
             when {
                 (bmmClass == null) ->
-                    throw BmmBuilderException("No class found for type ${simpleTypeName}")
+                    throw BmmBuilderException("In ${bmmClassBuildCtx.bmmClass.name}, no class found for type ${simpleTypeName} - missing import?")
 
                 (bmmClass !is BmmSimpleClass) ->
-                    throw BmmBuilderException("Class found for type ${simpleTypeName} should be BmmSimpleClass, or else declaration should be generic")
+                    throw BmmBuilderException("In ${bmmClassBuildCtx.bmmClass.name}, class found for type ${simpleTypeName} should be BmmSimpleClass, or else declaration should be generic")
 
                 else -> {
                     val newTYpe = BmmSimpleType(bmmClass)
@@ -654,23 +655,28 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
      */
     override fun visitGenericTypeId(ctx: BmmlParser.GenericTypeIdContext) {
         val simpleTypeName = ctx.simpleTypeName().text
+
+        // we detect whether there are nested generics, like List<List<String>>.  If so, we
+        // use the generic meta-type, not BmmContainerType or BmmIndexedContainerType
+        val isNestedGeneric = ctx.text.contains(BmmDefinitions.GENERIC_LEFT_DELIM)
         Logger.debug { "  ".repeat(bmmTypeStackDebugIndent) + "visitGenericTypeId: ENTER ${ctx.text}" }
 
         val bmmClass: BmmClass? = bmmModelBuildContext.bmmClass(simpleTypeName)
         if (bmmClass == null)
-            throw BmmBuilderException("No class found for type $simpleTypeName in generic type ${ctx.text}")
+            throw BmmBuilderException("In ${bmmClassBuildCtx.bmmClass.name}, no class found for type $simpleTypeName in generic type ${ctx.text}")
 
         when {
             //
-            // Type is Map<String, Thing>, Map<String, Thing<T>> or similar
+            // Type is Map<String, Thing> or similar. If there is any nested generic, like
+            // Map<String, Thing<T>>, we fall through to standard generic processing
             //
-            (simpleTypeName.equals(BmmBuiltins.BUILTIN_MAP_TYPE_NAME)) -> {
+            (simpleTypeName.equals(BmmBuiltins.BUILTIN_MAP_TYPE_NAME) && !isNestedGeneric) -> {
                 when {
                     (bmmClass !is BmmGenericClass) ->
-                        throw BmmBuilderException("Class $simpleTypeName should be generic")
+                        throw BmmBuilderException("In In ${bmmClassBuildCtx.bmmClass.name}, class $simpleTypeName should be generic")
 
                     (ctx.typeId().size != 2) ->
-                        throw BmmBuilderException("Class $simpleTypeName should have two parameters")
+                        throw BmmBuilderException("In ${bmmClassBuildCtx.bmmClass.name}, class $simpleTypeName should have two parameters")
 
                     else -> {
                         val keyTypeName = ctx.typeId(0)!!.text
@@ -682,29 +688,39 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
 
                             // Construct the item type, which could be anything
                             visitTypeId(ctx.typeId(1)!!)
-                            val bmmItemType: BmmUnitaryType = bmmType.peek() as BmmUnitaryType
-                            bmmModelBuildContext.addType(bmmItemType)
-                            popBmmType("visitGenericTypeId(2): POP")
+                            val bmmItemType = bmmType.peek()
 
-                            val newType = BmmIndexedContainerType(bmmItemType, bmmKeyType, bmmClass)
-                            pushBmmType(newType, "visitGenericTypeId(2): PUSH ${newType.typeName}")
+                            // if the item type is a unitary type, we use the BmmIndexedContainerType meta-type
+                            if (bmmItemType is BmmUnitaryType) {
+                                bmmModelBuildContext.addType(bmmItemType)
+                                popBmmType("visitGenericTypeId(2): POP")
 
-                            bmmModelBuildContext.addType(bmmKeyType)
-                            bmmModelBuildContext.addType(bmmType.peek())
+                                val newType = BmmIndexedContainerType(bmmItemType, bmmKeyType, bmmClass)
+                                pushBmmType(newType, "visitGenericTypeId(2): PUSH ${newType.typeName}")
+
+                                bmmModelBuildContext.addType(bmmKeyType)
+                                bmmModelBuildContext.addType(newType)
+                            }
+                            // it's a BmmContainerType
+                            else {
+                                check (bmmItemType is BmmContainerType)
+
+                            }
                         } else
-                            throw BmmBuilderException("Index type param $keyTypeName of class Map<> doesn't exist")
+                            throw BmmBuilderException("In ${bmmClassBuildCtx.bmmClass.name}, index type param $keyTypeName of class Map<> doesn't exist")
                     }
                 }
             }
 
-            // type is List<String> or Set<> or Array<>
-            (BmmBuiltins.builtinContainerTypes.contains(simpleTypeName)) -> {
+            // Type is List<String> or Set<> or Array<>. If there is any nested generic, like
+            // List<Thing<T>>, we fall through to standard generic processing
+            (BmmBuiltins.builtinContainerTypes.contains(simpleTypeName) && !isNestedGeneric) -> {
                 when {
                     (bmmClass !is BmmGenericClass) ->
-                        throw BmmBuilderException("Class $simpleTypeName should be generic")
+                        throw BmmBuilderException("In ${bmmClassBuildCtx.bmmClass.name}, class $simpleTypeName should be generic")
 
                     (ctx.typeId().size != 1) ->
-                        throw BmmBuilderException("Class $simpleTypeName should have one parameter")
+                        throw BmmBuilderException("In ${bmmClassBuildCtx.bmmClass.name}, class $simpleTypeName should have one parameter")
 
                     else -> {
                         visitTypeId(ctx.typeId(0)!!)
@@ -740,7 +756,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
                     bmmModelBuildContext.addType(bmmType.peek())
                 }
                 else
-                    throw BmmBuilderException("Class $simpleTypeName should be generic but is not")
+                    throw BmmBuilderException("In ${bmmClassBuildCtx.bmmClass.name}, class $simpleTypeName should be generic but is not")
             }
         }
 
@@ -777,7 +793,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
                 this.visitChildren(ctx)
 
                 newElUnop.operand = elExpression.peek()
-                popElExpression("visitElBooleanExpr(1): POP operand ${elExpression.peek()}")
+                popElExpression("visitElBooleanExpr(1): POP operand")
 
                 // push the new expr for subsequent use
                 pushElExpression(newElUnop, "visitElBooleanExpr(2): PUSH unop ${newElUnop.operator}")
@@ -802,10 +818,10 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
                 this.visitChildren(ctx)
 
                 newElBinop.rightOperand = elExpression.peek()
-                popElExpression("visitElBooleanExpr(3): POP RHS ${elExpression.peek()}")
+                popElExpression("visitElBooleanExpr(3): POP RHS")
 
                 newElBinop.leftOperand = elExpression.peek()
-                popElExpression("visitElBooleanExpr(4): POP LHS ${elExpression.peek()}")
+                popElExpression("visitElBooleanExpr(4): POP LHS")
 
                 // push the new expr for subsequent use
                 pushElExpression(newElBinop, "visitElBooleanExpr(5): PUSH binop ${newElBinop.operator}")
@@ -844,7 +860,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
         this.visitChildren(ctx)
 
         newElUnop.operand = elExpression.peek()
-        popElExpression("visitElVoidComparison(1): POP operand ${elExpression.peek()}")
+        popElExpression("visitElVoidComparison(1): POP operand")
 
         // push the new expr for subsequent use
         pushElExpression(newElUnop, "visitElVoidComparison(2): PUSH unop ${newElUnop.operator}")
@@ -869,7 +885,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
         this.visitChildren (ctx.elValueGenerator())
         check (elExpression.peek() is ElValueGenerator)
         funcCall.scoper = (elExpression.peek() as ElValueGenerator)
-        popElExpression("visitElForAllExpr(1): POP scoper ${funcCall.scoper}")
+        popElExpression("visitElForAllExpr(1): POP scoper")
 
         // Set the function call argument - the call agent - up, with the elBooleanExpr.
         // To do that, we visit the elBooleanExpr first, and take it off the stack
@@ -878,7 +894,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
         argsTupleList.add(0, ElTupleItem(elExpression.peek()))
         funcCall.agent.closedArgs = ElTuple(argsTupleList)
 
-        popElExpression("visitElForAllExpr(2): POP for_all expr arg ${elExpression.peek()}")
+        popElExpression("visitElForAllExpr(2): POP for_all expr arg")
 
         // Now we put the for_all function call (scoped by the elValueGenerator, and with its argument)
         // on the stack - it is the final object
@@ -905,7 +921,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
         check (elExpression.peek() is ElValueGenerator)
         funcCall.scoper = (elExpression.peek() as ElValueGenerator)
         
-        popElExpression("visitElThereExistsExpr(1): POP scoper ${funcCall.scoper}")
+        popElExpression("visitElThereExistsExpr(1): POP scoper")
 
         // Set the function call argument - the call agent - up, with the elBooleanExpr.
         // To do that, we visit the elBooleanExpr first, and take it off the stack
@@ -914,7 +930,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
         argsTupleList.add(0, ElTupleItem(elExpression.peek()))
         funcCall.agent.closedArgs = ElTuple(argsTupleList)
         
-        popElExpression("visitElThereExistsExpr(2): POP there_exists expr arg ${elExpression.peek()}")
+        popElExpression("visitElThereExistsExpr(2): POP there_exists expr arg")
 
         // Now we put the there_exists function call (scoped by the elValueGenerator, and with its argument)
         // on the stack - it is the final object
@@ -953,10 +969,10 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
         this.visitChildren(ctx)
 
         newElBinop.rightOperand = elExpression.peek()
-        popElExpression("visitElArithmeticComparisonExpr(1): POP RHS ${elExpression.peek()}")
+        popElExpression("visitElArithmeticComparisonExpr(1): POP RHS")
 
         newElBinop.leftOperand = elExpression.peek()
-        popElExpression("visitElArithmeticComparisonExpr(2): POP LHS ${elExpression.peek()}")
+        popElExpression("visitElArithmeticComparisonExpr(2): POP LHS")
 
         // put the new expression on the stack for subsequent consumption
         pushElExpression(newElBinop, "visitElArithmeticComparisonExpr(3): PUSH binop ${newElBinop.operator}" )
@@ -987,10 +1003,10 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
         this.visitChildren(ctx)
 
         newElBinop.rightOperand = elExpression.peek()
-        popElExpression("visitElArithmeticExprExp(1): POP RHS ${elExpression.peek()}")
+        popElExpression("visitElArithmeticExprExp(1): POP RHS")
 
         newElBinop.leftOperand = elExpression.peek()
-        popElExpression("visitElArithmeticExprExp(2): POP LHS ${elExpression.peek()}")
+        popElExpression("visitElArithmeticExprExp(2): POP LHS")
 
         // put new expr on stack for subsequent consumption
         pushElExpression(newElBinop, "visitElArithmeticExprExp(3): PUSH binop ${newElBinop.operator}" )
@@ -1015,10 +1031,10 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
         this.visitChildren(ctx)
 
         newElBinop.rightOperand = elExpression.peek()
-        popElExpression("visitElArithmeticExprAddSub(1): POP RHS ${elExpression.peek()}")
+        popElExpression("visitElArithmeticExprAddSub(1): POP RHS")
 
         newElBinop.leftOperand = elExpression.peek()
-        popElExpression("visitElArithmeticExprAddSub(2): POP LHS ${elExpression.peek()}")
+        popElExpression("visitElArithmeticExprAddSub(2): POP LHS")
 
         // put new expr on stack for subsequent consumption
         pushElExpression(newElBinop, "visitElArithmeticExprAddSub(3): PUSH binop ${newElBinop.operator}" )
@@ -1047,10 +1063,10 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
         this.visitChildren(ctx)
 
         newElBinop.rightOperand = elExpression.peek()
-        popElExpression("visitElArithmeticExprMultDiv(1): POP RHS ${elExpression.peek()}")
+        popElExpression("visitElArithmeticExprMultDiv(1): POP RHS")
 
         newElBinop.leftOperand = elExpression.peek()
-        popElExpression("visitElArithmeticExprMultDiv(2): POP LHS ${elExpression.peek()}")
+        popElExpression("visitElArithmeticExprMultDiv(2): POP LHS")
 
         // put new expr on stack for subsequent consumption
         pushElExpression(newElBinop, "visitElArithmeticExprMultDiv(3): PUSH binop ${newElBinop.operator}")
@@ -1104,15 +1120,15 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
         this.visitChildren(ctx)
 
         newElBinop.rightOperand = elExpression.peek()
-        popElExpression("visitElObjectComparisonExpr(1): POP RHS ${elExpression.peek()}")
+        popElExpression("visitElObjectComparisonExpr(1): POP RHS")
 
         newElBinop.leftOperand = elExpression.peek()
-        popElExpression("visitElObjectComparisonExpr(2): POP LHS ${elExpression.peek()}")
+        popElExpression("visitElObjectComparisonExpr(2): POP LHS")
 
         // put new expr on stack for subsequent consumption
         pushElExpression(newElBinop, "visitElObjectComparisonExpr(3): PUSH binop ${ctx.text}")
 
-        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElObjectComparisonExpr(4): EXIT - built ${elExpression.peek()}" }
+        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElObjectComparisonExpr(4): EXIT - built $newElBinop" }
     }
 
     /**
@@ -1202,15 +1218,15 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
         // so first we take off the root bareRef
         check (elExpression.peek() is ElFeatureRef)
         val rootBareRef: ElFeatureRef = elExpression.peek() as ElFeatureRef
-        popElExpression("visitElScopedFeatureRef: POP root bareRef ${elExpression.peek()}")
+        popElExpression("visitElScopedFeatureRef: POP root bareRef")
 
         // then scoop up the scopers, then we put the scoped expr back on the stack
         val scoperList = mutableListOf<ElValueGenerator>()
         for (i in 1..ctx.elScoper().elBareRef().size) {
-            check (elExpression.peek() is ElValueGenerator)
-            scoperList.add(elExpression.peek() as ElValueGenerator)
-            
-            popElExpression("visitElScopedFeatureRef: POP scoper ${elExpression.peek()}")
+            val elExpr = elExpression.peek()
+            check (elExpr is ElValueGenerator)
+            scoperList.add(elExpr)
+            popElExpression("visitElScopedFeatureRef: POP scoper")
         }
 
         // Now add this scoper chain to the root Expr
@@ -1282,7 +1298,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
                 Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElFunctionCall: ARG expr :${exp.text}:" }
 
                 argsTupleList.add(0, ElTupleItem(elExpression.peek()))
-                popElExpression("visitElFunctionCall: POP arg ${elExpression.peek()}")
+                popElExpression("visitElFunctionCall: POP arg")
             }
             funcCall.agent.closedArgs = ElTuple(argsTupleList)
         }
@@ -1628,18 +1644,35 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
      *      primitiveList: '(' primitiveValues? ')' ;
      */
     override fun visitPrimitiveList(ctx: BmmlParser.PrimitiveListContext) {
-        // the following will put a BmmContainer object inside an ElLiteral on the stack
+        // the following will populate primitiveValues if the list is not empty
         this.visitChildren(ctx)
+
+        val newList = BmmContainerValue(ctx.text)
+        primitiveValues.forEach { it ->
+            newList.addItem(it)
+        }
+        pushElExpression(ElLiteral(newList), "visitPrimitiveList: PUSH ${newList}")
     }
     override fun visitPrimitiveArray(ctx: BmmlParser.PrimitiveArrayContext) {
         this.visitChildren(ctx)
+        val newList = BmmContainerValue(ctx.text)
+        primitiveValues.forEach { it ->
+            newList.addItem(it)
+        }
+        pushElExpression(ElLiteral(newList), "visitPrimitiveArray: PUSH ${newList}")
+
     }
     override fun visitPrimitiveSet(ctx: BmmlParser.PrimitiveSetContext) {
         this.visitChildren(ctx)
+        val newList = BmmContainerValue(ctx.text)
+        primitiveValues.forEach { it ->
+            newList.addItem(it)
+        }
+        pushElExpression(ElLiteral(newList), "visitPrimitiveSet: PUSH ${newList}")
     }
 
     /**
-     * The following processes parse tree from the rules:
+     * The following processes the AST for the rules:
      *
      *      primitiveMap: '{' primitiveMapEntry ( ',' primitiveMapEntry )* '}' ;
      *
@@ -1660,11 +1693,11 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
             if (elExpr is ElTuple) {
                 // add entries at front, since on the stack it's reverse order
                 mapEntries.add(0, Pair(elExpr.items[0], elExpr.items[1]))
-                popElExpression("visitPrimitiveMap: POP map entry tuple ${elExpression.peek()}")
+                popElExpression("visitPrimitiveMap: POP map entry tuple")
             }
             else
                 throw BmmBuilderException(
-                    "Item on Expression stack should be an ElTuple containing a key, value pair for a map"
+                    "In ${bmmClassBuildCtx.bmmClass.name}, item on Expression stack should be an ElTuple containing a key, value pair for a map"
                 )
         }
 
@@ -1680,7 +1713,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
                     newMap.addItem(keyLiteral.value as BmmPrimitiveValue, valLiteral.value)
                 else
                     throw BmmBuilderException(
-                        "Map tuple items are not of types {BmmPrimitiveValue, BmmLiteralValue}"
+                        "In ${bmmClassBuildCtx.bmmClass.name}, map tuple items are not of types {BmmPrimitiveValue, BmmLiteralValue}"
                     )
             }
         }
@@ -1698,12 +1731,14 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
         val mapEntryTuple =  mutableListOf<ElTupleItem>()
 
         // add the value
-        mapEntryTuple.add(ElTupleItem(elExpression.peek()))
-        popElExpression("visitPrimitiveMapEntry: POP Map entry value ${elExpression.peek()}")
+        val elTupleItem = ElTupleItem(elExpression.peek())
+        mapEntryTuple.add(elTupleItem)
+        popElExpression("visitPrimitiveMapEntry: POP Map entry value")
 
         // insert the key first
-        mapEntryTuple.add(0, ElTupleItem(elExpression.peek()))
-        popElExpression("visitPrimitiveMapEntry: POP POP Map entry key ${elExpression.peek()}")
+        val elTupleKey = ElTupleItem(elExpression.peek())
+        mapEntryTuple.add(0, elTupleKey)
+        popElExpression("visitPrimitiveMapEntry: POP Map entry key")
 
         // now put the key/value pair tuple on the stack
         pushElExpression (ElTuple(mapEntryTuple),
@@ -1718,28 +1753,31 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
     }
 
     /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     * Pick up items in a List etc, from sub-rules of the form:
+     *     stringValue ( ',' stringValue )*
+     *
+     * Note however, the form of this rule is:
+     *
+     *    primitiveValues :
+     *       stringValues
+     *     | integerValues
+     *     | realValues
+     *     | booleanValues
+     *     | characterValues
+     *     | termCodeListValue
+     *     | dateValues
+     *     | timeValues
+     *     | dateTimeValues
+     *     | durationValues
+     *     ;
+     *
+     * So the 'children' are not the list members, but the parser alternatives.
+     * So unfortunately, we have to handle each typed list individually.
+     *
+     * Note also that for an empty List, Set set, this will not be visited.
      */
     override fun visitPrimitiveValues(ctx: BmmlParser.PrimitiveValuesContext) {
-
-        // create a list object and put everything into it
-        val newList = BmmContainerValue(ctx.text)
-
-        // the following will put a bunch of ElLiteral objects on the stack
         this.visitChildren(ctx)
-
-        for (i in 1..ctx.childCount) {
-            val elExpr = elExpression.peek()
-            if (elExpr is ElLiteral) {
-                newList.addItem(elExpr.value as BmmLiteralValue<BmmUnitaryType>)
-                popElExpression("visitPrimitiveValues: POP arg ${elExpression.peek()}")
-            }
-            else
-                throw BmmBuilderException(
-                    "Item on Expression stack should be an ElLiteral item in a list"
-                )
-        }
-        pushElExpression(ElLiteral(newList), "visitStringValue: PUSH string ${ctx.text}")
     }
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
@@ -1753,10 +1791,27 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
             "visitStringValue: PUSH string ${ctx.text}")
     }
     /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     * Process AST of
+     *     stringValue ( ',' stringValue )*
+     * and create a List<BmmLiteralValue> in primitiveValues
      */
     override fun visitStringValues(ctx: BmmlParser.StringValuesContext) {
+        // the following will put a bunch of ElLiteral objects on the stack; if there is
+        // nothing, the object will be empty
         this.visitChildren(ctx)
+
+        primitiveValues.clear()
+        for (i in 1..ctx.stringValue().size) {
+            val elExpr = elExpression.peek()
+            if (elExpr is ElLiteral && elExpr.value is BmmStringValue) {
+                primitiveValues.add(elExpr.value as BmmPrimitiveValue)
+                popElExpression("visitStringValues: POP item")
+            }
+            else
+                throw BmmBuilderException(
+                    "In ${bmmClassBuildCtx.bmmClass.name}, item on Expression stack should be an ElLiteral item in a list"
+                )
+        }
     }
 
     override fun visitIntegerValue(ctx: BmmlParser.IntegerValueContext) {
@@ -1767,7 +1822,22 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
     override fun visitIntegerValues(ctx: BmmlParser.IntegerValuesContext) {
+        // the following will put a bunch of ElLiteral objects on the stack; if there is
+        // nothing, the object will be empty
         this.visitChildren(ctx)
+
+        primitiveValues.clear()
+        for (i in 1..ctx.integerValue().size) {
+            val elExpr = elExpression.peek()
+            if (elExpr is ElLiteral && elExpr.value is BmmIntegerValue) {
+                primitiveValues.add(elExpr.value as BmmPrimitiveValue)
+                popElExpression("visitIntegerValues: POP item")
+            }
+            else
+                throw BmmBuilderException(
+                    "In ${bmmClassBuildCtx.bmmClass.name}, item on Expression stack should be an ElLiteral item in a list"
+                )
+        }
     }
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
@@ -1799,6 +1869,19 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
      */
     override fun visitRealValues(ctx: BmmlParser.RealValuesContext) {
         this.visitChildren(ctx)
+
+        primitiveValues.clear()
+        for (i in 1..ctx.realValue().size) {
+            val elExpr = elExpression.peek()
+            if (elExpr is ElLiteral && elExpr.value is BmmDecimalValue) {
+                primitiveValues.add(elExpr.value as BmmPrimitiveValue)
+                popElExpression("visitRealValues: POP item")
+            }
+            else
+                throw BmmBuilderException(
+                    "In ${bmmClassBuildCtx.bmmClass.name}, item on Expression stack should be an ElLiteral item in a list"
+                )
+        }
     }
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
@@ -1829,6 +1912,19 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
      */
     override fun visitBooleanValues(ctx: BmmlParser.BooleanValuesContext) {
         this.visitChildren(ctx)
+
+        primitiveValues.clear()
+        for (i in 1..ctx.booleanValue().size) {
+            val elExpr = elExpression.peek()
+            if (elExpr is ElLiteral && elExpr.value is BmmBooleanValue) {
+                primitiveValues.add(elExpr.value as BmmPrimitiveValue)
+                popElExpression("visitBooleanValues: POP item")
+            }
+            else
+                throw BmmBuilderException(
+                    "In ${bmmClassBuildCtx.bmmClass.name}, item on Expression stack should be an ElLiteral item in a list"
+                )
+        }
     }
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
@@ -1842,6 +1938,19 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
      */
     override fun visitCharacterValues(ctx: BmmlParser.CharacterValuesContext) {
         this.visitChildren(ctx)
+
+        primitiveValues.clear()
+        for (i in 1..ctx.characterValue().size) {
+            val elExpr = elExpression.peek()
+            if (elExpr is ElLiteral && elExpr.value is BmmCharacterValue) {
+                primitiveValues.add(elExpr.value as BmmPrimitiveValue)
+                popElExpression("visitCharacterValues: POP item")
+            }
+            else
+                throw BmmBuilderException(
+                    "In ${bmmClassBuildCtx.bmmClass.name}, item on Expression stack should be an ElLiteral item in a list"
+                )
+        }
     }
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
@@ -1854,6 +1963,19 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
      */
     override fun visitDateValues(ctx: BmmlParser.DateValuesContext) {
         this.visitChildren(ctx)
+
+//        primitiveValues.clear()
+//        for (i in 1..ctx.dateValue().size) {
+//            val elExpr = elExpression.peek()
+//            if (elExpr is ElLiteral && elExpr.value is BmmDateValue) {
+//                primitiveValues.add(elExpr.value as BmmPrimitiveValue)
+//                popElExpression("visitDateValues: POP item")
+//            }
+//            else
+//                throw BmmBuilderException(
+//                    "In ${bmmClassBuildCtx.bmmClass.name}, item on Expression stack should be an ElLiteral item in a list"
+//                )
+//        }
     }
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
@@ -1884,6 +2006,19 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
      */
     override fun visitTimeValues(ctx: BmmlParser.TimeValuesContext) {
         this.visitChildren(ctx)
+
+        primitiveValues.clear()
+//        for (i in 1..ctx.timeValue().size) {
+//            val elExpr = elExpression.peek()
+//            if (elExpr is ElLiteral && elExpr.value is BmmTimeValue) {
+//                primitiveValues.add(elExpr.value as BmmPrimitiveValue)
+//                popElExpression("visitTimeValues: POP item")
+//            }
+//            else
+//                throw BmmBuilderException(
+//                    "In ${bmmClassBuildCtx.bmmClass.name}, item on Expression stack should be an ElLiteral item in a list"
+//                )
+//        }
     }
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
@@ -1914,6 +2049,19 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
      */
     override fun visitDateTimeValues(ctx: BmmlParser.DateTimeValuesContext) {
         this.visitChildren(ctx)
+
+        primitiveValues.clear()
+//        for (i in 1..ctx.dateTimeValue().size) {
+//            val elExpr = elExpression.peek()
+//            if (elExpr is ElLiteral && elExpr.value is BmmDateTimeValue) {
+//                primitiveValues.add(elExpr.value as BmmPrimitiveValue)
+//                popElExpression("visitDateTimeValues: POP item")
+//            }
+//            else
+//                throw BmmBuilderException(
+//                    "In ${bmmClassBuildCtx.bmmClass.name}, item on Expression stack should be an ElLiteral item in a list"
+//                )
+//        }
     }
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
@@ -1944,6 +2092,19 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
      */
     override fun visitDurationValues(ctx: BmmlParser.DurationValuesContext) {
         this.visitChildren(ctx)
+
+        primitiveValues.clear()
+//        for (i in 1..ctx.durationValue().size) {
+//            val elExpr = elExpression.peek()
+//            if (elExpr is ElLiteral && elExpr.value is BmmDurationValue) {
+//                primitiveValues.add(elExpr.value as BmmPrimitiveValue)
+//                popElExpression("visitDurationValues: POP item")
+//            }
+//            else
+//                throw BmmBuilderException(
+//                    "In ${bmmClassBuildCtx.bmmClass.name}, item on Expression stack should be an ElLiteral item in a list"
+//                )
+//        }
     }
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
@@ -1975,6 +2136,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
     override fun visitTermCodeListValue(ctx: BmmlParser.TermCodeListValueContext) {
         this.visitChildren(ctx)
     }
+
     
     private lateinit var bmmClassBuildCtx: BmmClassBuildContext
     private lateinit var bmmEnumBuildCtx: BmmEnumerationBuildContext
@@ -1992,6 +2154,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
     private var bmmRoutineTaggedExpr: BmmTaggedExpression? = null
     private var bmmInvariantTaggedExpression: BmmTaggedExpression? = null
 
+    private var primitiveValues: MutableList<BmmPrimitiveValue> = mutableListOf()
 
     private var abstractFlag: Boolean = false
 
@@ -2038,7 +2201,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
     }
     
     private fun popElExpression (msg: String) {
-        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + msg }
+        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "${msg}: ${elExpression.peek()}" }
         elExpressionStackDebugIndent -= 1
         elExpression.pop()
     }

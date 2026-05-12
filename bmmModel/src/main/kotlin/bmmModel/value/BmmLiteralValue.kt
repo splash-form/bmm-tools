@@ -26,4 +26,8 @@ abstract class BmmLiteralValue<T : BmmType>(aValueLiteral: String) {
      */
     abstract val value: Any
 
+    override fun toString(): String {
+        return valueLiteral
+    }
+
 }
