@@ -8,7 +8,6 @@ import kotlinx.cli.ArgParser
 import kotlinx.cli.ArgType
 import kotlinx.cli.default
 import kotlinx.cli.required
-import splash.SplashDefinitions.SOURCE_FILE_EXT
 import kotlin.io.path.Path
 import kotlin.io.path.name
 import kotlin.system.exitProcess

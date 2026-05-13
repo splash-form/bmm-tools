@@ -9,6 +9,7 @@ import definitions.BmmDefinitions
  */
 interface BmmPackageContainer {
 
+
     // ------------ Access ------------
 
     /**
@@ -89,7 +90,7 @@ interface BmmPackageContainer {
         if (this is BmmPackage)
             action(this)
 
-        for (pkg in packages.values) {
+        packages.forEach { (_, pkg) ->
             pkg.doRecursivePackages(action)
         }
     }

@@ -13,14 +13,19 @@ class BuildConvention : Plugin<Project> {
         val reflectionsVersion = target.extra["reflectionsVersion"]
         val jUnitVersion = target.extra["jUnitVersion"]
         val commonsIoVersion = target.extra["commonsIoVersion"]
+        val kotlinSerializationJsonVersion = target.extra["kotlinSerializationJsonVersion"]
+
         //val intelliJPlatformVersion = target.extra["intelliJPlatformVersion"]
 
         with (target) {
             group = "org.splashform"
             version = "0.2.0"
 
+            pluginManager.apply("org.jetbrains.kotlin.plugin.serialization")
+
             dependencies {
                 "implementation"("org.jetbrains.kotlin:kotlin-stdlib")
+                "implementation"("org.jetbrains.kotlinx:kotlinx-serialization-json:$kotlinSerializationJsonVersion")
 
                 "api"("org.slf4j:slf4j-api:$slf4jVersion")
                 "implementation"("org.slf4j:slf4j-simple:$slf4jVersion")

@@ -3,13 +3,17 @@ package org.splashform.bmmBuilder
 import definitions.BmmDefinitions
 import bmmModel.model.BmmModel
 import bmmModel.model.BmmPackage
+import bmmModel.model.BmmPackageMetadata
+import bmmModel.model.readBmmPackageMetadata
 import org.antlr.v4.kotlinruntime.CharStreams
 import org.splashform.bmmParser.BmmlReader
 import org.splashform.bmmParser.generated.BmmlParser
 import org.splashform.util.BmmBuilderException
 import org.splashform.utils.Logger
+import org.splashform.utils.packagesMatchDirectories
 import splash.SplashDefinitions
 import java.io.File
+import java.nio.file.Paths
 
 /**
  * A model instantiator for one model. Here, 'instantiate' means to just create the
@@ -64,6 +68,10 @@ class BmmModelInstantiator(bmmModel: BmmModel) {
         }
     }
 
+    fun finalise() {
+        bmmModel.finalise()
+    }
+
     private var debugDepth: Int = 0
 
     /**
@@ -80,6 +88,21 @@ class BmmModelInstantiator(bmmModel: BmmModel) {
             Logger.trace{"    ${indent}package ${childFile.name} --------------"}
 
             val newChildPackage = BmmPackage(childFile.name, childFile.name)
+
+            // look for a file named 'package.json' in the directory, and if found, parse it and
+            // create a BmmPackageMetadata object for it. We check the contents to make sure
+            // all the packages are valid.
+            val pkgMetadataFile = File ("${childFile.path}${File.separator}${SplashDefinitions.PACKAGE_META_FILE_NAME}")
+            var pkgMetadata = BmmPackageMetadata()
+            if (pkgMetadataFile.exists() && pkgMetadataFile.isFile && pkgMetadataFile.canRead()) {
+                pkgMetadata = readBmmPackageMetadata(pkgMetadataFile)
+
+                if (packagesMatchDirectories(pkgMetadata.packages, childFile))
+                    newChildPackage.metadata = pkgMetadata
+                else
+                    throw BmmBuilderException("ERROR: package metadata file ${pkgMetadataFile.path} packages list does not match directory structure")
+            }
+
             parentPkg.addPackage(newChildPackage)
             childFile.listFiles()
                 ?.filter { it.isFile && it.extension == BmmDefinitions.BMM3_MODEL_FILE_EXTENSION || it.isDirectory }
@@ -123,4 +146,5 @@ class BmmModelInstantiator(bmmModel: BmmModel) {
         phase1Builder.process()
         bmmModel.classDefinitions.forEach { (clName, cl) -> cl.markIsBuilt() }
     }
+
 }

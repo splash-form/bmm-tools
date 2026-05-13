@@ -17,5 +17,4 @@ interface BmmModelMetadata {
      */
     var release: String
 
-
 }

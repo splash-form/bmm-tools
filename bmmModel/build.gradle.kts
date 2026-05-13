@@ -5,6 +5,5 @@ plugins {
 
 dependencies {
     implementation(project(":utils"))
-
     testImplementation(kotlin("test"))
 }

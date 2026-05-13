@@ -18,6 +18,7 @@ import kotlin.collections.component1
 import kotlin.collections.component2
 import kotlin.io.path.deleteIfExists
 import kotlin.io.path.isRegularFile
+import kotlin.text.replaceFirstChar
 
 class Publisher (absSrcDir:String, absTargGenDir: String, absTargSiteDir: String) {
 
@@ -128,19 +129,20 @@ class Publisher (absSrcDir:String, absTargGenDir: String, absTargSiteDir: String
             model.packages.forEach { (pkgName, componentPkg) ->
 
                 val componentPkgName = pkgName.lowercase()
+                val displayComponentName = componentPkgName.replaceFirstChar { it.uppercase() }
 
                 //
                 // Publish a component level part of the RM, e.g. 'domain', 'foundation', 'representation' etc.
                 //
-                Logger.trace { "   ---- Generating Nav pages for component ${componentPkg.name} ----" }
+                Logger.trace { "   ---- Generating Nav pages for component $displayComponentName ----" }
                 componentPkg.packages.forEach { (specPkgName, specPkg) ->
-                    navPackageWriter.publishSpecification(componentPkgName, specPkg)
+                    navPackageWriter.buildSpecification(componentPkgName, specPkg)
                     writeSpecFile(navPackageWriter.specDoc, componentPkgName, specPkgName)
                 }
 
                 // now create nav.adoc file in the component directory
                 val componentNavFileSb = StringBuilder()
-                componentNavFileSb.append(".$componentPkgName\n")
+                componentNavFileSb.append(".$displayComponentName\n")
                 File("$absTargSiteDir${File.separator}$componentPkgName${File.separator}pages").listFiles()
                     ?.filter { it.isFile && genFilePattern.matches(it.name) }
                     ?.forEach { file ->

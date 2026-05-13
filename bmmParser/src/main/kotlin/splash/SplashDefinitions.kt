@@ -8,6 +8,7 @@ package splash
 object SplashDefinitions {
 
     const val SOURCE_FILE_EXT = "bmml"
+    const val PACKAGE_META_FILE_NAME = "package.json"
 
     const val DOMAIN_COMPONENT_NAME = "domain"
     const val REPRESENTATION_COMPONENT_NAME = "representation"

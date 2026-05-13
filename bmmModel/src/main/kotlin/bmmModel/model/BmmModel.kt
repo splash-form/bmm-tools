@@ -798,6 +798,14 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
         }
         throw IllegalStateException("Class not found at path")
     }
+
+    // Here do a finalisation pass on packages, which may do adjust things internally,
+    // for example the order of packages.
+    fun finalise() {
+        doRecursivePackages { pkg ->
+            pkg.finalise()
+        }
+    }
 }
 
 /**

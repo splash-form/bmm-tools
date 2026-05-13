@@ -16,9 +16,13 @@ kotlin {
 
 dependencies {
     implementation("org.jetbrains.kotlin.jvm:org.jetbrains.kotlin.jvm.gradle.plugin:2.2.0")
+
     // Add a dependency on the Kotlin Gradle plugin, so that convention plugins can apply it.
     implementation(libs.kotlinGradlePlugin)
     testImplementation(libs.kotlinGradlePlugin)
+
+    // Required so BuildConvention can apply org.jetbrains.kotlin.plugin.serialization
+    implementation("org.jetbrains.kotlin.plugin.serialization:org.jetbrains.kotlin.plugin.serialization.gradle.plugin:2.1.20")
 }
 
 gradlePlugin {

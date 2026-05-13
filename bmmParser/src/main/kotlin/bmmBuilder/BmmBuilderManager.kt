@@ -61,6 +61,7 @@ class BmmBuilderManager {
         // e.g. 'representation'
         bmmModelBuilders.forEach { (modelId, builder) ->
             builder.mergeImports(rootDir)
+            builder.finalise()
         }
     }
 

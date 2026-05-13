@@ -5,7 +5,7 @@ plugins {
     id("convention.build-convention")
 
     // Apply Kotlin Serialization plugin from `gradle/libs.versions.toml`.
-    alias(libs.plugins.kotlinPluginSerialization)
+    // alias(libs.plugins.kotlinPluginSerialization)
 }
 
 dependencies {

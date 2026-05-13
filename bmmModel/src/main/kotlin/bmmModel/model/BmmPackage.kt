@@ -43,6 +43,11 @@ class BmmPackage(name: String, documentation: String) : BmmModelElement(name, do
         }
     }
 
+
+    // ------------ Meta-data ---------
+
+    var metadata = BmmPackageMetadata()
+
     // ------------ Access ------------
 
     /**
@@ -61,7 +66,8 @@ class BmmPackage(name: String, documentation: String) : BmmModelElement(name, do
 
 
     /**
-     * generate the path of this package relative to aPkg, which must be a parent.
+     * Generate the path of this package relative to aPkg, which must be a parent.
+     * Returns an empty string if this is the same package as parentPkg.
      */
     fun relativePath(parentPkg: BmmPackage): String {
         val parts = mutableListOf<String>()
@@ -163,4 +169,15 @@ class BmmPackage(name: String, documentation: String) : BmmModelElement(name, do
         return "$packageFilePath${File.separator}${name}-package$variantStr$extStr"
     }
 
+    fun finalise() {
+        // re-order packages according to metadata.packages order
+        if (metadata.packages.isNotEmpty()) {
+            val sortedPackages: MutableMap<String, BmmPackage> = mutableMapOf()
+            metadata.packages.forEach { pkgName ->
+                sortedPackages[pkgName] = packages[pkgName]!!
+            }
+            packages.clear()
+            packages.putAll(sortedPackages)
+        }
+    }
 }
