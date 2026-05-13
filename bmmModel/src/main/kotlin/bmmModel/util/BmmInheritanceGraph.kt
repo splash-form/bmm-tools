@@ -22,11 +22,8 @@ class BmmInheritanceGraph (rootClass: BmmClass): SimpleGraph<BmmClass>() {
 
     private fun buildAll(child: BmmClass) {
         child.inheritanceParents.forEach { (_, ancType) ->
-            // 'Any' might be passed; if so we ignore it
-            if (!child.name.equals(BasicDefinitions.ANY_TYPE_NAME, true)) {
-                addEdge(child, ancType.definingClass)
-                buildAll(ancType.definingClass)
-            }
+            addEdge(child, ancType.definingClass)
+            buildAll(ancType.definingClass)
         }
     }
 

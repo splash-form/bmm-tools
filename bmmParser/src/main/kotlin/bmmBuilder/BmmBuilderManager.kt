@@ -61,7 +61,6 @@ class BmmBuilderManager {
         // e.g. 'representation'
         bmmModelBuilders.forEach { (modelId, builder) ->
             builder.mergeImports(rootDir)
-            builder.finalise()
         }
     }
 
@@ -69,6 +68,7 @@ class BmmBuilderManager {
         bmmModelBuilders.forEach { modelId, builder ->
             Logger.trace {"============== Process classes for ${modelId} ==============="}
             builder.doPhase1()
+            builder.finalise()
         }
         Logger.trace { "============== Done ===============" }
     }

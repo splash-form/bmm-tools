@@ -103,13 +103,13 @@ class UmlDiagPackageWriter {
 
         // now process the new relations and classes
         candInhClassess.forEach { cl ->
-            sb.append(PlantumlClassTemplate.
-            makeEmptyClass(
+            sb.append(PlantumlClassTemplate.makeEmptyClass(
                 cl.packagePath,
                 cl.isAbstract,
                 cl.metaTypeName,
                 cl.name,
-                SplashPublishDefinitions.htmlLinkForClass(cl, AppConfig.relDocRoot)))
+                SplashPublishDefinitions.htmlLinkForClass(cl, AppConfig.relDocRoot))
+            )
         }
         candInhLinks.forEach { (inhClass, inhTarget) ->
             sb.append(PlantumlClassTemplate.makeClassInheritanceItem(inhTarget.name, inhClass.name))

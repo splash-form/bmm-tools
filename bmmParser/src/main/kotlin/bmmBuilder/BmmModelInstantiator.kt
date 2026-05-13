@@ -144,7 +144,6 @@ class BmmModelInstantiator(bmmModel: BmmModel) {
      */
     fun doPhase1() {
         phase1Builder.process()
-        bmmModel.classDefinitions.forEach { (clName, cl) -> cl.markIsBuilt() }
     }
 
 }

@@ -9,9 +9,8 @@ open class SimpleGraph<T> {
 
     fun addEdge(from: T, to: T, bidirectional: Boolean = false) {
         adj.getOrPut(from) { mutableListOf() }.add(to)
-        if (bidirectional) {
+        if (bidirectional)
             adj.getOrPut(to) { mutableListOf() }.add(from)
-        }
     }
 
     fun neighbors(v: T): List<T> = adj[v].orEmpty()

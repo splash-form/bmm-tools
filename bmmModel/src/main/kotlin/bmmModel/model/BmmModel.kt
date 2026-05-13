@@ -8,6 +8,8 @@ import bmmModel.metaClass.*
 import bmmModel.feature.BmmProperty
 import bmmModel.type.*
 import utils.MultiplicityInterval
+import kotlin.collections.component1
+import kotlin.collections.component2
 
 /**
  * Root of a BMM model, containing packages and class definitions.
@@ -805,6 +807,15 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
         doRecursivePackages { pkg ->
             pkg.finalise()
         }
+
+        // Add inheritance to Any to any class with no ancestors
+        val bmmAnyType = classDefinition(BasicDefinitions.ANY_TYPE_NAME).type
+        classDefinitions.forEach { (clName, cl) ->
+            if (!cl.hasAncestors() && !cl.name.equals(BasicDefinitions.ANY_TYPE_NAME, true))
+                cl.addInheritanceParent(bmmAnyType)
+        }
+
+        classDefinitions.forEach { (clName, cl) -> cl.markIsBuilt()}
     }
 }
 

@@ -107,6 +107,7 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
             result = _ancestorsGraphCache!!
         else
             result = BmmInheritanceGraph(this)
+
         if (isBuilt)
             _ancestorsGraphCache = result
 
@@ -472,4 +473,7 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
     protected var _propertiesCache: BmmClass? = null
     protected var _flatPropertiesCache: BmmClass? = null
 
+    override fun toString(): String {
+        return name
+    }
 }
