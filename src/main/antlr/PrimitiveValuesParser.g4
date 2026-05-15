@@ -37,7 +37,7 @@ primitiveArray: '[' primitiveValues? ']' ;
 
 primitiveSet: '{' primitiveValues? '}' ;
 
-primitiveMap: '{' primitiveMapEntry ( ',' primitiveMapEntry )* '}' ;
+primitiveMap: '{' '[' primitiveMapEntry ( ',' primitiveMapEntry )* ']' '}' ;
 
 primitiveMapEntry: primitiveMapKey ':' primitiveObject ;
 

@@ -22,6 +22,7 @@ CMT_LINE : '//' ~[\r\n]* -> channel(COMMENT) ;
 
 // These are used in decision tables, but are really comments
 BLOCK_DELIM : '====' '='* EOL ;
+BLOCK_ROW : '----' '-'* EOL -> channel(COMMENT) ;
 
 EOL      : '\r'? '\n'  -> channel(HIDDEN) ;
 WS       : [ \t\r]     -> channel(HIDDEN) ;
