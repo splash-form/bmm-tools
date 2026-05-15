@@ -7,7 +7,6 @@ import bmmModel.type.BmmType
  */
 abstract class BmmLiteralValue<T : BmmType>(aValueLiteral: String) {
 
-
     // ------------ Access ------------
 
     /**

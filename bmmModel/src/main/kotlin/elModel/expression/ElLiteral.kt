@@ -21,6 +21,6 @@ class ElLiteral(value: BmmLiteralValue<out BmmType>): ElSimple() {
     override fun evalType(): BmmType = value.bmmType
 
     override fun toString(): String {
-        return value.valueLiteral
+        return value.toString()
     }
 }

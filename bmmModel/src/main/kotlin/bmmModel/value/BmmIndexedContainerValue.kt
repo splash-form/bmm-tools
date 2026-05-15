@@ -4,6 +4,7 @@ import definitions.BmmBuiltins
 import bmmModel.type.BmmIndexedContainerType
 import bmmModel.type.BmmType
 import bmmModel.type.BmmUnitaryType
+import definitions.BmmDefinitions
 
 /**
  * Instance value for container types.
@@ -31,4 +32,17 @@ class BmmIndexedContainerValue(aValueLiteral: String): BmmLiteralValue<BmmIndexe
         _value.put(k, v)
     }
 
+    override fun toString(): String {
+        val sb = StringBuilder()
+        sb.append("${BmmDefinitions.MAP_LEFT_DELIM}${BmmDefinitions.ARRAY_LEFT_DELIM} + \n")
+        value.forEach { (k, v) ->
+            sb.append(k.toString())
+            sb.append(": ")
+            sb.append(v.toString())
+            sb.append(", +\n")
+        }
+        sb.append("${BmmDefinitions.MAP_RIGHT_DELIM}${BmmDefinitions.ARRAY_RIGHT_DELIM} + \n")
+
+        return sb.toString()
+    }
 }

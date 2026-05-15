@@ -10,8 +10,12 @@ open class AdocClassTemplate {
     /**
      * ----------------------- Class preamble -----------------------
      */
+
+    //
+    // Original table header in openEHR is [cols="^1,3.5"]
+    //
     private val classPreambleTpl: String = """
-[cols="^1,3,5"]
+[%autowidth.stretch]
 |===
 """
 
@@ -29,6 +33,11 @@ h|*Description*
 2+a|{{classDoc}}
 """
 
+    private val classStartTplTerse: String = """
+3+^h|{{builtinModifier}} {{abstractModifier}} *{{moduleMetaTypeName}} {{className}}*
+
+"""
+
     fun makeClassStart(
         builtinModifier: String,
         abstractModifier: String,
@@ -36,7 +45,7 @@ h|*Description*
         moduleMetaTypeName: String,
         classDoc: String
     ): String {
-        return classStartTpl
+        return (if (!classDoc.isEmpty()) classStartTpl else classStartTplTerse)
             .replace("{{builtinModifier}}", builtinModifier)
             .replace("{{abstractModifier}}", abstractModifier)
             .replace("{{className}}", className)
@@ -102,6 +111,30 @@ a|{{propDoc}}
             .replace("{{propType}}",  propType)
             .replace("{{propMultiplicity}}", propMultiplicity)
             .replace("{{propDoc}}", propDoc)
+    }
+
+    private val constTpl: String = """
+h|{{metaType}} +
+  {{propMultiplicity}}
+|*{{propName}}*: {{propType}} = +
+  {{propValue}}
+a|{{propDoc}}
+"""
+
+    fun makeConstRow(metaType: String,
+                        propName: String,
+                        propType: String,
+                        propMultiplicity: String,
+                        propDoc: String,
+                        propValue: String): String
+    {
+        return constTpl
+            .replace("{{metaType}}", metaType)
+            .replace("{{propName}}",  propName)
+            .replace("{{propType}}",  propType)
+            .replace("{{propMultiplicity}}", propMultiplicity)
+            .replace("{{propDoc}}", propDoc)
+            .replace("{{propValue}}", AsciidocFormatter.escapeColumnSeparator (propValue))
     }
 
     /**

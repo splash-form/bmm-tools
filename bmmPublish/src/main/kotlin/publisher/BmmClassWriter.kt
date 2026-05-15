@@ -11,6 +11,11 @@ import elModel.visitor.ElExpressionVisitor
 abstract class BmmClassWriter() : BmmClassVisitor() {
 
     /**
+     * Terse view removes the description and inheritance from the output.
+     */
+    var terseView: Boolean = false
+
+    /**
      * The output
      */
     var textDoc: String = ""

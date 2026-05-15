@@ -1,7 +1,6 @@
 package bmmModel.feature
 
 import bmmModel.type.BmmType
-import bmmModel.value.BmmLiteralValue
 import elModel.expression.ElExpression
 
 class BmmConstant(name: String, documentation: String, aBmmType: BmmType, expression: ElExpression):

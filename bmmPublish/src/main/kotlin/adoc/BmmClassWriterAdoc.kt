@@ -1,6 +1,5 @@
 package adoc
 
-import definitions.BmmDefinitions
 import bmmModel.feature.BmmConstant
 import bmmModel.feature.BmmContainerProperty
 import bmmModel.feature.BmmFeature
@@ -16,13 +15,12 @@ import bmmModel.metaClass.BmmEnumeration
 import bmmModel.metaClass.BmmFeatureGroup
 import bmmSerialiser.BmmSyntaxDefinitions
 import publisher.BmmClassWriter
-import splash.SplashDefinitions
 import splash.SplashPublishDefinitions
 
 /**
  * Write out Asciidoc syntax, including in flat form
  */
-class BmmClassWriterAdoc : BmmClassWriter() {
+class BmmClassWriterAdoc() : BmmClassWriter() {
 
     val classTpl: AdocClassTemplate = AdocClassTemplate()
 
@@ -42,14 +40,14 @@ class BmmClassWriterAdoc : BmmClassWriter() {
             if (element.isAbstract) "${BmmSyntaxDefinitions.SYM_ABSTRACT} " else "",
             element.type.typeSignature,
             element.metaTypeName,
-            element.documentation
+            if (terseView) "" else element.documentation
                 .replace(BmmSyntaxDefinitions.BLOCK_COMMENT_MARKER, "")
                 .replace(AdocClassTemplate.ADOC_TABLE_SEP, AdocClassTemplate.ADOC_TABLE_SEP_QUOTED)
                 .trim())
         )
 
         // class inheritance row
-        if (element.hasAncestors()) {
+        if (!terseView && element.hasAncestors()) {
             inheritanceDoc = classTpl.makeClassInheritanceBlock(element.inheritanceParents
                 .map { it -> SplashPublishDefinitions.adocLinkForClass(it.value.definingClass) }
                 .toList())
@@ -131,7 +129,14 @@ class BmmClassWriterAdoc : BmmClassWriter() {
     }
 
     override fun exitBmmConstant(element: BmmConstant) {
-        exitInstantiableFeature(element)
+        featureDoc.append(classTpl.makeConstRow(
+            BmmSyntaxDefinitions.syntaxFeatureMetaType(element),
+            element.name,
+            element.bmmType.typeSignatureAssociatedClass(SplashPublishDefinitions::adocLinkForClass),
+            "",
+            featureCmt,
+            element.generator.toString())
+        )
     }
 
     override fun exitBmmSingleton(element: BmmSingleton) {
@@ -180,7 +185,8 @@ class BmmClassWriterAdoc : BmmClassWriter() {
     private var featureCmt =  ""
 
     override fun enterInvariant(inv: BmmTaggedExpression) {
-        invariantsDoc.add(classTpl.makeInvariant( inv.toString()))
+        if (!terseView)
+            invariantsDoc.add(classTpl.makeInvariant( inv.toString()))
     }
 
 }

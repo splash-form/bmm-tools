@@ -5,6 +5,7 @@ import bmmModel.type.BmmContainerType
 import bmmModel.type.BmmIndexedContainerType
 import bmmModel.type.BmmSimpleType
 import bmmModel.type.BmmUnitaryType
+import definitions.BmmDefinitions
 
 /**
  * Instance value for container types.
@@ -33,6 +34,12 @@ class BmmContainerValue(aValueLiteral: String): BmmLiteralValue<BmmContainerType
     }
 
     override fun toString(): String {
-        return value.joinToString (", ") {item  -> item.toString()}
+        val sb = StringBuilder()
+
+        // FIXME: we need to support arrays and sets; for now, we only support lists
+        sb.append(BmmDefinitions.LIST_LEFT_DELIM)
+        sb.append(value.joinToString (", ") {item  -> item.toString()})
+        sb.append(BmmDefinitions.LIST_RIGHT_DELIM)
+        return sb.toString()
     }
 }

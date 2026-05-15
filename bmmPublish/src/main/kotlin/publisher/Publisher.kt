@@ -57,11 +57,13 @@ class Publisher (absSrcDir:String, absTargGenDir: String, absTargSiteDir: String
         bmmModelAccess.bmmModels.forEach { (name, model) ->
             model.packages.forEach { (pkgName, componentPkg) ->
                 val componentPkgName = pkgName.lowercase()
-                Files.walk(File("$absTargSiteDir${File.separator}${componentPkgName}").toPath()).use { paths ->
-                    paths
-                        .filter { it.isRegularFile() && genFilePattern.matches(it.toString()) }
-                        .forEach { it.deleteIfExists() }
-                }
+                val targComponentDir = File("$absTargSiteDir${File.separator}${componentPkgName}")
+                if (targComponentDir.exists())
+                    Files.walk(targComponentDir.toPath()).use { paths ->
+                        paths
+                            .filter { it.isRegularFile() && genFilePattern.matches(it.toString()) }
+                            .forEach { it.deleteIfExists() }
+                    }
             }
         }
 
@@ -84,15 +86,19 @@ class Publisher (absSrcDir:String, absTargGenDir: String, absTargSiteDir: String
             Logger.trace {"============== Generating BmmModel ${name} classes ==============="}
             model.classDefinitions.forEach { (name, cl) ->
                 // Write source class (differential) to Class.adoc
+                bmmVisitor.terseView = false
                 publishView(bmmVisitor, cl, "$absTargDir${File.separator}${cl.classRelFilePath(fileExt)}")
 
                 // Write flat class to Class-flat.adoc
+                bmmVisitor.terseView = true
                 publishView(bmmVisitor, cl.asFlat(), "$absTargDir${File.separator}${cl.classRelFilePathFlat(fileExt)}")
 
                 // Write properties-only projection to Class-properties.adoc
+                bmmVisitor.terseView = true
                 publishView(bmmVisitor, cl.asProperties(), "$absTargDir${File.separator}${cl.classRelFilePathCustom("properties",fileExt)}")
 
                 // Write properties-only flat projection to Class-properties-flat.adoc
+                bmmVisitor.terseView = true
                 publishView(bmmVisitor, cl.asFlatProperties(), "$absTargDir${File.separator}${cl.classRelFilePathCustom("properties-flat",fileExt)}")
 
                 // ---- tabbed block containing both FIXME: Adoc specific for now ----

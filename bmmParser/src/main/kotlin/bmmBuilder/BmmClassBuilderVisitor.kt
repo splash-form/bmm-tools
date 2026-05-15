@@ -39,7 +39,6 @@ import bmmModel.value.BmmContainerValue
 import bmmModel.value.BmmDecimalValue
 import bmmModel.value.BmmIndexedContainerValue
 import bmmModel.value.BmmIntegerValue
-import bmmModel.value.BmmLiteralValue
 import bmmModel.value.BmmPrimitiveValue
 import bmmModel.value.BmmStringValue
 import definitions.BmmDefinitions
@@ -206,7 +205,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
     override fun visitBmmEnumStringValueDecl(ctx: BmmlParser.BmmEnumStringValueDeclContext) {
         val featureName = ctx.bmmVarId().text
         bmmEnumBuildCtx.bmmEnumeration.addItem( featureName,
-            BmmStringValue(ctx.STRING().text),
+            BmmStringValue(ctx.STRING().text.substring(1, ctx.STRING().text.length - 1)),
             bmmEnumBuildCtx.featureDoc[featureName]!!)
     }
 
@@ -1787,7 +1786,14 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
     }
 
     override fun visitStringValue(ctx: BmmlParser.StringValueContext) {
-        pushElExpression(ElLiteral(BmmStringValue(ctx.text)),
+        val str = ctx.text
+        var newVal = BmmStringValue("")
+        if (ctx.STRING_LIT() != null)
+            newVal = BmmStringValue(ctx.text.substring(3, ctx.text.length - 3), true)
+        else
+            newVal = BmmStringValue(ctx.text.substring(1, ctx.text.length - 1))
+
+        pushElExpression(ElLiteral(newVal),
             "visitStringValue: PUSH string ${ctx.text}")
     }
     /**

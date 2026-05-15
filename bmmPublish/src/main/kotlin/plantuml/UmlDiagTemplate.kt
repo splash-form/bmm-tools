@@ -4,7 +4,7 @@ class UmlDiagTemplate {
 
     private val classDiagTpl: String = """
 .{{diagTitle}}
-[plantuml,opts=interactive]
+[plantuml,opts=interactive,link=self]
 ....
 skinparam groupInheritance 2
 skinparam citedClassColor #FDFDFD

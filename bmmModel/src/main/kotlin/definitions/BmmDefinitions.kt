@@ -32,17 +32,23 @@ object BmmDefinitions {
     const val PACKAGE_NAME_DELIMITER: Char = '.'
 
     const val GENERIC_LEFT_DELIM: Char = '<'
-
     const val GENERIC_RIGHT_DELIM: Char = '>'
 
     const val FUNCTION_LEFT_DELIM: Char = '('
-
     const val FUNCTION_RIGHT_DELIM: Char = ')'
 
     const val LAMBDA_ARROW: String = " -> "
 
-    const val TUPLE_LEFT_DELIM: Char = '['
+    const val MAP_LEFT_DELIM: Char = '{'
+    const val MAP_RIGHT_DELIM: Char = '}'
 
+    const val LIST_LEFT_DELIM: Char = '('
+    const val LIST_RIGHT_DELIM: Char = ')'
+
+    const val ARRAY_LEFT_DELIM: Char = '['
+    const val ARRAY_RIGHT_DELIM: Char = ']'
+
+    const val TUPLE_LEFT_DELIM: Char = '['
     const val TUPLE_RIGHT_DELIM: Char = ']'
 
     const val TUPLE_SEPARATOR: Char = ','

@@ -51,7 +51,7 @@ object PlantumlClassTemplate {
      * Inheritance row; conditional
      */
     private val classInheritanceItemTpl: String = """
-{{ancestorClassName}} <|-[#gray]- {{className}}
+{{className}} -[#gray]up-|> {{ancestorClassName}}  
 """
 
     fun makeClassInheritanceItem(ancestorClassName: String,
