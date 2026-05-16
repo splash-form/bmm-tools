@@ -657,7 +657,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
 
         // we detect whether there are nested generics, like List<List<String>>.  If so, we
         // use the generic meta-type, not BmmContainerType or BmmIndexedContainerType
-        val isNestedGeneric = ctx.text.contains(BmmDefinitions.GENERIC_LEFT_DELIM)
+        val isNestedGeneric = ctx.text.count{it == BmmDefinitions.GENERIC_LEFT_DELIM} > 1
         Logger.debug { "  ".repeat(bmmTypeStackDebugIndent) + "visitGenericTypeId: ENTER ${ctx.text}" }
 
         val bmmClass: BmmClass? = bmmModelBuildContext.bmmClass(simpleTypeName)

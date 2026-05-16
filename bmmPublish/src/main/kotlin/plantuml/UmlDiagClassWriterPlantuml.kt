@@ -5,6 +5,7 @@ import bmmModel.metaClass.BmmClass
 import bmmModel.feature.BmmFeature
 import bmmModel.feature.BmmFunction
 import bmmModel.feature.BmmProperty
+import bmmModel.feature.BmmRoutine
 import bmmModel.metaClass.BmmEnumeration
 import bmmModel.metaClass.BmmFeatureGroup
 import bmmModel.type.BmmContainerType
@@ -94,12 +95,20 @@ class UmlDiagClassWriterPlantuml: BmmClassWriter() {
         val relsDocSb: StringBuilder = StringBuilder(relationsDoc)
 
         when {
-            element is BmmFunction -> {
+            element is BmmRoutine -> {
                 // TODO: see if there are aliases
 
                 // TODO: output pre- and post-conditions
 
-                featureDocSb.append(PlantumlClassTemplate.makeFunction(element.signatureString))
+                // we only output one parameter per function in UML
+                var funcSig = element.signatureString
+                if (funcSig.contains(",")) {
+                    funcSig = funcSig.replaceRange (
+                        funcSig.indexOfFirst {it == ','} + 1,
+                        funcSig.indexOfLast {it == ')'},
+                        " ...")
+                }
+                featureDocSb.append(PlantumlClassTemplate.makeFunction(funcSig))
             }
             isUmlAttributeType (element.bmmType) -> {
                 featureDocSb.append(PlantumlClassTemplate.makeProperty(element.signatureString))
@@ -139,7 +148,8 @@ class UmlDiagClassWriterPlantuml: BmmClassWriter() {
         return bmmType.isBuiltin
             || bmmType is BmmParameterType
             || bmmType is BmmModelType &&
-               !bmmClass.bmmPackage.hasClass(bmmType.definingClass.name)
+               !bmmClass.bmmPackage.hasClass(bmmType.definingClass.name) &&
+                bmmType.definingClass !is BmmEnumeration
             || bmmType is BmmContainerType && isUmlAttributeType(bmmType.itemType)
     }
 

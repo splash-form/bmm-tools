@@ -17,7 +17,10 @@ import kotlin.collections.forEach
  */
 class UmlDiagPackageWriter {
 
-    private val sb: StringBuilder = StringBuilder()
+    // we separate the main diagram SB from the inheritance SB, because
+    // the inheritance content goes first, to try and improve the PlantUML output.
+    private val classesSb: StringBuilder = StringBuilder()
+    private val inheritanceSb: StringBuilder = StringBuilder()
 
     fun publishPackageDiagram (pkg: BmmPackage, bmmVisitor: BmmClassWriter, absTargDir: String, fileExt: String) {
         // generate file path like .../quantity/quantity-uml.adoc
@@ -26,7 +29,8 @@ class UmlDiagPackageWriter {
         pkgTargFile.parentFile.mkdirs()
 
         UmlDiagPackageContext.reset()
-        sb.clear()
+        classesSb.clear()
+        inheritanceSb.clear()
 
         // generate the class diagrams for this package
         buildClassDiagram (pkg, bmmVisitor)
@@ -35,12 +39,12 @@ class UmlDiagPackageWriter {
         // We do this using the leaf package paths, because PlantUML is smart
         // enough to create the recursive parent package structure.
         pkg.leafPackages().forEach { (pkgPath, pkg) ->
-            sb.append(PlantumlPackagesTemplate.makePackage(pkgPath))
+            classesSb.append(PlantumlPackagesTemplate.makePackage(pkgPath))
         }
 
         Logger.trace { "============== Writing UML to ${filePath} ===============" }
         pkgTargFile.writeText(
-            UmlDiagTemplate().makeClassDiag("${pkg.name} Package", sb.toString()))
+            UmlDiagTemplate().makeClassDiag("${pkg.name} Package", "${inheritanceSb}${classesSb}"))
     }
 
     /**
@@ -50,12 +54,12 @@ class UmlDiagPackageWriter {
         pkg.classes.forEach { cl ->
             val classIt = BmmClassIterator(bmmVisitor)
             classIt.iterate(cl)
-            sb.append(bmmVisitor.textDoc)
+            classesSb.append(bmmVisitor.textDoc)
         }
 
         // process extra classes that are needed in this diagram, due to relations
         UmlDiagPackageContext.extraClasses.forEach { cl ->
-            sb.append(PlantumlClassTemplate.makeEmptyClass(
+            classesSb.append(PlantumlClassTemplate.makeEmptyClass(
                 cl.packagePath,
                 cl.isAbstract,
                 cl.metaTypeName,
@@ -103,7 +107,7 @@ class UmlDiagPackageWriter {
 
         // now process the new relations and classes
         candInhClassess.forEach { cl ->
-            sb.append(PlantumlClassTemplate.makeEmptyClass(
+            inheritanceSb.append(PlantumlClassTemplate.makeEmptyClass(
                 cl.packagePath,
                 cl.isAbstract,
                 cl.metaTypeName,
@@ -112,7 +116,7 @@ class UmlDiagPackageWriter {
             )
         }
         candInhLinks.forEach { (inhClass, inhTarget) ->
-            sb.append(PlantumlClassTemplate.makeClassInheritanceItem(inhTarget.name, inhClass.name))
+            inheritanceSb.append(PlantumlClassTemplate.makeClassInheritanceItem(inhTarget.name, inhClass.name))
         }
     }
 

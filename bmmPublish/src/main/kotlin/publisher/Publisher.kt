@@ -90,7 +90,7 @@ class Publisher (absSrcDir:String, absTargGenDir: String, absTargSiteDir: String
                 publishView(bmmVisitor, cl, "$absTargDir${File.separator}${cl.classRelFilePath(fileExt)}")
 
                 // Write flat class to Class-flat.adoc
-                bmmVisitor.terseView = true
+                bmmVisitor.terseView = false
                 publishView(bmmVisitor, cl.asFlat(), "$absTargDir${File.separator}${cl.classRelFilePathFlat(fileExt)}")
 
                 // Write properties-only projection to Class-properties.adoc
@@ -155,7 +155,7 @@ class Publisher (absSrcDir:String, absTargGenDir: String, absTargSiteDir: String
                         componentNavFileSb.append("* xref:${componentPkgName}:${file.name}[]")
                         componentNavFileSb.append("\n")
                     }
-                val componentNavFile = File("$absTargSiteDir${File.separator}${componentPkgName}${File.separator}nav${SplashPublishDefinitions.genMod()}.adoc")
+                val componentNavFile = File("$absTargSiteDir${File.separator}${componentPkgName}${File.separator}nav${SplashPublishDefinitions.generatedFileModifier}.adoc")
                 componentNavFile.parentFile.mkdirs()
                 componentNavFile.writeText(componentNavFileSb.toString())
             }
@@ -167,7 +167,7 @@ class Publisher (absSrcDir:String, absTargGenDir: String, absTargSiteDir: String
     // location will be something like '/modules/<component>/pages/index-<components>.adoc'
     //
     private fun writeSpecFile(specDocSb: String, component: String, specPkg: String) {
-        val path = "$absTargSiteDir${File.separator}${component}${File.separator}pages${File.separator}${specPkg}${SplashPublishDefinitions.genMod()}.adoc"
+        val path = "$absTargSiteDir${File.separator}${component}${File.separator}pages${File.separator}${specPkg}${SplashPublishDefinitions.generatedFileModifier}.adoc"
         Logger.trace { "   -- Writing $path --" }
 
         val specTargFile = File (path)
@@ -176,6 +176,6 @@ class Publisher (absSrcDir:String, absTargGenDir: String, absTargSiteDir: String
     }
 
     companion object {
-        val genFilePattern = Regex(""".+${SplashPublishDefinitions.genMod()}\.adoc""")
+        val genFilePattern = Regex(""".+${SplashPublishDefinitions.generatedFileModifier}\.adoc""")
     }
 }
