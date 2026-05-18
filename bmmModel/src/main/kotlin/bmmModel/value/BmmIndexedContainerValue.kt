@@ -34,14 +34,14 @@ class BmmIndexedContainerValue(aValueLiteral: String): BmmLiteralValue<BmmIndexe
 
     override fun toString(): String {
         val sb = StringBuilder()
-        sb.append("${BmmDefinitions.MAP_LEFT_DELIM}${BmmDefinitions.ARRAY_LEFT_DELIM} + \n")
+        sb.append("${BmmDefinitions.MAP_LEFT_DELIM}${BmmDefinitions.ARRAY_LEFT_DELIM}\n")
         value.forEach { (k, v) ->
             sb.append(k.toString())
             sb.append(": ")
             sb.append(v.toString())
-            sb.append(", +\n")
+            sb.append(",\n")
         }
-        sb.append("${BmmDefinitions.MAP_RIGHT_DELIM}${BmmDefinitions.ARRAY_RIGHT_DELIM} + \n")
+        sb.append("${BmmDefinitions.MAP_RIGHT_DELIM}${BmmDefinitions.ARRAY_RIGHT_DELIM}\n")
 
         return sb.toString()
     }

@@ -1,5 +1,6 @@
 package publisher
 
+import AppConfig
 import adoc.AdocPackageNavWriter
 import adoc.AdocTabbedClassTemplate
 import adoc.BmmClassWriterAdoc
@@ -7,6 +8,7 @@ import definitions.BmmDefinitions
 import bmmModel.metaClass.BmmClass
 import bmmModel.model.BmmModelAccess
 import bmmModel.visitor.BmmClassIterator
+import bmml.BmmClassWriterBmml
 import org.splashform.bmmBuilder.BmmBuilderManager
 import org.splashform.utils.Logger
 import plantuml.UmlDiagClassWriterPlantuml
@@ -68,10 +70,11 @@ class Publisher (absSrcDir:String, absTargGenDir: String, absTargSiteDir: String
         }
 
         // publish bmml native format
-        // publishClasses(BmmClassWriterBmml(), absTargDir, BmmDefinitions.BMM3_MODEL_FILE_EXTENSION)
+        if (AppConfig.bmmlGen)
+            publishClasses(BmmClassWriterBmml(), absTargGenDir, BmmDefinitions.BMM3_MODEL_FILE_EXTENSION, false)
 
         // publish adoc format
-        publishClasses(BmmClassWriterAdoc(), absTargGenDir, BmmDefinitions.ADOC_MODEL_FILE_EXTENSION)
+        publishClasses(BmmClassWriterAdoc(), absTargGenDir, BmmDefinitions.ADOC_MODEL_FILE_EXTENSION, true)
 
         // publish adoc format diagrams
         publishDiagrams(UmlDiagClassWriterPlantuml(), absTargGenDir, BmmDefinitions.ADOC_MODEL_FILE_EXTENSION)
@@ -81,31 +84,52 @@ class Publisher (absSrcDir:String, absTargGenDir: String, absTargSiteDir: String
             publishNavigation()
     }
 
-    fun publishClasses(bmmVisitor: BmmClassWriter, absTargDir: String, fileExt: String) {
+    fun publishClasses(bmmVisitor: BmmClassWriter, absTargDir: String, fileExt: String, includeViews: Boolean) {
         bmmModelAccess.bmmModels.forEach { (name, model) ->
-            Logger.trace {"============== Generating BmmModel ${name} classes ==============="}
+            Logger.trace {"============== Generating BmmModel $name classes ==============="}
             model.classDefinitions.forEach { (name, cl) ->
                 // Write source class (differential) to Class.adoc
                 bmmVisitor.terseView = false
                 publishView(bmmVisitor, cl, "$absTargDir${File.separator}${cl.classRelFilePath(fileExt)}")
 
-                // Write flat class to Class-flat.adoc
-                bmmVisitor.terseView = false
-                publishView(bmmVisitor, cl.asFlat(), "$absTargDir${File.separator}${cl.classRelFilePathFlat(fileExt)}")
+                if (includeViews) {
+                    // Write flat class to Class-flat.adoc
+                    bmmVisitor.terseView = false
+                    publishView(
+                        bmmVisitor,
+                        cl.asFlat(),
+                        "$absTargDir${File.separator}${cl.classRelFilePathFlat(fileExt)}"
+                    )
 
-                // Write properties-only projection to Class-properties.adoc
-                bmmVisitor.terseView = true
-                publishView(bmmVisitor, cl.asProperties(), "$absTargDir${File.separator}${cl.classRelFilePathCustom("properties",fileExt)}")
+                    // Write properties-only projection to Class-properties.adoc
+                    bmmVisitor.terseView = true
+                    publishView(
+                        bmmVisitor,
+                        cl.asProperties(),
+                        "$absTargDir${File.separator}${cl.classRelFilePathCustom("properties", fileExt)}"
+                    )
 
-                // Write properties-only flat projection to Class-properties-flat.adoc
-                bmmVisitor.terseView = true
-                publishView(bmmVisitor, cl.asFlatProperties(), "$absTargDir${File.separator}${cl.classRelFilePathCustom("properties-flat",fileExt)}")
+                    // Write properties-only flat projection to Class-properties-flat.adoc
+                    bmmVisitor.terseView = true
+                    publishView(
+                        bmmVisitor,
+                        cl.asFlatProperties(),
+                        "$absTargDir${File.separator}${cl.classRelFilePathCustom("properties-flat", fileExt)}"
+                    )
 
-                // ---- tabbed block containing both FIXME: Adoc specific for now ----
-                val sectionClassTargFile = File ("$absTargDir${File.separator}${cl.classRelFilePathCustom("section", fileExt)}")
-                sectionClassTargFile.parentFile.mkdirs()
-                val tabTpl = AdocTabbedClassTemplate()
-                sectionClassTargFile.writeText(tabTpl.makeClassSectionTabbed(cl.metaTypeName, name))
+                    // ---- tabbed block containing both FIXME: Adoc specific for now ----
+                    val sectionClassTargFile =
+                        File("$absTargDir${File.separator}${cl.classRelFilePathCustom("section", fileExt)}")
+                    sectionClassTargFile.parentFile.mkdirs()
+                    val tabTpl = AdocTabbedClassTemplate()
+                    sectionClassTargFile.writeText(
+                        tabTpl.makeClassSectionTabbed(
+                            cl.metaTypeName,
+                            name,
+                            AppConfig.bmmlGen
+                        )
+                    )
+                }
             }
         }
     }

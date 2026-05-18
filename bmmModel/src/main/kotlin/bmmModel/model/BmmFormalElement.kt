@@ -3,6 +3,7 @@ package bmmModel.model
 import bmmModel.metaClass.BmmClass
 import bmmModel.type.BmmSignature
 import bmmModel.type.BmmType
+import utils.MultiplicityInterval
 
 /**
  * A mutable value-returning entity, i.e. one whose value may change during computation.
@@ -22,6 +23,12 @@ abstract class BmmFormalElement(
      * Defaults to Any_type via BmmBuiltins.
      */
     open val bmmType: BmmType = aBmmType
+
+    /**
+     * Return the effective child object multiplicity of the type.
+     */
+    open val objectMultiplicity: MultiplicityInterval
+        get() = bmmType.multiplicity
 
     /**
      * Signature of this feature. Computed.

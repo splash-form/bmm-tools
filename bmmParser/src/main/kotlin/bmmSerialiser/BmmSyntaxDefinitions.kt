@@ -43,11 +43,13 @@ object BmmSyntaxDefinitions {
 
     const val SYM_NULLABLE_TYPE_DECL = " =?"
 
+    const val SYM_CONSTANT_EQUAL = "="
+
     const val SYM_STMT_TERMINATOR  = ";"
 
     val BMM_INDENT    = " ".repeat(BMM_INDENT_LENGTH)
-    val BMM_INDENT2    = " ".repeat(BMM_INDENT_LENGTH * 2)
-    val BMM_INDENT3    = " ".repeat(BMM_INDENT_LENGTH * 3)
+    val BMM_INDENT2   = " ".repeat(BMM_INDENT_LENGTH * 2)
+    val BMM_INDENT3   = " ".repeat(BMM_INDENT_LENGTH * 3)
 
     const val BMM_INDENT_LENGTH = 4
 

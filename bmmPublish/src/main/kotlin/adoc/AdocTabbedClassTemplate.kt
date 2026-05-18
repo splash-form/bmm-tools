@@ -14,7 +14,7 @@ open class AdocTabbedClassTemplate {
 
 [tabs]
 ======
-Diff::
+Source::
 +
 include::{{className}}.adoc[]
 
@@ -22,23 +22,38 @@ Flat::
 +
 include::{{className}}-flat.adoc[]
 
-Props(diff)::
+Props::
 +
 include::{{className}}-properties.adoc[]
 
 Props(flat)::
 +
 include::{{className}}-properties-flat.adoc[]
+
+{{bmml}}
 ======
 """
-    
+
+    val bmmlTpl: String = """
+BMML::
++
+[source,bmml]
+----
+include::{{className}}.bmml[]
+----
+"""
+
     fun makeClassSectionTabbed(
         moduleMetaTypeName: String,
-        className: String
+        className: String,
+        includeBmml: Boolean
     ): String {
+        val bmmlSection = if (includeBmml) bmmlTpl.replace("{{className}}", className) else ""
+
         return classSectionTabbed
             .replace("{{moduleMetaTypeName.sc}}", moduleMetaTypeName.replaceFirstChar { it.uppercase() })
             .replace("{{className}}", className)
+            .replace("{{bmml}}", bmmlSection)
     }
 
 }

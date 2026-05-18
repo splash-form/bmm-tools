@@ -1,12 +1,18 @@
 package bmml
 
+import bmmModel.feature.BmmConstant
 import bmmModel.feature.BmmFeature
 import bmmModel.feature.BmmFunction
+import bmmModel.feature.BmmProcedure
+import bmmModel.feature.BmmRoutine
+import bmmModel.feature.BmmTaggedExpression
 import bmmModel.metaClass.BmmClass
 import bmmModel.metaClass.BmmEnumeration
 import bmmModel.metaClass.BmmFeatureGroup
 import bmmSerialiser.BmmSyntaxDefinitions
 import publisher.BmmClassWriter
+import splash.SplashPublishDefinitions
+import splash.SplashPublishDefinitions.adocLinkForClass
 
 /**
  * Write out native Bmml syntax, including in flat form
@@ -60,7 +66,14 @@ class BmmClassWriterBmml() : BmmClassWriter() {
             sb.append (fgDoc)
         }
 
-        // FIXME: invariants
+        if (invariantsDoc.isNotEmpty()) {
+            sb.append(BmmSyntaxDefinitions.SYM_INVARIANT)
+            sb.append("\n")
+            sb.append(invariantsDoc.joinToString("${BmmSyntaxDefinitions.SYM_STMT_TERMINATOR}\n${BmmSyntaxDefinitions.BMM_INDENT}",
+                BmmSyntaxDefinitions.BMM_INDENT,
+                BmmSyntaxDefinitions.SYM_STMT_TERMINATOR))
+            sb.append("\n")
+        }
 
         classEndDoc = "\n${BmmSyntaxDefinitions.SYM_END}\n"
         sb.append(classEndDoc)
@@ -80,26 +93,74 @@ class BmmClassWriterBmml() : BmmClassWriter() {
 
     override fun enterBmmFeature(element: BmmFeature) {
         // feature documentation block comment
-        val featureDoc: StringBuilder = StringBuilder(featureGroupsDoc[currentFgName])
+        featureDoc = StringBuilder(featureGroupsDoc[currentFgName])
         featureDoc.append( element.documentation.replace(
             BmmSyntaxDefinitions.BLOCK_COMMENT_MARKER,
             "${BmmSyntaxDefinitions.BMM_INDENT}${BmmSyntaxDefinitions.BLOCK_COMMENT_LEADER} "))
 
         // 'prop', 'func' etc, then the signature
         featureDoc.append("${BmmSyntaxDefinitions.BMM_INDENT}${BmmSyntaxDefinitions.syntaxFeatureMetaType(element)} ${element.signatureString}")
+    }
 
-        // for functions, see if there are aliases
-        if (element is BmmFunction && element.operatorDefinition != null) {
-            featureDoc.append("\n${BmmSyntaxDefinitions.BMM_INDENT2}${BmmSyntaxDefinitions.SYM_ALIAS}\n${BmmSyntaxDefinitions.BMM_INDENT3}")
-            featureDoc.append(element.operatorDefinition!!.symbols.joinToString())
-            featureDoc.append(" ${BmmSyntaxDefinitions.SYM_STMT_TERMINATOR}\n${BmmSyntaxDefinitions.BMM_INDENT2}")
-        }
-
-        // for functions and procedures, output pre- and post-conditions
-
+    override fun exitBmmFeature(element: BmmFeature) {
         // final line ';' and newline
         featureDoc.append("${BmmSyntaxDefinitions.SYM_STMT_TERMINATOR}\n\n")
 
         featureGroupsDoc[currentFgName] = featureDoc.toString()
     }
+
+    override fun enterBmmFunction(element: BmmFunction) {
+        featureDoc.append("\n")
+        if (element.operatorDefinition != null) {
+            featureDoc.append("${BmmSyntaxDefinitions.BMM_INDENT2}${BmmSyntaxDefinitions.SYM_ALIAS}\n${BmmSyntaxDefinitions.BMM_INDENT3}")
+            featureDoc.append(element.operatorDefinition!!.symbols.joinToString())
+            featureDoc.append("${BmmSyntaxDefinitions.SYM_STMT_TERMINATOR}\n")
+        }
+    }
+
+    /**
+     * Called before exitBmmFunction() or exitBmmProcedure().
+     */
+    override fun exitBmmRoutine(element: BmmRoutine) {
+        if (element.preConditions.isNotEmpty()) {
+            featureDoc.append("${BmmSyntaxDefinitions.BMM_INDENT2}${BmmSyntaxDefinitions.SYM_PRECOND}\n")
+            featureDoc.append(
+                element.preConditions
+                    .map { it -> it.toString() }
+                    .toList()
+                    .joinToString("${BmmSyntaxDefinitions.SYM_STMT_TERMINATOR}\n${BmmSyntaxDefinitions.BMM_INDENT3}",
+                        BmmSyntaxDefinitions.BMM_INDENT3,
+                        "${BmmSyntaxDefinitions.SYM_STMT_TERMINATOR}\n")
+            )
+        }
+        if (element.postConditions.isNotEmpty()) {
+            featureDoc.append("${BmmSyntaxDefinitions.BMM_INDENT2}${BmmSyntaxDefinitions.SYM_POSTCOND}\n")
+            featureDoc.append(
+                element.postConditions
+                    .map { it -> it.toString() }
+                    .toList()
+                    .joinToString("${BmmSyntaxDefinitions.SYM_STMT_TERMINATOR}\n${BmmSyntaxDefinitions.BMM_INDENT3}",
+                        BmmSyntaxDefinitions.BMM_INDENT3,
+                        "${BmmSyntaxDefinitions.SYM_STMT_TERMINATOR}\n")
+            )
+        }
+        featureDoc.append(BmmSyntaxDefinitions.BMM_INDENT2)
+    }
+
+    /**
+     * Called prior to exitBmmFeature().
+     */
+    override fun exitBmmConstant(element: BmmConstant) {
+        featureDoc.append(" ${BmmSyntaxDefinitions.SYM_CONSTANT_EQUAL} ")
+        featureDoc.append(element.generator.toString().replace("\n", "\n${BmmSyntaxDefinitions.BMM_INDENT2}"))
+    }
+
+    override fun enterInvariant(inv: BmmTaggedExpression) {
+        if (!terseView) {
+            invariantsDoc.add(inv.toString())
+        }
+    }
+
+    private var featureDoc = StringBuilder()
+
 }

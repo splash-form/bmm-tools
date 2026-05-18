@@ -13,6 +13,7 @@ import bmmModel.type.BmmModelType
 import bmmModel.type.BmmParameterType
 import bmmModel.type.BmmType
 import publisher.BmmClassWriter
+import splash.SplashComponentType
 import splash.SplashPublishDefinitions
 
 class UmlDiagClassWriterPlantuml: BmmClassWriter() {
@@ -119,7 +120,7 @@ class UmlDiagClassWriterPlantuml: BmmClassWriter() {
                     PlantumlClassTemplate.makePropertyRelationSingle(
                         bmmClass.name,
                         element.name,
-                        (element as BmmProperty).objectMultiplicity.toString(),
+                        element.objectMultiplicity.toString(),
                         targBmmType.typeBaseName)
                 )
             }
@@ -147,10 +148,11 @@ class UmlDiagClassWriterPlantuml: BmmClassWriter() {
     private fun isUmlAttributeType (bmmType: BmmType): Boolean {
         return bmmType.isBuiltin
             || bmmType is BmmParameterType
-            || bmmType is BmmModelType &&
-               !bmmClass.bmmPackage.hasClass(bmmType.definingClass.name) &&
-                bmmType.definingClass !is BmmEnumeration
             || bmmType is BmmContainerType && isUmlAttributeType(bmmType.itemType)
+            || bmmType is BmmModelType &&
+                SplashComponentType.isRepresentationComponent(bmmType.definingClass.component) &&
+                !SplashComponentType.isRepresentationComponent(bmmClass.component) &&
+                bmmType.definingClass !is BmmEnumeration
     }
 
     private fun isUmlUnitaryRelationType (bmmType: BmmType): Boolean {

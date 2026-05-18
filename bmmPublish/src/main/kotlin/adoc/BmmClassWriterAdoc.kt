@@ -129,13 +129,15 @@ class BmmClassWriterAdoc() : BmmClassWriter() {
     }
 
     override fun exitBmmConstant(element: BmmConstant) {
+        // we do an adjustment on the element.generator, which might contain newlines; to make
+        // it work in adoc, we need to inject asciidoc line continue markers (space+plus)
         featureDoc.append(classTpl.makeConstRow(
             BmmSyntaxDefinitions.syntaxFeatureMetaType(element),
             element.name,
             element.bmmType.typeSignatureAssociatedClass(SplashPublishDefinitions::adocLinkForClass),
             "",
             featureCmt,
-            element.generator.toString())
+            element.generator.toString().replace("\n", " +\n"))
         )
     }
 

@@ -3,6 +3,7 @@ package bmmModel.type
 import bmmModel.feature.BmmFeature
 import bmmModel.metaClass.BmmClass
 import bmmModel.metaClass.BmmEntity
+import utils.MultiplicityInterval
 
 /**
  * Abstract idea of specifying a type in some context. This is not the same as 'defining' a class.
@@ -63,8 +64,12 @@ abstract class BmmType : BmmEntity {
      */
     abstract val flatFeatures: Map<String, BmmFeature>
 
-    // ------------ Status Report ------------
+    /**
+     * Return the effective child object multiplicity of the type.
+     */
+    abstract val multiplicity: MultiplicityInterval
 
+    // ------------ Status Report ------------
 
     /**
      * Determine if there are any type substitutions.

@@ -11,6 +11,7 @@ import org.splashform.bmmParser.generated.BmmlParser
 import org.splashform.util.BmmBuilderException
 import org.splashform.utils.Logger
 import org.splashform.utils.packagesMatchDirectories
+import splash.SplashComponentType
 import splash.SplashDefinitions
 import java.io.File
 import java.nio.file.Paths
@@ -32,10 +33,11 @@ class BmmModelInstantiator(bmmModel: BmmModel) {
     fun bmmImports(): List<BmmlParser.BmmModuleImportIdContext> = bmmModelBuildContext.bmmImports.values.toList()
 
     /**
-     * Pprocess the import statements for this model to include lower level classes from 'foundation' and 'representation'.
+     * Pprocess the import statements for this model to include lower level classes from 'foundation'
+     * and 'representation'.
      */
     fun mergeImports (rootDir: File) {
-        Logger.trace {"============== Process Imports for ${bmmModel.name} ==============="}
+        Logger.trace {"-------- Process Imports for ${bmmModel.name} --------"}
         bmmImports().forEach { it ->
             Logger.trace {"    Importing ${it.text} --------------"}
 
@@ -44,7 +46,7 @@ class BmmModelInstantiator(bmmModel: BmmModel) {
             //      import org.openehr:representation ;
             //
             val modelComponent = it.bmmModelComponent().text
-            if (!SplashDefinitions.modelComponents.contains(modelComponent))
+            if (!SplashComponentType.isModelComponent (modelComponent))
                 throw BmmBuilderException("ERROR: Imported component $modelComponent is not a valid model component")
             else {
                 val importPath = "$rootDir/$modelComponent/${it.namespaceId().text}"
@@ -62,7 +64,7 @@ class BmmModelInstantiator(bmmModel: BmmModel) {
                     // iterate on the contents of a path like 'representation/org.splashform'
                     File(importPath).listFiles()!!
                         .filter { it.isFile && it.extension == BmmDefinitions.BMM3_MODEL_FILE_EXTENSION || it.isDirectory }
-                        .forEach { file -> parseBmmFile(topPkg,file) }
+                        .forEach { file -> parseBmmFile(modelComponent, topPkg,file) }
                 }
             }
         }
@@ -80,7 +82,7 @@ class BmmModelInstantiator(bmmModel: BmmModel) {
      * and saved. This ensures that there is a BmmClass for every class in the model, so that processing
      * of mentions of types in inheritance and feature declarations can occur.
      */
-    internal fun parseBmmFile (parentPkg: BmmPackage, childFile: File) {
+    internal fun parseBmmFile (component: String, parentPkg: BmmPackage, childFile: File) {
         debugDepth++
         val indent = " ".repeat(debugDepth * 4)
 
@@ -107,7 +109,7 @@ class BmmModelInstantiator(bmmModel: BmmModel) {
             childFile.listFiles()
                 ?.filter { it.isFile && it.extension == BmmDefinitions.BMM3_MODEL_FILE_EXTENSION || it.isDirectory }
                 ?.forEach { file ->
-                    parseBmmFile(newChildPackage,file)
+                    parseBmmFile(component, newChildPackage,file)
                 }
         } else {
             val reader = BmmlReader(true, true)
@@ -127,12 +129,12 @@ class BmmModelInstantiator(bmmModel: BmmModel) {
                     Logger.warn{childFile.path + ": " + reader.errors.warnings()[0].qualifiedMessage()} // first error only
                 }
                 val bmmClass = bmmModelBuildContext.bmmClass(listener.classBaseName)
-                bmmModel.addClassDefinition(bmmClass!!, parentPkg)
+                bmmClass!!.component = component
+                bmmModel.addClassDefinition(bmmClass, parentPkg)
             }
         }
         debugDepth--
     }
-
 
     /**
      * Phase-1 BmmModel builder.

@@ -657,8 +657,16 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
 
         // we detect whether there are nested generics, like List<List<String>>.  If so, we
         // use the generic meta-type, not BmmContainerType or BmmIndexedContainerType
+        // This has to be done for the generic parameter types (e.g. List<String>>), even
+        // though they are not themselves nested.
         val isNestedGeneric = ctx.text.count{it == BmmDefinitions.GENERIC_LEFT_DELIM} > 1
+        val startNestedGeneric = !inNestedGeneric && isNestedGeneric
+        inNestedGeneric = inNestedGeneric || isNestedGeneric
         Logger.debug { "  ".repeat(bmmTypeStackDebugIndent) + "visitGenericTypeId: ENTER ${ctx.text}" }
+        if (startNestedGeneric)
+            Logger.debug { "  ".repeat(bmmTypeStackDebugIndent) + "turning ON inNestedGeneric flag" }
+        else if (inNestedGeneric)
+            Logger.debug { "  ".repeat(bmmTypeStackDebugIndent) + "IN inNestedGeneric flag" }
 
         val bmmClass: BmmClass? = bmmModelBuildContext.bmmClass(simpleTypeName)
         if (bmmClass == null)
@@ -669,7 +677,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
             // Type is Map<String, Thing> or similar. If there is any nested generic, like
             // Map<String, Thing<T>>, we fall through to standard generic processing
             //
-            (simpleTypeName.equals(BmmBuiltins.BUILTIN_MAP_TYPE_NAME) && !isNestedGeneric) -> {
+            (simpleTypeName.equals(BmmBuiltins.BUILTIN_MAP_TYPE_NAME) && !inNestedGeneric) -> {
                 when {
                     (bmmClass !is BmmGenericClass) ->
                         throw BmmBuilderException("In In ${bmmClassBuildCtx.bmmClass.name}, class $simpleTypeName should be generic")
@@ -713,7 +721,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
 
             // Type is List<String> or Set<> or Array<>. If there is any nested generic, like
             // List<Thing<T>>, we fall through to standard generic processing
-            (BmmBuiltins.builtinContainerTypes.contains(simpleTypeName) && !isNestedGeneric) -> {
+            (BmmBuiltins.builtinContainerTypes.contains(simpleTypeName) && !inNestedGeneric) -> {
                 when {
                     (bmmClass !is BmmGenericClass) ->
                         throw BmmBuilderException("In ${bmmClassBuildCtx.bmmClass.name}, class $simpleTypeName should be generic")
@@ -748,7 +756,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
                         if (parmType is BmmUnitaryType)
                             genType.addGenericParameter(parmType)
                         else
-                            throw BmmBuilderException("FIXME: class $simpleTypeName has non-Unitary paramater type ${parmType.typeName}")
+                            throw BmmBuilderException("In ${bmmClassBuildCtx.bmmClass.name}, class $simpleTypeName has non-Unitary paramater type ${parmType.typeName}")
                     }
                     pushBmmType(genType, "visitGenericTypeId(4): PUSH ${genType.typeName}")
 
@@ -759,6 +767,11 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
             }
         }
 
+        // turn inNestedGeneric flag off, if we turned it on here
+        if (startNestedGeneric) {
+            inNestedGeneric = false
+            Logger.debug { "  ".repeat(bmmTypeStackDebugIndent) + "turning off inNestedGeneric flag" }
+        }
     }
 
     /**
@@ -2167,6 +2180,8 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
     // use a stack for type because it is recursive within generic types
     private val bmmType: Stack<BmmType> = Stack<BmmType>()
     private val bmmRoutineType: Stack<BmmRoutineType> = Stack<BmmRoutineType>()
+
+    var inNestedGeneric: Boolean = false
 
     private lateinit var bmmAnyType: BmmSimpleType
 

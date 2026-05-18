@@ -4,6 +4,7 @@ import definitions.BmmDefinitions
 import bmmModel.metaClass.BmmGenericClass
 import bmmModel.feature.BmmFeature
 import bmmModel.metaClass.BmmClass
+import utils.MultiplicityInterval
 
 
 /**
@@ -76,6 +77,14 @@ open class BmmContainerType(itemType: BmmUnitaryType, aContainerClass: BmmGeneri
 
     override val flatFeatures: Map<String, BmmFeature>
         get() = itemType.flatFeatures
+
+    /**
+     * Return the effective child object multiplicity of the type,
+     * which is by default mandatory (i.e. non-void) for Bmm types
+     * For BmmProperties, existence can be optional.
+     */
+    override val multiplicity: MultiplicityInterval
+        get() = MultiplicityInterval.makeUpperUnbounded(1)
 
     // ------------ Status Report ------------
 

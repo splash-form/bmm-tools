@@ -1,6 +1,6 @@
 package org.splashform.bmmBuilder
 
-import splash.SplashDefinitions
+import splash.SplashComponentType
 import java.io.File
 
 /**
@@ -71,7 +71,7 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
 
         // FIXME: this is pretty arbitrary; fix when we have a better model
         return dirList.any { dir ->
-            dir.startsWith(SplashDefinitions.DOMAIN_COMPONENT_NAME)
+            dir.startsWith(SplashComponentType.DOMAIN_COMPONENT.componentName)
         }
     }
 
@@ -91,7 +91,7 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
         // 'tld' = top-level directory
         rootDir.listFiles()
             ?.filter { tld ->
-                tld.isDirectory && SplashDefinitions.topLevelDirsPatternRegex.matches(tld.name)
+                tld.isDirectory && SplashComponentType.topLevelDirsPatternRegex.matches(tld.name)
             }
             ?.forEach { tld ->
                 // iterate across publishers
@@ -102,7 +102,7 @@ class BmmScanner(bmmBuilderManager: BmmBuilderManager) {
                         //  domain-<domain>, <publisher>
                         //  languages, <publisher>
                         // and so on.
-                        bmmBuilderManager.createBmmModelBuilder ( publisher,tld.name)
+                        bmmBuilderManager.createModel ( publisher,tld.name)
                     }
             }
         // now we process the import statements to include lower level classes from 'foundation' and 'representation'

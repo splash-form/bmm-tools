@@ -23,9 +23,10 @@ class BmmBuilderManager {
     private val bmmModelBuilders: MutableMap<String, BmmModelInstantiator> = mutableMapOf()
 
     /**
-     * Create a BmmModelBuilderController object.
+     * Create a BmmModel for the models found under publisherDir and perform
+     * pass 0 - parsing classes.
      */
-    fun createBmmModelBuilder (publisherDir: File, domainId: String) {
+    fun createModel (publisherDir: File, domainId: String) {
         // create a new BmmModel object
         Logger.trace {"============== MODEL ${domainId}=============="}
 
@@ -35,7 +36,7 @@ class BmmBuilderManager {
 
         // create a BmmModelBuilderController for this model
         val builder = BmmModelInstantiator(bmmModel)
-        addModelBuilder(builder)
+        bmmModelBuilders[builder.modelId()] = builder
 
         // add the root package of the model: 'domain-xxxx'
         val topPkg = BmmPackage(domainId, "$domainId package")
@@ -45,20 +46,15 @@ class BmmBuilderManager {
         // all packages found beneath the publisher directory.
         publisherDir.listFiles()
             ?.forEach {pkg ->
-                builder.parseBmmFile(topPkg,pkg)
+                builder.parseBmmFile(domainId, topPkg,pkg)
             }
     }
 
-    fun addModelBuilder(modelBuilder: BmmModelInstantiator) {
-        bmmModelBuilders[modelBuilder.modelId()] = modelBuilder
-    }
-
     /**
-     * merge imported models into each model.
+     * Now we process the import statements to include lower level classes from other locations
+     * e.g. 'representation'
      */
     fun mergeImports (rootDir: File) {
-        // now we process the import statements to include lower level classes from other locations
-        // e.g. 'representation'
         bmmModelBuilders.forEach { (modelId, builder) ->
             builder.mergeImports(rootDir)
         }
@@ -66,11 +62,10 @@ class BmmBuilderManager {
 
     fun buildModels() {
         bmmModelBuilders.forEach { modelId, builder ->
-            Logger.trace {"============== Process classes for ${modelId} ==============="}
+            Logger.trace {"============== Phase 1 - build classes for ${modelId} ==============="}
             builder.doPhase1()
             builder.finalise()
         }
-        Logger.trace { "============== Done ===============" }
     }
 
     /**

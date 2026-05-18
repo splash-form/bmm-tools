@@ -16,6 +16,7 @@ object AppConfig {
     var source: String = "."
     var output: String = "/tmp"
     var navGen: Boolean = false
+    var bmmlGen: Boolean = false
     var logging: String = "warn"
     var relDocRoot: String = "/"
 }
@@ -45,6 +46,13 @@ fun parseArgs(args: Array<String>) {
         description = "Generate navigation files"
     ).default(false)
 
+    val bmmlGen by parser.option(
+        type = ArgType.Boolean,
+        fullName = "bmml-gen",
+        shortName = "b",
+        description = "Generate BMML files"
+    ).default(false)
+
     val logging by parser.option(
         type = ArgType.String,
         fullName = "logging level: debug | trace | info | warn | error",
@@ -58,6 +66,7 @@ fun parseArgs(args: Array<String>) {
     AppConfig.source = source
     AppConfig.output = output
     AppConfig.navGen = navGen
+    AppConfig.bmmlGen = bmmlGen
     AppConfig.logging = logging
 }
 
@@ -68,7 +77,7 @@ fun parseOrExit(args: Array<String>) {
         System.err.println("Error: ${e.message}")
         System.err.println()
         System.err.println("Usage:")
-        System.err.println("  ${parser.programName} -s|--source <source-dir> -o|--output <output-dir> [--nav-gen] [--logging <debug | trace | info | warn | error>]")
+        System.err.println("  ${parser.programName} -s|--source <source-dir> -o|--output <output-dir> [--nav-gen] [--bmml-gen] [--logging <debug | trace | info | warn | error>]")
         exitProcess(2)
     }
 }

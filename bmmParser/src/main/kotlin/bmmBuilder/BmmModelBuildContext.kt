@@ -13,6 +13,13 @@ import org.splashform.utils.Logger
 class BmmModelBuildContext {
     var bmmClassAsts: MutableMap<String, BmmClassBuildContext> = mutableMapOf()
     var bmmEnumAsts: MutableMap<String, BmmEnumerationBuildContext> = mutableMapOf()
+
+    /**
+     * FIXME
+     * BmmTypes table. Currently only used to store the Any type. Could be used to store
+     * primitive type definitions provided from the library, which will replace the types
+     * built-in to the BmmModelBuilder.
+     */
     var bmmTypes: MutableMap<String, BmmType> = mutableMapOf()
     var bmmImports: MutableMap<String, BmmlParser.BmmModuleImportIdContext> = mutableMapOf()
 

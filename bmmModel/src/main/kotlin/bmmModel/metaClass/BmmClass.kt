@@ -26,6 +26,8 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
     open val metaTypeName: String
         get() = BmmDefinitions.SYM_CLASS
 
+    var component: String = ""
+
     // ------------ Access ------------
 
     /**

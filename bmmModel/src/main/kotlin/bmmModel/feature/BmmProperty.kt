@@ -58,7 +58,7 @@ abstract class BmmProperty(name: String, documentation: String, aBmmType: BmmTyp
      * Return the effective child object multiplicity of the property definition.
      * By default, the same as `existence`; override in descendants.
      */
-    open val objectMultiplicity: MultiplicityInterval
+    override val objectMultiplicity: MultiplicityInterval
         get() = existence
 
     /**
