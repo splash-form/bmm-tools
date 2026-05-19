@@ -12,7 +12,19 @@ plugins {
 val antlrKotlinVersion = extra["antlrKotlinVersion"]
 val antlrVersion = extra["antlrVersion"]
 
+// Resolves .g4 source files from grammar-core and elParser for use by ANTLR -lib
+val libGrammars by configurations.creating {
+    isCanBeConsumed = false
+    isCanBeResolved = true
+    attributes {
+        attribute(Category.CATEGORY_ATTRIBUTE, objects.named("antlr-grammar-source"))
+    }
+}
+
 dependencies {
+    libGrammars(project(":grammar-core"))
+    libGrammars(project(":elParser"))
+
     implementation(project(":elParser"))
     implementation(project(":bmmModel"))
     implementation(project(":utils"))
@@ -26,6 +38,11 @@ dependencies {
     testImplementation(kotlin("test"))
 }
 
+val syncLibGrammars by tasks.registering(Sync::class) {
+    from(libGrammars)
+    into(layout.buildDirectory.dir("antlr-lib"))
+}
+
 tasks {
     generateGrammarSource {
         // The default task is set up considering a Java source set,
@@ -37,29 +54,24 @@ tasks {
 
 val generateKotlinGrammarSource = tasks.register<AntlrKotlinTask>("generateKotlinGrammarSource") {
     dependsOn("cleanGenerateKotlinGrammarSource")
+    dependsOn(syncLibGrammars)
 
-    // ANTLR .g4 files are under {example-project}/antlr
-    // Only include *.g4 files. This allows tools (e.g., IDE plugins)
-    // to generate temporary files inside the base path
     source = fileTree(layout.projectDirectory.dir("src/main/antlr")) {
         include("**/*.g4")
     }
 
-    // We want the generated source files to have this package name
     val pkgName = "org.splashform.bmmParser.generated"
     packageName = pkgName
 
-    // We want visitors alongside listeners.
-    // The Kotlin target language is implicit, as is the file encoding (UTF-8)
+    val antlrLibDir = layout.buildDirectory.dir("antlr-lib").get().asFile
     arguments = listOf(
-        "-Dlanguage=Kotlin",    // We want to generate Kotlin sources
+        "-Dlanguage=Kotlin",
         "-visitor",
-        "-package", pkgName,    // We want the generated sources to have this package declared
-        "-encoding", "UTF-8",   // We want the generated sources to be encoded in UTF-8
-        "-lib", "$projectDir/../elParser/src/main/antlr"
+        "-package", pkgName,
+        "-encoding", "UTF-8",
+        "-lib", antlrLibDir.absolutePath,
     )
 
-    // Generated files are outputted inside build/generatedSrc/{package-name}
     val outDir = "generatedSrc/${pkgName.replace(".", "/")}"
     outputDirectory = layout.buildDirectory.dir(outDir).get().asFile
 }

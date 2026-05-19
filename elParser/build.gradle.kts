@@ -12,7 +12,31 @@ plugins {
 val antlrKotlinVersion = extra["antlrKotlinVersion"]
 val antlrVersion = extra["antlrVersion"]
 
+// Resolves .g4 source files from grammar-core for use by ANTLR -lib
+val coreGrammars by configurations.creating {
+    isCanBeConsumed = false
+    isCanBeResolved = true
+    attributes {
+        attribute(Category.CATEGORY_ATTRIBUTE, objects.named("antlr-grammar-source"))
+    }
+}
+
+// Exposes this module's .g4 source files to downstream consumers (e.g. bmmParser)
+val grammarElements by configurations.creating {
+    isCanBeConsumed = true
+    isCanBeResolved = false
+    attributes {
+        attribute(Category.CATEGORY_ATTRIBUTE, objects.named("antlr-grammar-source"))
+    }
+}
+
+artifacts {
+    add(grammarElements.name, file("src/main/antlr"))
+}
+
 dependencies {
+    coreGrammars(project(":grammar-core"))
+
     implementation(project(":utils"))
 
     testImplementation(project(":testFixtures"))
@@ -20,9 +44,13 @@ dependencies {
     antlr("org.antlr:antlr4:$antlrVersion")
     antlr("com.strumenta:antlr-kotlin-target:$antlrKotlinVersion")
 
-    //implementation("org.antlr:antlr4-runtime:$antlrVersion")
     implementation("com.strumenta:antlr-kotlin-runtime:${antlrKotlinVersion}")
     testImplementation(kotlin("test"))
+}
+
+val syncCoreGrammars by tasks.registering(Sync::class) {
+    from(coreGrammars)
+    into(layout.buildDirectory.dir("antlr-lib"))
 }
 
 tasks {
@@ -36,28 +64,24 @@ tasks {
 
 val generateKotlinGrammarSource = tasks.register<AntlrKotlinTask>("generateKotlinGrammarSource") {
     dependsOn("cleanGenerateKotlinGrammarSource")
+    dependsOn(syncCoreGrammars)
 
-    // ANTLR .g4 files are under {example-project}/antlr
-    // Only include *.g4 files. This allows tools (e.g., IDE plugins)
-    // to generate temporary files inside the base path
     source = fileTree(layout.projectDirectory.dir("src/main/antlr")) {
         include("**/*.g4")
     }
 
-    // We want the generated source files to have this package name
     val pkgName = "org.splashform.elParser.generated"
     packageName = pkgName
 
-    // We want visitors alongside listeners.
-    // The Kotlin target language is implicit, as is the file encoding (UTF-8)
+    val antlrLibDir = layout.buildDirectory.dir("antlr-lib").get().asFile
     arguments = listOf(
-        "-Dlanguage=Kotlin",    // We want to generate Kotlin sources
-        "-visitor",             // We want visitors alongside listeners
-        "-package", pkgName,    // We want the generated sources to have this package declared
-        "-encoding", "UTF-8",   // We want the generated sources to be encoded in UTF-8
+        "-Dlanguage=Kotlin",
+        "-visitor",
+        "-package", pkgName,
+        "-encoding", "UTF-8",
+        "-lib", antlrLibDir.absolutePath,
     )
 
-    // Generated files are outputted inside build/generatedSrc/{package-name}
     val outDir = "generatedSrc/${pkgName.replace(".", "/")}"
     outputDirectory = layout.buildDirectory.dir(outDir).get().asFile
 }
