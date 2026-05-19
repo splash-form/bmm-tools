@@ -6,7 +6,7 @@ import bmmModel.visitor.BmmClassVisitor
 import elModel.visitor.ElExpressionVisitor
 
 /**
- * Write out a BMM class, in some syntax determined by descendants
+ * A BmmCLass visitor to write out a BMM class, in a syntax determined by descendants
  */
 abstract class BmmClassWriter() : BmmClassVisitor() {
 

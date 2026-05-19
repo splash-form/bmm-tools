@@ -8,6 +8,7 @@ import kotlinx.cli.ArgParser
 import kotlinx.cli.ArgType
 import kotlinx.cli.default
 import kotlinx.cli.required
+import org.splashform.bmmBuilder.BmmBuilderManager
 import kotlin.io.path.Path
 import kotlin.io.path.name
 import kotlin.system.exitProcess
@@ -93,6 +94,9 @@ fun main(args: Array<String>) {
         throw IllegalArgumentException("Error: '$absSrcDir' is not a valid directory")
     }
 
+    // Build the BMM library; it will be in BmmModelAccess.bmmModels
+    BmmBuilderManager.readBmmLibrary(absSrcDir)
+
     // this is the location for generated class and UML files, which for an Antora
     // site, go under /modules/ROOT/examples; in our case, we add /bmm to the end,
     // since /ROOT/examples can contain anything
@@ -114,9 +118,7 @@ fun main(args: Array<String>) {
         it.name.equals(AppConfig.logging, ignoreCase = true)
     } ?: LogLevel.WARN)
 
-    val publisher = Publisher(absSrcDir, absTargetGenDir, absTargetSiteDir)
-    publisher.readBmmLibrary()
-    publisher.publishBmmModels()
+    Publisher.publishBmmModels(absTargetGenDir, absTargetSiteDir)
 }
 
 

@@ -22,41 +22,25 @@ import kotlin.io.path.deleteIfExists
 import kotlin.io.path.isRegularFile
 import kotlin.text.replaceFirstChar
 
-class Publisher (absSrcDir:String, absTargGenDir: String, absTargSiteDir: String) {
+object Publisher {
 
-    val absSrcDir: String = absSrcDir
-    val absTargGenDir: String = absTargGenDir
-    val absTargSiteDir: String = absTargSiteDir
+    var absTargGenDir: String = ""
+    var absTargSiteDir: String = ""
 
     val umlPackageWriter: UmlDiagPackageWriter = UmlDiagPackageWriter()
-
     val navPackageWriter: AdocPackageNavWriter = AdocPackageNavWriter()
 
-    var bmmModelAccess = BmmModelAccess()
+    fun publishBmmModels(absTargGenDir: String, absTargSiteDir: String) {
+        this.absTargGenDir = absTargGenDir
+        this.absTargSiteDir = absTargSiteDir
 
-    fun readBmmLibrary() {
-        val bmmBuilderManager = BmmBuilderManager()
-        val rootDir = File(absSrcDir)
-
-        if (bmmBuilderManager.scanner.validRepository(rootDir)) {
-            // ----------- scan the class files in -------------
-            bmmBuilderManager.scanner.scanAndMerge(rootDir)
-
-            // ----------- build the classes -------------
-            bmmBuilderManager.buildModels()
-            bmmModelAccess = bmmBuilderManager.bmmModelAccess
-        } else
-            throw IllegalArgumentException ("Invalid Bmm Library")
-    }
-
-    fun publishBmmModels() {
         // Wipe out current contents of publishing area under ROOT/examples
         File(absTargGenDir).listFiles()?.forEach { child ->
             child.deleteRecursively()
         }
 
         // Wipe out previously generated navigation files (xxx-gen.adoc) under modules/xxx
-        bmmModelAccess.bmmModels.forEach { (name, model) ->
+        BmmModelAccess.bmmModels.forEach { (name, model) ->
             model.packages.forEach { (pkgName, componentPkg) ->
                 val componentPkgName = pkgName.lowercase()
                 val targComponentDir = File("$absTargSiteDir${File.separator}${componentPkgName}")
@@ -85,7 +69,7 @@ class Publisher (absSrcDir:String, absTargGenDir: String, absTargSiteDir: String
     }
 
     fun publishClasses(bmmVisitor: BmmClassWriter, absTargDir: String, fileExt: String, includeViews: Boolean) {
-        bmmModelAccess.bmmModels.forEach { (name, model) ->
+        BmmModelAccess.bmmModels.forEach { (name, model) ->
             Logger.trace {"============== Generating BmmModel $name classes ==============="}
             model.classDefinitions.forEach { (name, cl) ->
                 // Write source class (differential) to Class.adoc
@@ -135,7 +119,7 @@ class Publisher (absSrcDir:String, absTargGenDir: String, absTargSiteDir: String
     }
 
     fun publishDiagrams (bmmVisitor: BmmClassWriter, absTargDir: String, fileExt: String) {
-        bmmModelAccess.bmmModels.forEach { (name, model) ->
+        BmmModelAccess.bmmModels.forEach { (name, model) ->
             Logger.trace { "============== Generating BmmModel ${name} diagrams ===============" }
             model.doRecursivePackages { pkg ->
                 if (!pkg.isEmpty)
@@ -154,7 +138,7 @@ class Publisher (absSrcDir:String, absTargGenDir: String, absTargSiteDir: String
     }
 
     private fun publishNavigation() {
-        bmmModelAccess.bmmModels.forEach { (name, model) ->
+        BmmModelAccess.bmmModels.forEach { (name, model) ->
             Logger.trace { "============== Generating BmmModel ${name} navigation files ===============" }
             model.packages.forEach { (pkgName, componentPkg) ->
 
@@ -199,7 +183,7 @@ class Publisher (absSrcDir:String, absTargGenDir: String, absTargSiteDir: String
         specTargFile.writeText(specDocSb)
     }
 
-    companion object {
-        val genFilePattern = Regex(""".+${SplashPublishDefinitions.generatedFileModifier}\.adoc""")
-    }
+    // filename pattern that will match all xxx-gen.adoc files
+    val genFilePattern = Regex(""".+${SplashPublishDefinitions.generatedFileModifier}\.adoc""")
+
 }
