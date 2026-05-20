@@ -1,7 +1,0 @@
-= Foundation
-
-Ontological foundations for the semantics of all models.
-
-
-
-

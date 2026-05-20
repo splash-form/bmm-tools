@@ -6,8 +6,6 @@ import bmmModel.type.BmmType
 
 /**
  * Expression meta-type for references to properties within a class.
- *
- * Converted from EL_PROPERTY_REF class.
  */
 class ElPropertyRef(name: String): ElFeatureRef(name) {
 

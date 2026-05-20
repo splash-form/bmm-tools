@@ -5,8 +5,6 @@ import elModel.expression.ElExpression
 /**
  * Generic decision branch whose selection depends on a Boolean condition
  * expression evaluating to True.
- *
- * Converted from EL_CONDITIONAL_EXPRESSION class.
  */
 class ElConditionalExpression<T>(
     /**

@@ -7,8 +7,6 @@ import bmmModel.metaType.BmmProcedureType
  * Expression meta-type for agent references to procedures. The eval_type
  * is a BmmProcedureType corresponding to the signature of the referenced
  * procedure.
- *
- * Converted from EL_PROCEDURE_AGENT class.
  */
 class ElProcedureAgent(name: String) : ElAgent(name) {
 

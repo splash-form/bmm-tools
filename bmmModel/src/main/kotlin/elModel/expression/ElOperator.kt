@@ -7,8 +7,6 @@ import elModel.ElFunctionCall
 /**
  * Abstract expression meta-type for operator expressions. An operator is
  * syntactic sugar for a function call, with a symbol and precedence.
- *
- * Converted from EL_OPERATOR class.
  */
 abstract class ElOperator(operator: BmmOperator) : ElExpression() {
 

@@ -6,8 +6,6 @@ import bmmModel.type.BmmType
 /**
  * Expression meta-type for references to static members (constants) within
  * a class.
- *
- * Converted from EL_STATIC_REF class.
  */
 class ElStaticRef(name: String): ElFeatureRef(name) {
 

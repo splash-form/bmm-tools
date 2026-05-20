@@ -1,0 +1,25 @@
++---------------------------------------------------------------------------------
+|    description:: DV_EHR_URI class definition
+|    keywords::    openEHR Data Types model
+|    author::      Thomas Beale <thomas.beale@ArsSemantica.com>
+|    support::     https://openehr.atlassian.net/issues/
+|    copyright::   Copyright (c) 2026- openEHR Foundation <http://www.openEHR.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++---------------------------------------------------------------------------------
+
+
+
+|
+| A `DV_EHR_URI` is a `DV_URI` which has the scheme name 'ehr', and which can only reference
+| items in EHRs.
+|
+| Used to reference items in an EHR, which may be the same as the current EHR (containing
+| this link), or another.
+|
+class DV_EHR_URI
+    is_a DV_URI
+
+invariant
+    scheme_valid: scheme.is_equal (Ehr_scheme);
+
+end

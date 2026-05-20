@@ -1,0 +1,95 @@
++---------------------------------------------------------------------------------
+|    description:: Iso8601_duration class definition
+|    keywords::    openEHR Foundation Types model
+|    author::      Thomas Beale <thomas.beale@ArsSemantica.com>
+|    support::     https://openehr.atlassian.net/issues/
+|    copyright::   Copyright (c) 2026- openEHR Foundation <http://www.openEHR.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++---------------------------------------------------------------------------------
+
+
+
+|
+| Represents an ISO 8601 duration, which may have multiple parts from years down to seconds.
+| The `value` attribute is a String in the format:
+|
+| * `P[nnY][nnM][nnW][nnD][T[nnH][nnM][nnS]]`
+|
+| NOTE: two deviations from ISO 8601 are supported, the first, to allow a negative sign, and
+| the second allowing the 'W' designator to be mixed with other designators.
+|
+class Iso8601_duration
+    is_a Iso8601_type
+
+feature_group ("access")
+
+    |
+    | Number of years in the `value`, i.e. the number preceding the `'Y'` in the `'YMD'` part,
+    | if one exists.
+    |
+    func years : Integer ;
+
+    |
+    | Number of months in the `value`, i.e. the value preceding the `'M'` in the `'YMD'` part,
+    | if one exists.
+    |
+    func months : Integer ;
+
+    |
+    | Number of weeks in the `value`, i.e. the value preceding the `W`, if one exists.
+    |
+    func weeks : Integer ;
+
+    |
+    | Number of days in the `value`, i.e. the number preceding the `'D'` in the `'YMD'` part,
+    | if one exists.
+    |
+    func days : Integer ;
+
+    |
+    | Number of hours in the `value`, i.e. the number preceding the `'H'` in the `'HMS'` part,
+    | if one exists.
+    |
+    func hours : Integer ;
+
+    |
+    | Number of minutes in the `value`, i.e. the number preceding the `'M'` in the `'HMS'`
+    | part, if one exists.
+    |
+    func minutes : Integer ;
+
+    |
+    | Number of seconds in the `value`, i.e. the integer number preceding the `'S'` in the
+    | `'HMS'` part, if one exists.
+    |
+    func seconds : Integer ;
+
+    |
+    | Fractional seconds in the `value`, i.e. the decimal part of the number preceding the
+    | `'S'` in the `'HMS'` part, if one exists.
+    |
+    func fractional_seconds : Real ;
+
+    |
+    | Total number of seconds equivalent (including fractional) of entire duration. Where non-
+    | definite elements such as year and month (i.e. 'Y' and 'M') are included, the
+    | corresponding 'average' durations from `Time_definitions` are used to compute the result.
+    |
+    func to_seconds : Real ;
+
+    |
+    | Return the duration string value.
+    |
+    func as_string : String ;
+
+invariant
+    years_valid: years >= 0;
+    months_valid: months >= 0;
+    weeks_valid: weeks >= 0;
+    days_valid: days >= 0;
+    hours_valid: hours >= 0;
+    minutes_valid: minutes >= 0;
+    seconds_valid: seconds >= 0;
+    fractional_second_valid: fractional_second >= 0.0 ∧ fractional_second < 1.0;
+
+end

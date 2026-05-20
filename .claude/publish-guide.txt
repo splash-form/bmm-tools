@@ -1,0 +1,11 @@
+  Publishing workflow when ready to release:
+
+  1. Set in ~/.gradle/gradle.properties:
+  signingKey=<output of: gpg --armor --export-secret-keys YOUR_KEY_ID>
+  signingPassword=<your passphrase>
+  2. Run:
+  ./gradlew publishAllPublicationsToStagingDeployRepository --no-configuration-cache
+  3. Zip the staging tree and upload to the Central Portal:
+  cd build && zip -r staging-deploy.zip staging-deploy/
+  3. Then upload at https://central.sonatype.com/publishing
+
