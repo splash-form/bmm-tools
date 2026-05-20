@@ -8,7 +8,7 @@ import kotlinx.cli.ArgParser
 import kotlinx.cli.ArgType
 import kotlinx.cli.default
 import kotlinx.cli.required
-import org.splashform.bmmBuilder.BmmBuilderManager
+import org.splashform.bmmBuilder.BmmCompiler
 import kotlin.io.path.Path
 import kotlin.io.path.name
 import kotlin.system.exitProcess
@@ -95,7 +95,7 @@ fun main(args: Array<String>) {
     }
 
     // Build the BMM library; it will be in BmmModelAccess.bmmModels
-    BmmBuilderManager.readBmmLibrary(absSrcDir)
+    BmmCompiler.readBmmLibrary(absSrcDir)
 
     // this is the location for generated class and UML files, which for an Antora
     // site, go under /modules/ROOT/examples; in our case, we add /bmm to the end,

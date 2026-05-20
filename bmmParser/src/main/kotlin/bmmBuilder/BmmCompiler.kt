@@ -52,7 +52,7 @@ import java.io.File
  * multi-pass strategy. In the phase 0, the empty BmmClass objects are instantiated so
  * that later phases can create *_TYPE objects with something to point to.
  */
-object BmmBuilderManager {
+object BmmCompiler {
 
     /**
      * BmmModel builders table

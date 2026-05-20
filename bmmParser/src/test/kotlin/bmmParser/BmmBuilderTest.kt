@@ -3,9 +3,8 @@ package bmmParser
 import bmmModel.metaClass.BmmClass
 import bmmModel.model.BmmModelAccess
 import org.junit.jupiter.api.Test
-import org.splashform.bmmBuilder.BmmBuilderManager
+import org.splashform.bmmBuilder.BmmCompiler
 import org.splashform.utils.LogLevel
-import org.splashform.utils.Logger
 import org.splashform.utils.LoggerConfig
 import java.io.File
 import java.io.IOException
@@ -29,7 +28,7 @@ class BmmBuilderTest {
             ?: error("Resource not found")
         val rootPath: String = File(resourceUrl.toURI()).absolutePath
 
-        BmmBuilderManager.readBmmLibrary(rootPath)
+        BmmCompiler.readBmmLibrary(rootPath)
 
         // ----------- debug: output the file system package structure -----------
         BmmModelAccess.bmmModels.forEach { name, model ->
