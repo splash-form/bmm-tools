@@ -4,10 +4,8 @@ import definitions.BmmDefinitions
 import bmmModel.type.BmmIndexedContainerType
 
 /**
- * Subtype of BMM_CONTAINER_PROPERTY that represents a container type based on one of the
- * inbuilt types Hash<> or any other indexed container.
- *
- * Converted from Eiffel BMM_INDEXED_CONTAINER_PROPERTY class.
+ * Subtype of BmmContainerProperty that represents a container type based on one of the
+ * inbuilt types Map<> or any other indexed container.
  */
 class BmmIndexedContainerProperty(aName: String, aDoc: String, aType: BmmIndexedContainerType, isNullableFlag: Boolean) :
     BmmContainerProperty (aName, aDoc, aType, isNullableFlag)

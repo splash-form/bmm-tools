@@ -10,8 +10,6 @@ import bmmModel.type.BmmUnitType
 
 /**
  * Meta-type representing a procedure definition.
- *
- * Converted from Eiffel BMM_PROCEDURE class.
  */
 class BmmProcedure (name: String, documentation: String, abstractFlag: Boolean) :
     BmmRoutine(name, documentation, BmmUnitType(), abstractFlag) {

@@ -5,14 +5,19 @@ import bmmModel.type.BmmType
 
 /**
  * Ancestor type of formally referenceable model elements, which all have a signature.
- *
- * Converted from Eiffel BMM_FEATURE class.
  */
 abstract class BmmFeature(name: String, documentation: String, aBmmType: BmmType) :
     BmmFormalElement(name, documentation, aBmmType)
 {
-    // Scope is commented out in the Eiffel source
     // var scope: BmmClass? = null
+
+    // ------------ Status Report ------------
+
+    /**
+     * True if this feature was synthesised due to generic substitution.
+     */
+    var isSynthesisedGeneric: Boolean = false
+        private set
 
     // ------------ Modification ------------
 
@@ -22,11 +27,5 @@ abstract class BmmFeature(name: String, documentation: String, aBmmType: BmmType
     fun setIsSynthesisedGeneric() {
         isSynthesisedGeneric = true
     }
-
-    /**
-     * True if this property was synthesised due to generic substitution
-     */
-    var isSynthesisedGeneric: Boolean = false
-        private set
 
 }

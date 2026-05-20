@@ -6,9 +6,7 @@ import bmmModel.feature.BmmFeature
 
 
 /**
- * A type that is defined by a class (or classes) in the model.
- *
- * Converted from Eiffel BMM_MODEL_TYPE class.
+ * A meta-type for classes defined in the model.
  */
 abstract class BmmModelType(aClass: BmmClass) : BmmEffectiveType() {
 

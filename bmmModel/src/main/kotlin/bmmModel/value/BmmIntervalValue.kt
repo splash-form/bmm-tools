@@ -4,9 +4,7 @@ import definitions.BmmBuiltins
 import bmmModel.type.BmmGenericType
 
 /**
- * Instance value for interval types.
- *
- * Converted from Eiffel BMM_INTERVAL_VALUE class.
+ * Meta-type for an interval value.
  */
 class BmmIntervalValue(aValueLiteral: String) : BmmLiteralValue<BmmGenericType>(aValueLiteral) {
 

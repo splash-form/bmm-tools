@@ -3,9 +3,7 @@ package bmmModel.metaClass
 import bmmModel.type.BmmSimpleType
 
 /**
- * Definition of a simple (non-generic) class in an object model.
- *
- * Converted from Eiffel BMM_SIMPLE_CLASS class.
+ * BMM meta-type for the definition of a simple (non-generic) class in an object model.
  */
 open class BmmSimpleClass(name: String, documentation: String, abstractFlag: Boolean) :
     BmmClass(name, documentation, abstractFlag) {

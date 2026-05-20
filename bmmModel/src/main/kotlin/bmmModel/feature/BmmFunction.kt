@@ -7,7 +7,7 @@ import bmmModel.type.BmmTupleType
 import bmmModel.type.BmmType
 
 /**
- * Meta-type representing a function definition.
+ * BMM meta-type representing a function definition.
  */
 class BmmFunction(name: String, documentation: String, aBmmType: BmmType , abstractFlag: Boolean) :
     BmmRoutine(name, documentation, aBmmType, abstractFlag) {
@@ -27,6 +27,9 @@ class BmmFunction(name: String, documentation: String, aBmmType: BmmType , abstr
      */
     var operatorDefinition: BmmOperator? = null
 
+    /**
+     * Result object.
+     */
     var result: BmmResult = BmmResult(aBmmType)
 
     /**
@@ -41,7 +44,8 @@ class BmmFunction(name: String, documentation: String, aBmmType: BmmType , abstr
         }
 
     /**
-     * Formal signature of this element, in the form 'name(param: Type, param: Type, ...): Type'
+     * Formal signature of this element, in the form
+     *      name(param: Type, param: Type, ...): Type
      */
     override val signatureString: String
         get() {

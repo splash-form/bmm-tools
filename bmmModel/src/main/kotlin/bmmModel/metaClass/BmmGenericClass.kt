@@ -7,9 +7,7 @@ import bmmModel.type.BmmParameterType
 import bmmModel.type.BmmUnitaryType
 
 /**
- * Definition of a generic class in an object model.
- *
- * Converted from Eiffel BMM_GENERIC_CLASS class.
+ * BMM meta-type for a generic (i.e. templated) class in an object model.
  */
 class BmmGenericClass(name: String, documentation: String, abstractFlag: Boolean) :
     BmmClass(name, documentation, abstractFlag) {

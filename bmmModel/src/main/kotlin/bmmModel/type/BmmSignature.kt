@@ -6,8 +6,6 @@ import bmmModel.metaType.BmmBuiltinType
 /**
  * Meta-type representing a signature. Primary constructor creates a parameterless
  * property or function signature
- *
- * Converted from Eiffel BMM_SIGNATURE class.
  */
 abstract class BmmSignature(aResultType: BmmType) : BmmBuiltinType() {
 

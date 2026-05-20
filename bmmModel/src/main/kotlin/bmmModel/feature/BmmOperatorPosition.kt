@@ -2,8 +2,6 @@ package bmmModel.feature
 
 /**
  * Lexical position of operator with respect to parameters.
- *
- * Converted from Eiffel BMM_OPERATOR_POSITION class.
  */
 enum class BmmOperatorPosition(val value: Int) {
     INFIX(0),

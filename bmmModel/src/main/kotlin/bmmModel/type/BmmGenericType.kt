@@ -15,8 +15,6 @@ import kotlin.collections.component2
 
 /**
  * Meta-type based on a non-container generic class, e.g. `Packet<Header>`.
- *
- * Converted from Eiffel BMM_GENERIC_TYPE class.
  */
 class BmmGenericType(aClass: BmmGenericClass) : BmmModelType(aClass) {
 

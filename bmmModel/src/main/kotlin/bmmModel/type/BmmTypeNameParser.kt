@@ -5,8 +5,6 @@ import definitions.BmmDefinitions
 /**
  * Simple parser for BMM type name strings.
  * Parses type strings like "String", "List<T>", "Hash<String, Integer>", "T:Comparable"
- *
- * This is a simplified implementation of the Eiffel BMM_TYPE_NAME_PARSER.
  */
 object BmmTypeNameParser {
 

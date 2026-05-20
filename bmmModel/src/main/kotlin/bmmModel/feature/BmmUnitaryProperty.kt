@@ -4,8 +4,6 @@ import bmmModel.type.BmmUnitaryType
 
 /**
  * Abstract idea of a property definition of a unitary type within a class definition.
- *
- * Converted from Eiffel BMM_UNITARY_PROPERTY class.
  */
 class BmmUnitaryProperty(aName: String, aDoc: String, aBmmType: BmmUnitaryType, isNullableFlag: Boolean) :
     BmmProperty(aName, aDoc, aBmmType, isNullableFlag)

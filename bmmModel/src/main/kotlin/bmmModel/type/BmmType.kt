@@ -10,8 +10,6 @@ import utils.MultiplicityInterval
  * A type specification is essentially a reference of some kind, that defines the type of an
  * attribute, or function result or argument. It may include generic parameters that might or might
  * not be bound.
- *
- * Converted from Eiffel BMM_TYPE class.
  */
 abstract class BmmType : BmmEntity {
 

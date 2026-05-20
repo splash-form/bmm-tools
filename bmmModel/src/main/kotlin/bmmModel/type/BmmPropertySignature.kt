@@ -2,6 +2,9 @@ package bmmModel.type
 
 import bmmModel.metaType.BmmFunctionType
 
+/**
+ * BMM meta-type of a property signature.
+ */
 class BmmPropertySignature(aResultType: BmmType): BmmSignature(aResultType) {
 
     override fun createDuplicate(): BmmType {

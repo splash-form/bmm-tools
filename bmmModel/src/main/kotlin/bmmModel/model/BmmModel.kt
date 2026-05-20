@@ -13,8 +13,6 @@ import kotlin.collections.component2
 
 /**
  * Root of a BMM model, containing packages and class definitions.
- *
- * Converted from Eiffel BMM_MODEL class.
  */
 class BmmModel(name: String, documentation: String) : BmmModelElement(name, documentation), BmmPackageContainer {
 
@@ -143,6 +141,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
     fun propertyAtPath(aTypeName: String, aPropPath: String): BmmProperty {
         require(hasClassDefinition(aTypeName)) { "Type_name_valid" }
         require(hasPropertyPath(aTypeName, aPropPath)) { "Property_path_valid" }
+
         val pathParts = aPropPath.split("/").filter { it.isNotEmpty() }
         return doPropertyAtPath(classDefinition(typeNameToClassKey(aTypeName)), pathParts, 0)
     }
@@ -215,12 +214,12 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
     }
 
     /**
-     * Same as `suppliers` minus primitive types
+     * Same as `suppliers` minus built-in types.
      */
-    fun suppliersNonPrimitive(aTypeName: String): Set<String> {
+    fun suppliersNonBuiltin(aTypeName: String): Set<String> {
         require(hasClassDefinition(aTypeName)) { "Type_name_valid" }
-        val bmmClass = classDefinition(typeNameToClassKey(aTypeName))
 
+        val bmmClass = classDefinition(typeNameToClassKey(aTypeName))
         bmmClass.suppliersNonBuiltinCache?.let { return it }
 
         val result = suppliers(aTypeName).toMutableSet()
@@ -377,9 +376,8 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
             // Adjust for case where candidate type is not generic, but bmm_property type is
             if (BmmDefinitions.validGenericTypeName(propConfType) && !BmmDefinitions.validGenericTypeName(aMsPropertyType)) {
                 val typeName = BmmDefinitions.createTypeNameFromString(propConfType)
-                if (typeName != null) {
+                if (typeName != null)
                     propConfType = typeNameToClassKey(typeName.name)
-                }
             }
             return typeConformsTo(aMsPropertyType, propConfType)
         }
@@ -400,7 +398,8 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
             val ancBaseClass = ancTypeName.name
 
             if (descBaseClass.equals(ancBaseClass, ignoreCase = true) ||
-                (hasClassDefinition(descBaseClass) && classDefinition(descBaseClass).hasAncestor(ancBaseClass))) {
+                (hasClassDefinition(descBaseClass) &&
+                        classDefinition(descBaseClass).hasAncestor(ancBaseClass))) {
 
                 if (BmmDefinitions.validGenericTypeName(aDescType) &&
                     hasClassDefinition(descBaseClass) &&
@@ -420,21 +419,18 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
                         if (descTypeGenParams.size == ancTypeGenParams.size) {
                             for (i in descTypeGenParams.indices) {
                                 // Convert any open generic parameters to their conformance types
-                                val descGenType = if (BmmDefinitions.formalGenericParameterName(descTypeGenParams[i])) {
+                                val descGenType = if (BmmDefinitions.formalGenericParameterName(descTypeGenParams[i]))
                                     descBmmGenClass.genericParameterConformanceType(descTypeGenParams[i])
-                                } else {
+                                else
                                     descTypeGenParams[i]
-                                }
 
-                                val ancGenType = if (BmmDefinitions.formalGenericParameterName(ancTypeGenParams[i])) {
+                                val ancGenType = if (BmmDefinitions.formalGenericParameterName(ancTypeGenParams[i]))
                                     ancBmmGenClass.genericParameterConformanceType(ancTypeGenParams[i])
-                                } else {
+                                else
                                     ancTypeGenParams[i]
-                                }
 
-                                if (!typeConformsTo(descGenType, ancGenType)) {
+                                if (!typeConformsTo(descGenType, ancGenType))
                                     return false
-                                }
                             }
                             return true
                         }
@@ -472,6 +468,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
      */
     fun createBmmTypeFromName(aTypeString: String): BmmType {
         require(hasTypeClassDefinition(aTypeString)) { "Valid_name" }
+
         val typeName = BmmDefinitions.createTypeNameFromString(aTypeString)!!
         return createBmmTypeFromBmmTypeName(typeName)
     }
@@ -481,6 +478,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
      */
     fun createBmmGenericTypeFromName(aTypeString: String): BmmGenericType {
         require(candidateGenericTypeName(aTypeString)) { "Valid_name" }
+
         val typeName = BmmDefinitions.createTypeNameFromString(aTypeString)!!
         return createBmmGenericTypeFromBmmTypeName(typeName)
     }
@@ -505,6 +503,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
      */
     override fun addPackage(aPkg: BmmPackage) {
         require(!packages.containsValue(aPkg) && !packages.containsKey(aPkg.name.uppercase())) {"Valid_package"}
+
         packages[aPkg.name.uppercase()] = aPkg
 
         check(packages[aPkg.name.uppercase()] === aPkg) { "Package_added" }
@@ -582,6 +581,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
      */
     private fun typeNameToClassKey(aTypeName: String): String {
         require(aTypeName.isNotEmpty()) { "Type_valid" }
+
         var result = if (aTypeName.contains(BmmDefinitions.GENERIC_LEFT_DELIM))
             aTypeName.substring(0, aTypeName.indexOf(BmmDefinitions.GENERIC_LEFT_DELIM))
         else
@@ -593,6 +593,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
 
     private fun createBmmTypeFromBmmTypeName(aTypeName: BmmTypeName): BmmEffectiveType {
         require(!aTypeName.isFormalTypeParameter) { "Valid_name" }
+
         return if (typeClassDefinition(aTypeName.asString()) is BmmGenericClass) {
             createBmmGenericTypeFromBmmTypeName(aTypeName)
         } else {

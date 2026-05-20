@@ -6,6 +6,9 @@ import bmmModel.type.BmmSignature
 import bmmModel.type.BmmTupleType
 import bmmModel.type.BmmType
 
+/**
+ * BMM meta-type of a function declaration.
+ */
 class BmmFunctionType(resultType: BmmType): BmmRoutineType(resultType) {
 
     /**

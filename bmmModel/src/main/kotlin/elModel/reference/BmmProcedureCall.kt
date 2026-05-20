@@ -8,7 +8,7 @@ import elModel.agent.ElProcedureAgent
 
 /**
  * Statement type representing a call to a procedure via an agent reference.
- * Also inherits EL_AGENT_CALL from the specification.
+ * Also inherits ElAgentCall from the specification.
  */
 class BmmProcedureCall(name: String) : BmmSimpleStatement(), ElAgentCall {
 

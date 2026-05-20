@@ -4,6 +4,9 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
 
+/**
+ * Meta-data of a package.
+ */
 @Serializable
 data class BmmPackageMetadata (
     // List of sub-packages of this package, in preferred order for display, publishing etc.

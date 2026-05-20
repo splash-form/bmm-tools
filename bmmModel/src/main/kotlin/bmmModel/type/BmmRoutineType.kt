@@ -6,6 +6,9 @@ import bmmModel.type.BmmTupleType
 import bmmModel.type.BmmType
 
 
+/**
+ * BMM meta-type parent of a meta-types for routines.
+ */
 abstract class BmmRoutineType(resultType: BmmType): BmmSignature(resultType) {
 
     /**

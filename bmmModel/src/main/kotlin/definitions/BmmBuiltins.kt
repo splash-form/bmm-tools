@@ -14,9 +14,6 @@ import bmmModel.value.BmmLiteralValue
 
 /**
  * Definition concepts for built-in types in the basic meta-model.
- *
- * Converted from Eiffel BMM_BUILTINS class.
- * Uses delegation to BasicDefinitions instead of inheritance.
  */
 object BmmBuiltins {
 

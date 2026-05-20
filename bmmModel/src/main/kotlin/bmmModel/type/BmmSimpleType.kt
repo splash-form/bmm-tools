@@ -5,8 +5,6 @@ import bmmModel.metaClass.BmmSimpleClass
 
 /**
  * Type reference to a single type, either open or closed.
- *
- * Converted from Eiffel BMM_SIMPLE_TYPE class.
  */
 class BmmSimpleType(aClass: BmmSimpleClass) : BmmModelType(aClass) {
 

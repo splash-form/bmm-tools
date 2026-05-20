@@ -3,6 +3,13 @@ package bmmModel.feature
 import bmmModel.type.BmmType
 import elModel.expression.ElExpression
 
+/**
+ * BMM class representing meta-type of programming constants A constant is defined as
+ * a static (singleton, readonly) feature whose value is created by a generator expression,
+ * which may be as simple as a String or Integer value, or may be more complex. The expression
+ * may not refer to features of any class, other than other constants, or functions with no
+ * dependence on class features other than constants.
+ */
 class BmmConstant(name: String, documentation: String, aBmmType: BmmType, expression: ElExpression):
     BmmStatic (name, documentation, aBmmType)
 {
@@ -11,5 +18,8 @@ class BmmConstant(name: String, documentation: String, aBmmType: BmmType, expres
             this(other.name, other.documentation, substType, other.generator) {
     }
 
+    /**
+     * Generator expression of this constant.
+     */
     var generator: ElExpression = expression
 }

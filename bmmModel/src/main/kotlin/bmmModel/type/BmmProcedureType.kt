@@ -3,6 +3,9 @@ package bmmModel.metaType
 import definitions.BmmBuiltins
 import bmmModel.type.BmmTupleType
 
+/**
+ * BMM meta-type of a procedure declaration.
+ */
 class BmmProcedureType(): BmmRoutineType(BmmBuiltins.unitType) {
 
     /**

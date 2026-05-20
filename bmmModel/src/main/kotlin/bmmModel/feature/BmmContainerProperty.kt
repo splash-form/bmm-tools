@@ -5,10 +5,8 @@ import bmmModel.type.BmmContainerType
 import utils.MultiplicityInterval
 
 /**
- * Subtype of BMM_PROPERTY that represents a container type based on one of the
- * inbuilt types List<>, Set<>, Array<>.
- *
- * Converted from Eiffel BMM_CONTAINER_PROPERTY class.
+ * Subtype of BmmProperty that represents the meta-type of a container property, i.e.
+ * a property whose types is based on one of the inbuilt types List<>, Set<>, Array<>.
  */
 open class BmmContainerProperty(aName: String, aDoc: String, aType: BmmContainerType, isNullableFlag: Boolean):
     BmmProperty(aName, aDoc, aType, isNullableFlag)
@@ -24,13 +22,17 @@ open class BmmContainerProperty(aName: String, aDoc: String, aType: BmmContainer
 
     // ------------ Identification ------------
 
+    /**
+     * Dipslayable form of name, typically something like:
+     *     employees: List<Person>
+     */
     override val displayName: String
         get() = "$name: ${containerBmmType.containerClass.name}${BmmDefinitions.GENERIC_LEFT_DELIM}${BmmDefinitions.GENERIC_RIGHT_DELIM}"
 
     // ------------ Access ------------
 
     /**
-     * Formal meta-type of this attribute as BmmContainerType.
+     * Formal meta-type of the type of this property as a BmmContainerType.
      */
     val containerBmmType: BmmContainerType
         get() = bmmType as BmmContainerType
@@ -45,6 +47,9 @@ open class BmmContainerProperty(aName: String, aDoc: String, aType: BmmContainer
 
     // ------------ Factory ------------
 
+    /**
+     * Create a duplicate of this object.
+     */
     override fun createDuplicate(): BmmProperty {
         val copy = BmmContainerProperty(this)
         return copy

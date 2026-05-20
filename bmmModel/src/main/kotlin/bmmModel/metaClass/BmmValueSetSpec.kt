@@ -3,7 +3,8 @@ package bmmModel.metaClass
 import definitions.BmmDefinitions
 
 /**
- * Specification of a value set constraint on a property.
+ * Specification of a value set constraint on a type. The value constraint becomes
+ * part of the type.
  */
 class BmmValueSetSpec(resourceId: String, valueSetId: String) {
 

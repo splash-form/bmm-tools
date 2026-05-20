@@ -4,7 +4,7 @@ import definitions.BmmBuiltins
 import bmmModel.type.BmmSimpleType
 
 /**
- * Meta-type for an Integer value, for which type is fixed to the BMM_TYPE representing Integer.
+ * Meta-type for an Integer value, for which type is fixed to the BmmType representing Integer.
  */
 class BmmIntegerValue(aValueLiteral: String)  : BmmPrimitiveValue(aValueLiteral) {
 

@@ -8,8 +8,6 @@ import kotlin.collections.component1
 
 /**
  * Abstract idea of specifying a type either by definition or by reference.
- *
- * Converted from Eiffel BMM_ENTITY class.
  */
 interface BmmEntity {
 

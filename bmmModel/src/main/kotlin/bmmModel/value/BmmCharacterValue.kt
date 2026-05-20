@@ -4,9 +4,7 @@ import definitions.BmmBuiltins
 import bmmModel.type.BmmSimpleType
 
 /**
- * Meta-type for a String value, for which type is fixed to the BMM_TYPE representing String.
- *
- * Converted from Eiffel BMM_STRING_VALUE class.
+ * Meta-type for a String value, for which type is fixed to the BmmType representing String.
  */
 class BmmCharacterValue(aValueLiteral: String) : BmmPrimitiveValue(aValueLiteral) {
 

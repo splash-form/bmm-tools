@@ -6,6 +6,10 @@ import bmmModel.feature.BmmProperty
 import bmmModel.metaClass.BmmClass
 import bmmModel.type.BmmEffectiveType
 
+/**
+ * Abstract meta-type of meta-types representing built-in types, such as of
+ * lambdas (signatures) etc.
+ */
 abstract class BmmBuiltinType(): BmmEffectiveType() {
 
     // ------------ Access ------------

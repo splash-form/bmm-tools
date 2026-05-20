@@ -7,9 +7,6 @@ import bmmModel.type.BmmTypeNameParser
 
 /**
  * Definition concepts for the basic meta-model.
- *
- * Converted from Eiffel BMM_DEFINITIONS class.
- * Uses delegation to BasicDefinitions instead of inheritance.
  */
 object BmmDefinitions {
 

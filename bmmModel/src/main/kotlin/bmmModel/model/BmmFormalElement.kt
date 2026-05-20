@@ -41,7 +41,6 @@ abstract class BmmFormalElement(
     abstract val signatureString: String
 
     /**
-     *
      * Visit all elements of the type part of signatureString, calling func on associated class.
      */
     abstract fun signatureTypeAssociatedClass (func: (BmmClass) -> String): String

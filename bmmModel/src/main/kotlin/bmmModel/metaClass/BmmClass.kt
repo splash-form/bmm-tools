@@ -16,8 +16,6 @@ import java.io.File
 /**
  * Definition of a class in an object model. A class is type that may be open
  * or closed in terms of other types mentioned within.
- *
- * Converted from Eiffel BMM_CLASS class.
  */
 abstract class BmmClass(name: String, documentation: String, abstractFlag: Boolean) :
     BmmModelElement(name, documentation), BmmEntity, Cloneable {
@@ -26,12 +24,19 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
     open val metaTypeName: String
         get() = BmmDefinitions.SYM_CLASS
 
+    /**
+     * Model library component. The value of this field will depend on the class library
+     * in use. Here. 'component' is used to mark classes as being within one of any
+     * number of low-coupled components. Checking its value might be used to (for example)
+     * determine whether to treat instances as UML 'attributes' in diagrams, or to determine
+     * dependency to another class.
+     */
     var component: String = ""
 
     // ------------ Access ------------
 
     /**
-     * Package this class belongs to
+     * Package (in the UML or Java sense) this class belongs to.
      */
     var bmmPackage: BmmPackage = BmmPackage("unknown", "unknown")
         private set
@@ -54,7 +59,7 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
     }
 
     /**
-     * List of features defined in this class, keyed by name
+     * List of features defined in this class, keyed by name.
      */
     override val features: MutableMap<String, BmmFeature>
         get() {
@@ -65,24 +70,41 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
             return result
         }
 
+    /**
+     * Return true if the feature group 'name' exists in this class.
+     */
     fun hasFeatureGroup(name: String): Boolean {
         return featureGroups.containsKey(name)
     }
 
+    /**
+     * Return true if the feature with 'name' exists in this class.
+     */
     fun hasFeatureWithName(featureName: String): Boolean {
         return features.containsKey(featureName)
     }
 
+    /**
+     * Return the feature with 'name', if it exists in this class. If not, a
+     * pre-condition violation will be triggered.
+     */
     fun featureWithName(featureName: String): BmmFeature {
         require(hasFeatureWithName(featureName)) { "Feature_valid" }
 
         return features[featureName]!!
     }
 
+    /**
+     * Return true if the feature object 'feature' exists in this class.
+     */
     fun hasFeature(feature: BmmFeature): Boolean {
         return features.containsValue(feature)
     }
 
+    /**
+     * Return the feature group of a feature. Assumes 'feature' exists in
+     * this class; if not, a precondition violation is triggered.
+     */
     fun featureGroupOf(feature: BmmFeature): BmmFeatureGroup? {
         require(hasFeature(feature)) { "Feature_valid" }
 
@@ -97,12 +119,15 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
     }
 
     /**
-     * List of all inheritance parent class names
+     * List of all inheritance parent class names.
      */
     fun allAncestorClassNames(): Set<String> {
         return ancestorsGraph().allAncestorNames
     }
 
+    /**
+     * Return the inheritance ancestors of this class as a graph structure.
+     */
     fun ancestorsGraph(): BmmInheritanceGraph {
         var result: BmmInheritanceGraph
         if (_ancestorsGraphCache != null)
@@ -215,10 +240,13 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
     }
 
     /**
-     * List of invariants, keyed by name
+     * Internal representation of invariants, keyed by name.
      */
     private var _invariants: MutableMap<String, BmmTaggedExpression> = mutableMapOf()
 
+    /**
+     * List of invariants, keyed by name.
+     */
     val invariants: Map<String, BmmTaggedExpression>
         get() = _invariants
 
@@ -286,12 +314,18 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
 
     // ------------ Modification ------------
 
+    /**
+     * During the building phase, set the package of this class.
+     */
     fun setPackage(aPackage: BmmPackage) {
         require (!isBuilt) {"class is already built"}
 
         bmmPackage = aPackage
     }
 
+    /**
+     * During the building phase, add an inheritance parent.
+     */
     fun addInheritanceParent(anAncType: BmmModelType) {
         require (!isBuilt) {"class is already built"}
         require(!inheritanceParents.containsValue(anAncType)) { "New_ancestor" }
@@ -310,7 +344,7 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
     }
 
     /**
-     * Create an empty feature group with name 'groupName'
+     * During the building phase, create an empty feature group with name 'groupName'.
      */
     fun addFeatureGroup(groupName: String) {
         require (!isBuilt) {"class is already built"}
@@ -319,6 +353,9 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
         _featureGroups[groupName] = BmmFeatureGroup(groupName)
     }
 
+    /**
+     * During the building phase, remove feature group. Will remove all features within the group.
+     */
     fun removeFeatureGroup(groupName: String) {
         require (!isBuilt) {"class is already built"}
         require(hasFeatureGroup(groupName)) { "Feature_group_valid" }
@@ -327,8 +364,7 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
     }
 
     /**
-     * Add a feature to a feature group. If the feature has the same name as an existing feature,
-     * it must be in the same feature group, and it will replace it.
+     * During the building phase, add a feature to a feature group.
      */
     fun addFeature(groupName: String, feature: BmmFeature) {
         require (!isBuilt) {"class is already built"}
@@ -340,13 +376,20 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
         featureGroup(groupName).add(feature)
     }
 
+    /**
+     * During the building phase, replace a feature in a feature group.
+     */
     fun replaceFeature(feature: BmmFeature) {
         require (!isBuilt) {"class is already built"}
         require(hasFeatureWithName(feature.name)) { "Feature_valid" }
+
         val fg = featureGroupOf(feature)
         fg!!.add(feature)
     }
 
+    /**
+     * During the building phase, remove a feature.
+     */
     fun removeFeature(groupName: String, feature: BmmFeature) {
         require (!isBuilt) {"class is already built"}
         require(hasFeature(feature)) { "Feature_valid" }
@@ -355,6 +398,9 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
         featureGroup(groupName).remove(feature)
     }
 
+    /**
+     * During the building phase, add an invariant.
+     */
     fun addInvariant (inv: BmmTaggedExpression) {
         require (!isBuilt) {"class is already built"}
         _invariants.put(inv.name, inv)
@@ -374,8 +420,7 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
     }
 
     private fun cloneClassCollections() {
-        // clone feature groups, such that the feature list in
-        // each group is cloned as well
+        // clone feature groups, such that the feature list in each group is cloned as well.
         val newFeatureGroups = mutableMapOf<String, BmmFeatureGroup>()
         featureGroups.forEach { (fgName, featGroup) ->
             val newFeatGroup = BmmFeatureGroup(fgName)
@@ -389,7 +434,7 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
     }
 
     /**
-     * inheritance flattened form of class
+     * Inheritance flattened form of class.
      */
     open fun asFlat():BmmClass {
         var result: BmmClass
@@ -405,7 +450,7 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
     }
 
     /**
-     * properties-only projection of class
+     * Properties-only projection of class.
      */
     open fun asProperties():BmmClass {
         var result: BmmClass
@@ -421,7 +466,7 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
     }
 
     /**
-     * inheritance-flattened, properties-only projection of class
+     * Inheritance-flattened, properties-only projection of class.
      */
     open fun asFlatProperties(): BmmClass {
         var result: BmmClass

@@ -4,8 +4,6 @@ import definitions.BmmDefinitions
 
 /**
  * Abstraction of a model component that contains packages and classes.
- *
- * Converted from Eiffel BMM_PACKAGE_CONTAINER class.
  */
 interface BmmPackageContainer {
 

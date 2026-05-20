@@ -2,8 +2,6 @@ package bmmModel.feature
 
 /**
  * Meta-type representing an operator.
- *
- * Converted from Eiffel BMM_OPERATOR class.
  */
 class BmmOperator(symbols: List<String>) {
 
@@ -15,10 +13,13 @@ class BmmOperator(symbols: List<String>) {
     var symbols: List<String> = symbols
 
     /**
-     * Position infix or prefix.
+     * Position of operator: infix or prefix.
      */
     var position: BmmOperatorPosition = BmmOperatorPosition.INFIX
 
+    /**
+     * Output the symbols as a list.
+     */
     override fun toString(): String {
         return symbols.joinToString(", ")
     }

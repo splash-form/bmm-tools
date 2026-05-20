@@ -3,6 +3,10 @@ package bmmModel.metaClass
 import bmmModel.feature.BmmFeature
 import bmmModel.feature.BmmProperty
 
+/**
+ * Grouping mechanism for features (i.e. properties, routines) defined in a class.
+ * All features in a BMM class are in a feature group.
+ */
 class BmmFeatureGroup (name: String) {
 
     val name: String = name

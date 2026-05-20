@@ -4,11 +4,13 @@ import bmmModel.metaClass.BmmClass
 import bmmModel.model.BmmModelAccess
 import org.junit.jupiter.api.Test
 import org.splashform.bmmBuilder.BmmBuilderManager
+import org.splashform.utils.LogLevel
 import org.splashform.utils.Logger
+import org.splashform.utils.LoggerConfig
 import java.io.File
 import java.io.IOException
 
-class BmmScannerTest {
+class BmmBuilderTest {
 
     /**
      * Test BmmScanner
@@ -16,29 +18,26 @@ class BmmScannerTest {
      */
     @Test
     @kotlin.Throws(IOException::class)
-    fun testScanner() {
+    fun testBuilder() {
+        LoggerConfig.toConsole(LogLevel.TRACE)
+
         val pwd = System.getProperty("user.dir")
         println("============== CWD: ${pwd} ===============")
 
         // ----------- read the library -------------
-        val rootPath = "../../../splashlang/splashlang-bmm/bmm"
+        val resourceUrl = this::class.java.classLoader.getResource("bmml/pass/openEHR")
+            ?: error("Resource not found")
+        val rootPath: String = File(resourceUrl.toURI()).absolutePath
+
         BmmBuilderManager.readBmmLibrary(rootPath)
 
         // ----------- debug: output the file system package structure -----------
         BmmModelAccess.bmmModels.forEach { name, model ->
             println("============== ${model.documentation} PACKAGE STRUCTURE ===============")
-            model.packages.forEach { name, pkg -> pkg.doRecursivePackages { it ->
-                    Logger.debug{it.toString()}
-                    it.classes.forEach { cl ->
-                        val indent: String = "....".repeat(it.packageDepth() + 1)
-                        Logger.debug{"$indent ${cl.name}"}
-                    }
-                }
+            model.doRecursivePackages { pkg ->
+                println ("$pkg")
             }
         }
-
-        // ----------- build the classes -------------
-        BmmBuilderManager.buildModels()
 
         // ----------- Output the inheritance structure -------------
         BmmModelAccess.bmmModels.forEach { name, model ->

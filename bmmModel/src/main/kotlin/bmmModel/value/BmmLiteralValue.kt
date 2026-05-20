@@ -3,7 +3,7 @@ package bmmModel.value
 import bmmModel.type.BmmType
 
 /**
- * Instance value. In an abstract syntax, represented by a literal value.
+ * Meta-type for a value. In an abstract syntax, represented by a literal value.
  */
 abstract class BmmLiteralValue<T : BmmType>(aValueLiteral: String) {
 

@@ -3,9 +3,7 @@ package bmmModel.feature
 import bmmModel.type.BmmType
 
 /**
- * Parameter referenceable within the scope of a routine.
- *
- * Converted from Eiffel BMM_PARAMETER class.
+ * BMM meta-type of a call parameter referenceable within the scope of a routine.
  */
 class BmmParameter(name: String, aBmmType: BmmType) : BmmReadonlyVariable(name, aBmmType) {
 

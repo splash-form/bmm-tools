@@ -4,8 +4,6 @@ import definitions.BmmDefinitions
 
 /**
  * Structured representation of a type name, which may be generic.
- *
- * Converted from Eiffel BMM_TYPE_NAME class.
  */
 class BmmTypeName private constructor() {
 

@@ -7,8 +7,6 @@ import bmmModel.metaClass.BmmGenericClass
 /**
  * Meta-type of linear container type that indexes the contained items in
  * the manner of a standard Hash table, map or dictionary.
- *
- * Converted from Eiffel BMM_INDEXED_CONTAINER_TYPE class.
  */
 class BmmIndexedContainerType(
     anItemType: BmmUnitaryType,

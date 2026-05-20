@@ -8,7 +8,7 @@ import bmmModel.type.BmmUnitaryType
 import definitions.BmmDefinitions
 
 /**
- * Instance value for container types.
+ * Meta-type for a literal container value.
  */
 class BmmContainerValue(aValueLiteral: String): BmmLiteralValue<BmmContainerType>(aValueLiteral) {
 

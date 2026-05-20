@@ -8,9 +8,7 @@ import bmmModel.type.BmmSignature
 import bmmModel.type.BmmType
 
 /**
- * Abstract form of a variable within the scope of a routine.
- *
- * Converted from Eiffel BMM_VARIABLE class.
+ * Abstract parent meta-type of a variable within the scope of a routine.
  */
 abstract class BmmVariable(name: String, aBmmType: BmmType):
     BmmFormalElement(name, "", aBmmType)

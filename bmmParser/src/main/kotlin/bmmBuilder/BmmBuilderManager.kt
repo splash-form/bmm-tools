@@ -66,7 +66,7 @@ object BmmBuilderManager {
      */
     fun readBmmLibrary(absSrcPath: String) {
         absSrcDir = File(absSrcPath)
-        if (BmmBuilderManager.validRepository()) {
+        if (validRepository()) {
             // ----------- phase 0: scan the class files in -------------
             scanAndMerge()
 
@@ -158,13 +158,13 @@ object BmmBuilderManager {
      * Now we process the import statements to include lower level classes from other locations
      * e.g. 'representation'
      */
-    fun mergeImports (rootDir: File) {
+    private fun mergeImports (rootDir: File) {
         bmmModelBuilders.forEach { (modelId, builder) ->
             builder.mergeImports(rootDir)
         }
     }
 
-    fun buildModels() {
+    private fun buildModels() {
         bmmModelBuilders.forEach { modelId, builder ->
             Logger.trace {"============== Phase 1 - build classes for ${modelId} ==============="}
             builder.doPhase1()

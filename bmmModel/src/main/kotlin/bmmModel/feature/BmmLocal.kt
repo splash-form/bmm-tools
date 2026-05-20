@@ -3,8 +3,6 @@ package bmmModel.feature
 import bmmModel.type.BmmType
 
 /**
- * Local variable within the scope of a routine.
- *
- * Converted from Eiffel BMM_LOCAL class.
+ * BMM meta-type representing a local variable within the scope of a routine.
  */
 class BmmLocal(name: String, aBmmType: BmmType) : BmmWritableVariable(name, aBmmType)

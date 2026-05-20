@@ -3,7 +3,7 @@ package bmmModel.value
 import bmmModel.type.BmmSimpleType
 
 /**
- * Instance value for primitive types.
+ * Meta-type for a value of a builtin type.
  */
 abstract class BmmPrimitiveValue(aValueLiteral: String) : BmmLiteralValue<BmmSimpleType>(aValueLiteral) {
 

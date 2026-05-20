@@ -5,6 +5,10 @@ import bmmModel.metaClass.BmmClass
 import bmmModel.type.BmmPropertySignature
 import bmmModel.type.BmmType
 
+/**
+ * Parent meta-type of BMM static features, which are defined to be readonly singletons within
+ * a class scope.
+ */
 abstract class BmmStatic(name: String, documentation: String, aBmmType: BmmType):
     BmmInstantiable(name, documentation, aBmmType)
 {

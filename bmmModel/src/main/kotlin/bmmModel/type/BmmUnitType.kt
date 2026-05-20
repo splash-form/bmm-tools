@@ -3,6 +3,10 @@ package bmmModel.type
 import bmmModel.feature.BmmFeature
 import bmmModel.metaType.BmmBuiltinType
 
+/**
+ * BMM meta-type of the built-in 'unit' type, used to represent the return type
+ * of procedures.
+ */
 class BmmUnitType : BmmBuiltinType() {
 
     override val typeBaseName: String

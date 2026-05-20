@@ -5,7 +5,7 @@ import bmmModel.type.BmmSimpleType
 import java.math.BigDecimal
 
 /**
- * Meta-type for a Decimal value, for which type is fixed to the BMM_TYPE representing Decimal.
+ * Meta-type for a Decimal value, for which type is fixed to the BmmType representing Decimal.
  */
 class BmmDecimalValue(aValueLiteral: String)  : BmmPrimitiveValue(aValueLiteral) {
 
