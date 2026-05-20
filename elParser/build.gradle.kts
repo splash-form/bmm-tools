@@ -7,6 +7,7 @@ plugins {
     id("antlr")
     id("com.strumenta.antlr-kotlin") version "1.0.8"
     id("convention.build-convention")
+    id("kotlin-publish")
 }
 
 val antlrKotlinVersion = extra["antlrKotlinVersion"]

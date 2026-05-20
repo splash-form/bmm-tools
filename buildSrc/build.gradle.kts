@@ -21,6 +21,9 @@ dependencies {
     implementation(libs.kotlinGradlePlugin)
     testImplementation(libs.kotlinGradlePlugin)
 
+    // Required so kotlin-publish convention plugin can apply and configure Dokka
+    implementation(libs.dokkaGradlePlugin)
+
     // Required so BuildConvention can apply org.jetbrains.kotlin.plugin.serialization
     implementation("org.jetbrains.kotlin.plugin.serialization:org.jetbrains.kotlin.plugin.serialization.gradle.plugin:2.1.20")
 }
