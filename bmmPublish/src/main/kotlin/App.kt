@@ -87,6 +87,11 @@ fun main(args: Array<String>) {
 
     parseOrExit(args)
 
+    // set up logging
+    LoggerConfig.toConsole(LogLevel.entries.firstOrNull { it ->
+        it.name.equals(AppConfig.logging, ignoreCase = true)
+    } ?: LogLevel.WARN)
+
     // check if source directory actually valid
     val absSrcDir = AppConfig.source
     val absSrcDirFile = File(absSrcDir)
@@ -113,10 +118,6 @@ fun main(args: Array<String>) {
 
     // create a site relative doc root path like /splash-doc/latest
     AppConfig.relDocRoot = "${File.separator}${targetSiteRootPath.name}"
-
-    LoggerConfig.toConsole(LogLevel.entries.firstOrNull { it ->
-        it.name.equals(AppConfig.logging, ignoreCase = true)
-    } ?: LogLevel.WARN)
 
     Publisher.publishBmmModels(absTargetGenDir, absTargetSiteDir)
 }

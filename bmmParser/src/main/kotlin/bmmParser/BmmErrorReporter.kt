@@ -1,0 +1,50 @@
+package bmmParser
+
+import bmmModel.metaClass.BmmClass
+import org.splashform.util.BmmBuilderException
+import org.splashform.utils.Logger
+
+data class CallSite(val className: String, val methodName: String)
+
+class BmmErrorReporter {
+
+    /**
+     * Error table, keyed by source contaxt (i.e. class) package path. This sorts the errors
+     * on a per-class basis.
+     */
+    val errors: MutableMap<String, MutableList<BmmError>> = mutableMapOf()
+
+    private fun addError(err: BmmError) {
+        val clPath = err.sourceContext.classPath
+        if (errors.containsKey(clPath))
+            errors[clPath]?.add(err)
+        else
+            errors[clPath] = mutableListOf(err)
+    }
+
+    /**
+     * Report an error for class 'context' - it will be added to the errors for that class.
+     */
+    fun reportError (context: BmmClass, msg: String) {
+        val callSite = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE).walk { frames ->
+            frames.skip(2).limit(1).findFirst().map { frame ->
+                CallSite(
+                    className  = frame.declaringClass.simpleName,
+                    methodName = frame.methodName
+                )
+            }.orElse(CallSite("unknown", "unknown"))
+        }
+        addError(BmmError("${callSite.className}.${callSite.methodName}", context, msg))
+
+        throw BmmBuilderException("Fatal error")
+    }
+
+    fun logErrors() {
+        errors.forEach { (clPath, errs) ->
+            Logger.error{"---------- $clPath ----------"}
+            errs.forEach { err ->
+                Logger.error{"  $err"}
+            }
+        }
+    }
+}

@@ -51,6 +51,7 @@ class BmmGenericType(aClass: BmmGenericClass) : BmmModelType(aClass) {
             append(BmmDefinitions.GENERIC_LEFT_DELIM)
             append(genericParameters.joinToString(",") { p -> p.typeSignature })
             append(BmmDefinitions.GENERIC_RIGHT_DELIM)
+            append(valueConstraintSignature)
         }
 
     override fun typeSignatureAssociatedClass (func: (BmmClass) -> String): String {
@@ -59,6 +60,7 @@ class BmmGenericType(aClass: BmmGenericClass) : BmmModelType(aClass) {
             append(BmmDefinitions.GENERIC_LEFT_DELIM)
             append(genericParameters.joinToString(",") { p -> p.typeSignatureAssociatedClass (func) })
             append(BmmDefinitions.GENERIC_RIGHT_DELIM)
+            append(valueConstraintSignature)
         }
     }
 

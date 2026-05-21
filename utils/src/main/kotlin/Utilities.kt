@@ -35,3 +35,15 @@ fun packagesMatchDirectories(subPkgList: List<String>, pkgDir: File): Boolean {
     return packageNames.size == dirNames.size &&
             packageNames.toSet() == dirNames.toSet()
 }
+
+/**
+ * Obtain the filename and last N path elements, as a string, from a File object. The idea
+ * is to only print say 4 levels of directory plus the filename, for files with very deep
+ * paths. The function will work if the path has fewer than the specified N.
+ */
+fun File.shortPath(levels: Int = 4): String {
+    val parts = this.normalize().invariantSeparatorsPath.split("/").filter { it.isNotEmpty() }
+    val taken = parts.takeLast(levels + 1)
+    val prefix = if (taken.size < parts.size) "…/" else ""
+    return prefix + taken.joinToString("/")
+}

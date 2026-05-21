@@ -21,7 +21,7 @@ class BmmSimpleType(aClass: BmmSimpleClass) : BmmModelType(aClass) {
         get() = definingClass.name
 
     override fun typeSignatureAssociatedClass (func: (BmmClass) -> String): String {
-        return func(definingClass)
+        return func(definingClass) + valueConstraintSignature
     }
 
     // ------------ Access ------------

@@ -4,6 +4,7 @@ import bmmModel.BasicDefinitions
 import definitions.BmmBuiltins
 import bmmModel.metaClass.BmmClass
 import bmmModel.type.BmmType
+import bmmParser.BmmErrorReporter
 import org.splashform.bmmParser.generated.BmmlParser
 import org.splashform.utils.Logger
 
@@ -11,8 +12,11 @@ import org.splashform.utils.Logger
  * Build context for one model.
  */
 class BmmModelBuildContext {
+
     var bmmClassAsts: MutableMap<String, BmmClassBuildContext> = mutableMapOf()
     var bmmEnumAsts: MutableMap<String, BmmEnumerationBuildContext> = mutableMapOf()
+
+    val errorReporter: BmmErrorReporter = BmmErrorReporter()
 
     /**
      * FIXME

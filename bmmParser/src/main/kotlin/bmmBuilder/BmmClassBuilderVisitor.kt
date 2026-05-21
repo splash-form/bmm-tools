@@ -41,6 +41,7 @@ import bmmModel.value.BmmIndexedContainerValue
 import bmmModel.value.BmmIntegerValue
 import bmmModel.value.BmmPrimitiveValue
 import bmmModel.value.BmmStringValue
+import bmmParser.BmmErrorReporter
 import definitions.BmmDefinitions
 import definitions.ElDefinitions
 import definitions.ElDefinitions.SYM_RESULT
@@ -606,10 +607,10 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
             val bmmClass: BmmClass? = bmmModelBuildContext.bmmClass(simpleTypeName)
             when {
                 (bmmClass == null) ->
-                    throw BmmBuilderException("In ${bmmClassBuildCtx.bmmClass.name}, no class found for type ${simpleTypeName} - missing import?")
+                    reportError ("no class found for type ${simpleTypeName} - missing import?")
 
                 (bmmClass !is BmmSimpleClass) ->
-                    throw BmmBuilderException("In ${bmmClassBuildCtx.bmmClass.name}, class found for type ${simpleTypeName} should be BmmSimpleClass, or else declaration should be generic")
+                    reportError ("class found for type ${simpleTypeName} should be BmmSimpleClass, or else declaration should be generic")
 
                 else -> {
                     val newTYpe = BmmSimpleType(bmmClass)
@@ -670,7 +671,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
 
         val bmmClass: BmmClass? = bmmModelBuildContext.bmmClass(simpleTypeName)
         if (bmmClass == null)
-            throw BmmBuilderException("In ${bmmClassBuildCtx.bmmClass.name}, no class found for type $simpleTypeName in generic type ${ctx.text}")
+            reportError ("no class found for type $simpleTypeName in generic type ${ctx.text}")
 
         when {
             //
@@ -680,10 +681,10 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
             (simpleTypeName.equals(BmmBuiltins.BUILTIN_MAP_TYPE_NAME) && !inNestedGeneric) -> {
                 when {
                     (bmmClass !is BmmGenericClass) ->
-                        throw BmmBuilderException("In In ${bmmClassBuildCtx.bmmClass.name}, class $simpleTypeName should be generic")
+                        reportError ("class $simpleTypeName should be generic")
 
                     (ctx.typeId().size != 2) ->
-                        throw BmmBuilderException("In ${bmmClassBuildCtx.bmmClass.name}, class $simpleTypeName should have two parameters")
+                        reportError ("class $simpleTypeName should have two parameters")
 
                     else -> {
                         val keyTypeName = ctx.typeId(0)!!.text
@@ -714,7 +715,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
 
                             }
                         } else
-                            throw BmmBuilderException("In ${bmmClassBuildCtx.bmmClass.name}, index type param $keyTypeName of class Map<> doesn't exist")
+                            reportError ("index type param $keyTypeName of class Map<> doesn't exist")
                     }
                 }
             }
@@ -724,10 +725,10 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
             (BmmBuiltins.builtinContainerTypes.contains(simpleTypeName) && !inNestedGeneric) -> {
                 when {
                     (bmmClass !is BmmGenericClass) ->
-                        throw BmmBuilderException("In ${bmmClassBuildCtx.bmmClass.name}, class $simpleTypeName should be generic")
+                        reportError ("class $simpleTypeName should be generic")
 
                     (ctx.typeId().size != 1) ->
-                        throw BmmBuilderException("In ${bmmClassBuildCtx.bmmClass.name}, class $simpleTypeName should have one parameter")
+                        reportError ("class $simpleTypeName should have one parameter")
 
                     else -> {
                         visitTypeId(ctx.typeId(0)!!)
@@ -756,14 +757,14 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
                         if (parmType is BmmUnitaryType)
                             genType.addGenericParameter(parmType)
                         else
-                            throw BmmBuilderException("In ${bmmClassBuildCtx.bmmClass.name}, class $simpleTypeName has non-Unitary paramater type ${parmType.typeName}")
+                            reportError ("class $simpleTypeName has non-Unitary paramater type ${parmType.typeName}")
                     }
                     pushBmmType(genType, "visitGenericTypeId(4): PUSH ${genType.typeName}")
 
                     bmmModelBuildContext.addType(bmmType.peek())
                 }
                 else
-                    throw BmmBuilderException("In ${bmmClassBuildCtx.bmmClass.name}, class $simpleTypeName should be generic but is not")
+                    reportError ("class $simpleTypeName should be generic but is not")
             }
         }
 
@@ -1708,8 +1709,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
                 popElExpression("visitPrimitiveMap: POP map entry tuple")
             }
             else
-                throw BmmBuilderException(
-                    "In ${bmmClassBuildCtx.bmmClass.name}, item on Expression stack should be an ElTuple containing a key, value pair for a map"
+                reportError ("item on Expression stack should be an ElTuple containing a key, value pair for a map"
                 )
         }
 
@@ -1827,9 +1827,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
                 popElExpression("visitStringValues: POP item")
             }
             else
-                throw BmmBuilderException(
-                    "In ${bmmClassBuildCtx.bmmClass.name}, item on Expression stack should be an ElLiteral item in a list"
-                )
+                reportError ("item on Expression stack should be an ElLiteral item in a list")
         }
     }
 
@@ -1853,9 +1851,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
                 popElExpression("visitIntegerValues: POP item")
             }
             else
-                throw BmmBuilderException(
-                    "In ${bmmClassBuildCtx.bmmClass.name}, item on Expression stack should be an ElLiteral item in a list"
-                )
+                reportError ("item on Expression stack should be an ElLiteral item in a list")
         }
     }
     /**
@@ -1897,9 +1893,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
                 popElExpression("visitRealValues: POP item")
             }
             else
-                throw BmmBuilderException(
-                    "In ${bmmClassBuildCtx.bmmClass.name}, item on Expression stack should be an ElLiteral item in a list"
-                )
+                reportError ("item on Expression stack should be an ElLiteral item in a list")
         }
     }
     /**
@@ -1940,9 +1934,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
                 popElExpression("visitBooleanValues: POP item")
             }
             else
-                throw BmmBuilderException(
-                    "In ${bmmClassBuildCtx.bmmClass.name}, item on Expression stack should be an ElLiteral item in a list"
-                )
+                reportError ("item on Expression stack should be an ElLiteral item in a list")
         }
     }
     /**
@@ -1966,9 +1958,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
                 popElExpression("visitCharacterValues: POP item")
             }
             else
-                throw BmmBuilderException(
-                    "In ${bmmClassBuildCtx.bmmClass.name}, item on Expression stack should be an ElLiteral item in a list"
-                )
+                reportError ("item on Expression stack should be an ElLiteral item in a list")
         }
     }
     /**
@@ -1991,9 +1981,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
 //                popElExpression("visitDateValues: POP item")
 //            }
 //            else
-//                throw BmmBuilderException(
-//                    "In ${bmmClassBuildCtx.bmmClass.name}, item on Expression stack should be an ElLiteral item in a list"
-//                )
+//                reportError("item on Expression stack should be an ElLiteral item in a list")
 //        }
     }
     /**
@@ -2034,9 +2022,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
 //                popElExpression("visitTimeValues: POP item")
 //            }
 //            else
-//                throw BmmBuilderException(
-//                    "In ${bmmClassBuildCtx.bmmClass.name}, item on Expression stack should be an ElLiteral item in a list"
-//                )
+//                reportError("item on Expression stack should be an ElLiteral item in a list")
 //        }
     }
     /**
@@ -2077,9 +2063,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
 //                popElExpression("visitDateTimeValues: POP item")
 //            }
 //            else
-//                throw BmmBuilderException(
-//                    "In ${bmmClassBuildCtx.bmmClass.name}, item on Expression stack should be an ElLiteral item in a list"
-//                )
+//                reportError("item on Expression stack should be an ElLiteral item in a list")
 //        }
     }
     /**
@@ -2120,9 +2104,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
 //                popElExpression("visitDurationValues: POP item")
 //            }
 //            else
-//                throw BmmBuilderException(
-//                    "In ${bmmClassBuildCtx.bmmClass.name}, item on Expression stack should be an ElLiteral item in a list"
-//                )
+//                reportError("item on Expression stack should be an ElLiteral item in a list")
 //        }
     }
     /**
@@ -2232,4 +2214,9 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
         Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + msg }
         elExpressionStackDebugIndent += 1
     }
+    
+    fun reportError (msg: String) {
+        bmmModelBuildContext.errorReporter.reportError(bmmClassBuildCtx.bmmClass, msg)
+    }
+
 }

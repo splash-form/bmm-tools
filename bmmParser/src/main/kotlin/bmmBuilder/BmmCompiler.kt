@@ -1,8 +1,5 @@
 package org.splashform.bmmBuilder
 
-import bmmModel.model.BmmModel
-import bmmModel.model.BmmModelAccess
-import bmmModel.model.BmmPackage
 import org.splashform.utils.Logger
 import splash.SplashComponentType
 import java.io.File
@@ -55,20 +52,13 @@ import java.io.File
 object BmmCompiler {
 
     /**
-     * BmmModel builders table
-     */
-    private val bmmModelBuilders: MutableMap<String, BmmModelInstantiator> = mutableMapOf()
-
-    private var absSrcDir = File(System.getProperty("user.dir"))
-
-    /**
      * Initial call to build the library; the result will be in BmmModelAccess.bmmModels
      */
     fun readBmmLibrary(absSrcPath: String) {
         absSrcDir = File(absSrcPath)
         if (validRepository()) {
             // ----------- phase 0: scan the class files in -------------
-            scanAndMerge()
+            parseRepository()
 
             // ----------- phase 1: build the classes -------------
             buildModels()
@@ -95,13 +85,15 @@ object BmmCompiler {
     /**
      * Scan a directory structure for BMM files. It must find the immediate children
      * 'domain-xxx', 'foundation' and 'representation' directories.
-     * Then merge all imported packages upwards into the models that import them.
+     *
+     * Minimally parse all the files. Then merge all imported packages upwards into
+     * the models that import them.
      *
      * The result is minimally created BmmClass objects populating each BmmModel, where
      * a BmmModel corresponds to one top-level directory in 'domain-xxx', or another
      * top-level such as 'languages'.
      */
-    fun scanAndMerge() {
+    fun parseRepository() {
         require(validRepository()) { "Root directory must contain 'domain-xxx', 'foundation' and 'representation' directories: ${absSrcDir.path}" }
 
         // look in root area for directories like 'domain-xxx', as well as infrastructure directories,
@@ -119,57 +111,28 @@ object BmmCompiler {
                         //  domain-<domain>, <publisher>
                         //  languages, <publisher>
                         // and so on.
-                        createModel ( publisher,tld.name)
+                        val builder = BmmModelBuilder()
+                        builder.createModel ( publisher,tld.name)
+                        builder.mergeImports(absSrcDir)
+                        bmmModelBuilders[builder.modelId()] = builder
                     }
             }
-        // now we process the import statements to include lower level classes from 'foundation' and 'representation'
-        mergeImports(absSrcDir)
-    }
-
-    /**
-     * Create a BmmModel for the models found under publisherDir and perform
-     * pass 0 - parsing classes.
-     */
-    fun createModel (publisherDir: File, domainId: String) {
-        // create a new BmmModel object
-        Logger.trace {"============== MODEL ${domainId}=============="}
-
-        val modelId = "${publisherDir.name}:$domainId"
-        val bmmModel = BmmModel(modelId, "$modelId model")
-        BmmModelAccess.addModel(bmmModel)
-
-        // create a BmmModelBuilderController for this model
-        val builder = BmmModelInstantiator(bmmModel)
-        bmmModelBuilders[builder.modelId()] = builder
-
-        // add the root package of the model: 'domain-xxxx'
-        val topPkg = BmmPackage(domainId, "$domainId package")
-        bmmModel.addPackage(topPkg)
-
-        // bypass the publisher directory (since we included it in the model name), and add
-        // all packages found beneath the publisher directory.
-        publisherDir.listFiles()
-            ?.forEach {pkg ->
-                builder.parseBmmFile(domainId, topPkg,pkg)
-            }
-    }
-
-    /**
-     * Now we process the import statements to include lower level classes from other locations
-     * e.g. 'representation'
-     */
-    private fun mergeImports (rootDir: File) {
-        bmmModelBuilders.forEach { (modelId, builder) ->
-            builder.mergeImports(rootDir)
-        }
     }
 
     private fun buildModels() {
         bmmModelBuilders.forEach { modelId, builder ->
             Logger.trace {"============== Phase 1 - build classes for ${modelId} ==============="}
-            builder.doPhase1()
-            builder.finalise()
+            builder.buildModel()
+            builder.validateModel()
         }
     }
+
+    // location of the library
+    private var absSrcDir = File(System.getProperty("user.dir"))
+
+    /**
+     * BmmModel builders table
+     */
+    private val bmmModelBuilders: MutableMap<String, BmmModelBuilder> = mutableMapOf()
 
 }

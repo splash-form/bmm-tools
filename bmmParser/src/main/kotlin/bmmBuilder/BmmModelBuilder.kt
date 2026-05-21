@@ -1,0 +1,228 @@
+package org.splashform.bmmBuilder
+
+import bmmBuilder.BmmClassBuilderVisitor
+import bmmModel.metaClass.BmmGenericClass
+import definitions.BmmDefinitions
+import bmmModel.model.BmmModel
+import bmmModel.model.BmmModelAccess
+import bmmModel.model.BmmPackage
+import bmmModel.model.BmmPackageMetadata
+import bmmModel.model.readBmmPackageMetadata
+import org.antlr.v4.kotlinruntime.CharStreams
+import org.splashform.bmmParser.BmmlReader
+import org.splashform.util.BmmBuilderException
+import org.splashform.utils.Logger
+import org.splashform.utils.packagesMatchDirectories
+import org.splashform.utils.shortPath
+import splash.SplashComponentType
+import splash.SplashDefinitions
+import java.io.File
+
+/**
+ * A model builder for one model. It performs phase 0 (instantiation of model entities)
+ * and then phase 1 (population of model entities).
+ */
+class BmmModelBuilder() {
+
+    private var compileState: Int = CS_INITIAL
+
+    private var bmmModel: BmmModel = BmmModel("null", "null");
+
+    fun modelId(): String = bmmModel.name
+
+    private var bmmModelBuildContext: BmmModelBuildContext = BmmModelBuildContext()
+
+    private var debugDepth: Int = 0
+
+    /**
+     * Create a BmmModel for the models found under publisherDir and perform
+     * pass 0 - parsing classes.
+     */
+    fun createModel (publisherDir: File, domainId: String) {
+        require(compileState == CS_INITIAL) {"createModel() only callable in INITIAL state"}
+
+        // create a new BmmModel object
+        Logger.trace {"============== MODEL ${domainId}=============="}
+
+        val modelId = "${publisherDir.name}:$domainId"
+        bmmModel = BmmModel(modelId, "$modelId model")
+        BmmModelAccess.addModel(bmmModel)
+
+        // add the root package of the model: 'domain-xxxx'
+        val topPkg = BmmPackage(domainId, "$domainId package")
+        bmmModel.addPackage(topPkg)
+
+        // bypass the publisher directory (since we included it in the model name), and add
+        // all packages found beneath the publisher directory.
+        publisherDir.listFiles()
+            ?.forEach {pkg ->
+                parseBmmFile(domainId, topPkg,pkg)
+            }
+
+        compileState = CS_PARSED
+    }
+
+    /**
+     * We do first pass parsing here. Syntax errors will be reported, and cause the process to stop.
+     * For classes that have no errors (might have warnings), a BmmClass instance will be instantiated
+     * and saved. This ensures that there is a BmmClass for every class in the model, so that processing
+     * of mentions of types in inheritance and feature declarations can occur.
+     */
+    internal fun parseBmmFile (component: String, parentPkg: BmmPackage, childFile: File) {
+        debugDepth++
+        val indent = " ".repeat(debugDepth * 4)
+
+        if (childFile.isDirectory) {
+            Logger.trace{"    ${indent}package ${childFile.name} --------------"}
+
+            val newChildPackage = BmmPackage(childFile.name, childFile.name)
+
+            // look for a file named 'package.json' in the directory, and if found, parse it and
+            // create a BmmPackageMetadata object for it. We check the contents to make sure
+            // all the packages are valid.
+            val pkgMetadataFile = File ("${childFile.path}${File.separator}${SplashDefinitions.PACKAGE_META_FILE_NAME}")
+            var pkgMetadata = BmmPackageMetadata()
+            if (pkgMetadataFile.exists() && pkgMetadataFile.isFile && pkgMetadataFile.canRead()) {
+                pkgMetadata = readBmmPackageMetadata(pkgMetadataFile)
+
+                if (packagesMatchDirectories(pkgMetadata.packages, childFile))
+                    newChildPackage.metadata = pkgMetadata
+                else
+                    throw BmmBuilderException("ERROR: package metadata file ${pkgMetadataFile.path} packages list does not match directory structure")
+            }
+
+            parentPkg.addPackage(newChildPackage)
+            childFile.listFiles()
+                ?.filter { it.isFile && it.extension == BmmDefinitions.BMM3_MODEL_FILE_EXTENSION || it.isDirectory }
+                ?.forEach { file ->
+                    parseBmmFile(component, newChildPackage,file)
+                }
+        } else {
+            val reader = BmmlReader(false, false)
+            val listener = BmmClassInstantiator(bmmModelBuildContext)
+
+            Logger.debug {"    Phase 0 PARSE file -> ${childFile.shortPath(4)}"}
+            reader.read(CharStreams.fromFileName(childFile.path, Charsets.UTF_8),
+                "bmml", 0, listener)
+
+            // report results
+            if (reader.errors.hasErrors()) {
+                Logger.error{"------------- ${childFile.shortPath(4)} ------------"}
+                reader.errors.errors().forEach { err ->
+                    Logger.error{"  *** ${err.qualifiedMessage()} \n"}
+                }
+                //throw BmmBuilderException("  Parse failed\n")
+            } else {
+                if (reader.errors.hasWarnings()) {
+                    Logger.warn{"WARNINGS:  ------------- ${childFile.shortPath(4)} ------------"}
+                    Logger.warn{childFile.path + ": " + reader.errors.warnings()[0].qualifiedMessage()}
+                }
+                val bmmClass = bmmModelBuildContext.bmmClass(listener.classBaseName)
+                bmmClass!!.component = component
+                bmmModel.addClassDefinition(bmmClass, parentPkg)
+            }
+        }
+        debugDepth--
+    }
+
+    /**
+     * Pprocess the import statements for this model to include lower level classes from 'foundation'
+     * and 'representation'.
+     */
+    fun mergeImports (rootDir: File) {
+        Logger.trace {"-------- Process Imports for ${bmmModel.name} --------"}
+        bmmModelBuildContext.bmmImports.values.toList().forEach { it ->
+            Logger.trace {"    Importing ${it.text} --------------"}
+
+            //
+            // The modelComponent() is the 'representation' part from the following statement.
+            //      import org.openehr:representation ;
+            //
+            val modelComponent = it.bmmModelComponent().text
+            if (!SplashComponentType.isModelComponent (modelComponent))
+                throw BmmBuilderException("ERROR: Imported component $modelComponent is not a valid model component")
+            else {
+                val importPath = "$rootDir/$modelComponent/${it.namespaceId().text}"
+                val importDir = File (importPath)
+                if(!importDir.exists())
+                    throw BmmBuilderException("ERROR: Imported component $importPath does not exist")
+                else {
+                    // add the root package of the component: 'representation', etc
+                    val topPkg = BmmPackage(modelComponent, "$modelComponent package")
+                    if (bmmModel.hasPackagePath(topPkg.name))
+                        throw BmmBuilderException("ERROR: component-level package ${topPkg.name} already in model ${bmmModel.name}")
+
+                    bmmModel.addPackage(topPkg)
+
+                    // iterate on the contents of a path like 'representation/org.splashform'
+                    File(importPath).listFiles()!!
+                        .filter { it.isFile && it.extension == BmmDefinitions.BMM3_MODEL_FILE_EXTENSION || it.isDirectory }
+                        .forEach { file -> parseBmmFile(modelComponent, topPkg,file) }
+                }
+            }
+        }
+    }
+
+    /**
+     * Populate instantiated (but empty) classes.
+     */
+    fun buildModel () {
+        require(compileState == CS_PARSED) {"buildModel() only callable in PARSED state"}
+
+        try {
+            // build all the class definitions
+            bmmModelBuildContext.bmmEnumAsts.values.forEach { ctx ->
+                val visitor = BmmClassBuilderVisitor(bmmModelBuildContext)
+                Logger.debug { "     Phase 1: BUILD enumeration for ${ctx.bmmEnumeration.name}" }
+                visitor.visitBmmEnumDecl(ctx.ctx)
+            }
+
+            bmmModelBuildContext.bmmClassAsts.values.forEach { ctx ->
+                val visitor = BmmClassBuilderVisitor(bmmModelBuildContext)
+                Logger.debug { "     Phase 1: BUILD class for ${ctx.bmmClass.name}" }
+                visitor.visitBmmClassDecl(ctx.ctx)
+            }
+
+            //
+            // Perform build steps that can only be done when all classes are fully built, e.g.
+            // adjust Any inheritance; re-order packages according to meta-data and so on.
+            //
+            bmmModel.finalise()
+
+            compileState = CS_BUILT
+
+        } catch (e: BmmBuilderException) {
+            bmmModelBuildContext.errorReporter.logErrors()
+        }
+    }
+
+    /**
+     * Populate instantiated (but empty) classes.
+     */
+    fun validateModel () {
+        require(compileState == CS_BUILT) {"validateModel() only callable in BUILT state"}
+
+        try {
+            // perform some validation
+            bmmModelBuildContext.bmmClassAsts.values.forEach { ctx ->
+                val bmmClass = ctx.bmmClass
+                if (bmmClass is BmmGenericClass && bmmClass.genericParameters.isEmpty())
+                    throw BmmBuilderException(
+                        "Class ${bmmClass.name} is generic but has no generic parameters"
+                    )
+                bmmModelBuildContext.errorReporter.reportError(bmmClass, "class is generic but has no generic parameters")
+            }
+            compileState = CS_VALIDATED
+
+        } catch (e: BmmBuilderException) {
+            bmmModelBuildContext.errorReporter.logErrors()
+        }
+    }
+
+    companion object {
+        val CS_INITIAL = 0
+        val CS_PARSED = 1
+        val CS_BUILT = 5
+        val CS_VALIDATED = 10
+    }
+}

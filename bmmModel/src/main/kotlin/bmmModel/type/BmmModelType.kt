@@ -23,12 +23,15 @@ abstract class BmmModelType(aClass: BmmClass) : BmmEffectiveType() {
     var valueConstraint: BmmValueSetSpec? = null
         private set
 
+    val valueConstraintSignature: String
+        get() = if (valueConstraint != null) " " + valueConstraint!!.typeSignature() else ""
+
     /**
      * Signature form of the type, which for generics includes generic parameter constrainer types
      * E.g. "Interval<T:Ordered>"
      */
     override val typeSignature: String
-        get() = super.typeSignature + if (valueConstraint != null) " " + valueConstraint!!.typeSignature() else ""
+        get() = super.typeSignature + valueConstraintSignature
 
     // ------------ Identification ------------
 
