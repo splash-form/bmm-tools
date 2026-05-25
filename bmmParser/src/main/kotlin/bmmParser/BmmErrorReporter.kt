@@ -2,7 +2,7 @@ package bmmParser
 
 import bmmModel.metaClass.BmmClass
 import org.splashform.util.BmmBuilderException
-import org.splashform.utils.Logger
+import org.splashform.bmmUtils.Logger
 
 data class CallSite(val className: String, val methodName: String)
 

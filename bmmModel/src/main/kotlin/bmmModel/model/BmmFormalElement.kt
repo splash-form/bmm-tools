@@ -3,7 +3,7 @@ package bmmModel.model
 import bmmModel.metaClass.BmmClass
 import bmmModel.type.BmmSignature
 import bmmModel.type.BmmType
-import utils.MultiplicityInterval
+import org.splashform.bmmUtils.model.MultiplicityInterval
 
 /**
  * A mutable value-returning entity, i.e. one whose value may change during computation.

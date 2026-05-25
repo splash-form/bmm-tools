@@ -1,4 +1,4 @@
-package org.splashform.utils
+package org.splashform.bmmUtils
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

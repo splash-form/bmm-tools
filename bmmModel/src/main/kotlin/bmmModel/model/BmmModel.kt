@@ -7,7 +7,7 @@ import bmmModel.type.BmmTypeName
 import bmmModel.metaClass.*
 import bmmModel.feature.BmmProperty
 import bmmModel.type.*
-import utils.MultiplicityInterval
+import org.splashform.bmmUtils.model.MultiplicityInterval
 import kotlin.collections.component1
 import kotlin.collections.component2
 

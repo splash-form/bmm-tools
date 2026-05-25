@@ -2,7 +2,7 @@ package adoc
 
 import bmmModel.metaClass.BmmClass
 import bmmModel.model.BmmPackage
-import org.splashform.utils.Logger
+import org.splashform.bmmUtils.Logger
 
 class AdocPackageNavWriter {
 

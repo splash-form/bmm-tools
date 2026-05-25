@@ -4,7 +4,7 @@ import definitions.BmmDefinitions
 import bmmModel.metaClass.BmmGenericClass
 import bmmModel.feature.BmmFeature
 import bmmModel.metaClass.BmmClass
-import utils.MultiplicityInterval
+import org.splashform.bmmUtils.model.MultiplicityInterval
 
 
 /**

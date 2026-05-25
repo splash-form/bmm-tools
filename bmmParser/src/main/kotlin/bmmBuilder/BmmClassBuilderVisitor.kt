@@ -41,7 +41,6 @@ import bmmModel.value.BmmIndexedContainerValue
 import bmmModel.value.BmmIntegerValue
 import bmmModel.value.BmmPrimitiveValue
 import bmmModel.value.BmmStringValue
-import bmmParser.BmmErrorReporter
 import definitions.BmmDefinitions
 import definitions.ElDefinitions
 import definitions.ElDefinitions.SYM_RESULT
@@ -69,7 +68,7 @@ import org.splashform.bmmParser.generated.BmmlParser
 import org.splashform.bmmParser.generated.BmmlParserBaseVisitor
 import org.splashform.bmmParser.generated.BmmlParserVisitor
 import org.splashform.util.BmmBuilderException
-import org.splashform.utils.Logger
+import org.splashform.bmmUtils.Logger
 import java.util.Stack
 import kotlin.collections.contains
 

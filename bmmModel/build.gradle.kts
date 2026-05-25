@@ -5,6 +5,6 @@ plugins {
 }
 
 dependencies {
-    implementation(project(":utils"))
+    implementation(project(":bmmUtils"))
     testImplementation(kotlin("test"))
 }

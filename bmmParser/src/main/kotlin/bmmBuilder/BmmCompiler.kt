@@ -1,6 +1,6 @@
 package org.splashform.bmmBuilder
 
-import org.splashform.utils.Logger
+import org.splashform.bmmUtils.Logger
 import splash.SplashComponentType
 import java.io.File
 

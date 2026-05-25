@@ -23,10 +23,11 @@
             <option value="$PROJECT_DIR$/bmmModel" />
             <option value="$PROJECT_DIR$/bmmParser" />
             <option value="$PROJECT_DIR$/bmmPublish" />
+            <option value="$PROJECT_DIR$/bmmUtils" />
             <option value="$PROJECT_DIR$/buildSrc" />
             <option value="$PROJECT_DIR$/elParser" />
+            <option value="$PROJECT_DIR$/grammar-core" />
             <option value="$PROJECT_DIR$/testFixtures" />
-            <option value="$PROJECT_DIR$/utils" />
           </set>
         </option>
       </GradleProjectSettings>

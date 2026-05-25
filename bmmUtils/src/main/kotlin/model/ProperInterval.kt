@@ -1,4 +1,4 @@
-package utils
+package org.splashform.bmmUtils.model
 
 /**
  * Generic class defining the proper interval form of Interval, i.e. intervals that

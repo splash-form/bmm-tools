@@ -6,7 +6,7 @@ import bmmModel.metaClass.BmmGenericClass
 import bmmModel.metaClass.BmmSimpleClass
 import org.splashform.bmmParser.BmmlListener
 import org.splashform.bmmParser.generated.BmmlParser
-import org.splashform.utils.Logger
+import org.splashform.bmmUtils.Logger
 
 /**
  * Create minimal BmmClass objects, and save with associated Antlr parser AST context for

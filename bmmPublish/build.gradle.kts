@@ -14,8 +14,7 @@ dependencies {
     implementation(project(":bmmParser"))
     implementation(project(":elParser"))
     implementation(project(":bmmModel"))
-
-    implementation(project(":utils"))
+    implementation(project(":bmmUtils"))
 
     testImplementation(kotlin("test"))
 }

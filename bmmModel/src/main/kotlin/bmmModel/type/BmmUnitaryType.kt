@@ -1,6 +1,6 @@
 package bmmModel.type
 
-import utils.MultiplicityInterval
+import org.splashform.bmmUtils.model.MultiplicityInterval
 
 /**
  * Parent of meta-types that may be used as the type of any instantiated

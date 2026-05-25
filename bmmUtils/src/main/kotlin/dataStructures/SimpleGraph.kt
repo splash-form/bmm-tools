@@ -1,4 +1,4 @@
-package org.splashform.utils.dataStructures
+package org.splashform.bmmUtils.dataStructures
 
 open class SimpleGraph<T> {
     private val adj: MutableMap<T, MutableList<T>> = mutableMapOf()

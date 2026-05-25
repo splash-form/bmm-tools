@@ -38,7 +38,7 @@ artifacts {
 dependencies {
     coreGrammars(project(":grammar-core"))
 
-    implementation(project(":utils"))
+    implementation(project(":bmmUtils"))
 
     testImplementation(project(":testFixtures"))
 

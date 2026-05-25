@@ -9,7 +9,7 @@ import bmmModel.metaClass.BmmClass
 import bmmModel.model.BmmModelAccess
 import bmmModel.visitor.BmmClassIterator
 import bmml.BmmClassWriterBmml
-import org.splashform.utils.Logger
+import org.splashform.bmmUtils.Logger
 import plantuml.UmlDiagClassWriterPlantuml
 import plantuml.UmlDiagPackageWriter
 import splash.SplashPublishDefinitions

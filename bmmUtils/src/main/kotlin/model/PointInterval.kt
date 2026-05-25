@@ -1,4 +1,4 @@
-package utils
+package org.splashform.bmmUtils.model
 
 /**
  * Form of Interval that represents point (i.e. 'degenerate') intervals.

@@ -1,4 +1,4 @@
-package utils
+package org.splashform.bmmUtils.model
 
 /**
  * Abstract generic class defining an interval (i.e. range) of a comparable type,

@@ -3,7 +3,7 @@ package bmmModel.type
 import bmmModel.feature.BmmFeature
 import bmmModel.metaClass.BmmClass
 import bmmModel.metaClass.BmmEntity
-import utils.MultiplicityInterval
+import org.splashform.bmmUtils.model.MultiplicityInterval
 
 /**
  * Abstract idea of specifying a type in some context. This is not the same as 'defining' a class.

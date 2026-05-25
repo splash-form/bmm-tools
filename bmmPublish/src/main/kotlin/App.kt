@@ -1,5 +1,5 @@
-import org.splashform.utils.LogLevel
-import org.splashform.utils.LoggerConfig
+import org.splashform.bmmUtils.LogLevel
+import org.splashform.bmmUtils.LoggerConfig
 import publisher.Publisher
 import splash.SplashPublishDefinitions
 import java.io.File

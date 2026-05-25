@@ -11,9 +11,9 @@ import bmmModel.model.readBmmPackageMetadata
 import org.antlr.v4.kotlinruntime.CharStreams
 import org.splashform.bmmParser.BmmlReader
 import org.splashform.util.BmmBuilderException
-import org.splashform.utils.Logger
-import org.splashform.utils.packagesMatchDirectories
-import org.splashform.utils.shortPath
+import org.splashform.bmmUtils.Logger
+import org.splashform.bmmUtils.packagesMatchDirectories
+import org.splashform.bmmUtils.shortPath
 import splash.SplashComponentType
 import splash.SplashDefinitions
 import java.io.File

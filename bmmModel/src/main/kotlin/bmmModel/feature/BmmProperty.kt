@@ -5,7 +5,7 @@ import bmmModel.metaClass.BmmClass
 import bmmModel.type.BmmContainerType
 import bmmModel.type.BmmPropertySignature
 import bmmModel.type.BmmType
-import utils.MultiplicityInterval
+import org.splashform.bmmUtils.model.MultiplicityInterval
 
 /**
  * Abstract idea of a property definition within a class definition.

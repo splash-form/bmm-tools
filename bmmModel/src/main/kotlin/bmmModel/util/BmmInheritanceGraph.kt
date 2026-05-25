@@ -2,7 +2,7 @@ package bmmModel.util
 
 import bmmModel.BasicDefinitions
 import bmmModel.metaClass.BmmClass
-import org.splashform.utils.dataStructures.SimpleGraph
+import org.splashform.bmmUtils.dataStructures.SimpleGraph
 
 /**
  * Graph of inheritance relationships between classes. Excludes Any class.

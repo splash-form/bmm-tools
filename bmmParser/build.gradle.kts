@@ -28,7 +28,7 @@ dependencies {
 
     implementation(project(":elParser"))
     implementation(project(":bmmModel"))
-    implementation(project(":utils"))
+    implementation(project(":bmmUtils"))
 
     testImplementation(project(":testFixtures"))
 

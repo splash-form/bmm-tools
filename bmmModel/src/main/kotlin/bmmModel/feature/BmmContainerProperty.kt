@@ -2,7 +2,7 @@ package bmmModel.feature
 
 import definitions.BmmDefinitions
 import bmmModel.type.BmmContainerType
-import utils.MultiplicityInterval
+import org.splashform.bmmUtils.model.MultiplicityInterval
 
 /**
  * Subtype of BmmProperty that represents the meta-type of a container property, i.e.

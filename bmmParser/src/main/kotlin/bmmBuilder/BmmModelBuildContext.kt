@@ -6,7 +6,7 @@ import bmmModel.metaClass.BmmClass
 import bmmModel.type.BmmType
 import bmmParser.BmmErrorReporter
 import org.splashform.bmmParser.generated.BmmlParser
-import org.splashform.utils.Logger
+import org.splashform.bmmUtils.Logger
 
 /**
  * Build context for one model.
