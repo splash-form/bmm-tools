@@ -88,7 +88,7 @@ fun main(args: Array<String>) {
     parseOrExit(args)
 
     // set up logging
-    LoggerConfig.toConsole(LogLevel.entries.firstOrNull { it ->
+    LoggerConfig.autoDetect(LogLevel.entries.firstOrNull { it ->
         it.name.equals(AppConfig.logging, ignoreCase = true)
     } ?: LogLevel.WARN)
 
