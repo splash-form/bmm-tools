@@ -1,17 +1,21 @@
 import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.api.publish.maven.MavenPublication
-import org.jetbrains.dokka.gradle.DokkaTask
+import org.jetbrains.dokka.gradle.DokkaExtension
 
 plugins {
-    id("org.jetbrains.dokka")
+    // Javadoc format plugin — applies DokkaBasePlugin transitively.
+    // Required for config-cache compatibility (Dokka V2 mode).
+    id("org.jetbrains.dokka-javadoc")
     `maven-publish`
     `signing`
 }
 
 // ── Dokka ────────────────────────────────────────────────────────────────────
 
-// Suppress ANTLR-generated parser/lexer packages from all Dokka output formats
-tasks.withType<DokkaTask>().configureEach {
+// Suppress ANTLR-generated parser/lexer packages from Javadoc output.
+// configure<> is required because precompiled script plugins don't get
+// the auto-generated 'dokka { }' DSL accessor.
+extensions.configure<DokkaExtension> {
     dokkaSourceSets.configureEach {
         perPackageOption {
             matchingRegex.set(".*\\.generated(\\..*)?")
@@ -20,10 +24,10 @@ tasks.withType<DokkaTask>().configureEach {
     }
 }
 
-// Javadoc JAR for Maven Central — uses Dokka's Javadoc-compatible HTML output
+// Javadoc JAR for Maven Central — uses Dokka V2 generate task name
 val javadocJar by tasks.registering(Jar::class) {
     archiveClassifier.set("javadoc")
-    from(tasks.named("dokkaJavadoc"))
+    from(tasks.named("dokkaGeneratePublicationJavadoc"))
 }
 
 // Sources JAR for Maven Central — excludes ANTLR-generated Kotlin sources (in build/generatedSrc/)
@@ -106,7 +110,9 @@ signing {
     sign(publishing.publications)
 }
 
-// Skip Sign tasks when no key is configured rather than failing at execution time
+// Skip Sign tasks when no key is configured. Using `enabled` (a plain Boolean)
+// rather than `onlyIf { }` (a closure) avoids the config-cache "script object
+// reference" serialization error.
 tasks.withType<Sign>().configureEach {
-    onlyIf("signingKey gradle property is set") { signingKey.isPresent }
+    enabled = signingKey.isPresent
 }

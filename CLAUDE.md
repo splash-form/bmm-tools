@@ -15,6 +15,8 @@ bmm-tools is a Kotlin/JVM toolchain for parsing, modeling, and publishing Busine
 ./gradlew :bmmParser:test        # Run tests for a single module
 ./gradlew check                  # Run all checks including tests
 ./gradlew clean                  # Clean build outputs
+./gradlew publishToMavenLocal    # Publish all library modules to ~/.m2 for local testing
+./gradlew publishAllPublicationsToStagingDeployRepository  # Stage for Maven Central upload
 ```
 
 The application entry point is `bmmPublish/src/main/kotlin/App.kt`:
@@ -24,7 +26,7 @@ BmmPublisher <BMM absolute source root> <absolute publish root> <extension>
 
 ## Build System
 
-- Gradle 8.7+ with Kotlin DSL and Gradle Wrapper
+- Gradle 8.12 with Kotlin DSL and Gradle Wrapper
 - Java 17 toolchain (configured in `buildSrc/src/main/kotlin/kotlin-jvm.gradle.kts`)
 - Kotlin 2.1.20
 - ANTLR 4.13.1 with `antlr-kotlin` 1.0.8 for Kotlin target code generation
@@ -44,6 +46,7 @@ bmmPublish  (application entry point)
 ├── bmmModel
 └── utils
 
+grammar-core  (shared ANTLR .g4 source files — build-time only, no Kotlin)
 testFixtures  (shared test utilities, used by bmmParser and elParser tests)
 ```
 
@@ -83,9 +86,15 @@ Base ANTLR parser infrastructure shared by bmmParser:
 - `antlr/` — ANTLR error handling (`ANTLRParserErrors`, `CommonErrorListener`, `MultiSyntaxErrorCollector`)
 - `cadlReader/Cadl2Reader` — cADL constraint language parser
 - `elReader/ElReader` — Expression Language parser
-- Multiple ANTLR grammars in `elParser/src/main/antlr/` (EL, cADL, PrimitiveTypes, AdlPath, etc.)
+- ANTLR grammars in `elParser/src/main/antlr/`: EL, cADL, AdlPath (domain-specific)
 
-The bmmParser ANTLR grammars import token definitions from elParser grammars via the `-lib` flag.
+Shared foundational grammars (`PrimitiveTypes`, `GeneralIds`, `OpenehrIds`, `Symbols`, `PrimitiveValues`) live in `grammar-core`, not here — see ANTLR Grammar Sharing below.
+
+### grammar-core — Shared ANTLR Grammar Sources
+No Kotlin code. Contains the foundational lexer/parser grammars imported by both `elParser` and `bmmParser`:
+`PrimitiveTypesLexer`, `GeneralIdsLexer`, `OpenehrIdsLexer`, `SymbolsLexer`, `PrimitiveValuesLexer`, `PrimitiveValuesParser`
+
+Exposes `src/main/antlr/` as a Gradle artifact via the custom `antlr-grammar-source` configuration so consumer modules can sync the `.g4` files before running ANTLR code generation. It is not published to Maven Central.
 
 ### bmmPublish — Documentation Publisher
 Package: `org.splashform.app`
@@ -106,4 +115,78 @@ Generic interval types: `Interval`, `ProperInterval`, `PointInterval`, `Multipli
 
 Both `bmmParser` and `elParser` use the `com.strumenta.antlr-kotlin` Gradle plugin. The default `generateGrammarSource` task is disabled; instead, a custom `generateKotlinGrammarSource` task generates Kotlin sources. This task runs automatically before Kotlin compilation.
 
-Grammar files are in `src/main/antlr/` within each module. The bmmParser grammars reference elParser grammars via `-lib` path.
+Generated sources go to `build/generatedSrc/` under each module and are excluded from sources JARs and Dokka output.
+
+## ANTLR Grammar Sharing
+
+ANTLR grammar reuse is a **source-level** concern — the ANTLR tool needs `.g4` files at generation time, not compiled JARs. Standard Gradle module dependencies are therefore insufficient on their own.
+
+**Design:** `grammar-core` exposes its `src/main/antlr/` directory via a custom Gradle configuration (`antlr-grammar-source`). Consumer modules resolve this configuration and sync the files to their own `build/antlr-lib/` before running ANTLR generation. The `-lib` flag on `generateKotlinGrammarSource` points at `build/antlr-lib/`, keeping everything within Gradle's dependency model.
+
+- `elParser` syncs from `grammar-core` via the `syncCoreGrammars` task
+- `bmmParser` syncs from both `grammar-core` and `elParser` via the `syncLibGrammars` task (it needs the full transitive closure because `BmmlLexer` imports `ElLexer`, which itself imports `Cadl2Lexer`, etc.)
+- `elParser` also exposes its own grammars via `grammarElements` so `bmmParser` can resolve them the same way
+
+Using `Sync` (not `Copy`) ensures Gradle's up-to-date checking fires correctly when any upstream `.g4` file changes, triggering ANTLR re-generation in all consumers.
+
+## Publishing
+
+The four library modules (`bmmModel`, `bmmUtils`, `elParser`, `bmmParser`) are publishable. `bmmPublish` (application), `grammar-core` (grammar sources only), and `testFixtures` are not.
+
+The `kotlin-publish` convention plugin in `buildSrc/src/main/kotlin/kotlin-publish.gradle.kts` applies to all four and provides:
+- **Dokka** (`dokkaGeneratePublicationJavadoc` task) — generates Javadoc-compatible HTML; the `*.generated` package is suppressed so ANTLR-generated classes are excluded
+- **`javadocJar`** — packages Dokka output; required by Maven Central
+- **`sourcesJar`** — hand-written sources only (filters out `build/generatedSrc/`)
+- **`maven-publish`** — `mavenKotlin` publication with full POM metadata (GPL-3.0, GitHub SCM, developer)
+- **`signing`** — in-memory PGP via `signingKey` / `signingPassword` gradle properties; Sign tasks are skipped via `enabled = false` when the key is absent
+
+**Local publishing** (for cross-repo testing):
+```bash
+./gradlew publishToMavenLocal
+```
+Artifacts land in `~/.m2/repository/org/splashform/`. Add `mavenLocal()` before `mavenCentral()` in the consuming project's repositories.
+
+**Central Portal publishing:**
+```bash
+./gradlew publishAllPublicationsToStagingDeployRepository
+# then zip build/staging-deploy/ and upload at https://central.sonatype.com/publishing
+```
+Requires `signingKey` and `signingPassword` set in `~/.gradle/gradle.properties`.
+
+## Configuration Cache and Plugin Compatibility
+
+`gradle.properties` enables both the build cache (`org.gradle.caching=true`) and the configuration cache (`org.gradle.configuration-cache=true`). Several plugins required specific treatment to be compatible:
+
+### Dokka (version 2.0.0)
+
+Dokka 2.0 defaults to **V1 mode**, which has the same config-cache incompatibility as 1.9.x (`DokkaTask` holds `Configuration` objects that can't be serialized). **V2 mode** must be opted into explicitly:
+
+```properties
+# gradle.properties
+org.jetbrains.dokka.experimental.gradle.pluginMode=V2Enabled
+org.jetbrains.dokka.experimental.gradle.pluginMode.noWarn=true
+```
+
+In V2 mode, the HTML and Javadoc formats are **separate plugins**. `id("org.jetbrains.dokka")` only provides HTML; Javadoc requires `id("org.jetbrains.dokka-javadoc")` (which applies `DokkaBasePlugin` transitively — no need to apply both).
+
+The V2 Javadoc generation task is named **`dokkaGeneratePublicationJavadoc`** (not `dokkaJavadoc`).
+
+Precompiled script plugins (`.gradle.kts` in `buildSrc`) do **not** receive the auto-generated `dokka { }` DSL accessor. Use `extensions.configure<DokkaExtension> { }` instead, importing `org.jetbrains.dokka.gradle.DokkaExtension`.
+
+The per-package suppression API is unchanged in V2: `dokkaSourceSets.configureEach { perPackageOption { matchingRegex.set("..."); suppress.set(true) } }`.
+
+### Signing plugin
+
+The `Sign` task is config-cache compatible in Gradle 8.x, but only if task state contains no script closures. **Do not use `onlyIf { }` to conditionally skip signing** — the closure is captured as a "Gradle script object reference" and can't be serialized. Use `enabled = Boolean` instead:
+
+```kotlin
+// ✗ breaks config cache
+tasks.withType<Sign>().configureEach {
+    onlyIf("signingKey gradle property is set") { signingKey.isPresent }
+}
+
+// ✓ config-cache compatible
+tasks.withType<Sign>().configureEach {
+    enabled = signingKey.isPresent   // plain Boolean evaluated at configuration time
+}
+```
