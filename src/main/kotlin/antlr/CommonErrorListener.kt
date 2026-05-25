@@ -5,7 +5,7 @@ import org.antlr.v4.kotlinruntime.*
 import org.antlr.v4.kotlinruntime.atn.ATNConfigSet
 import org.antlr.v4.kotlinruntime.dfa.DFA
 import org.antlr.v4.kotlinruntime.misc.Interval
-import org.splashform.utils.Logger
+import org.splashform.bmmUtils.Logger
 
 class CommonErrorListener : ANTLRErrorListener {
     var isLogEnabled: Boolean = true
