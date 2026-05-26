@@ -1,12 +1,12 @@
-package plantuml
+package org.splashform.plantuml
 
-import bmmModel.metaClass.BmmClass
-import bmmModel.model.BmmPackage
-import bmmModel.util.BmmInheritanceGraph
-import bmmModel.visitor.BmmClassIterator
+import org.splashform.bmmModel.metaClass.BmmClass
+import org.splashform.bmmModel.model.BmmPackage
+import org.splashform.bmmModel.util.BmmInheritanceGraph
+import org.splashform.bmmModel.visitor.BmmClassIterator
 import org.splashform.bmmUtils.Logger
-import publisher.BmmClassWriter
-import splash.SplashPublishDefinitions
+import org.splashform.publisher.BmmClassWriter
+import org.splashform.splash.SplashPublishDefinitions
 import java.io.File
 import kotlin.collections.component1
 import kotlin.collections.component2

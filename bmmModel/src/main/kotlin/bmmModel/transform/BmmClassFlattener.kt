@@ -1,7 +1,7 @@
-package bmmModel.transform
+package org.splashform.bmmModel.transform
 
-import bmmModel.BasicDefinitions
-import bmmModel.metaClass.BmmClass
+import org.splashform.bmmModel.BasicDefinitions
+import org.splashform.bmmModel.metaClass.BmmClass
 import kotlin.collections.forEach
 
 /**

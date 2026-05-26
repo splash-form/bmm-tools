@@ -1,6 +1,6 @@
-package bmmModel.metaClass
+package org.splashform.bmmModel.metaClass
 
-import bmmModel.type.BmmSimpleType
+import org.splashform.bmmModel.type.BmmSimpleType
 
 /**
  * BMM meta-type for the definition of a simple (non-generic) class in an object model.

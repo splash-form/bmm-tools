@@ -1,6 +1,6 @@
-package bmmModel.metaClass
+package org.splashform.bmmModel.metaClass
 
-import definitions.BmmDefinitions
+import org.splashform.definitions.BmmDefinitions
 
 /**
  * Specification of a value set constraint on a type. The value constraint becomes

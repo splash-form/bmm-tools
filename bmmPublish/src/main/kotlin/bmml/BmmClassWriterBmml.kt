@@ -1,18 +1,15 @@
-package bmml
+package org.splashform.bmml
 
-import bmmModel.feature.BmmConstant
-import bmmModel.feature.BmmFeature
-import bmmModel.feature.BmmFunction
-import bmmModel.feature.BmmProcedure
-import bmmModel.feature.BmmRoutine
-import bmmModel.feature.BmmTaggedExpression
-import bmmModel.metaClass.BmmClass
-import bmmModel.metaClass.BmmEnumeration
-import bmmModel.metaClass.BmmFeatureGroup
-import bmmSerialiser.BmmSyntaxDefinitions
-import publisher.BmmClassWriter
-import splash.SplashPublishDefinitions
-import splash.SplashPublishDefinitions.adocLinkForClass
+import org.splashform.bmmModel.feature.BmmConstant
+import org.splashform.bmmModel.feature.BmmFeature
+import org.splashform.bmmModel.feature.BmmFunction
+import org.splashform.bmmModel.feature.BmmRoutine
+import org.splashform.bmmModel.feature.BmmTaggedExpression
+import org.splashform.bmmModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaClass.BmmEnumeration
+import org.splashform.bmmModel.metaClass.BmmFeatureGroup
+import org.splashform.bmmSerialiser.BmmSyntaxDefinitions
+import org.splashform.publisher.BmmClassWriter
 
 /**
  * Write out native Bmml syntax, including in flat form

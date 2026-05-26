@@ -1,4 +1,4 @@
-package elModel.expression
+package org.splashform.elModel.expression
 
 /**
  * Expression meta-type for value-generating entities, i.e. entities that

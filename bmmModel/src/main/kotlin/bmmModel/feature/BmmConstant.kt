@@ -1,7 +1,7 @@
-package bmmModel.feature
+package org.splashform.bmmModel.feature
 
-import bmmModel.type.BmmType
-import elModel.expression.ElExpression
+import org.splashform.bmmModel.type.BmmType
+import org.splashform.elModel.expression.ElExpression
 
 /**
  * BMM class representing meta-type of programming constants A constant is defined as

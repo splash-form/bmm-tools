@@ -1,6 +1,6 @@
-package elModel.expression
+package org.splashform.elModel.expression
 
-import bmmModel.type.BmmType
+import org.splashform.bmmModel.type.BmmType
 
 /**
  * Abstract parent of all Expression Language meta-types. An expression is a

@@ -1,6 +1,6 @@
-package elModel
+package org.splashform.elModel
 
-import elModel.expression.ElValueGenerator
+import org.splashform.elModel.expression.ElValueGenerator
 
 /**
  * Abstract expression meta-type for references to features (properties,

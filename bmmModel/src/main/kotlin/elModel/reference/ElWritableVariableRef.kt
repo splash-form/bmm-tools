@@ -1,8 +1,8 @@
-package elModel.reference
+package org.splashform.elModel.reference
 
-import bmmModel.feature.BmmVariable
-import bmmModel.feature.BmmWritableVariable
-import bmmModel.type.BmmType
+import org.splashform.bmmModel.feature.BmmVariable
+import org.splashform.bmmModel.feature.BmmWritableVariable
+import org.splashform.bmmModel.type.BmmType
 
 /**
  * Expression meta-type for references to writable variables, i.e. local

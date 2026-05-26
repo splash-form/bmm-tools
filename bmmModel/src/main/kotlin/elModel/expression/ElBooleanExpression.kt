@@ -1,4 +1,4 @@
-package elModel.expression
+package org.splashform.elModel.expression
 
 /**
  * Expression meta-type for Boolean-constrained expressions, i.e. expressions

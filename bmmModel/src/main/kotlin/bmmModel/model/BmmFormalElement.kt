@@ -1,8 +1,8 @@
-package bmmModel.model
+package org.splashform.bmmModel.model
 
-import bmmModel.metaClass.BmmClass
-import bmmModel.type.BmmSignature
-import bmmModel.type.BmmType
+import org.splashform.bmmModel.metaClass.BmmClass
+import org.splashform.bmmModel.type.BmmSignature
+import org.splashform.bmmModel.type.BmmType
 import org.splashform.bmmUtils.model.MultiplicityInterval
 
 /**

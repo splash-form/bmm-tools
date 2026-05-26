@@ -1,8 +1,8 @@
-package definitions
+package org.splashform.definitions
 
-import bmmModel.BasicDefinitions
-import bmmModel.type.BmmTypeName
-import bmmModel.type.BmmTypeNameParser
+import org.splashform.bmmModel.BasicDefinitions
+import org.splashform.bmmModel.type.BmmTypeName
+import org.splashform.bmmModel.type.BmmTypeNameParser
 
 
 /**

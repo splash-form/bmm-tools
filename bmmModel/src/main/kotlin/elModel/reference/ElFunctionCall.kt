@@ -1,7 +1,7 @@
-package elModel
+package org.splashform.elModel
 
-import bmmModel.type.BmmType
-import elModel.agent.ElFunctionAgent
+import org.splashform.bmmModel.type.BmmType
+import org.splashform.elModel.agent.ElFunctionAgent
 
 /**
  * Expression meta-type for function calls. A function call is both a feature

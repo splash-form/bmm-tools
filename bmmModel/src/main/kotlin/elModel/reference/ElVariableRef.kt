@@ -1,8 +1,8 @@
-package elModel.reference
+package org.splashform.elModel.reference
 
-import bmmModel.feature.BmmVariable
-import bmmModel.type.BmmType
-import elModel.expression.ElValueGenerator
+import org.splashform.bmmModel.feature.BmmVariable
+import org.splashform.bmmModel.type.BmmType
+import org.splashform.elModel.expression.ElValueGenerator
 
 /**
  * Abstract expression meta-type for references to variables.

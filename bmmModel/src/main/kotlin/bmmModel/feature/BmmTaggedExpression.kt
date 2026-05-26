@@ -1,6 +1,6 @@
-package bmmModel.feature
+package org.splashform.bmmModel.feature
 
-import elModel.expression.ElExpression
+import org.splashform.elModel.expression.ElExpression
 
 /**
  * A named (i.e. tagged) Boolean returning expression that may reference anything referenceable from

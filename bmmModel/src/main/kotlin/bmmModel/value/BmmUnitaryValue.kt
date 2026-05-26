@@ -1,6 +1,6 @@
-package bmmModel.value
+package org.splashform.bmmModel.value
 
-import bmmModel.type.BmmUnitaryType
+import org.splashform.bmmModel.type.BmmUnitaryType
 
 /**
  * Meta-type for a value of a unitary meta-type.

@@ -1,7 +1,7 @@
 import org.splashform.bmmUtils.LogLevel
 import org.splashform.bmmUtils.LoggerConfig
-import publisher.Publisher
-import splash.SplashPublishDefinitions
+import org.splashform.publisher.Publisher
+import org.splashform.splash.SplashPublishDefinitions
 import java.io.File
 
 import kotlinx.cli.ArgParser

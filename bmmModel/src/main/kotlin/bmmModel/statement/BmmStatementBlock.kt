@@ -1,4 +1,4 @@
-package bmmModel.statement
+package org.splashform.bmmModel.statement
 
 /**
  * A block of statement items, representing a compound statement or routine body.

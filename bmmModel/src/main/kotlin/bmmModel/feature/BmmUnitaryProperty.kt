@@ -1,6 +1,6 @@
-package bmmModel.feature
+package org.splashform.bmmModel.feature
 
-import bmmModel.type.BmmUnitaryType
+import org.splashform.bmmModel.type.BmmUnitaryType
 
 /**
  * Abstract idea of a property definition of a unitary type within a class definition.

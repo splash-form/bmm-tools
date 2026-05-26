@@ -1,7 +1,7 @@
-package bmmModel.statement
+package org.splashform.bmmModel.statement
 
-import elModel.expression.ElExpression
-import elModel.expression.ElValueGenerator
+import org.splashform.elModel.expression.ElExpression
+import org.splashform.elModel.expression.ElValueGenerator
 
 /**
  * Statement type representing assignment of a source expression to a

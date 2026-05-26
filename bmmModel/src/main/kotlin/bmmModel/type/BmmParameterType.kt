@@ -1,10 +1,10 @@
-package bmmModel.type
+package org.splashform.bmmModel.type
 
-import bmmModel.BasicDefinitions
-import definitions.BmmBuiltins
-import definitions.BmmDefinitions
-import bmmModel.feature.BmmFeature
-import bmmModel.metaClass.BmmClass
+import org.splashform.bmmModel.BasicDefinitions
+import org.splashform.definitions.BmmBuiltins
+import org.splashform.definitions.BmmDefinitions
+import org.splashform.bmmModel.feature.BmmFeature
+import org.splashform.bmmModel.metaClass.BmmClass
 
 
 /**

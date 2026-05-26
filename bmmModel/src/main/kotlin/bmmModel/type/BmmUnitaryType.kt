@@ -1,4 +1,4 @@
-package bmmModel.type
+package org.splashform.bmmModel.type
 
 import org.splashform.bmmUtils.model.MultiplicityInterval
 

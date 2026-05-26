@@ -1,6 +1,6 @@
-package elModel.expression
+package org.splashform.elModel.expression
 
-import bmmModel.type.BmmSimpleType
+import org.splashform.bmmModel.type.BmmSimpleType
 
 /**
  * Expression meta-type for the 'attached' predicate, which tests whether

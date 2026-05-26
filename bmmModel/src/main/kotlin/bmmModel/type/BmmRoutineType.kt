@@ -1,9 +1,9 @@
-package bmmModel.metaType
+package org.splashform.bmmModel.type
 
-import definitions.BmmDefinitions
-import bmmModel.type.BmmSignature
-import bmmModel.type.BmmTupleType
-import bmmModel.type.BmmType
+import org.splashform.definitions.BmmDefinitions
+import org.splashform.bmmModel.type.BmmSignature
+import org.splashform.bmmModel.type.BmmTupleType
+import org.splashform.bmmModel.type.BmmType
 
 
 /**

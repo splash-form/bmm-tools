@@ -1,3 +1,3 @@
-package org.splashform.reader_bmml
+package org.splashform.bmmParser
 
 class BmmlReaderDefinitions 

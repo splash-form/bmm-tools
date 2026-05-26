@@ -1,7 +1,7 @@
-package elModel.decision
+package org.splashform.elModel.decision
 
-import bmmModel.type.BmmType
-import elModel.expression.ElTerminal
+import org.splashform.bmmModel.type.BmmType
+import org.splashform.elModel.expression.ElTerminal
 
 /**
  * Generic decision table based on a chain of condition/result pairs,

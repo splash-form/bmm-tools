@@ -1,7 +1,7 @@
-package bmmModel.metaClass
+package org.splashform.bmmModel.metaClass
 
-import definitions.BmmDefinitions
-import bmmModel.value.BmmPrimitiveValue
+import org.splashform.definitions.BmmDefinitions
+import org.splashform.bmmModel.value.BmmPrimitiveValue
 
 /**
  * Definition of an enumeration type. In the BMM system, an 'enumeration' type is understood

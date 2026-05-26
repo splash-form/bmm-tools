@@ -1,8 +1,8 @@
-package bmmModel.type
+package org.splashform.bmmModel.type
 
-import bmmModel.metaClass.BmmClass
-import bmmModel.metaClass.BmmValueSetSpec
-import bmmModel.feature.BmmFeature
+import org.splashform.bmmModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaClass.BmmValueSetSpec
+import org.splashform.bmmModel.feature.BmmFeature
 
 
 /**

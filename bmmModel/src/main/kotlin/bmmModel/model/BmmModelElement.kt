@@ -1,4 +1,4 @@
-package bmmModel.model
+package org.splashform.bmmModel.model
 
 /**
  * Ancestor type of all BMM model element types.

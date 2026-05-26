@@ -1,6 +1,6 @@
-package bmmModel.feature
+package org.splashform.bmmModel.feature
 
-import bmmModel.type.BmmType
+import org.splashform.bmmModel.type.BmmType
 
 /**
  * BMM meta-type of the special variable 'Self', that represents the current object, and

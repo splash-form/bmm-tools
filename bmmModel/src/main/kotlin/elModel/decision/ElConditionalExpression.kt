@@ -1,6 +1,6 @@
-package elModel.decision
+package org.splashform.elModel.decision
 
-import elModel.expression.ElExpression
+import org.splashform.elModel.expression.ElExpression
 
 /**
  * Generic decision branch whose selection depends on a Boolean condition

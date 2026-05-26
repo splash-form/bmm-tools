@@ -1,6 +1,6 @@
-package elModel
+package org.splashform.elModel
 
-import elModel.agent.ElAgent
+import org.splashform.elModel.agent.ElAgent
 
 /**
  * Interface for expression meta-types that represent calls to agents.

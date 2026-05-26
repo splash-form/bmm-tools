@@ -1,6 +1,6 @@
-package plantuml
+package org.splashform.plantuml
 
-import bmmModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaClass.BmmClass
 
 object UmlDiagPackageContext {
 

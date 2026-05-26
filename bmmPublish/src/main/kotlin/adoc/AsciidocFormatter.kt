@@ -1,6 +1,6 @@
-package adoc
+package org.splashform.adoc
 
-import publisher.Formatter
+import org.splashform.publisher.Formatter
 
 class AsciidocFormatter  {
     companion object : Formatter {

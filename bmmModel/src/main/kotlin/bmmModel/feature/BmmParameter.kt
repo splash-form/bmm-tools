@@ -1,6 +1,6 @@
-package bmmModel.feature
+package org.splashform.bmmModel.feature
 
-import bmmModel.type.BmmType
+import org.splashform.bmmModel.type.BmmType
 
 /**
  * BMM meta-type of a call parameter referenceable within the scope of a routine.

@@ -1,4 +1,4 @@
-package bmmModel.statement
+package org.splashform.bmmModel.statement
 
 /**
  * Class representing a regular inline routine definition, i.e. 'code'.

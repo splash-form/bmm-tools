@@ -1,6 +1,6 @@
-package bmmModel.model
+package org.splashform.bmmModel.model
 
-import definitions.BmmDefinitions
+import org.splashform.definitions.BmmDefinitions
 
 /**
  * Abstraction of a model component that contains packages and classes.

@@ -1,4 +1,4 @@
-package bmmModel.statement
+package org.splashform.bmmModel.statement
 
 /**
  * Statement type representing a table of conditional actions, where each

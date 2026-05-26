@@ -1,4 +1,4 @@
-package bmmModel.feature
+package org.splashform.bmmModel.feature
 
 /**
  * Meta-type representing an operator.

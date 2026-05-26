@@ -1,13 +1,13 @@
-package bmmSerialiser
+package org.splashform.bmmSerialiser
 
-import bmmModel.feature.BmmConstant
-import bmmModel.feature.BmmContainerProperty
-import bmmModel.feature.BmmFeature
-import bmmModel.feature.BmmFunction
-import bmmModel.feature.BmmIndexedContainerProperty
-import bmmModel.feature.BmmProcedure
-import bmmModel.feature.BmmSingleton
-import bmmModel.feature.BmmUnitaryProperty
+import org.splashform.bmmModel.feature.BmmConstant
+import org.splashform.bmmModel.feature.BmmContainerProperty
+import org.splashform.bmmModel.feature.BmmFeature
+import org.splashform.bmmModel.feature.BmmFunction
+import org.splashform.bmmModel.feature.BmmIndexedContainerProperty
+import org.splashform.bmmModel.feature.BmmProcedure
+import org.splashform.bmmModel.feature.BmmSingleton
+import org.splashform.bmmModel.feature.BmmUnitaryProperty
 
 object BmmSyntaxDefinitions {
 

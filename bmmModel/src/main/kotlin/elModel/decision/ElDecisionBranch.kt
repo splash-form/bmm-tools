@@ -1,4 +1,4 @@
-package elModel.decision
+package org.splashform.elModel.decision
 
 /**
  * Abstract generic parent of branch items in a decision table. Each branch

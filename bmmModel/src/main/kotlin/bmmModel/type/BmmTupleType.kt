@@ -1,7 +1,7 @@
-package bmmModel.type
+package org.splashform.bmmModel.type
 
-import definitions.BmmDefinitions
-import bmmModel.metaType.BmmBuiltinType
+import org.splashform.definitions.BmmDefinitions
+import org.splashform.bmmModel.type.BmmBuiltinType
 
 /**
  * Parent of type meta-types that correspond to defined types, rather than formal type parameters.

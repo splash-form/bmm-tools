@@ -1,4 +1,4 @@
-package bmmModel.statement
+package org.splashform.bmmModel.statement
 
 abstract class BmmRoutineSpecification {
 }

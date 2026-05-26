@@ -1,10 +1,10 @@
-package bmmModel.feature
+package org.splashform.bmmModel.feature
 
-import definitions.BmmDefinitions
-import bmmModel.metaClass.BmmClass
-import bmmModel.metaType.BmmFunctionType
-import bmmModel.type.BmmTupleType
-import bmmModel.type.BmmType
+import org.splashform.definitions.BmmDefinitions
+import org.splashform.bmmModel.metaClass.BmmClass
+import org.splashform.bmmModel.type.BmmFunctionType
+import org.splashform.bmmModel.type.BmmTupleType
+import org.splashform.bmmModel.type.BmmType
 
 /**
  * BMM meta-type representing a function definition.

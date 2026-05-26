@@ -1,4 +1,4 @@
-package plantuml
+package org.splashform.plantuml
 
 /**
  * A simple PlantUML template for a single class or enumeration.

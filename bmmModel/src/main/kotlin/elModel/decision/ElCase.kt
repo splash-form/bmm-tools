@@ -1,6 +1,6 @@
-package elModel.decision
+package org.splashform.elModel.decision
 
-import elModel.expression.ElTerminal
+import org.splashform.elModel.expression.ElTerminal
 
 /**
  * Generic decision branch whose selection depends on a value constraint

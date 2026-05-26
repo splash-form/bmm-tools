@@ -1,4 +1,4 @@
-package definitions
+package org.splashform.definitions
 
 object ElDefinitions {
 

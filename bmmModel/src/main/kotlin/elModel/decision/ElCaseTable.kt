@@ -1,8 +1,8 @@
-package elModel.decision
+package org.splashform.elModel.decision
 
-import bmmModel.type.BmmType
-import elModel.expression.ElTerminal
-import elModel.expression.ElValueGenerator
+import org.splashform.bmmModel.type.BmmType
+import org.splashform.elModel.expression.ElTerminal
+import org.splashform.elModel.expression.ElValueGenerator
 
 /**
  * Compound expression consisting of a list of value-range / expression pairs, and an else

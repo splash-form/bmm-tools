@@ -1,7 +1,7 @@
-package elModel.reference
+package org.splashform.elModel.reference
 
-import bmmModel.type.BmmType
-import elModel.expression.ElValueGenerator
+import org.splashform.bmmModel.type.BmmType
+import org.splashform.elModel.expression.ElValueGenerator
 
 /**
  * Expression meta-type for references to types, used where a type itself

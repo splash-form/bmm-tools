@@ -1,7 +1,7 @@
-package bmmModel.value
+package org.splashform.bmmModel.value
 
-import definitions.BmmBuiltins
-import bmmModel.type.BmmGenericType
+import org.splashform.definitions.BmmBuiltins
+import org.splashform.bmmModel.type.BmmGenericType
 
 /**
  * Meta-type for an interval value.

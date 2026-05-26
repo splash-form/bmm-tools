@@ -1,7 +1,7 @@
-package bmmModel.util
+package org.splashform.bmmModel.util
 
-import bmmModel.BasicDefinitions
-import bmmModel.metaClass.BmmClass
+import org.splashform.bmmModel.BasicDefinitions
+import org.splashform.bmmModel.metaClass.BmmClass
 import org.splashform.bmmUtils.dataStructures.SimpleGraph
 
 /**

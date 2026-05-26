@@ -1,4 +1,4 @@
-package splash
+package org.splashform.splash
 
 enum class SplashComponentType(val componentName: String) {
     DOMAIN_COMPONENT("domain"),

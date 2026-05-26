@@ -1,6 +1,6 @@
-package bmmModel.type
+package org.splashform.bmmModel.type
 
-import bmmModel.metaType.BmmFunctionType
+import org.splashform.bmmModel.type.BmmFunctionType
 
 /**
  * BMM meta-type of a property signature.

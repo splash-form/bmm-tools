@@ -1,4 +1,4 @@
-package bmmModel.model
+package org.splashform.bmmModel.model
 
 /**
  * Basic Meta-model model abstraction - 'include' specifier.

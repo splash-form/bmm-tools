@@ -1,7 +1,7 @@
-package elModel
+package org.splashform.elModel
 
-import bmmModel.feature.BmmStatic
-import bmmModel.type.BmmType
+import org.splashform.bmmModel.feature.BmmStatic
+import org.splashform.bmmModel.type.BmmType
 
 /**
  * Expression meta-type for references to static members (constants) within

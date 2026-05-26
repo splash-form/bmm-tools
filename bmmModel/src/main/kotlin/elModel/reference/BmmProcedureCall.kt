@@ -1,10 +1,10 @@
-package elModel.reference
+package org.splashform.elModel.reference
 
-import bmmModel.statement.BmmSimpleStatement
-import elModel.agent.ElAgent
-import elModel.ElAgentCall
-import elModel.agent.ElFunctionAgent
-import elModel.agent.ElProcedureAgent
+import org.splashform.bmmModel.statement.BmmSimpleStatement
+import org.splashform.elModel.agent.ElAgent
+import org.splashform.elModel.ElAgentCall
+import org.splashform.elModel.agent.ElFunctionAgent
+import org.splashform.elModel.agent.ElProcedureAgent
 
 /**
  * Statement type representing a call to a procedure via an agent reference.

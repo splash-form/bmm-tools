@@ -1,9 +1,9 @@
-package elModel.agent
+package org.splashform.elModel.agent
 
-import bmmModel.feature.BmmRoutine
-import bmmModel.type.BmmType
-import elModel.ElFeatureRef
-import elModel.expression.ElTuple
+import org.splashform.bmmModel.feature.BmmRoutine
+import org.splashform.bmmModel.type.BmmType
+import org.splashform.elModel.ElFeatureRef
+import org.splashform.elModel.expression.ElTuple
 
 /**
  * Abstract expression meta-type for agent (delayed routine) references.

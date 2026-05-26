@@ -1,4 +1,4 @@
-package elModel.expression
+package org.splashform.elModel.expression
 
 /**
  * A single item within a tuple expression, consisting of an optional name

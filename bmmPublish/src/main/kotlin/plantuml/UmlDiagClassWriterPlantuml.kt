@@ -1,20 +1,18 @@
-package plantuml
+package org.splashform.plantuml
 
-import bmmModel.BasicDefinitions
-import bmmModel.metaClass.BmmClass
-import bmmModel.feature.BmmFeature
-import bmmModel.feature.BmmFunction
-import bmmModel.feature.BmmProperty
-import bmmModel.feature.BmmRoutine
-import bmmModel.metaClass.BmmEnumeration
-import bmmModel.metaClass.BmmFeatureGroup
-import bmmModel.type.BmmContainerType
-import bmmModel.type.BmmModelType
-import bmmModel.type.BmmParameterType
-import bmmModel.type.BmmType
-import publisher.BmmClassWriter
-import splash.SplashComponentType
-import splash.SplashPublishDefinitions
+import org.splashform.bmmModel.BasicDefinitions
+import org.splashform.bmmModel.metaClass.BmmClass
+import org.splashform.bmmModel.feature.BmmFeature
+import org.splashform.bmmModel.feature.BmmRoutine
+import org.splashform.bmmModel.metaClass.BmmEnumeration
+import org.splashform.bmmModel.metaClass.BmmFeatureGroup
+import org.splashform.bmmModel.type.BmmContainerType
+import org.splashform.bmmModel.type.BmmModelType
+import org.splashform.bmmModel.type.BmmParameterType
+import org.splashform.bmmModel.type.BmmType
+import org.splashform.publisher.BmmClassWriter
+import org.splashform.splash.SplashComponentType
+import org.splashform.splash.SplashPublishDefinitions
 
 class UmlDiagClassWriterPlantuml: BmmClassWriter() {
 

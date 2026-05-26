@@ -1,8 +1,8 @@
-package elModel.reference
+package org.splashform.elModel.reference
 
-import bmmModel.feature.BmmReadonlyVariable
-import bmmModel.feature.BmmVariable
-import bmmModel.type.BmmType
+import org.splashform.bmmModel.feature.BmmReadonlyVariable
+import org.splashform.bmmModel.feature.BmmVariable
+import org.splashform.bmmModel.type.BmmType
 
 /**
  * Expression meta-type for references to read-only variables, i.e. routine

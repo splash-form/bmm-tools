@@ -1,9 +1,7 @@
-package adoc
+package org.splashform.adoc
 
-import definitions.BmmDefinitions
-import splash.SplashDefinitions
+import org.splashform.definitions.BmmDefinitions
 import java.io.File
-import kotlin.collections.joinToString
 
 /**
  * A simple Asciidoc template for a navigation file.

@@ -1,7 +1,7 @@
-package elModel.expression
+package org.splashform.elModel.expression
 
-import bmmModel.feature.BmmOperator
-import elModel.ElFunctionCall
+import org.splashform.bmmModel.feature.BmmOperator
+import org.splashform.elModel.ElFunctionCall
 
 /**
  * Expression meta-type for binary operator expressions, i.e. operators with

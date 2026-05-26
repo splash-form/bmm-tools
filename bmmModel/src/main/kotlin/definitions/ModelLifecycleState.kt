@@ -1,4 +1,4 @@
-package bmmModel.support
+package org.splashform.bmmModel.support
 
 enum class ModelLifecycleState(code: Int, description: String) {
 

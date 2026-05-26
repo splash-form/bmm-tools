@@ -1,7 +1,7 @@
-package bmmModel.metaClass
+package org.splashform.bmmModel.metaClass
 
-import bmmModel.feature.BmmFeature
-import bmmModel.feature.BmmProperty
+import org.splashform.bmmModel.feature.BmmFeature
+import org.splashform.bmmModel.feature.BmmProperty
 
 /**
  * Grouping mechanism for features (i.e. properties, routines) defined in a class.

@@ -1,10 +1,10 @@
-package bmmModel.metaClass
+package org.splashform.bmmModel.metaClass
 
-import bmmModel.feature.BmmUnitaryProperty
-import bmmModel.transform.BmmClassFlattener
-import bmmModel.type.BmmGenericType
-import bmmModel.type.BmmParameterType
-import bmmModel.type.BmmUnitaryType
+import org.splashform.bmmModel.feature.BmmUnitaryProperty
+import org.splashform.bmmModel.transform.BmmClassFlattener
+import org.splashform.bmmModel.type.BmmGenericType
+import org.splashform.bmmModel.type.BmmParameterType
+import org.splashform.bmmModel.type.BmmUnitaryType
 
 /**
  * BMM meta-type for a generic (i.e. templated) class in an object model.

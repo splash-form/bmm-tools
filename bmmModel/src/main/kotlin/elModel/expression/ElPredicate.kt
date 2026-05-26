@@ -1,6 +1,6 @@
-package elModel.expression
+package org.splashform.elModel.expression
 
-import bmmModel.type.BmmSimpleType
+import org.splashform.bmmModel.type.BmmSimpleType
 
 /**
  * Abstract expression meta-type for predicates, i.e. expressions that test

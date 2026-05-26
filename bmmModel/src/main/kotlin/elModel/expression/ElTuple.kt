@@ -1,7 +1,7 @@
-package elModel.expression
+package org.splashform.elModel.expression
 
-import bmmModel.type.BmmTupleType
-import bmmModel.type.BmmType
+import org.splashform.bmmModel.type.BmmTupleType
+import org.splashform.bmmModel.type.BmmType
 
 /**
  * Expression meta-type for tuple instances, i.e. anonymous compound values

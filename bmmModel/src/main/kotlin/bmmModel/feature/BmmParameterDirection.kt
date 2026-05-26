@@ -1,4 +1,4 @@
-package bmmModel.feature
+package org.splashform.bmmModel.feature
 
 /**
  * Direction of a parameter of a routine; default value of 0 corresponds to 'in'.

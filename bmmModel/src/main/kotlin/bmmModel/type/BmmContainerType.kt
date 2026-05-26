@@ -1,9 +1,9 @@
-package bmmModel.type
+package org.splashform.bmmModel.type
 
-import definitions.BmmDefinitions
-import bmmModel.metaClass.BmmGenericClass
-import bmmModel.feature.BmmFeature
-import bmmModel.metaClass.BmmClass
+import org.splashform.definitions.BmmDefinitions
+import org.splashform.bmmModel.metaClass.BmmGenericClass
+import org.splashform.bmmModel.feature.BmmFeature
+import org.splashform.bmmModel.metaClass.BmmClass
 import org.splashform.bmmUtils.model.MultiplicityInterval
 
 

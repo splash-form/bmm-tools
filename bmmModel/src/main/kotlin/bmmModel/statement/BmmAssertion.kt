@@ -1,6 +1,6 @@
-package bmmModel.statement
+package org.splashform.bmmModel.statement
 
-import bmmModel.feature.BmmFunction
+import org.splashform.bmmModel.feature.BmmFunction
 
 /**
  * Statement type representing a Boolean assertion, which is a wrapper statement like 'assert'

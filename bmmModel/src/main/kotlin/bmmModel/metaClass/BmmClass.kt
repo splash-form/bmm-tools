@@ -1,16 +1,16 @@
-package bmmModel.metaClass
+package org.splashform.bmmModel.metaClass
 
-import bmmModel.model.BmmModelElement
-import definitions.BmmDefinitions
-import bmmModel.feature.BmmFeature
-import bmmModel.feature.BmmFunction
-import bmmModel.feature.BmmProperty
-import bmmModel.feature.BmmTaggedExpression
-import bmmModel.transform.BmmClassFlattener
-import bmmModel.model.BmmPackage
-import bmmModel.transform.BmmClassProjection
-import bmmModel.type.BmmModelType
-import bmmModel.util.BmmInheritanceGraph
+import org.splashform.bmmModel.model.BmmModelElement
+import org.splashform.definitions.BmmDefinitions
+import org.splashform.bmmModel.feature.BmmFeature
+import org.splashform.bmmModel.feature.BmmFunction
+import org.splashform.bmmModel.feature.BmmProperty
+import org.splashform.bmmModel.feature.BmmTaggedExpression
+import org.splashform.bmmModel.transform.BmmClassFlattener
+import org.splashform.bmmModel.model.BmmPackage
+import org.splashform.bmmModel.transform.BmmClassProjection
+import org.splashform.bmmModel.type.BmmModelType
+import org.splashform.bmmModel.util.BmmInheritanceGraph
 import java.io.File
 
 /**

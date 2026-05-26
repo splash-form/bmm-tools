@@ -1,10 +1,10 @@
-package bmmModel.value
+package org.splashform.bmmModel.value
 
-import definitions.BmmBuiltins
-import bmmModel.type.BmmIndexedContainerType
-import bmmModel.type.BmmType
-import bmmModel.type.BmmUnitaryType
-import definitions.BmmDefinitions
+import org.splashform.definitions.BmmBuiltins
+import org.splashform.bmmModel.type.BmmIndexedContainerType
+import org.splashform.bmmModel.type.BmmType
+import org.splashform.bmmModel.type.BmmUnitaryType
+import org.splashform.definitions.BmmDefinitions
 
 /**
  * Meta-type for a literal container value.

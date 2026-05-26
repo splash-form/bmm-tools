@@ -1,4 +1,4 @@
-package splash
+package org.splashform.splash
 
 /**
  * This could be generalised to different structures for different frameworks, but

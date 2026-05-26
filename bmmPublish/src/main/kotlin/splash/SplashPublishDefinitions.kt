@@ -1,7 +1,7 @@
-package splash
+package org.splashform.splash
 
-import definitions.BmmDefinitions
-import bmmModel.metaClass.BmmClass
+import org.splashform.definitions.BmmDefinitions
+import org.splashform.bmmModel.metaClass.BmmClass
 
 object SplashPublishDefinitions {
 

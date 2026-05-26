@@ -1,6 +1,6 @@
-package bmmModel.type
+package org.splashform.bmmModel.type
 
-import definitions.BmmDefinitions
+import org.splashform.definitions.BmmDefinitions
 
 /**
  * Structured representation of a type name, which may be generic.

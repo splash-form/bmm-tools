@@ -1,9 +1,9 @@
 package org.splashform.bmmBuilder
 
-import bmmModel.metaClass.BmmEnumerationInteger
-import bmmModel.metaClass.BmmEnumerationString
-import bmmModel.metaClass.BmmGenericClass
-import bmmModel.metaClass.BmmSimpleClass
+import org.splashform.bmmModel.metaClass.BmmEnumerationInteger
+import org.splashform.bmmModel.metaClass.BmmEnumerationString
+import org.splashform.bmmModel.metaClass.BmmGenericClass
+import org.splashform.bmmModel.metaClass.BmmSimpleClass
 import org.splashform.bmmParser.BmmlListener
 import org.splashform.bmmParser.generated.BmmlParser
 import org.splashform.bmmUtils.Logger

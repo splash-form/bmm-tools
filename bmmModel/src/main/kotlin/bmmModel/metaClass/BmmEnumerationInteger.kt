@@ -1,7 +1,7 @@
-package bmmModel.metaClass
+package org.splashform.bmmModel.metaClass
 
-import bmmModel.value.BmmIntegerValue
-import bmmModel.value.BmmPrimitiveValue
+import org.splashform.bmmModel.value.BmmIntegerValue
+import org.splashform.bmmModel.value.BmmPrimitiveValue
 
 /**
  * Integer-based enumeration type.

@@ -1,4 +1,4 @@
-package bmmModel.statement
+package org.splashform.bmmModel.statement
 
 /**
  * Abstract parent of statement items, which are either individual statements

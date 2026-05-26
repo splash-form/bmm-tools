@@ -1,6 +1,6 @@
-package bmmModel.statement
+package org.splashform.bmmModel.statement
 
-import elModel.expression.ElBooleanExpression
+import org.splashform.elModel.expression.ElBooleanExpression
 
 /**
  * An item in an action table, consisting of a Boolean condition and a

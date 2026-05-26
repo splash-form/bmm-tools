@@ -1,6 +1,6 @@
-package bmmParser
+package org.splashform.bmmParser
 
-import bmmModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaClass.BmmClass
 
 data class BmmError (
     val compilerContext: String,

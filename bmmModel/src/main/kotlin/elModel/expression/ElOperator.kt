@@ -1,8 +1,8 @@
-package elModel.expression
+package org.splashform.elModel.expression
 
-import bmmModel.feature.BmmOperator
-import bmmModel.type.BmmType
-import elModel.ElFunctionCall
+import org.splashform.bmmModel.feature.BmmOperator
+import org.splashform.bmmModel.type.BmmType
+import org.splashform.elModel.ElFunctionCall
 
 /**
  * Abstract expression meta-type for operator expressions. An operator is

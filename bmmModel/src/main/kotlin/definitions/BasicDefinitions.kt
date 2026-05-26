@@ -1,4 +1,4 @@
-package bmmModel
+package org.splashform.bmmModel
 
 import java.util.*
 import java.util.regex.Pattern

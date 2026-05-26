@@ -1,4 +1,4 @@
-package bmmModel.model
+package org.splashform.bmmModel.model
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json

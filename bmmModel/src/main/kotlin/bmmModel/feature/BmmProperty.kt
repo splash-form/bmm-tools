@@ -1,10 +1,10 @@
-package bmmModel.feature
+package org.splashform.bmmModel.feature
 
-import definitions.BmmDefinitions
-import bmmModel.metaClass.BmmClass
-import bmmModel.type.BmmContainerType
-import bmmModel.type.BmmPropertySignature
-import bmmModel.type.BmmType
+import org.splashform.definitions.BmmDefinitions
+import org.splashform.bmmModel.metaClass.BmmClass
+import org.splashform.bmmModel.type.BmmContainerType
+import org.splashform.bmmModel.type.BmmPropertySignature
+import org.splashform.bmmModel.type.BmmType
 import org.splashform.bmmUtils.model.MultiplicityInterval
 
 /**

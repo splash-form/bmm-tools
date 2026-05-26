@@ -1,6 +1,6 @@
-package elModel.decision
+package org.splashform.elModel.decision
 
-import elModel.expression.ElTerminal
+import org.splashform.elModel.expression.ElTerminal
 
 /**
  * Abstract generic expression meta-type for decision tables, i.e. structures

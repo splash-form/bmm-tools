@@ -1,21 +1,20 @@
 package org.splashform.bmmBuilder
 
-import bmmBuilder.BmmClassBuilderVisitor
-import bmmModel.metaClass.BmmGenericClass
-import definitions.BmmDefinitions
-import bmmModel.model.BmmModel
-import bmmModel.model.BmmModelAccess
-import bmmModel.model.BmmPackage
-import bmmModel.model.BmmPackageMetadata
-import bmmModel.model.readBmmPackageMetadata
+import org.splashform.bmmModel.metaClass.BmmGenericClass
+import org.splashform.definitions.BmmDefinitions
+import org.splashform.bmmModel.model.BmmModel
+import org.splashform.bmmModel.model.BmmModelAccess
+import org.splashform.bmmModel.model.BmmPackage
+import org.splashform.bmmModel.model.BmmPackageMetadata
+import org.splashform.bmmModel.model.readBmmPackageMetadata
 import org.antlr.v4.kotlinruntime.CharStreams
 import org.splashform.bmmParser.BmmlReader
 import org.splashform.util.BmmBuilderException
 import org.splashform.bmmUtils.Logger
 import org.splashform.bmmUtils.packagesMatchDirectories
 import org.splashform.bmmUtils.shortPath
-import splash.SplashComponentType
-import splash.SplashDefinitions
+import org.splashform.splash.SplashComponentType
+import org.splashform.splash.SplashDefinitions
 import java.io.File
 
 /**

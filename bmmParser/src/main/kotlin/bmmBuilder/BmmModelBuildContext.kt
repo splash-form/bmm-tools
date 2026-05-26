@@ -1,10 +1,10 @@
 package org.splashform.bmmBuilder
 
-import bmmModel.BasicDefinitions
-import definitions.BmmBuiltins
-import bmmModel.metaClass.BmmClass
-import bmmModel.type.BmmType
-import bmmParser.BmmErrorReporter
+import org.splashform.bmmModel.BasicDefinitions
+import org.splashform.definitions.BmmBuiltins
+import org.splashform.bmmModel.metaClass.BmmClass
+import org.splashform.bmmModel.type.BmmType
+import org.splashform.bmmParser.BmmErrorReporter
 import org.splashform.bmmParser.generated.BmmlParser
 import org.splashform.bmmUtils.Logger
 

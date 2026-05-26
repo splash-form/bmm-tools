@@ -1,7 +1,7 @@
-package elModel.agent
+package org.splashform.elModel.agent
 
-import bmmModel.feature.BmmProcedure
-import bmmModel.metaType.BmmProcedureType
+import org.splashform.bmmModel.feature.BmmProcedure
+import org.splashform.bmmModel.type.BmmProcedureType
 
 /**
  * Expression meta-type for agent references to procedures. The eval_type

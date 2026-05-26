@@ -1,7 +1,7 @@
-package bmmModel.value
+package org.splashform.bmmModel.value
 
-import definitions.BmmBuiltins
-import bmmModel.type.BmmSimpleType
+import org.splashform.definitions.BmmBuiltins
+import org.splashform.bmmModel.type.BmmSimpleType
 
 /**
  * Meta-type for an Integer value, for which type is fixed to the BMM_TYPE representing Integer.
