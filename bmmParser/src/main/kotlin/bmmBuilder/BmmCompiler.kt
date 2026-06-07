@@ -1,8 +1,10 @@
 package org.splashform.bmmBuilder
 
-import org.splashform.bmmBuilder.BmmModelBuilder
+import org.splashform.bmmBuilder.BmmModelBuilder.Companion.CS_BUILT
 import org.splashform.bmmUtils.Logger
+import org.splashform.bmmUtils.toClickableReport
 import org.splashform.splash.SplashComponentType
+import org.splashform.util.BmmBuilderException
 import java.io.File
 
 /**
@@ -53,18 +55,31 @@ import java.io.File
 object BmmCompiler {
 
     /**
+     * Flag to indicate state of compilation. A called should check after any call and only
+     * proceed if the previous phase did not fail.
+     */
+    var phaseFailed: Boolean = false
+
+    /**
      * Initial call to build the library; the result will be in BmmModelAccess.bmmModels
      */
-    fun readBmmLibrary(absSrcPath: String) {
+    fun readBmmRepository(absSrcPath: String) {
         absSrcDir = File(absSrcPath)
-        if (validRepository()) {
-            // ----------- phase 0: scan the class files in -------------
-            parseRepository()
 
-            // ----------- phase 1: build the classes -------------
-            buildModels()
-        } else
-            throw IllegalArgumentException ("Invalid Bmm Library")
+        try {
+            if (validRepository()) {
+                // ----------- phase 0: scan the class files in -------------
+                parseRepository()
+
+                // ----------- phase 1: build the classes -------------
+                buildModels()
+            } else
+                throw IllegalArgumentException ("Invalid Bmm Library")
+
+        } catch (e: Exception) {
+            Logger.error { "Failed: ${e.toClickableReport()}" }
+            phaseFailed = true
+        }
     }
 
     /**
@@ -94,7 +109,7 @@ object BmmCompiler {
      * a BmmModel corresponds to one top-level directory in 'domain-xxx', or another
      * top-level such as 'languages'.
      */
-    fun parseRepository() {
+    private fun parseRepository() {
         require(validRepository()) { "Root directory must contain 'domain-xxx', 'foundation' and 'representation' directories: ${absSrcDir.path}" }
 
         // look in root area for directories like 'domain-xxx', as well as infrastructure directories,
@@ -124,7 +139,11 @@ object BmmCompiler {
         bmmModelBuilders.forEach { modelId, builder ->
             Logger.trace {"============== Phase 1 - build classes for ${modelId} ==============="}
             builder.buildModel()
-            builder.validateModel()
+
+            if (builder.compileState == CS_BUILT)
+                builder.validateModel()
+            else
+                Logger.error {" Phase 1 (build) failed for ${modelId} "}
         }
     }
 

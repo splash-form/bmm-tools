@@ -1,14 +1,15 @@
 package org.splashform.bmmParser
 
 import org.splashform.bmmModel.metaClass.BmmClass
+import org.splashform.definitions.BmmDefinitions
 
 data class BmmError (
     val compilerContext: String,
     val sourceContext: BmmClass,
-    val message: String
-    ) {
+    val sourceLine: Int,
+    val message: String) {
 
     override fun toString(): String {
-        return "${sourceContext.metaTypeName} ${sourceContext.name}: $message ($compilerContext)"
+        return "${sourceContext.metaTypeName} ${sourceContext.name}.${BmmDefinitions.BMM3_MODEL_FILE_EXTENSION}:$sourceLine $message ($compilerContext)"
     }
 }

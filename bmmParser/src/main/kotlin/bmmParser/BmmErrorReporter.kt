@@ -25,7 +25,7 @@ class BmmErrorReporter {
     /**
      * Report an error for class 'context' - it will be added to the errors for that class.
      */
-    fun reportError (context: BmmClass, msg: String) {
+    fun reportError (context: BmmClass, contextLine: Int, msg: String) {
         val callSite = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE).walk { frames ->
             frames.skip(2).limit(1).findFirst().map { frame ->
                 CallSite(
@@ -34,7 +34,7 @@ class BmmErrorReporter {
                 )
             }.orElse(CallSite("unknown", "unknown"))
         }
-        addError(BmmError("${callSite.className}.${callSite.methodName}", context, msg))
+        addError(BmmError("${callSite.className}.${callSite.methodName}", context, contextLine, msg))
 
         throw BmmBuilderException("Fatal error")
     }

@@ -100,26 +100,29 @@ fun main(args: Array<String>) {
     }
 
     // Build the BMM library; it will be in BmmModelAccess.bmmModels
-    BmmCompiler.readBmmLibrary(absSrcDir)
+    BmmCompiler.readBmmRepository(absSrcDir)
 
-    // this is the location for generated class and UML files, which for an Antora
-    // site, go under /modules/ROOT/examples; in our case, we add /bmm to the end,
-    // since /ROOT/examples can contain anything
-    val absTargetGenDir = "${AppConfig.output}${SplashPublishDefinitions.antoraRelativeGenDir}"
-    val absTargetGenDirFile = File(absTargetGenDir)
-    if (!absTargetGenDirFile.exists() || !absTargetGenDirFile.isDirectory) {
-        absTargetGenDirFile.mkdirs()
+    if (!BmmCompiler.phaseFailed) {
+
+        // this is the location for generated class and UML files, which for an Antora
+        // site, go under /modules/ROOT/examples; in our case, we add /bmm to the end,
+        // since /ROOT/examples can contain anything
+        val absTargetGenDir = "${AppConfig.output}${SplashPublishDefinitions.antoraRelativeGenDir}"
+        val absTargetGenDirFile = File(absTargetGenDir)
+        if (!absTargetGenDirFile.exists() || !absTargetGenDirFile.isDirectory) {
+            absTargetGenDirFile.mkdirs()
+        }
+
+        // this is the location for the Antora site itself, which is under /modules
+        // This publisher generates default site files.
+        val absTargetSiteDir = "${AppConfig.output}${SplashPublishDefinitions.antoraRelativeSiteDir}"
+        val targetSiteRootPath = Path(AppConfig.output)
+
+        // create a site relative doc root path like /splash-doc/latest
+        AppConfig.relDocRoot = "${File.separator}${targetSiteRootPath.name}"
+
+        Publisher.publishBmmModels(absTargetGenDir, absTargetSiteDir)
     }
-
-    // this is the location for the Antora site itself, which is under /modules
-    // This publisher generates default site files.
-    val absTargetSiteDir = "${AppConfig.output}${SplashPublishDefinitions.antoraRelativeSiteDir}"
-    val targetSiteRootPath = Path (AppConfig.output)
-
-    // create a site relative doc root path like /splash-doc/latest
-    AppConfig.relDocRoot = "${File.separator}${targetSiteRootPath.name}"
-
-    Publisher.publishBmmModels(absTargetGenDir, absTargetSiteDir)
 }
 
 

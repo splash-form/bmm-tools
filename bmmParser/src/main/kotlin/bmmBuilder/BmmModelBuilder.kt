@@ -8,6 +8,7 @@ import org.splashform.bmmModel.model.BmmPackage
 import org.splashform.bmmModel.model.BmmPackageMetadata
 import org.splashform.bmmModel.model.readBmmPackageMetadata
 import org.antlr.v4.kotlinruntime.CharStreams
+import org.splashform.bmmModel.metaClass.BmmClass
 import org.splashform.bmmParser.BmmlReader
 import org.splashform.util.BmmBuilderException
 import org.splashform.bmmUtils.Logger
@@ -23,7 +24,10 @@ import java.io.File
  */
 class BmmModelBuilder() {
 
-    private var compileState: Int = CS_INITIAL
+    private var _compileState: Int = CS_INITIAL
+
+    val compileState: Int
+        get() = _compileState
 
     private var bmmModel: BmmModel = BmmModel("null", "null");
 
@@ -58,7 +62,7 @@ class BmmModelBuilder() {
                 parseBmmFile(domainId, topPkg,pkg)
             }
 
-        compileState = CS_PARSED
+        _compileState = CS_PARSED
     }
 
     /**
@@ -106,15 +110,17 @@ class BmmModelBuilder() {
 
             // report results
             if (reader.errors.hasErrors()) {
-                Logger.error{"------------- ${childFile.shortPath(4)} ------------"}
-                reader.errors.errors().forEach { err ->
-                    Logger.error{"  *** ${err.qualifiedMessage()} \n"}
+                Logger.error{"ERRORS:  ------------- ${childFile.shortPath(4)} ------------"}
+                reader.errors.errors().forEach { it ->
+                    Logger.error{"  *** ${it.qualifiedMessage()}"}
                 }
                 //throw BmmBuilderException("  Parse failed\n")
             } else {
                 if (reader.errors.hasWarnings()) {
                     Logger.warn{"WARNINGS:  ------------- ${childFile.shortPath(4)} ------------"}
-                    Logger.warn{childFile.path + ": " + reader.errors.warnings()[0].qualifiedMessage()}
+                    reader.errors.warnings().forEach { it ->
+                        Logger.warn{"  *** ${it.qualifiedMessage()}"}
+                    }
                 }
                 val bmmClass = bmmModelBuildContext.bmmClass(listener.classBaseName)
                 bmmClass!!.component = component
@@ -146,12 +152,18 @@ class BmmModelBuilder() {
                 if(!importDir.exists())
                     throw BmmBuilderException("ERROR: Imported component $importPath does not exist")
                 else {
-                    // add the root package of the component: 'representation', etc
-                    val topPkg = BmmPackage(modelComponent, "$modelComponent package")
-                    if (bmmModel.hasPackagePath(topPkg.name))
-                        throw BmmBuilderException("ERROR: component-level package ${topPkg.name} already in model ${bmmModel.name}")
+                    var topPkg = BmmPackage("unknown", "")
 
-                    bmmModel.addPackage(topPkg)
+                    // there may already be a same-named component from a different namespace; we assume
+                    // the intent is to merge the contents of all needed.
+                    if (bmmModel.hasPackagePath(modelComponent)) {
+                        Logger.warn { "WARNING: component-level package $modelComponent already in model ${bmmModel.name}" }
+                        topPkg = bmmModel.packageAtPath(modelComponent)!!
+                    } else {
+                        // add the root package of the component: 'representation', etc
+                        topPkg = BmmPackage(modelComponent, "$modelComponent package")
+                        bmmModel.addPackage(topPkg)
+                    }
 
                     // iterate on the contents of a path like 'representation/org.splashform'
                     File(importPath).listFiles()!!
@@ -188,7 +200,7 @@ class BmmModelBuilder() {
             //
             bmmModel.finalise()
 
-            compileState = CS_BUILT
+            _compileState = CS_BUILT
 
         } catch (e: BmmBuilderException) {
             bmmModelBuildContext.errorReporter.logErrors()
@@ -206,16 +218,17 @@ class BmmModelBuilder() {
             bmmModelBuildContext.bmmClassAsts.values.forEach { ctx ->
                 val bmmClass = ctx.bmmClass
                 if (bmmClass is BmmGenericClass && bmmClass.genericParameters.isEmpty())
-                    throw BmmBuilderException(
-                        "Class ${bmmClass.name} is generic but has no generic parameters"
-                    )
-                bmmModelBuildContext.errorReporter.reportError(bmmClass, "class is generic but has no generic parameters")
+                    reportError(bmmClass, "class is generic but has no generic parameters")
             }
-            compileState = CS_VALIDATED
+            _compileState = CS_VALIDATED
 
         } catch (e: BmmBuilderException) {
             bmmModelBuildContext.errorReporter.logErrors()
         }
+    }
+
+    fun reportError (bmmClass: BmmClass, msg: String) {
+        bmmModelBuildContext.errorReporter.reportError(bmmClass, 1, msg)
     }
 
     companion object {
