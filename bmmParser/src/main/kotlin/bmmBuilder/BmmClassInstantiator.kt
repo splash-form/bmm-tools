@@ -7,19 +7,21 @@ import org.splashform.bmmModel.metaClass.BmmSimpleClass
 import org.splashform.bmmParser.BmmlListener
 import org.splashform.bmmParser.generated.BmmlParser
 import org.splashform.bmmUtils.Logger
+import java.io.File
 
 /**
  * Create minimal BmmClass objects, and save with associated Antlr parser AST context for
  * next pass.
  */
-class BmmClassInstantiator (bmmModelBuildContext: BmmModelBuildContext): BmmlListener() {
+class BmmClassInstantiator (bmmlFile: File, bmmModelBuildContext: BmmModelBuildContext): BmmlListener() {
 
+    val bmmlFile = bmmlFile
     var bmmModelAstContext = bmmModelBuildContext
     var classBaseName: String = ""
     var featureDoc: MutableMap<String, String> = mutableMapOf()
 
     override fun exitBmmModuleImportId(ctx: BmmlParser.BmmModuleImportIdContext) {
-        bmmModelAstContext.addImport(ctx)
+        bmmModelAstContext.addImport(bmmlFile.canonicalPath, ctx)
     }
 
     override fun enterBmmClassDecl (ctx: BmmlParser.BmmClassDeclContext) {

@@ -25,12 +25,19 @@ class BmmModelBuildContext {
      * built-in to the BmmModelBuilder.
      */
     var bmmTypes: MutableMap<String, BmmType> = mutableMapOf()
-    var bmmImports: MutableMap<String, BmmlParser.BmmModuleImportIdContext> = mutableMapOf()
 
     init {
         // add a default Any type to the types table
         bmmTypes[BasicDefinitions.ANY_TYPE_NAME] = BmmBuiltins.anyType
     }
+
+    /**
+     * Table of import path and Antlr parser context object for the import statement.
+     * We also record the file path with it, for use in error-reporting. This will only
+     * get the first file containing the import statement (which may be in many files),
+     * but if it's wrong, that's what we need.
+     */
+    var bmmImports: MutableMap<String, Pair<String, BmmlParser.BmmModuleImportIdContext>> = mutableMapOf()
 
     fun bmmClassAstContext(className: String): BmmClassBuildContext? {
         if (bmmClassAsts.containsKey(className))
@@ -70,9 +77,9 @@ class BmmModelBuildContext {
      * Add an import in the form 'namespace', 'component', e.g.
      * 'org.splashform', 'foundation'
      */
-    fun addImport(ctx: BmmlParser.BmmModuleImportIdContext) {
+    fun addImport(filePath: String, ctx: BmmlParser.BmmModuleImportIdContext) {
         val importPath: String = ctx.text
         if (!bmmImports.containsKey(importPath))
-            bmmImports[importPath] = ctx
+            bmmImports[importPath] = Pair(filePath, ctx)
     }
 }

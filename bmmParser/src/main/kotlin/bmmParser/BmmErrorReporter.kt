@@ -9,8 +9,7 @@ data class CallSite(val className: String, val methodName: String)
 class BmmErrorReporter {
 
     /**
-     * Error table, keyed by source contaxt (i.e. class) package path. This sorts the errors
-     * on a per-class basis.
+     * Error table, keyed by source contaxt (i.e. class) package path. This sorts the errors on a per-class basis.
      */
     val errors: MutableMap<String, MutableList<BmmError>> = mutableMapOf()
 
@@ -25,7 +24,7 @@ class BmmErrorReporter {
     /**
      * Report an error for class 'context' - it will be added to the errors for that class.
      */
-    fun reportError (context: BmmClass, contextLine: Int, msg: String) {
+    fun reportError (sourceContext: BmmClass, contextLine: Int, msg: String) {
         val callSite = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE).walk { frames ->
             frames.skip(2).limit(1).findFirst().map { frame ->
                 CallSite(
@@ -34,7 +33,7 @@ class BmmErrorReporter {
                 )
             }.orElse(CallSite("unknown", "unknown"))
         }
-        addError(BmmError("${callSite.className}.${callSite.methodName}", context, contextLine, msg))
+        addError(BmmError("${callSite.className}.${callSite.methodName}", sourceContext, contextLine, msg))
 
         throw BmmBuilderException("Fatal error")
     }

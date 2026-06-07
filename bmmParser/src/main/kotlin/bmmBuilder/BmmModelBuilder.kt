@@ -102,7 +102,7 @@ class BmmModelBuilder() {
                 }
         } else {
             val reader = BmmlReader(false, false)
-            val listener = BmmClassInstantiator(bmmModelBuildContext)
+            val listener = BmmClassInstantiator(childFile, bmmModelBuildContext)
 
             Logger.debug {"    Phase 0 PARSE file -> ${childFile.shortPath(4)}"}
             reader.read(CharStreams.fromFileName(childFile.path, Charsets.UTF_8),
@@ -112,14 +112,14 @@ class BmmModelBuilder() {
             if (reader.errors.hasErrors()) {
                 Logger.error{"ERRORS:  ------------- ${childFile.shortPath(4)} ------------"}
                 reader.errors.errors().forEach { it ->
-                    Logger.error{"  *** ${it.qualifiedMessage()}"}
+                    Logger.error{"  *** ${listener.classBaseName}.${BmmDefinitions.BMM3_MODEL_FILE_EXTENSION}:${it.getLineNumber()}: ${it.qualifiedMessage()}"}
                 }
-                //throw BmmBuilderException("  Parse failed\n")
+                throw BmmBuilderException("  Parse failed")
             } else {
                 if (reader.errors.hasWarnings()) {
                     Logger.warn{"WARNINGS:  ------------- ${childFile.shortPath(4)} ------------"}
                     reader.errors.warnings().forEach { it ->
-                        Logger.warn{"  *** ${it.qualifiedMessage()}"}
+                        Logger.warn{"  *** ${listener.classBaseName}.${BmmDefinitions.BMM3_MODEL_FILE_EXTENSION}:${it.getLineNumber()}: ${it.qualifiedMessage()}"}
                     }
                 }
                 val bmmClass = bmmModelBuildContext.bmmClass(listener.classBaseName)
@@ -137,20 +137,20 @@ class BmmModelBuilder() {
     fun mergeImports (rootDir: File) {
         Logger.trace {"-------- Process Imports for ${bmmModel.name} --------"}
         bmmModelBuildContext.bmmImports.values.toList().forEach { it ->
-            Logger.trace {"    Importing ${it.text} --------------"}
+            Logger.trace {"    Importing ${it.second.text} --------------"}
 
             //
             // The modelComponent() is the 'representation' part from the following statement.
             //      import org.openehr:representation ;
             //
-            val modelComponent = it.bmmModelComponent().text
+            val modelComponent = it.second.bmmModelComponent().text
             if (!SplashComponentType.isModelComponent (modelComponent))
-                throw BmmBuilderException("ERROR: Imported component $modelComponent is not a valid model component")
+                throw BmmBuilderException("ERROR: In file:///${it.first}: imported component $modelComponent is not a valid model component")
             else {
-                val importPath = "$rootDir/$modelComponent/${it.namespaceId().text}"
+                val importPath = "$rootDir/$modelComponent/${it.second.namespaceId().text}"
                 val importDir = File (importPath)
                 if(!importDir.exists())
-                    throw BmmBuilderException("ERROR: Imported component $importPath does not exist")
+                    throw BmmBuilderException("ERROR: In file:///${it.first}: imported component $importPath does not exist")
                 else {
                     var topPkg = BmmPackage("unknown", "")
 

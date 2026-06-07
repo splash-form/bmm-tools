@@ -112,13 +112,13 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
         if (bmmModelBuildContext.bmmTypes.containsKey(BasicDefinitions.ANY_TYPE_NAME)) {
             val anyType: BmmType = bmmModelBuildContext.bmmTypes[BasicDefinitions.ANY_TYPE_NAME]!!
             if (anyType !is BmmSimpleType)
-                throw BmmBuilderException(
+                reportError (ctx,
                     "In ${bmmClassBuildCtx.bmmClass}, found ${BasicDefinitions.ANY_TYPE_NAME} but is not BmmSimpleType"
                 )
             else
                 bmmAnyType = anyType
         } else
-            throw BmmBuilderException("Could not find ${BasicDefinitions.ANY_TYPE_NAME} type")
+            reportError (ctx,"Could not find ${BasicDefinitions.ANY_TYPE_NAME} type")
 
         this.visitChildren(ctx)
     }
@@ -140,11 +140,11 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
                 if (!bmmClassBuildCtx.bmmClass.hasInheritanceParent((bmmType.peek() as BmmModelType).definingClass.name))
                     bmmClassBuildCtx.bmmClass.addInheritanceParent(bmmType.peek() as BmmModelType)
                 else
-                    throw BmmBuilderException(
+                    reportError (ctx,
                         "Error: adding type ${(bmmType.peek() as BmmModelType).definingClass.name} as ancestor of ${bmmClassBuildCtx.bmmClass.name} will create a cycle"
                     )
             } else
-                throw BmmBuilderException("In ${bmmClassBuildCtx.bmmClass}, could not create type for inherited type ${inhTypeIdCtx.text}")
+                reportError (ctx,"In ${bmmClassBuildCtx.bmmClass}, could not create type for inherited type ${inhTypeIdCtx.text}")
 
             popBmmType("visitBmmClassInheritDecl(1): POP")
         }
@@ -508,7 +508,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
                     BmmParameterType(ctx.simpleTypeName().text, bmmAnyType))
         }
         else
-            throw BmmBuilderException("Class ${bmmClassBuildCtx.bmmClass.name} should be BmmGenericClass but is not")
+            reportError (ctx,"Class ${bmmClassBuildCtx.bmmClass.name} should be BmmGenericClass but is not")
     }
 
     /**
@@ -1706,8 +1706,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
                 popElExpression("visitPrimitiveMap: POP map entry tuple")
             }
             else
-                reportError (ctx, "item on Expression stack should be an ElTuple containing a key, value pair for a map"
-                )
+                reportError (ctx, "item on Expression stack should be an ElTuple containing a key, value pair for a map")
         }
 
         // create a Bmm Map literal
@@ -1721,7 +1720,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
                 if (keyLiteral.value is BmmPrimitiveValue)
                     newMap.addItem(keyLiteral.value as BmmPrimitiveValue, valLiteral.value)
                 else
-                    throw BmmBuilderException(
+                    reportError (ctx,
                         "In ${bmmClassBuildCtx.bmmClass.name}, map tuple items are not of types {BmmPrimitiveValue, BmmLiteralValue}"
                     )
             }
