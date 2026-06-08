@@ -23,7 +23,7 @@ open class BmmContainerType(itemType: BmmUnitaryType, aContainerClass: BmmGeneri
         private set
 
     /**
-     * The type of the container. This converts to the root_type in BMM_GENERIC_TYPE
+     * The type of the container. This converts to the root_type in BmmGenericType
      */
     val containerClass: BmmGenericClass = aContainerClass
 
@@ -41,8 +41,8 @@ open class BmmContainerType(itemType: BmmUnitaryType, aContainerClass: BmmGeneri
     override val typeBaseName: String
         get() = containerClass.name
 
-    override fun typeSignatureAssociatedClass (func: (BmmClass) -> String): String {
-        return "${func(containerClass)}${BmmDefinitions.GENERIC_LEFT_DELIM}${itemType.typeSignatureAssociatedClass(func)}${BmmDefinitions.GENERIC_RIGHT_DELIM}"
+    override fun typeSignatureAssociatedClass (formatterFunc: (BmmClass) -> String): String {
+        return "${formatterFunc(containerClass)}${BmmDefinitions.GENERIC_LEFT_DELIM}${itemType.typeSignatureAssociatedClass(formatterFunc)}${BmmDefinitions.GENERIC_RIGHT_DELIM}"
     }
 
     // ------------ Access ------------

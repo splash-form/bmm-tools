@@ -21,21 +21,21 @@ abstract class BmmRoutineType(resultType: BmmType): BmmSignature(resultType) {
     // ------------ Identification ------------
 
     /**
-     * Output a type of the form '(T1, T2, ...):  R'
+     * Output a type of the form '(T1, T2, ...) ->  R'
      */
     override val typeName: String
         get() = buildString {
             append(BmmDefinitions.FUNCTION_LEFT_DELIM)
             if (argumentTypes != null)
                 append(argumentTypes!!.itemTypes.joinToString (", ") { bmmType -> bmmType.typeSignature })
-
             append(BmmDefinitions.FUNCTION_RIGHT_DELIM)
 
-            // Result part
+            // Result part: always output something, because even Procedure has the Unit type
             append(BmmDefinitions.LAMBDA_ARROW)
-
             append(resultType.typeName)
         }
+
+    override val typeBaseName: String = "Routine"
 
     // ------------ Access ------------
 
@@ -43,10 +43,6 @@ abstract class BmmRoutineType(resultType: BmmType): BmmSignature(resultType) {
      * Types in the tuple type (argument types)
      */
     var argumentTypes: BmmTupleType? = null
-
-    companion object {
-        const val ROUTINE_META_TYPE_NAME = "Routine"
-    }
 
     // ------------ Modification ------------
 

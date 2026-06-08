@@ -19,33 +19,22 @@ abstract class BmmSignature(aResultType: BmmType) : BmmBuiltinType() {
     // ------------ Identification ------------
 
     /**
-     * Output a type name of the form 'Type<Result>'
+     * Output a type name of the form 'Type<ResultType>'
      */
     override val typeName: String
         get() = buildString {
-            append(typeBaseName)
-            append(BmmDefinitions.GENERIC_LEFT_DELIM)
-            append (resultType.typeName)
-            append(BmmDefinitions.GENERIC_RIGHT_DELIM)
+            append("$typeBaseName${BmmDefinitions.GENERIC_LEFT_DELIM}${resultType.typeName}${BmmDefinitions.GENERIC_RIGHT_DELIM}")
         }
 
-    // ------------ Access ------------
+    override val typeBaseName = "Signature"
 
-    /**
-     * Name of base type
-     */
-    override val typeBaseName: String
-        get() = SIGNATURE_META_TYPE_NAME
+    // ------------ Access ------------
 
     /**
      * Completely flattened list of type names
      */
     override val flattenedTypeList: List<String>
-        get() {
-            val result = mutableListOf<String>()
-            resultType.flattenedTypeList.let { result.addAll(it) }
-            return result
-        }
+        get() = resultType.flattenedTypeList
 
 
     // ------------ Status Report ------------
@@ -53,8 +42,4 @@ abstract class BmmSignature(aResultType: BmmType) : BmmBuiltinType() {
     override val hasSubtypes: Boolean
         get() = false
 
-
-    companion object {
-        const val SIGNATURE_META_TYPE_NAME = "Signature"
-    }
 }

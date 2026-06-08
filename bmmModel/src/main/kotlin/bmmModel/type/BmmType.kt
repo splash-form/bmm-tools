@@ -35,10 +35,9 @@ abstract class BmmType : BmmEntity {
         get() = typeName
 
     /**
-     *
-     * Visit all elements of the type, calling func on associated class.
+     * Visit all elements of the type, calling formatterFunc on associated class.
      */
-    abstract fun typeSignatureAssociatedClass (func: (BmmClass) -> String): String
+    abstract fun typeSignatureAssociatedClass (formatterFunc: (BmmClass) -> String): String
 
     // ------------ Access ------------
 

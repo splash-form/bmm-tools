@@ -58,7 +58,7 @@ abstract class BmmModelType(aClass: BmmClass) : BmmEffectiveType() {
     // ------------ Status Report ------------
 
     /**
-     * True if this entity corresponds to a primitive type
+     * True if this entity corresponds to a built-in primitive type
      */
     override val isBuiltin: Boolean
         get() = definingClass.isBuiltin

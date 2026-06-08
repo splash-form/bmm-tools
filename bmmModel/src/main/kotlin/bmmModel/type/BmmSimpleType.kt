@@ -20,8 +20,8 @@ class BmmSimpleType(aClass: BmmSimpleClass) : BmmModelType(aClass) {
     override val typeName: String
         get() = definingClass.name
 
-    override fun typeSignatureAssociatedClass (func: (BmmClass) -> String): String {
-        return func(definingClass) + valueConstraintSignature
+    override fun typeSignatureAssociatedClass (formatterFunc: (BmmClass) -> String): String {
+        return formatterFunc(definingClass) + valueConstraintSignature
     }
 
     // ------------ Access ------------
@@ -30,7 +30,7 @@ class BmmSimpleType(aClass: BmmSimpleClass) : BmmModelType(aClass) {
      * Completely flattened list of type names
      */
     override val flattenedTypeList: List<String>
-        get() = listOf(definingClass.name)
+        get() = listOf(typeName)
 
     // ------------ Status Report ------------
 

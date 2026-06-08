@@ -21,7 +21,7 @@ abstract class BmmBuiltinType(): BmmEffectiveType() {
 
     override val flatFeatures: Map<String, BmmFeature> = emptyMap()
 
-    override fun typeSignatureAssociatedClass (func: (BmmClass) -> String): String {
+    override fun typeSignatureAssociatedClass (formatterFunc: (BmmClass) -> String): String {
         return typeSignature
     }
 

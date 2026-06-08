@@ -34,12 +34,12 @@ class BmmIndexedContainerType(
             append ("${itemType.typeName}${BmmDefinitions.GENERIC_RIGHT_DELIM}")
         }
 
-    override fun typeSignatureAssociatedClass (func: (BmmClass) -> String): String {
+    override fun typeSignatureAssociatedClass (formatterFunc: (BmmClass) -> String): String {
         return buildString {
-            append(func(containerClass))
+            append(formatterFunc(containerClass))
             append("${BmmDefinitions.GENERIC_LEFT_DELIM}")
-            append("${func(indexType.definingClass)}${BmmDefinitions.GENERIC_SEPARATOR}")
-            append(itemType.typeSignatureAssociatedClass(func))
+            append("${formatterFunc(indexType.definingClass)}${BmmDefinitions.GENERIC_SEPARATOR}")
+            append(itemType.typeSignatureAssociatedClass(formatterFunc))
             append("${BmmDefinitions.GENERIC_RIGHT_DELIM}")
         }
     }

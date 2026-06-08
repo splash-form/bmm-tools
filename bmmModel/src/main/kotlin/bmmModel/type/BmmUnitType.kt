@@ -9,14 +9,15 @@ import org.splashform.bmmModel.type.BmmBuiltinType
  */
 class BmmUnitType : BmmBuiltinType() {
 
-    override val typeBaseName: String
-        get() = UNIT_META_TYPE_NAME
+    // ------------ Identification ------------
+
+    override val typeBaseName: String = "Unit"
 
     override val typeName: String
-        get() = UNIT_META_TYPE_NAME
+        get() = typeBaseName
 
     override val flattenedTypeList: List<String>
-        get() = mutableListOf(UNIT_META_TYPE_NAME)
+        get() = mutableListOf(typeBaseName)
 
 
     override val hasSubtypes: Boolean
@@ -28,7 +29,4 @@ class BmmUnitType : BmmBuiltinType() {
         return this
     }
 
-    companion object {
-        const val UNIT_META_TYPE_NAME = "Unit"
-    }
 }

@@ -18,6 +18,10 @@ class BmmFunctionType(resultType: BmmType): BmmRoutineType(resultType) {
         argumentTypes = aArgs
     }
 
+    // ------------ Identification ------------
+
+    override val typeBaseName: String = "Function"
+
     // ------------ Factory ------------
 
     /**
@@ -28,10 +32,6 @@ class BmmFunctionType(resultType: BmmType): BmmRoutineType(resultType) {
             return BmmFunctionType(resultType.createDuplicate())
         else
             return BmmFunctionType(argumentTypes!!.createDuplicate(), resultType.createDuplicate())
-    }
-
-    companion object {
-        const val FUNCTION_META_TYPE_NAME = "Function"
     }
 
 }

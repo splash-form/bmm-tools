@@ -55,14 +55,13 @@ class BmmParameterType(aName: String) : BmmUnitaryType() {
     override val typeSignature: String
         get() {
             val fctt = flattenedConformsToType
-            return if (fctt != null) {
+            return if (fctt != null)
                 "$name${BmmDefinitions.GENERIC_CONSTRAINT_DELIMITER}${fctt.typeName}"
-            } else {
+            else
                 name
-            }
         }
 
-    override fun typeSignatureAssociatedClass (func: (BmmClass) -> String): String {
+    override fun typeSignatureAssociatedClass (formatterFunc: (BmmClass) -> String): String {
         return name
     }
 
@@ -119,20 +118,17 @@ class BmmParameterType(aName: String) : BmmUnitaryType() {
     /**
      * True if this generic parameter has a type constraint
      */
-    val isConstrained: Boolean
-        get() = flattenedConformsToType != null
+    val isConstrained: Boolean = flattenedConformsToType != null
 
     /**
      * Generic parameters are not considered abstract
      */
-    override val isAbstract: Boolean
-        get() = false
+    override val isAbstract: Boolean = false
 
     /**
      * Generic parameters are not considered primitive
      */
-    override val isBuiltin: Boolean
-        get() = false
+    override val isBuiltin: Boolean = false
 
     // ------------ Implementation ------------
 

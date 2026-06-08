@@ -15,6 +15,10 @@ class BmmProcedureType(): BmmRoutineType(BmmBuiltins.unitType) {
         argumentTypes = aArgs
     }
 
+    // ------------ Identification ------------
+
+    override val typeBaseName: String = "Procedure"
+
     // ------------ Factory ------------
 
     /**
@@ -25,10 +29,6 @@ class BmmProcedureType(): BmmRoutineType(BmmBuiltins.unitType) {
             return BmmProcedureType()
         else
             return BmmProcedureType(argumentTypes!!.createDuplicate())
-    }
-
-    companion object {
-        const val PROCEDURE_META_TYPE_NAME = "Procedure"
     }
 
 }

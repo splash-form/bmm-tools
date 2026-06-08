@@ -22,11 +22,14 @@ abstract class BmmModelElement(name: String, documentation: String) {
     // ------------ Lifecycle management ------------
 
     var _isBuilt: Boolean = false
+
     val isBuilt: Boolean
         get() = _isBuilt
+
     fun markIsBuilt() {
         _isBuilt = true
     }
+
     fun markNotBuilt() {
         _isBuilt = false
     }

@@ -19,7 +19,7 @@ class BmmTupleType(aTypes: List<BmmType>) : BmmBuiltinType(), Iterable<BmmType> 
     // ------------ Identification ------------
 
     /**
-     * Output a type of the form 'Tuple[T1, T2, ...]'
+     * Output a type of the form 'Tuple<T1, T2, ...>'
      */
     override val typeName: String
         get() = buildString {
@@ -34,8 +34,7 @@ class BmmTupleType(aTypes: List<BmmType>) : BmmBuiltinType(), Iterable<BmmType> 
     /**
      * Name of base type
      */
-    override val typeBaseName: String
-        get() = TUPLE_META_TYPE_NAME
+    override val typeBaseName: String = "Tuple"
 
     /**
      * Completely flattened list of type names
@@ -67,7 +66,4 @@ class BmmTupleType(aTypes: List<BmmType>) : BmmBuiltinType(), Iterable<BmmType> 
         return BmmTupleType(itemTypes.map { it.createDuplicate() })
     }
 
-    companion object {
-        const val TUPLE_META_TYPE_NAME = "Tuple"
-    }
 }
