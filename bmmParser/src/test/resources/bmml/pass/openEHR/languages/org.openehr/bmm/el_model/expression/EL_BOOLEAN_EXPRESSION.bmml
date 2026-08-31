@@ -1,0 +1,21 @@
++---------------------------------------------------------------------------------
+|    description:: EL_BOOLEAN_EXPRESSION class definition
+|    keywords::    openEHR BMM model
+|    author::      Thomas Beale <thomas.beale@ArsSemantica.com>
+|    support::     https://openehr.atlassian.net/issues/
+|    copyright::   Copyright (c) 2026- openEHR Foundation <http://www.openEHR.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++---------------------------------------------------------------------------------
+
+import org.openehr:representation;
+
+|
+| Boolean-returning expression.
+|
+class EL_BOOLEAN_EXPRESSION
+    is_a EL_CONSTRAINED
+
+invariant
+    inv_boolean_expression: base_expression.is_boolean();
+
+end
