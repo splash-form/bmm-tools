@@ -13,7 +13,7 @@ abstract class BmmModelType(aClass: BmmClass) : BmmEffectiveType() {
     // ------------ Access ------------
 
     /**
-     * The target type; this converts to the first parameter in generic_parameters in BMM_GENERIC_TYPE
+     * The target type; this converts to the first parameter in generic_parameters in BmmGenericType
      */
     open val definingClass: BmmClass = aClass
 
