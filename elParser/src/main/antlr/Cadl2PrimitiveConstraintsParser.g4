@@ -34,30 +34,43 @@ cInlineDTemporalObject:
 
 // ------------ Primitive type constraints -------------
 
-cBoolean: ( booleanValue | booleanValues ) assumedBooleanValue? ;
+//
+// Each of these previously offered both the singular form (e.g. integerValue) and the
+// comma-separated list form (e.g. integerValues) as sibling alternatives. Since
+// `xValues: xValue (',' xValue)*` and `xIntervals: xInterval (',' xInterval)*` already accept a
+// single value/interval with zero commas, the singular alternative was a strict subset of the
+// list alternative, and every bare value/interval was reachable through both - producing the
+// same "singular vs one-element-list" FULL AMBIGUITY as the elValueGenerator duplication
+// resolved elsewhere in this grammar (e.g. `arity matches {|1..2|}`). The singular alternatives
+// are dropped; the list forms already cover them with no loss of expressiveness.
+//
+
+cBoolean: booleanValues assumedBooleanValue? ;
 assumedBooleanValue: ';' booleanValue ;
 
-cInteger: ( integerValue | integerValues | integerInterval | integerIntervals ) assumedIntegerValue? ;
+cInteger: ( integerValues | integerIntervals ) assumedIntegerValue? ;
 assumedIntegerValue: ';' integerValue ;
 
-cReal: ( realValue | realValues | realInterval | realIntervals ) assumedRealValue? ;
+cReal: ( realValues | realIntervals ) assumedRealValue? ;
 assumedRealValue: ';' realValue ;
 
-cDateTime: ( DATE_TIME_CONSTRAINT_PATTERN | dateTimeValue | dateTimeValues | dateTimeInterval | dateTimeIntervals ) assumedDateTimeValue? ;
+cDateTime: ( DATE_TIME_CONSTRAINT_PATTERN | dateTimeValues | dateTimeIntervals ) assumedDateTimeValue? ;
 assumedDateTimeValue: ';' dateTimeValue ;
 
-cDate: ( DATE_CONSTRAINT_PATTERN | dateValue | dateValues | dateInterval | dateIntervals ) assumedDateValue? ;
+cDate: ( DATE_CONSTRAINT_PATTERN | dateValues | dateIntervals ) assumedDateValue? ;
 assumedDateValue: ';' dateValue ;
 
-cTime: ( TIME_CONSTRAINT_PATTERN | timeValue | timeValues | timeInterval | timeIntervals ) assumedTimeValue? ;
+cTime: ( TIME_CONSTRAINT_PATTERN | timeValues | timeIntervals ) assumedTimeValue? ;
 assumedTimeValue: ';' timeValue ;
 
+// The inner `durationInterval | durationValue` here is a different, non-overlapping position
+// (gated behind DURATION_CONSTRAINT_PATTERN '/'), so it is unaffected by the above.
 cDuration: ( DURATION_CONSTRAINT_PATTERN ( '/' ( durationInterval | durationValue ))?
-    | durationValue | durationValues | durationInterval | durationIntervals ) assumedDurationValue?
+    | durationValues | durationIntervals ) assumedDurationValue?
     ;
 assumedDurationValue: ';' durationValue ;
 
-cString: ( stringValue | stringValues | DELIMITED_REGEX ) assumedStringValue? ;
+cString: ( stringValues | DELIMITED_REGEX ) assumedStringValue? ;
 assumedStringValue: ';' stringValue ;
 
 // ADL2 term types: [ac3], [ac3; at5], [at5]

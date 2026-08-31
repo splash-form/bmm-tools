@@ -150,7 +150,7 @@ bmmProcedureCall: LC_ID '(' elArgsList? ')' ;
 // So we don't declare the return Type, nor do we use the 'do' keyword, or allow
 // any pre- or post-conditions. Creates a BmmRoutineAssertion
 //
-bmmRoutineAssertion: LC_ID ':' elBooleanExpr ';' ;
+bmmRoutineAssertion: LC_ID ':' elExpr ';' ;
 
 //
 // A class assertion is parsed as a parameter-less Boolean-returning function
@@ -158,12 +158,12 @@ bmmRoutineAssertion: LC_ID ':' elBooleanExpr ';' ;
 // We don't declare the return Type, nor do we use the 'do' keyword, or allow
 // any pre- or post-conditions. Creates a BmmFunction.
 //
-bmmClassAssertion: LC_ID ':' elBooleanExpr ';' ;
+bmmClassAssertion: LC_ID ':' elExpr ';' ;
 
 //
 // An assertion statement is a wrapper of an Assertion expression that when executed
 // will cause an exception if it fails, and may generate a message.
 //
-bmmAssertionStatement: LC_ID '(' elBooleanExpr ',' bmmAssertionMessage ')' ;
+bmmAssertionStatement: LC_ID '(' elExpr ',' bmmAssertionMessage ')' ;
 
 bmmAssertionMessage: STRING ;
