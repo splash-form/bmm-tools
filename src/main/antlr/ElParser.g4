@@ -29,115 +29,72 @@ genericTypeId: simpleTypeName '<' typeId ( ',' typeId )* '>' ;
 // ========================== EL Expressions ==========================
 
 //
-// Expressions are either value-generators, or operator expressions (containing value-generators)
+// Expressions are either a single unified operator/leaf expression (elExpr), or a tuple.
+//
+// elExpr is a single left-recursive precedence hierarchy covering Boolean connectives,
+// comparisons, matches-constraints, and arithmetic operators, bottoming out at exactly one
+// leaf/atom production (elAtom). This is deliberate: earlier revisions kept separate
+// elBooleanExpr / elArithmeticExpr / elObjectComparisonExpr rules that each independently
+// admitted a bare elValueGenerator (or other untyped leaf) as their own base case. Since the
+// grammar cannot know the type of an identifier/reference at parse time, those parallel leaf
+// paths produced genuine ANTLR ambiguities ("FULL AMBIGUITY") for any bare reference, or
+// comparison between two bare references (e.g. `lower = upper`), because the same input was
+// simultaneously derivable as a Boolean-leaf, an arithmetic-leaf, and a simple-terminal. A
+// single left-recursive rule has, by construction, exactly one no-operator ("just an atom")
+// derivation, so that class of ambiguity cannot arise. Type legality of individual operators
+// (e.g. ∧ only applying to numeric operands) is left to semantic analysis, not syntax.
+//
+// The same duplication existed for the two MATCHES forms: an earlier revision kept
+// `elExpr matches {cInlineOrderedObject}` (for ordered/arithmetic constraints) and
+// `elExpr matches {cObjectMatcher}` (general) as separate alternatives, but cObjectMatcher
+// (via cInlinePrimitiveObject) already includes cInlineOrderedObject as one of its own
+// alternatives - so it is a strict superset, and any ordered constraint was always
+// simultaneously valid under both, producing the same class of FULL AMBIGUITY (e.g.
+// `arity matches {|1..2|}`). There is now a single #elExprMatches alternative using
+// cObjectMatcher, which loses no expressiveness since it already accepts everything
+// cInlineOrderedObject did.
 //
 elExpression:
-      elTerminal
-    | elOperatorExpr
+      elExpr
     | elTuple
     ;
 
-elOperatorExpr:
-      elBooleanExpr
-    | elArithmeticExpr
+// Alternatives are listed tightest-binding first, per ANTLR4's left-recursion precedence
+// convention, matching conventional operator precedence: arithmetic binds tighter than
+// comparison, which binds tighter than the logical connectives (¬ tightest, ⇒ loosest), with
+// the quantifiers and the ternary form loosest of all, and the bare atom as the base case.
+//
+// elForAllExpr / elThereExistsExpr are deliberately direct (prefix-style) alternatives of
+// elExpr itself - like SYM_NOT - rather than nested inside elAtom. Both have an unbounded body
+// ('¦' elExpr) that should extend across as much of the following expression as possible (e.g.
+// `∀ i:items ¦ i.type = "ELEMENT"` must bind as `∀i:items ¦ (i.type = "ELEMENT")`, not
+// `(∀i:items ¦ i.type) = "ELEMENT"`). A prefix alternative of a left-recursive rule gets its
+// nested elExpr call bound at its OWN precedence floor by ANTLR4's left-recursion elimination
+// (exactly how SYM_NOT already works), so placing them at the loosest tier makes their body
+// greedily consume every looser-or-equal operator with no ambiguity. Nesting them inside elAtom
+// instead (as a plain, non-precedence-aware alternative) is what originally made the completed-
+// but-truncated quantifier available as an ordinary atom for an enclosing operator to wrap
+// around - a second, spurious derivation of the same input, reported as FULL AMBIGUITY.
+elExpr:
+      <assoc=right> elExpr '^' elExpr                                  #elExprExp
+    | elExpr ( '/' | SYM_ASTERISK | '%' ) elExpr                        #elExprMultDiv
+    | elExpr ( '+' | '-' ) elExpr                                        #elExprAddSub
+    | elExpr SYM_MATCHES '{' cObjectMatcher '}'                           #elExprMatches
+    | elExpr elComparisonBinop elExpr                                       #elExprCompare
+    | SYM_NOT elExpr                                                        #elExprNot
+    | elExpr SYM_AND elExpr                                                  #elExprAnd
+    | elExpr SYM_XOR elExpr                                                   #elExprXor
+    | elExpr SYM_OR elExpr                                                     #elExprOr
+    | elExpr SYM_IMPLIES elExpr                                                 #elExprImplies
+    | SYM_FOR_ALL elVariableId ':' elValueGenerator '¦' elExpr                   #elExprForAll
+    | SYM_THERE_EXISTS elVariableId ':' elValueGenerator '¦' elExpr               #elExprThereExists
+    | elExpr '?' elSimpleTerminal ':' elSimpleTerminal                             #elExprTernary
+    | elAtom                                                                        #elExprAtom
     ;
-
-// ------------------- Boolean-returning operator expressions --------------------
-
-//
-// Expressions evaluating to boolean values, using standard precedence;
-// These map to ordinary 1- and 2-argument function calls on Boolean instances
-//
-elBooleanExpr:
-      SYM_NOT elBooleanExpr
-    | elBooleanExpr SYM_AND elBooleanExpr
-    | elBooleanExpr SYM_XOR elBooleanExpr
-    | elBooleanExpr SYM_OR elBooleanExpr
-    | elBooleanExpr SYM_IMPLIES elBooleanExpr
-    | elBooleanExpr SYM_EQ elBooleanExpr
-    | elBooleanLeaf
-    ;
-
-//
-// Atomic Boolean-valued expression elements
-//
-elBooleanLeaf:
-      booleanValue
-    | elForAllExpr
-    | elThereExistsExpr
-    | elArithmeticConstraintExpr
-    | elGeneralConstraintExpr
-    | elBooleanLeafParen
-    | elVoidComparison
-    | elArithmeticComparisonExpr
-    | elObjectComparisonExpr
-    | elValueGenerator
-    ;
-
-
-//
-// This is the equivalent of aaa /= Void, or similar. We use instead the form ∃aaa
-//
-elVoidComparison: SYM_THERE_EXISTS elValueGenerator ;
-
-//
-// Parenthesis on an expression makes it a unitary node.
-//
-elBooleanLeafParen: '(' elBooleanExpr ')' ;
-
-
-//
-// Universal quantifier expression of the form:
-//
-//    ∀ i:list_of_i ¦ <boolean expression on i>
-//
-// This will be converted to a functional structure of the form:
-//
-//    list_of_i.for_all (agent (i))
-//
-// where agent(i) is an inline function containing a call like i.aaa() or aaa(i)
-//
-elForAllExpr: SYM_FOR_ALL elVariableId ':' elValueGenerator '¦' elBooleanExpr ;
-
-//
-// Existential quantifier expression of the form:
-//
-//    ∃ i:list_of_i ¦ <boolean expression on i>
-//
-// This will be converted to a functional structure of the form:
-//
-//    list_of_i.there_exists (func (i))
-//
-// where agent(i) is an inline function containing a call like i.aaa() or aaa(i)
-//
-elThereExistsExpr: SYM_THERE_EXISTS elVariableId ':' elValueGenerator '¦' elBooleanExpr ;
-
-//
-// Constraint expressions
-// This provides a way of using one operator (matches) to compare a
-// value (LHS) with a value range (RHS). As per ADL, the value range
-// for ordered types like Integer, Date etc may be a single value,
-// a list of values, or a list of intervals, and in future, potentially
-// other comparators, including functions (e.g. divisible_by_N).
-//
-// For non-ordered types like String and Terminology_code, the RHS
-// is in other forms, e.g. regex for Strings.
-//
-// The matches operator can be used to generate a Boolean value that
-// may be used within an expression like any other Boolean (hence it
-// is a booleanLeaf).
-//
-elArithmeticConstraintExpr: elArithmeticLeaf SYM_MATCHES '{' cInlineOrderedObject '}' ;
-
-elGeneralConstraintExpr: elSimpleTerminal SYM_MATCHES '{' cObjectMatcher '}' ;
-
-// --------------------------- Arithmetic operator expressions --------------------------
 
 //
 // The usual binary comparison operators.
 //
-elArithmeticComparisonExpr: elArithmeticExpr elComparisonBinop elArithmeticExpr ;
-
 elComparisonBinop:
       SYM_EQ
     | SYM_NE
@@ -148,24 +105,31 @@ elComparisonBinop:
     ;
 
 //
-// Expressions evaluating to values of arithmetic types, using standard precedence
+// The single canonical leaf of elExpr. Every kind of terminal value (literal, reference,
+// function call, void-comparison, decision table other than the ternary form, or parenthesised
+// sub-expression) is reachable from here, and from nowhere else in the elExpr hierarchy, so it
+// can never compete with itself for the same input.
 //
-elArithmeticExpr:
-      <assoc=right> elArithmeticExpr '^' elArithmeticExpr            #elArithmeticExprExp
-    | elArithmeticExpr ( '/' | SYM_ASTERISK | '%' ) elArithmeticExpr #elArithmeticExprMultDiv
-    | elArithmeticExpr ( '+' | '-' ) elArithmeticExpr                #elArithmeticExprAddSub
-    | elArithmeticLeaf                                               #elArithmeticExprLeaf
-    ;
-
-// TODO: need to be able to plug in terminal to allow decision tables in expressions
-elArithmeticLeaf:
-      elArithmeticValue
-    | elArithmeticLeafParen
+// Note: elForAllExpr / elThereExistsExpr and dlBinaryChoice (the ternary form) are deliberately
+// NOT included here - see the note on elExpr above for the former, and on dlDecisionTable below
+// for the latter. Each has a body/condition that is itself an unbounded elExpr with no leading
+// terminal, so folding either into elAtom would create indirect left recursion (elExpr -> elAtom
+// -> ... -> elExpr with no token consumed) and, for the quantifiers, would also reintroduce a
+// scope-boundary ambiguity. Both are instead inlined directly as elExpr's own left-recursive
+// alternatives, which ANTLR4's left-recursion elimination handles natively.
+//
+elAtom:
+      booleanValue
+    | elArithmeticValue
+    | stringValue
+    | characterValue
+    | termCodeValue
+    | primitiveStructure
+    | elVoidComparison
+    | dlDecisionTable
+    | '(' elExpr ')'
     | elValueGenerator
-    | dlSimpleCaseTable
     ;
-
-elArithmeticLeafParen: '(' elArithmeticExpr ')' ;
 
 elArithmeticValue:
       integerValue
@@ -176,17 +140,10 @@ elArithmeticValue:
     | durationValue
     ;
 
-// -------------------- Equality operator expressions for other types ------------------------
-
 //
-// Compare any kind of objects
+// This is the equivalent of aaa /= Void, or similar. We use instead the form ∃aaa
 //
-elObjectComparisonExpr: elSimpleTerminal elEqualityBinop elSimpleTerminal ;
-
-elEqualityBinop:
-    SYM_EQ
-  | SYM_NE
-  ;
+elVoidComparison: SYM_THERE_EXISTS elValueGenerator ;
 
 //
 // -------------------------- tuples -----------------------------
@@ -198,13 +155,16 @@ elTuple: '[' elExpression ( ',' elExpression )+ ']';
 // -------------------------- value-generating expressions -----------------------------
 //
 
-elTerminal:
-      elSimpleTerminal
-    | dlDecisionTable
-    ;
-
+//
+// A narrower terminal, used where only a leaf value (no operators) is syntactically valid,
+// e.g. decision-table branches and ternary results.
+//
 elSimpleTerminal:
-      primitiveObject
+      booleanValue
+    | elArithmeticValue
+    | stringValue
+    | termCodeValue
+    | primitiveStructure
     | elValueGenerator
     ;
 
@@ -286,9 +246,12 @@ elLcId:
         | SYM_OCCURRENCES
         ;
 
+//
+// The ternary form (dlBinaryChoice / 'cond ? a : b') is not part of this rule - see the note
+// on elAtom above; it is inlined directly into elExpr as #elExprTernary.
+//
 dlDecisionTable:
-      dlBinaryChoice
-    | dlCaseTable
+      dlCaseTable
     | dlConditionTable
     ;
 
@@ -314,16 +277,9 @@ dlCaseTable:
 //
 dlConditionTable: SYM_CHOICE SYM_IN BLOCK_DELIM ( dlConditionBranch ',' )+ ( dlConditionBranch | dlConditionDefaultBranch ) BLOCK_DELIM ;
 
-dlConditionBranch: elBooleanExpr ':' elExpression ;
+dlConditionBranch: elExpr ':' elExpression ;
 
 dlConditionDefaultBranch: SYM_ASTERISK ':' elExpression ;
-
-//
-// Binary-choice version of condition table, using old-school
-// C/Java syntax:
-// booleanExpr ? x : y ;
-//
-dlBinaryChoice:  elBooleanExpr '?' elSimpleTerminal ':' elSimpleTerminal ;
 
 //
 // Case tables, e.g.:
