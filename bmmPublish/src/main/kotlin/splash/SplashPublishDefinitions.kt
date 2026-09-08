@@ -1,5 +1,6 @@
 package org.splashform.splash
 
+import org.splashform.app.AppConfig
 import org.splashform.definitions.BmmDefinitions
 import org.splashform.bmmModel.metaClass.BmmClass
 

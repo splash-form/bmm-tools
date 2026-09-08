@@ -1,6 +1,6 @@
 package org.splashform.publisher
 
-import AppConfig
+import org.splashform.app.AppConfig
 import org.splashform.adoc.AdocPackageNavWriter
 import org.splashform.adoc.AdocTabbedClassTemplate
 import org.splashform.adoc.BmmClassWriterAdoc

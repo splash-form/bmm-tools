@@ -1,4 +1,9 @@
+@file:JvmName("BmmPublisher")
+
+package org.splashform.app
+
 import org.splashform.bmmUtils.LogLevel
+import org.splashform.bmmUtils.Logger
 import org.splashform.bmmUtils.LoggerConfig
 import org.splashform.publisher.Publisher
 import org.splashform.splash.SplashPublishDefinitions
@@ -11,7 +16,6 @@ import kotlinx.cli.required
 import org.splashform.bmmBuilder.BmmCompiler
 import kotlin.io.path.Path
 import kotlin.io.path.name
-import kotlin.system.exitProcess
 
 object AppConfig {
     var source: String = "."
@@ -22,9 +26,14 @@ object AppConfig {
     var relDocRoot: String = "/"
 }
 
-private val parser = ArgParser("BmmPublisher")
+private const val PROGRAM_NAME = "BmmPublisher"
 
 fun parseArgs(args: Array<String>) {
+
+    // A fresh parser per call: option delegates register on the parser instance,
+    // so a module-level singleton would double-register when parseArgs runs twice
+    // in one process (e.g. an embedding host invoking main() repeatedly).
+    val parser = ArgParser(PROGRAM_NAME)
 
     val source by parser.option(
         type = ArgType.String,
@@ -71,26 +80,32 @@ fun parseArgs(args: Array<String>) {
     AppConfig.logging = logging
 }
 
-fun parseOrExit(args: Array<String>) {
+fun parseOrFail(args: Array<String>) {
     try {
         parseArgs(args)
     } catch (e: Exception) {
+        val usage = "Usage:\n  $PROGRAM_NAME -s|--source <source-dir> -o|--output <output-dir> " +
+            "[--nav-gen] [--bmml-gen] [--logging <debug | trace | info | warn | error>]"
         System.err.println("Error: ${e.message}")
         System.err.println()
-        System.err.println("Usage:")
-        System.err.println("  ${parser.programName} -s|--source <source-dir> -o|--output <output-dir> [--nav-gen] [--bmml-gen] [--logging <debug | trace | info | warn | error>]")
-        exitProcess(2)
+        System.err.println(usage)
+        // Throw rather than exitProcess() so an embedding host (e.g. the IntelliJ
+        // BMML plugin) can surface the failure instead of having its JVM killed.
+        throw IllegalArgumentException("Invalid $PROGRAM_NAME arguments: ${e.message}", e)
     }
 }
 
 fun main(args: Array<String>) {
 
-    parseOrExit(args)
+    parseOrFail(args)
 
-    // set up logging
-    LoggerConfig.autoDetect(LogLevel.entries.firstOrNull { it ->
-        it.name.equals(AppConfig.logging, ignoreCase = true)
-    } ?: LogLevel.WARN)
+    // set up logging, unless an embedding host has already installed a sink
+    // (the IntelliJ BMML plugin routes this to its tool-window console)
+    if (Logger.sink == null) {
+        LoggerConfig.autoDetect(LogLevel.entries.firstOrNull { it ->
+            it.name.equals(AppConfig.logging, ignoreCase = true)
+        } ?: LogLevel.WARN)
+    }
 
     // check if source directory actually valid
     val absSrcDir = AppConfig.source

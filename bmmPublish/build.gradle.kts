@@ -3,6 +3,7 @@ import org.gradle.internal.extensions.core.extra
 plugins {
     kotlin("jvm")
     id("convention.build-convention")
+    id("kotlin-publish")
 
     // Apply the Application plugin to add support for building an executable JVM application.
     application
@@ -20,7 +21,7 @@ dependencies {
 }
 
 application {
-    // Define the Fully Qualified Name for the application main class
-    // (Note that Kotlin compiles `App.kt` to a class with FQN `com.example.app.AppKt`.)
+    // App.kt declares `package org.splashform.app` and `@file:JvmName("BmmPublisher")`,
+    // so its top-level main() compiles to org.splashform.app.BmmPublisher.
     mainClass = "org.splashform.app.BmmPublisher"
 }

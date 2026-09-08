@@ -1,5 +1,6 @@
 package org.splashform.plantuml
 
+import org.splashform.app.AppConfig
 import org.splashform.bmmModel.metaClass.BmmClass
 import org.splashform.bmmModel.model.BmmPackage
 import org.splashform.bmmModel.util.BmmInheritanceGraph

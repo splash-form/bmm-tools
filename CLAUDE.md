@@ -131,9 +131,9 @@ Using `Sync` (not `Copy`) ensures Gradle's up-to-date checking fires correctly w
 
 ## Publishing
 
-The four library modules (`bmmModel`, `bmmUtils`, `elParser`, `bmmParser`) are publishable. `bmmPublish` (application), `grammar-core` (grammar sources only), and `testFixtures` are not.
+Five modules are publishable: the four library modules (`bmmModel`, `bmmUtils`, `elParser`, `bmmParser`) plus `bmmPublish`. `bmmPublish` is also an `application`, but is published so the IntelliJ BMML plugin can call its `org.splashform.app.BmmPublisher.main()` in-process for its Publish action. `grammar-core` (grammar sources only) and `testFixtures` are not published.
 
-The `kotlin-publish` convention plugin in `buildSrc/src/main/kotlin/kotlin-publish.gradle.kts` applies to all four and provides:
+The `kotlin-publish` convention plugin in `buildSrc/src/main/kotlin/kotlin-publish.gradle.kts` applies to all five and provides:
 - **Dokka** (`dokkaGeneratePublicationJavadoc` task) — generates Javadoc-compatible HTML; the `*.generated` package is suppressed so ANTLR-generated classes are excluded
 - **`javadocJar`** — packages Dokka output; required by Maven Central
 - **`sourcesJar`** — hand-written sources only (filters out `build/generatedSrc/`)

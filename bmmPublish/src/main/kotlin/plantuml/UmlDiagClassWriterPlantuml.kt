@@ -1,5 +1,6 @@
 package org.splashform.plantuml
 
+import org.splashform.app.AppConfig
 import org.splashform.bmmModel.BasicDefinitions
 import org.splashform.bmmModel.metaClass.BmmClass
 import org.splashform.bmmModel.feature.BmmFeature
