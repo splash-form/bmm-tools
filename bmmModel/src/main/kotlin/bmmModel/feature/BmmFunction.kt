@@ -55,9 +55,9 @@ class BmmFunction(name: String, documentation: String, aBmmType: BmmType , abstr
             return sb.toString()
         }
 
-    override fun signatureTypeAssociatedClass (func: (BmmClass) -> String): String {
-        val sb = StringBuilder(super.signatureTypeAssociatedClass (func))
-        sb.append("${BmmDefinitions.TYPE_DELIMITER}\n${bmmType.typeSignatureAssociatedClass(func)}")
+    override fun signatureTypeAssociatedClass (formatterFunc: (BmmClass) -> String): String {
+        val sb = StringBuilder(super.signatureTypeAssociatedClass (formatterFunc))
+        sb.append("${BmmDefinitions.TYPE_DELIMITER}\n${bmmType.typeSignatureAssociatedClass(formatterFunc)}")
 
         return sb.toString()
     }

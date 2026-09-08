@@ -24,8 +24,8 @@ abstract class BmmVariable(name: String, aBmmType: BmmType):
     override val signatureString: String
         get() = "$name${BmmDefinitions.TYPE_DELIMITER} ${bmmType.typeSignature}"
 
-    override fun signatureTypeAssociatedClass (func: (BmmClass) -> String): String {
-        return "$name${BmmDefinitions.TYPE_DELIMITER} ${bmmType.typeSignatureAssociatedClass(func)}"
+    override fun signatureTypeAssociatedClass (formatterFunc: (BmmClass) -> String): String {
+        return "$name${BmmDefinitions.TYPE_DELIMITER} ${bmmType.typeSignatureAssociatedClass(formatterFunc)}"
     }
 
 }

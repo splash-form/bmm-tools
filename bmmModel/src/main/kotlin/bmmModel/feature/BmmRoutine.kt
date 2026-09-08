@@ -67,12 +67,12 @@ abstract class BmmRoutine(name: String, documentation: String, aBmmType: BmmType
             return sb.toString()
         }
 
-    override fun signatureTypeAssociatedClass (func: (BmmClass) -> String): String {
+    override fun signatureTypeAssociatedClass (formatterFunc: (BmmClass) -> String): String {
         val sb = StringBuilder()
         sb.append(name)
         if (parameters.isNotEmpty()) {
             sb.append("(")
-            sb.append(parameters.values.joinToString(", ") { it -> it.signatureTypeAssociatedClass(func) })
+            sb.append(parameters.values.joinToString(", ") { it -> it.signatureTypeAssociatedClass(formatterFunc) })
             sb.append(')')
         }
         return sb.toString()
