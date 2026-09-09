@@ -2,8 +2,6 @@ package org.splashform.bmmModel.model
 
 /**
  * Ancestor type of all BMM model element types.
- *
- * Converted from Eiffel BMM_MODEL_ELEMENT class.
  */
 abstract class BmmModelElement(name: String, documentation: String) {
 

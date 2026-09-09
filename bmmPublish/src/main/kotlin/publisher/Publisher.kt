@@ -144,9 +144,7 @@ object Publisher {
                 val componentPkgName = pkgName.lowercase()
                 val displayComponentName = componentPkgName.replaceFirstChar { it.uppercase() }
 
-                //
                 // Publish a component level part of the RM, e.g. 'domain', 'foundation', 'representation' etc.
-                //
                 Logger.trace { "   ---- Generating Nav pages for component $displayComponentName ----" }
                 componentPkg.packages.forEach { (specPkgName, specPkg) ->
                     navPackageWriter.buildSpecification(componentPkgName, specPkg)

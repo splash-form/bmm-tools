@@ -6,7 +6,7 @@ import org.splashform.bmmModel.visitor.BmmClassVisitor
 import org.splashform.elModel.visitor.ElExpressionVisitor
 
 /**
- * A BmmCLass visitor to write out a BMM class, in a syntax determined by descendants
+ * A BmmCLass visitor to write out one BMM class, in a syntax determined by descendants
  */
 abstract class BmmClassWriter() : BmmClassVisitor() {
 

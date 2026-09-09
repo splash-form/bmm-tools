@@ -653,10 +653,12 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
     override fun visitGenericTypeId(ctx: BmmlParser.GenericTypeIdContext) {
         val simpleTypeName = ctx.simpleTypeName().text
 
+        //
         // we detect whether there are nested generics, like List<List<String>>.  If so, we
         // use the generic meta-type, not BmmContainerType or BmmIndexedContainerType
-        // This has to be done for the generic parameter types (e.g. List<String>>), even
+        // This has to be done for the generic parameter types (e.g. List<String>), even
         // though they are not themselves nested.
+        //
         val isNestedGeneric = ctx.text.count{it == BmmDefinitions.GENERIC_LEFT_DELIM} > 1
         val startNestedGeneric = !inNestedGeneric && isNestedGeneric
         inNestedGeneric = inNestedGeneric || isNestedGeneric
@@ -717,8 +719,10 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
                 }
             }
 
+            //
             // Type is List<String> or Set<> or Array<>. If there is any nested generic, like
             // List<Thing<T>>, we fall through to standard generic processing
+            //
             (BmmBuiltins.builtinContainerTypes.contains(simpleTypeName) && !inNestedGeneric) -> {
                 when {
                     (bmmClass !is BmmGenericClass) ->
