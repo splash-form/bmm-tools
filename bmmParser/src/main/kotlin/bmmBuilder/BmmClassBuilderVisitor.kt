@@ -65,7 +65,6 @@ import org.splashform.elModel.reference.ElWritableVariableRef
 import org.splashform.bmmParser.generated.BmmlParser
 import org.splashform.bmmParser.generated.BmmlParserBaseVisitor
 import org.splashform.bmmParser.generated.BmmlParserVisitor
-import org.splashform.util.BmmBuilderException
 import org.splashform.bmmUtils.Logger
 import java.util.Stack
 import kotlin.collections.contains
@@ -648,24 +647,35 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
     override fun visitNamespaceSegmentId(ctx: BmmlParser.NamespaceSegmentIdContext) {  }
 
     /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     * This function converts parsed generic types to BMM metatypes like BmmContainerType, BmmGenericType.
+     * It uses recursive calling to visitTypeId() on the parameter types, so that an initial call will
+     * have the effect that the entire generic type - including nested generic forms - will have been
+     * completely processed.
+     *
+     * We have to detect whether there are nested containers, like List<List<String>>, for which we have to
+     * use BmmGenericType, not BmmContainerType or BmmIndexedContainerType, because the latter two only take
+     * BmmUnitaryType parameters. The local variable hasContainerParam flag does this. If generic nesting is
+     * detected within the initial call, the flag hasContainerParam is turned on.
+     *
+     * The global var inNestedContainer is used during the recursive calling to know whether to avoid trying
+     * to use BmmContainerType or BmmIndexedContainerType - if there are nested containers, only BmmGenericType
+     * may be used.
+     *
+     * The startNestedContainer flag captures whether we are entering into a nested container type for the
+     * first time, and is used to turn off when finally backing out of the recursive call chain.
      */
     override fun visitGenericTypeId(ctx: BmmlParser.GenericTypeIdContext) {
         val simpleTypeName = ctx.simpleTypeName().text
 
-        //
-        // we detect whether there are nested generics, like List<List<String>>.  If so, we
-        // use the generic meta-type, not BmmContainerType or BmmIndexedContainerType
-        // This has to be done for the generic parameter types (e.g. List<String>), even
-        // though they are not themselves nested.
-        //
-        val isNestedGeneric = ctx.text.count{it == BmmDefinitions.GENERIC_LEFT_DELIM} > 1
-        val startNestedGeneric = !inNestedGeneric && isNestedGeneric
-        inNestedGeneric = inNestedGeneric || isNestedGeneric
+        var hasContainerParam: Boolean = false
+        hasContainerParam = ctx.typeId().any{ it -> typeIdIsContainer(it)}
+
+        val startNestedContainer = !inNestedContainer && hasContainerParam
+        inNestedContainer = inNestedContainer || hasContainerParam
         Logger.debug { "  ".repeat(bmmTypeStackDebugIndent) + "visitGenericTypeId: ENTER ${ctx.text}" }
-        if (startNestedGeneric)
+        if (startNestedContainer)
             Logger.debug { "  ".repeat(bmmTypeStackDebugIndent) + "turning ON inNestedGeneric flag" }
-        else if (inNestedGeneric)
+        else if (inNestedContainer)
             Logger.debug { "  ".repeat(bmmTypeStackDebugIndent) + "IN inNestedGeneric flag" }
 
         val bmmClass: BmmClass? = bmmModelBuildContext.bmmClass(simpleTypeName)
@@ -674,10 +684,13 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
 
         when {
             //
-            // Type is Map<String, Thing> or similar. If there is any nested generic, like
-            // Map<String, Thing<T>>, we fall through to standard generic processing
+            // Type is Map<String, Thing> or similar. If there is any nested container, like
+            // Map<String, Map<String, String>>, it falls through to pure generic processing.
+            // This is because the meta type BmmIndexedContainerType cannot be used for nested
+            // containers, only containers of BMM Unitary types.
+            // However, non-container generics, like Map<String, Thing<T>>, are processed here.
             //
-            (simpleTypeName.equals(BmmBuiltins.BUILTIN_MAP_TYPE_NAME) && !inNestedGeneric) -> {
+            (simpleTypeName.equals(BmmBuiltins.BUILTIN_MAP_TYPE_NAME) && !inNestedContainer) -> {
                 when {
                     (bmmClass !is BmmGenericClass) ->
                         reportError (ctx, "class $simpleTypeName should be generic")
@@ -720,10 +733,10 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
             }
 
             //
-            // Type is List<String> or Set<> or Array<>. If there is any nested generic, like
-            // List<Thing<T>>, we fall through to standard generic processing
+            // Type is List<String> or Set<> or Array<>. The processing logic is the same as for Map<>,
+            // i.e. nest containers fall through to generic representation rather than BmmContainerType.
             //
-            (BmmBuiltins.builtinContainerTypes.contains(simpleTypeName) && !inNestedGeneric) -> {
+            (BmmBuiltins.builtinContainerTypes.contains(simpleTypeName) && !inNestedContainer) -> {
                 when {
                     (bmmClass !is BmmGenericClass) ->
                         reportError (ctx, "class $simpleTypeName should be generic")
@@ -744,36 +757,51 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
             }
 
             // it's not a built-in container type - treat as normal generic type
-            else -> {
-                if (bmmClass is BmmGenericClass) {
-                    val genType = BmmGenericType( bmmClass)
+           (bmmClass is BmmGenericClass) -> {
+                val genType = BmmGenericType( bmmClass)
 
-                    // now do all the parameters
-                    ctx.typeId().forEach { paramTypeId ->
-                        visitTypeId(paramTypeId)
-                        val parmType = bmmType.peek()
+                // now do all the parameters
+                ctx.typeId().forEach { paramTypeId ->
+                    visitTypeId(paramTypeId)
+                    val parmType = bmmType.peek()
 
-                        popBmmType("visitGenericTypeId(3): POP")
-                        
-                        if (parmType is BmmUnitaryType)
-                            genType.addGenericParameter(parmType)
-                        else
-                            reportError (ctx, "class $simpleTypeName has non-Unitary paramater type ${parmType.typeName}")
-                    }
-                    pushBmmType(genType, "visitGenericTypeId(4): PUSH ${genType.typeName}")
+                    popBmmType("visitGenericTypeId(3): POP")
 
-                    bmmModelBuildContext.addType(bmmType.peek())
+                    if (parmType is BmmUnitaryType)
+                        genType.addGenericParameter(parmType)
+                    else
+                        reportError (ctx, "class ${ctx.text} has non-Unitary paramater type ${parmType.typeName}")
                 }
-                else
-                    reportError (ctx, "class $simpleTypeName should be generic but is not")
+                pushBmmType(genType, "visitGenericTypeId(4): PUSH ${genType.typeName}")
+
+                bmmModelBuildContext.addType(bmmType.peek())
+            }
+
+            else -> {
+                reportError(ctx, "class $simpleTypeName should be generic but is not")
             }
         }
 
-        // turn inNestedGeneric flag off, if we turned it on here
-        if (startNestedGeneric) {
-            inNestedGeneric = false
+        //
+        // Turn startNestedContainer flag off, if we turned it on here, This is due to recursive calling
+        // entered in the above rules (i.e. that will take care of the parameter types of the initial
+        // generic type, being fully complete by here.
+        //
+        if (startNestedContainer) {
+            inNestedContainer = false
             Logger.debug { "  ".repeat(bmmTypeStackDebugIndent) + "turning off inNestedGeneric flag" }
         }
+    }
+
+    /**
+     * Detect if a type signature has nested containers, i.e. if any of its parameters is List<>, Map<>
+     * or similar. 
+     */
+    private fun typeIdIsContainer(ctx: BmmlParser.TypeIdContext): Boolean {
+        return ctx.text.count{it == BmmDefinitions.GENERIC_LEFT_DELIM} > 0 &&                       // generic
+            (BmmBuiltins.builtinContainerTypes.any { it -> ctx.text.startsWith(it) } ||     // List, Set etc
+                    ctx.text.startsWith(BmmBuiltins.BUILTIN_MAP_TYPE_NAME)                  // Map
+        )
     }
 
     /**
@@ -2006,7 +2034,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
     private val bmmType: Stack<BmmType> = Stack<BmmType>()
     private val bmmRoutineType: Stack<BmmRoutineType> = Stack<BmmRoutineType>()
 
-    var inNestedGeneric: Boolean = false
+    var inNestedContainer: Boolean = false
 
     private lateinit var bmmAnyType: BmmSimpleType
 

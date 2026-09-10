@@ -150,7 +150,7 @@ class UmlDiagClassWriterPlantuml: BmmClassWriter() {
             || bmmType is BmmContainerType && isUmlAttributeType(bmmType.itemType)
             || bmmType is BmmModelType &&
                 SplashComponentType.isRepresentationComponent(bmmType.definingClass.component) &&
-                !SplashComponentType.isRepresentationComponent(bmmClass.component) &&
+                !bmmClass.bmmPackage.hasClass(bmmType.definingClass.name) &&
                 bmmType.definingClass !is BmmEnumeration
     }
 
@@ -169,10 +169,18 @@ class UmlDiagClassWriterPlantuml: BmmClassWriter() {
         return element.hasAncestors() && element !is BmmEnumeration
     }
 
+    /**
+     * Rule for determining if an inheritance ancestor should be output; the basic rule here
+     * just omits the Any class.
+     */
     private fun outputInheritanceAncestor (bmmType: BmmModelType): Boolean {
         return !bmmType.typeName.equals(BasicDefinitions.ANY_TYPE_NAME, ignoreCase = true)
     }
 
+    /**
+     * For the class being processed (bmmClass), is the class aClass from outside its package, i.e.
+     * 'cited' from an external package?
+     */
     private fun isUmlCitedClass (aClass: BmmClass): Boolean {
         return !bmmClass.bmmPackage.hasClass(aClass.name) && !aClass.isBuiltin
     }
