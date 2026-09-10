@@ -37,7 +37,7 @@ class BmmGenericType(aClass: BmmGenericClass) : BmmModelType(aClass) {
         get() = buildString {
             append(definingClass.name)
             append(BmmDefinitions.GENERIC_LEFT_DELIM)
-            genericParameters.joinToString(",") { p -> p.typeName }
+            append(genericParameters.joinToString(", ") { p -> p.typeName })
             append(BmmDefinitions.GENERIC_RIGHT_DELIM)
         }
 
@@ -49,7 +49,7 @@ class BmmGenericType(aClass: BmmGenericClass) : BmmModelType(aClass) {
         get() = buildString {
             append(definingClass.name)
             append(BmmDefinitions.GENERIC_LEFT_DELIM)
-            append(genericParameters.joinToString(",") { p -> p.typeSignature })
+            append(genericParameters.joinToString(", ") { p -> p.typeSignature })
             append(BmmDefinitions.GENERIC_RIGHT_DELIM)
             append(valueConstraintSignature)
         }
@@ -58,7 +58,7 @@ class BmmGenericType(aClass: BmmGenericClass) : BmmModelType(aClass) {
         return buildString {
             append(formatterFunc(definingClass))
             append(BmmDefinitions.GENERIC_LEFT_DELIM)
-            append(genericParameters.joinToString(",") { p -> p.typeSignatureAssociatedClass (formatterFunc) })
+            append(genericParameters.joinToString(", ") { p -> p.typeSignatureAssociatedClass (formatterFunc) })
             append(BmmDefinitions.GENERIC_RIGHT_DELIM)
             append(valueConstraintSignature)
         }

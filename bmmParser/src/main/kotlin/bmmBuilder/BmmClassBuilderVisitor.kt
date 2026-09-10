@@ -795,7 +795,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
 
     /**
      * Detect if a type signature has nested containers, i.e. if any of its parameters is List<>, Map<>
-     * or similar. 
+     * or similar.
      */
     private fun typeIdIsContainer(ctx: BmmlParser.TypeIdContext): Boolean {
         return ctx.text.count{it == BmmDefinitions.GENERIC_LEFT_DELIM} > 0 &&                       // generic
