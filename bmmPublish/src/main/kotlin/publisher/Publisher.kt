@@ -69,7 +69,7 @@ object Publisher {
 
     fun publishClasses(bmmVisitor: BmmClassWriter, absTargDir: String, fileExt: String, includeViews: Boolean) {
         BmmModelAccess.bmmModels.forEach { (name, model) ->
-            Logger.trace {"============== Generating BmmModel $name classes ==============="}
+            Logger.trace {"============== Generating BmmModel $name ${fileExt} classes ==============="}
             model.classDefinitions.forEach { (name, cl) ->
                 // Write source class (differential) to Class.adoc
                 bmmVisitor.terseView = false

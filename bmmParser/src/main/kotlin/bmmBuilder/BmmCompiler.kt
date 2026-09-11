@@ -1,6 +1,7 @@
 package org.splashform.bmmBuilder
 
 import org.splashform.bmmBuilder.BmmModelBuilder.Companion.CS_BUILT
+import org.splashform.bmmModel.model.BmmModelAccess
 import org.splashform.bmmUtils.Logger
 import org.splashform.bmmUtils.toClickableReport
 import org.splashform.splash.SplashComponentType
@@ -61,10 +62,19 @@ object BmmCompiler {
     var phaseFailed: Boolean = false
 
     /**
-     * Initial call to build the library; the result will be in BmmModelAccess.bmmModels
+     * Initial call to build the library; the result will be in BmmModelAccess.bmmModels.
+     *
+     * BmmCompiler and BmmModelAccess are process-wide singletons, not per-invocation
+     * state, so a host that calls this more than once in the same process (e.g. an IDE
+     * plugin, once per open project) must start from a clean slate each time - otherwise
+     * builders and models from a previous, unrelated scan leak into this one's results.
+     * Hence the reset of [bmmModelBuilders], [BmmModelAccess] and [phaseFailed] below.
      */
     fun readBmmRepository(absSrcPath: String) {
         absSrcDir = File(absSrcPath)
+        bmmModelBuilders.clear()
+        BmmModelAccess.reset()
+        phaseFailed = false
 
         try {
             if (validRepository()) {
@@ -127,9 +137,8 @@ object BmmCompiler {
                         //  domain-<domain>, <publisher>
                         //  languages, <publisher>
                         // and so on.
-                        val builder = BmmModelBuilder()
+                        val builder = BmmModelBuilder(absSrcDir)
                         builder.createModel ( publisher,tld.name)
-                        builder.mergeImports(absSrcDir)
                         bmmModelBuilders[builder.modelId()] = builder
                     }
             }

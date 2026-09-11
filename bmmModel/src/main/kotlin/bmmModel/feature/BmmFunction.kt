@@ -50,7 +50,7 @@ class BmmFunction(name: String, documentation: String, aBmmType: BmmType , abstr
     override val signatureString: String
         get() {
             val sb = StringBuilder(super.signatureString)
-            sb.append("${BmmDefinitions.TYPE_DELIMITER}${bmmType.typeSignature}")
+            sb.append("${BmmDefinitions.TYPE_DELIMITER} ${bmmType.typeSignature}")
 
             return sb.toString()
         }

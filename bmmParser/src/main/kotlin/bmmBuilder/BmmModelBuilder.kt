@@ -22,7 +22,9 @@ import java.io.File
  * A model builder for one model. It performs phase 0 (instantiation of model entities)
  * and then phase 1 (population of model entities).
  */
-class BmmModelBuilder() {
+class BmmModelBuilder(srcDir: File) {
+
+    val srcDir: File = srcDir
 
     private var _compileState: Int = CS_INITIAL
 
@@ -45,9 +47,10 @@ class BmmModelBuilder() {
         require(compileState == CS_INITIAL) {"createModel() only callable in INITIAL state"}
 
         // create a new BmmModel object
-        Logger.trace {"============== MODEL ${domainId}=============="}
-
         val modelId = "${publisherDir.name}:$domainId"
+
+        Logger.trace {"============== created MODEL ${modelId} =============="}
+
         bmmModel = BmmModel(modelId, "$modelId model")
         BmmModelAccess.addModel(bmmModel)
 
@@ -61,6 +64,8 @@ class BmmModelBuilder() {
             ?.forEach {pkg ->
                 parseBmmFile(domainId, topPkg,pkg)
             }
+
+        mergeImports()
 
         _compileState = CS_PARSED
     }
@@ -76,7 +81,7 @@ class BmmModelBuilder() {
         val indent = " ".repeat(debugDepth * 4)
 
         if (childFile.isDirectory) {
-            Logger.trace{"    ${indent}package ${childFile.name} --------------"}
+            Logger.trace{"    ${indent}package ${childFile.name} "}
 
             val newChildPackage = BmmPackage(childFile.name, childFile.name)
 
@@ -134,10 +139,10 @@ class BmmModelBuilder() {
      * Pprocess the import statements for this model to include lower level classes from 'foundation'
      * and 'representation'.
      */
-    fun mergeImports (rootDir: File) {
+    internal fun mergeImports () {
         Logger.trace {"-------- Process Imports for ${bmmModel.name} --------"}
         bmmModelBuildContext.bmmImports.values.toList().forEach { it ->
-            Logger.trace {"    Importing ${it.second.text} --------------"}
+            Logger.trace {"    ---- Importing ${it.second.text} ----"}
 
             //
             // The modelComponent() is the 'representation' part from the following statement.
@@ -147,7 +152,7 @@ class BmmModelBuilder() {
             if (!SplashComponentType.isModelComponent (modelComponent))
                 throw BmmBuilderException("ERROR: In file:///${it.first}: imported component $modelComponent is not a valid model component")
             else {
-                val importPath = "$rootDir/$modelComponent/${it.second.namespaceId().text}"
+                val importPath = "$srcDir/$modelComponent/${it.second.namespaceId().text}"
                 val importDir = File (importPath)
                 if(!importDir.exists())
                     throw BmmBuilderException("ERROR: In file:///${it.first}: imported component $importPath does not exist")
@@ -166,7 +171,7 @@ class BmmModelBuilder() {
                     }
 
                     // iterate on the contents of a path like 'representation/org.splashform'
-                    File(importPath).listFiles()!!
+                    importDir.listFiles()!!
                         .filter { it.isFile && it.extension == BmmDefinitions.BMM3_MODEL_FILE_EXTENSION || it.isDirectory }
                         .forEach { file -> parseBmmFile(modelComponent, topPkg,file) }
                 }
