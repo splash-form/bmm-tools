@@ -12,6 +12,18 @@
                   <project path="$PROJECT_DIR$/buildSrc" />
                 </projects>
               </build>
+              <build path="$PROJECT_DIR$/../grammar-tools" name="grammar-tools">
+                <projects>
+                  <project path="$PROJECT_DIR$/../grammar-tools" />
+                  <project path="$PROJECT_DIR$/../grammar-tools/elParser" />
+                  <project path="$PROJECT_DIR$/../grammar-tools/grammar-core" />
+                </projects>
+              </build>
+              <build path="$PROJECT_DIR$/../grammar-tools/buildSrc" name="buildSrc">
+                <projects>
+                  <project path="$PROJECT_DIR$/../grammar-tools/buildSrc" />
+                </projects>
+              </build>
             </builds>
           </compositeBuild>
         </compositeConfiguration>
@@ -25,9 +37,11 @@
             <option value="$PROJECT_DIR$/bmmPublish" />
             <option value="$PROJECT_DIR$/bmmUtils" />
             <option value="$PROJECT_DIR$/buildSrc" />
-            <option value="$PROJECT_DIR$/elParser" />
-            <option value="$PROJECT_DIR$/grammar-core" />
             <option value="$PROJECT_DIR$/testFixtures" />
+            <option value="$PROJECT_DIR$/../grammar-tools" />
+            <option value="$PROJECT_DIR$/../grammar-tools/buildSrc" />
+            <option value="$PROJECT_DIR$/../grammar-tools/elParser" />
+            <option value="$PROJECT_DIR$/../grammar-tools/grammar-core" />
           </set>
         </option>
       </GradleProjectSettings>
