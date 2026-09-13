@@ -13,7 +13,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-cli:0.3.6")
 
     implementation(project(":bmmParser"))
-    implementation(project(":elParser"))
+    implementation("org.splashform:elParser:0.1.0")
     implementation(project(":bmmModel"))
     implementation(project(":bmmUtils"))
 
