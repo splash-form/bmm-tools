@@ -16,8 +16,12 @@ class BmmlReader(logging: Boolean, keepAntlrErrors: Boolean) :
     override fun createLexerParser(textStream: CharStream, listener: ParseTreeListener) {
         val newLexer = BmmlLexer(textStream)
         lexer = newLexer
+
         val tokens = CommonTokenStream(newLexer)
         parser = BmmlParser(tokens)
+
+        // The following is solely to be able to get our hands on the comment blocks
+        // preceding a given token, i.e. class or feature.
         if (listener is BmmlListener)
             listener.setTokenStream (tokens)
     }

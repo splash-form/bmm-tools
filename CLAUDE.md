@@ -27,7 +27,7 @@ BmmPublisher <BMM absolute source root> <absolute publish root> <extension>
 ## Build System
 
 - Gradle 8.12 with Kotlin DSL and Gradle Wrapper
-- Java 17 toolchain (configured in `buildSrc/src/main/kotlin/kotlin-jvm.gradle.kts`)
+- Java 17 toolchain, pinned explicitly in `convention.build-convention` (`buildSrc/src/main/kotlin/BuildConvention.kt`) via `jvmToolchain(17)` — every module applies this plugin, so this is the one place it needs to be set. It must stay explicit: without it, modules compile under whatever JDK happens to be the Gradle daemon's ambient default, which silently varies by invocation (IDE run config, shell, machine) and breaks cross-repo dependency resolution against `grammar-tools` once one side publishes/compiles under a different ambient JDK than the other.
 - Kotlin 2.1.20
 - ANTLR 4.13.1 with `antlr-kotlin` 1.0.8 for Kotlin target code generation
 - JUnit 5 for testing
