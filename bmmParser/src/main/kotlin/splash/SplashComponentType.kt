@@ -1,11 +1,19 @@
 package org.splashform.splash
 
+/**
+ * Enumeration defining SPLASH component names, where component name is 'representation', etc.
+ * There is an 'ontology' component name as well, that would allow for an ontology (say in RDF)
+ * to be converted into a top-level component, represented in BMML form. This may or may not
+ * ever be used. If not, it is never matched and the definitions for the ontology component
+ * here have no effect.
+ */
 enum class SplashComponentType(val componentName: String) {
     DOMAIN_COMPONENT("domain"),
     REPRESENTATION_COMPONENT("representation"),
     FOUNDATION_COMPONENT("foundation"),
     INFOSTRUCTURE_COMPONENT("infostructure"),
-    LANGUAGES_COMPONENT("languages");
+    LANGUAGES_COMPONENT("languages"),
+    ONTOLOGY_COMPONENT("ontology");
 
     override fun toString(): String {
         return componentName
@@ -25,7 +33,8 @@ enum class SplashComponentType(val componentName: String) {
             REPRESENTATION_COMPONENT,
             FOUNDATION_COMPONENT,
             INFOSTRUCTURE_COMPONENT,
-            LANGUAGES_COMPONENT
+            LANGUAGES_COMPONENT,
+            ONTOLOGY_COMPONENT
         )}
 
         val minimalModelComponents by lazy { listOf(
@@ -37,7 +46,7 @@ enum class SplashComponentType(val componentName: String) {
         // patterns for domain directories, of the form "domain-healthcare", "domain-finance" etc"
         val domainDirPattern = "${DOMAIN_COMPONENT.componentName}-.+"
 
-        val topLevelDirsPattern = "$domainDirPattern|${LANGUAGES_COMPONENT.componentName}"
+        val topLevelDirsPattern = "$domainDirPattern|${LANGUAGES_COMPONENT.componentName}|${ONTOLOGY_COMPONENT.componentName}"
         val topLevelDirsPatternRegex = Regex(topLevelDirsPattern)
     }
 }
