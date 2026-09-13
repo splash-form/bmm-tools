@@ -15,7 +15,7 @@ dependencies {
     implementation(project(":bmmParser"))
     implementation("org.splashform:elParser:0.1.0")
     implementation(project(":bmmModel"))
-    implementation(project(":bmmUtils"))
+    implementation("org.splashform:grammarUtils:0.1.0")
 
     testImplementation(kotlin("test"))
 }

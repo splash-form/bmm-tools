@@ -5,6 +5,7 @@ plugins {
 }
 
 dependencies {
-    implementation(project(":bmmUtils"))
+    // grammarUtils comes from the included grammar-tools build (see settings.gradle.kts)
+    implementation("org.splashform:grammarUtils:0.1.0")
     testImplementation(kotlin("test"))
 }

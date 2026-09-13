@@ -41,18 +41,18 @@ bmmPublish  (application entry point)
 ├── bmmParser
 │   ├── elParser        (base ANTLR parser framework, error handling — external, see below)
 │   └── bmmModel
-│       └── utils       (Interval, MultiplicityInterval, utilities)
+│       └── grammarUtils  (Interval, MultiplicityInterval, utilities — external, see below)
 ├── elParser
 ├── bmmModel
-└── utils
+└── grammarUtils
 
 testFixtures  (shared test utilities, used by bmmParser's tests)
 ```
 
-`elParser` and `grammar-core` are **not** modules of this repo — they live in the sibling
-[`grammar-tools`](../grammar-tools) repo, shared with `amm-tools`, and are pulled in via a Gradle
-composite build (`includeBuild("../grammar-tools")` in `settings.gradle.kts`). See "ANTLR Grammar
-Sharing" below.
+`elParser`, `grammar-core`, and `grammarUtils` (formerly this repo's own `bmmUtils`) are **not**
+modules of this repo — they live in the sibling [`grammar-tools`](../grammar-tools) repo, shared
+with `amm-tools`, and are pulled in via a Gradle composite build
+(`includeBuild("../grammar-tools")` in `settings.gradle.kts`). See "ANTLR Grammar Sharing" below.
 
 ## Architecture
 
@@ -111,10 +111,15 @@ Converts BMM models to AsciiDoc:
 - `AsciidocFormatter` / `Formatter` — Output formatting
 - `AdocRewriter` — AsciiDoc text rewriting
 
-### utils — Shared Utilities
+### grammarUtils — Shared Utilities (external, from grammar-tools)
 Package: `utils`
 
-Generic interval types: `Interval`, `ProperInterval`, `PointInterval`, `MultiplicityInterval`
+Generic interval types: `Interval`, `ProperInterval`, `PointInterval`, `MultiplicityInterval`, plus
+logging/collection helpers. Formerly this repo's own `bmmUtils` module; moved to `grammar-tools`
+(path `grammarUtils` there, renamed since it's no longer BMM-specific) because `elParser` depends
+on it and needed to build standalone. Consumed the same way as `elParser`/`grammar-core` — by
+coordinate (`"org.splashform:grammarUtils:<version>"`), substituted with the real project via the
+included build, entirely at source level.
 
 ## ANTLR Code Generation
 
@@ -133,7 +138,9 @@ ANTLR grammar reuse is a **source-level** concern — the ANTLR tool needs `.g4`
 
 Using `Sync` (not `Copy`) ensures Gradle's up-to-date checking fires correctly when any upstream `.g4` file changes, triggering ANTLR re-generation in all consumers.
 
-**Cross-repo wiring:** `grammar-core` and `elParser` moved to the sibling `grammar-tools` repo (shared with `amm-tools`) via `git subtree split`, with history preserved. This repo consumes them via a Gradle **composite build**:
+**Cross-repo wiring:** `grammar-core`, `elParser`, and `grammarUtils` (formerly this repo's own
+`bmmUtils`) moved to the sibling `grammar-tools` repo (shared with `amm-tools`) via `git subtree
+split`, with history preserved. This repo consumes them via a Gradle **composite build**:
 
 ```kotlin
 // settings.gradle.kts
@@ -145,24 +152,27 @@ includeBuild("../grammar-tools")
 libGrammars("org.splashform:grammar-core:0.1.0")
 libGrammars("org.splashform:elParser:0.1.0")
 implementation("org.splashform:elParser:0.1.0")
+implementation("org.splashform:grammarUtils:0.1.0")
 ```
 Gradle substitutes these with the actual `grammar-tools` projects because the group/name match
 (the version string is required syntactically but ignored for substitution purposes) — the custom
 `antlr-grammar-source` attribute matching works unchanged across the included build.
 
-One consequence of `includeBuild`: **this repo's `dependencyResolutionManagement.repositories`
-governs dependency resolution for the whole composite**, including `grammar-tools`' own external
-dependencies (`elParser` depends on `org.splashform:bmmUtils`, published from this repo) — its own
-settings.gradle.kts repository list is ignored while it's included here. That's why `mavenLocal()`
-is listed ahead of `mavenCentral()` above: `elParser` won't resolve `bmmUtils` until you've run
-`./gradlew :bmmUtils:publishToMavenLocal` at least once (redo it whenever `bmmUtils` changes).
+This is all resolved entirely **at source level** — `elParser`'s own dependency on `grammarUtils`
+is a plain `project(":grammarUtils")` reference inside `grammar-tools` (both live in that repo
+together), so no publish-to-mavenLocal step is needed for any of this to build; a change to
+`grammarUtils` or `elParser` in the sibling `../grammar-tools` checkout is picked up immediately.
+(An earlier version of this setup had `elParser` depend on a *published* `bmmUtils` binary
+artifact, which required `mavenLocal()` in this repo's repository list and a manual
+`publishToMavenLocal` step whenever `bmmUtils` changed — that's gone now that `bmmUtils` moved to
+`grammar-tools` as `grammarUtils` and became a same-repo source dependency instead.)
 
 This mirrors exactly how `amm-tools` consumes the same `grammar-tools` repo — see its own
 `CLAUDE.md`/`settings.gradle.kts`.
 
 ## Publishing
 
-Four modules in this repo are publishable: the three library modules (`bmmModel`, `bmmUtils`, `bmmParser`) plus `bmmPublish`. `bmmPublish` is also an `application`, but is published so the IntelliJ BMML plugin can call its `org.splashform.app.BmmPublisher.main()` in-process for its Publish action. `testFixtures` is not published. `elParser` is published separately, from the `grammar-tools` repo (`grammar-core` is grammar sources only and is never published, from either repo).
+Three modules in this repo are publishable: `bmmModel`, `bmmParser`, and `bmmPublish`. `bmmPublish` is also an `application`, but is published so the IntelliJ BMML plugin can call its `org.splashform.app.BmmPublisher.main()` in-process for its Publish action. `testFixtures` is not published. `elParser` and `grammarUtils` are published separately, from the `grammar-tools` repo (`grammar-core` is grammar sources only and is never published, from either repo).
 
 The `kotlin-publish` convention plugin in `buildSrc/src/main/kotlin/kotlin-publish.gradle.kts` applies to all five and provides:
 - **Dokka** (`dokkaGeneratePublicationJavadoc` task) — generates Javadoc-compatible HTML; the `*.generated` package is suppressed so ANTLR-generated classes are excluded
