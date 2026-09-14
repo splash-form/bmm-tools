@@ -115,7 +115,7 @@ fun main(args: Array<String>) {
     }
 
     // Build the BMM library; it will be in BmmModelAccess.bmmModels
-    BmmCompiler.readBmmRepository(absSrcDir)
+    BmmCompiler.readRepository(absSrcDir)
 
     if (!BmmCompiler.phaseFailed) {
 

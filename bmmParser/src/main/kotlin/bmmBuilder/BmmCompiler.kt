@@ -5,7 +5,6 @@ import org.splashform.bmmModel.model.BmmModelAccess
 import org.splashform.bmmUtils.Logger
 import org.splashform.bmmUtils.toClickableReport
 import org.splashform.splash.SplashComponentType
-import org.splashform.util.BmmBuilderException
 import java.io.File
 
 /**
@@ -70,7 +69,7 @@ object BmmCompiler {
      * builders and models from a previous, unrelated scan leak into this one's results.
      * Hence the reset of [bmmModelBuilders], [BmmModelAccess] and [phaseFailed] below.
      */
-    fun readBmmRepository(absSrcPath: String) {
+    fun readRepository(absSrcPath: String) {
         absSrcDir = File(absSrcPath)
         bmmModelBuilders.clear()
         BmmModelAccess.reset()
@@ -78,10 +77,10 @@ object BmmCompiler {
 
         try {
             if (validRepository()) {
-                // ----------- phase 0: scan the class files in -------------
+                // phase 0: scan the class files in
                 parseRepository()
 
-                // ----------- phase 1: build the classes -------------
+                // phase 1: build the classes
                 buildModels()
             } else
                 throw IllegalArgumentException ("Invalid Bmm Library")
