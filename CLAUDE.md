@@ -45,14 +45,13 @@ bmmPublish  (application entry point)
 ├── elParser
 ├── bmmModel
 └── grammarUtils
-
-testFixtures  (shared test utilities, used by bmmParser's tests)
 ```
 
-`elParser`, `grammar-core`, and `grammarUtils` (formerly this repo's own `bmmUtils`) are **not**
-modules of this repo — they live in the sibling [`grammar-tools`](../grammar-tools) repo, shared
-with `amm-tools`, and are pulled in via a Gradle composite build
-(`includeBuild("../grammar-tools")` in `settings.gradle.kts`). See "ANTLR Grammar Sharing" below.
+`elParser`, `grammar-core`, `grammarUtils` (formerly this repo's own `bmmUtils`), and `testFixtures`
+(formerly this repo's own `testFixtures`, used by `bmmParser`'s tests) are **not** modules of this
+repo — they live in the sibling [`grammar-tools`](../grammar-tools) repo, shared with `amm-tools`,
+and are pulled in via a Gradle composite build (`includeBuild("../grammar-tools")` in
+`settings.gradle.kts`). See "ANTLR Grammar Sharing" below.
 
 ## Architecture
 
@@ -121,6 +120,15 @@ on it and needed to build standalone. Consumed the same way as `elParser`/`gramm
 coordinate (`"org.splashform:grammarUtils:<version>"`), substituted with the real project via the
 included build, entirely at source level.
 
+### testFixtures — Shared Test Utilities (external, from grammar-tools)
+Package: `org.splashform.antlr4`
+
+`ReaderTestUtil` — runs a `SyntaxReader` against pass/fail groups of resource files under a test
+module's classpath, used by `bmmParser`'s `BmmlReaderTest`. Formerly this repo's own `testFixtures`
+module; moved to `grammar-tools` (same module name there) because `amm-tools`' `ammParser` needs
+the same helper for its own reader tests. Consumed the same way as `grammarUtils` — by coordinate
+(`"org.splashform:testFixtures:<version>"`), test-scoped only (`testImplementation`).
+
 ## ANTLR Code Generation
 
 Both `bmmParser` and `elParser` use the `com.strumenta.antlr-kotlin` Gradle plugin. The default `generateGrammarSource` task is disabled; instead, a custom `generateKotlinGrammarSource` task generates Kotlin sources. This task runs automatically before Kotlin compilation.
@@ -138,9 +146,10 @@ ANTLR grammar reuse is a **source-level** concern — the ANTLR tool needs `.g4`
 
 Using `Sync` (not `Copy`) ensures Gradle's up-to-date checking fires correctly when any upstream `.g4` file changes, triggering ANTLR re-generation in all consumers.
 
-**Cross-repo wiring:** `grammar-core`, `elParser`, and `grammarUtils` (formerly this repo's own
-`bmmUtils`) moved to the sibling `grammar-tools` repo (shared with `amm-tools`) via `git subtree
-split`, with history preserved. This repo consumes them via a Gradle **composite build**:
+**Cross-repo wiring:** `grammar-core`, `elParser`, `grammarUtils` (formerly this repo's own
+`bmmUtils`), and `testFixtures` (formerly this repo's own module of the same name) moved to the
+sibling `grammar-tools` repo (shared with `amm-tools`) via `git subtree split`, with history
+preserved. This repo consumes them via a Gradle **composite build**:
 
 ```kotlin
 // settings.gradle.kts
@@ -153,6 +162,7 @@ libGrammars("org.splashform:grammar-core:0.1.0")
 libGrammars("org.splashform:elParser:0.1.0")
 implementation("org.splashform:elParser:0.1.0")
 implementation("org.splashform:grammarUtils:0.1.0")
+testImplementation("org.splashform:testFixtures:0.1.0")
 ```
 Gradle substitutes these with the actual `grammar-tools` projects because the group/name match
 (the version string is required syntactically but ignored for substitution purposes) — the custom
@@ -172,7 +182,7 @@ This mirrors exactly how `amm-tools` consumes the same `grammar-tools` repo — 
 
 ## Publishing
 
-Three modules in this repo are publishable: `bmmModel`, `bmmParser`, and `bmmPublish`. `bmmPublish` is also an `application`, but is published so the IntelliJ BMML plugin can call its `org.splashform.app.BmmPublisher.main()` in-process for its Publish action. `testFixtures` is not published. `elParser` and `grammarUtils` are published separately, from the `grammar-tools` repo (`grammar-core` is grammar sources only and is never published, from either repo).
+Three modules in this repo are publishable: `bmmModel`, `bmmParser`, and `bmmPublish`. `bmmPublish` is also an `application`, but is published so the IntelliJ BMML plugin can call its `org.splashform.app.BmmPublisher.main()` in-process for its Publish action. `elParser` and `grammarUtils` are published separately, from the `grammar-tools` repo (`grammar-core` is grammar sources only and `testFixtures` is test-only; neither is ever published, from either repo).
 
 The `kotlin-publish` convention plugin in `buildSrc/src/main/kotlin/kotlin-publish.gradle.kts` applies to all five and provides:
 - **Dokka** (`dokkaGeneratePublicationJavadoc` task) — generates Javadoc-compatible HTML; the `*.generated` package is suppressed so ANTLR-generated classes are excluded

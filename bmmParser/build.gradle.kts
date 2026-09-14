@@ -31,7 +31,7 @@ dependencies {
     implementation(project(":bmmModel"))
     implementation("org.splashform:grammarUtils:0.1.0")
 
-    testImplementation(project(":testFixtures"))
+    testImplementation("org.splashform:testFixtures:0.1.0")
 
     antlr("org.antlr:antlr4:$antlrVersion")
     antlr("com.strumenta:antlr-kotlin-target:$antlrKotlinVersion")

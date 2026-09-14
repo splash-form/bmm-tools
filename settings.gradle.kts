@@ -16,10 +16,11 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "0.8.0"
 }
 
-// grammar-core, elParser, and grammarUtils (formerly this repo's own bmmUtils) now live in the
-// sibling grammar-tools repo (shared with amm-tools) and are pulled in as an included build so
-// `project()` grammar-source configurations and dependency substitution
-// ("org.splashform:grammar-core" / "org.splashform:elParser" / "org.splashform:grammarUtils")
+// grammar-core, elParser, grammarUtils (formerly this repo's own bmmUtils), and testFixtures
+// (this repo's former testFixtures module) now live in the sibling grammar-tools repo (shared
+// with amm-tools) and are pulled in as an included build so `project()` grammar-source
+// configurations and dependency substitution ("org.splashform:grammar-core" /
+// "org.splashform:elParser" / "org.splashform:grammarUtils" / "org.splashform:testFixtures")
 // keep working — entirely at source level, no publish-to-mavenLocal step required.
 includeBuild("../grammar-tools")
 
@@ -28,5 +29,4 @@ includeBuild("../grammar-tools")
 // Learn more about structuring projects with Gradle - https://docs.gradle.org/8.7/userguide/multi_project_builds.html
 include(":bmmPublish")
 include(":bmmParser")
-include(":testFixtures")
 include(":bmmModel")
