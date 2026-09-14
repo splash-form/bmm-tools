@@ -117,14 +117,14 @@ class BmmModelBuilder(srcDir: File) {
             if (reader.errors.hasErrors()) {
                 Logger.error{"ERRORS:  ------------- ${childFile.shortPath(4)} ------------"}
                 reader.errors.errors().forEach { it ->
-                    Logger.error{"  *** ${listener.classBaseName}.${BmmDefinitions.BMM3_MODEL_FILE_EXTENSION}:${it.getLineNumber()}: ${it.qualifiedMessage()}"}
+                    Logger.error{"  *** ${listener.classBaseName}.${BmmDefinitions.BMM3_MODEL_FILE_EXTENSION}:${it.lineNumber}: ${it.qualifiedMessage()}"}
                 }
                 throw BmmBuilderException("  Parse failed")
             } else {
                 if (reader.errors.hasWarnings()) {
                     Logger.warn{"WARNINGS:  ------------- ${childFile.shortPath(4)} ------------"}
                     reader.errors.warnings().forEach { it ->
-                        Logger.warn{"  *** ${listener.classBaseName}.${BmmDefinitions.BMM3_MODEL_FILE_EXTENSION}:${it.getLineNumber()}: ${it.qualifiedMessage()}"}
+                        Logger.warn{"  *** ${listener.classBaseName}.${BmmDefinitions.BMM3_MODEL_FILE_EXTENSION}:${it.lineNumber}: ${it.qualifiedMessage()}"}
                     }
                 }
                 val bmmClass = bmmModelBuildContext.bmmClass(listener.classBaseName)
