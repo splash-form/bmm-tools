@@ -111,7 +111,7 @@ class BmmModelBuilder(srcDir: File) {
 
             Logger.debug {"    Phase 0 PARSE file -> ${childFile.shortPath(4)}"}
             reader.read(CharStreams.fromFileName(childFile.path, Charsets.UTF_8),
-                "bmml", 0, listener)
+                BmmDefinitions.BMM3_MODEL_FILE_EXTENSION, 0, listener)
 
             // report results
             if (reader.errors.hasErrors()) {

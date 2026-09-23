@@ -10,7 +10,6 @@ import org.splashform.bmmModel.type.BmmTypeNameParser
  */
 object BmmDefinitions {
 
-
     // ------------ Software-dependent definitions ------------
 
     /**
