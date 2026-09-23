@@ -110,7 +110,7 @@ class BmmClassWriterBmml() : BmmClassWriter() {
         featureDoc.append("\n")
         if (element.operatorDefinition != null) {
             featureDoc.append("${BmmSyntaxDefinitions.BMM_INDENT2}${BmmSyntaxDefinitions.SYM_ALIAS}\n${BmmSyntaxDefinitions.BMM_INDENT3}")
-            featureDoc.append(element.operatorDefinition!!.symbols.joinToString())
+            featureDoc.append(element.operatorDefinition!!.symbols.joinToString{s -> "\"$s\""})
             featureDoc.append("${BmmSyntaxDefinitions.SYM_STMT_TERMINATOR}\n")
         }
     }
