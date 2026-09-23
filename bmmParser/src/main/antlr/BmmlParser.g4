@@ -164,6 +164,6 @@ bmmClassAssertion: LC_ID ':' elExpr ';' ;
 // An assertion statement is a wrapper of an Assertion expression that when executed
 // will cause an exception if it fails, and may generate a message.
 //
-bmmAssertionStatement: LC_ID '(' elExpr ',' bmmAssertionMessage ')' ;
+bmmAssertionStatement: SYM_ASSERT '(' elBooleanExpr ',' bmmAssertionMessage ')' ;
 
 bmmAssertionMessage: STRING ;
