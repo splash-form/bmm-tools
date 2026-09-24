@@ -1,14 +1,35 @@
-= bmm-tools
+= bmm-tools - BMM Tools for SPLASH and openEHR
 
 == Overview
 
-TBD
+Bmm-tools is a Kotlin software project that supplies various tools for using the https://specifications.openehr.org/releases/LANG/development/bmm3.html[openEHR BMM Language (Basic Meta-Model Language)^]. These currently include:
+
+* an Antlr4 parser for BMML;
+* a BMML serialiser (i.e. supports round-tripping);
+* a specification publisher that generates content into an https://antora.org/[Antora^] source repository, that may then be built to create a website. The publisher produces structured HTML class definitions and PlantUML source scripts, and optionally `.adoc` navigation files.
+
+== Project Structure
+
+The bmm-tools project relies on the SPLASH https://github.com/splash-form/grammar-tools[grammar-tools] project, which provides:
+
+* Antlr4 grammars for common types, identifiers and symbols, including for openEHR;
+* an Antlr4 Expression Language (EL) parser, based on the https://specifications.openehr.org/releases/LANG/development/bmm3.html#_expressions[BMM Expression meta-model^];
+* utilities, including various common data structures used in SPLASH, and also a simple Logger;
+* some test harness common code.
+
+Both bmm-tools and grammar-tools need to be cloned under the same parent directory (e.g. 'Splash' or similar). The gradle configuration provided in bmm-tools has the effect of making the grammar-tools project modules logically available in the one build space. In you use Intellij to open the bmm-tools project, you will see the combined view shown below.
+
+.bmm-tools combined project structure
+image::bmm-tools-project-structure.png[bmm-tools-proj-struct]
 
 == Building
 
-This project uses [Gradle](https://gradle.org/).
-To build and run the application, use the *Gradle* tool window by clicking the Gradle icon in the right-hand toolbar,
-or run it directly from the terminal:
+This project uses https://gradle.org[Gradle^]. The gradle configuration files have been set up to do some 'tricks', including:
+
+* making common .g4 (Antlr) files available as if in the same directory, so that imports are processed properly (on its own, manual config of the IntelliJ Antlr plugin will not achieve this);
+* taking into account edits on files in the grammar-tools project, so that no matter where edits are made (there, or in bmm-tools files), the dependencies are correctly assessed and the right things are built.
+
+To build and run the application, first make sure the above repositories are cloned and checked out. Then use the *Gradle* tool window by clicking the Gradle icon in the right-hand toolbar, or run it directly from the terminal:
 
 * Run `./gradlew run` to build and run the application.
 * Run `./gradlew build` to only build the application.
@@ -16,17 +37,12 @@ or run it directly from the terminal:
 * Run `./gradlew clean` to clean all build outputs.
 
 Note the usage of the Gradle Wrapper (`./gradlew`).
-This is the suggested way to use Gradle in production projects.
 
-[Learn more about the Gradle Wrapper](https://docs.gradle.org/current/userguide/gradle_wrapper.html).
+This project follows the suggested multi-module setup and consists of the `app` and `bmmUtils` subprojects. The shared build logic was extracted to a convention plugin located in `buildSrc`.
 
-[Learn more about Gradle tasks](https://docs.gradle.org/current/userguide/command_line_interface.html#common_tasks).
+This project uses a version catalog (see `gradle/libs.versions.toml`) to declare and version dependencies and both a build cache and a configuration cache (see `gradle.properties`).
 
-This project follows the suggested multi-module setup and consists of the `app` and `bmmUtils` subprojects.
-The shared build logic was extracted to a convention plugin located in `buildSrc`.
-
-This project uses a version catalog (see `gradle/libs.versions.toml`) to declare and version dependencies
-and both a build cache and a configuration cache (see `gradle.properties`).
+Occasionally, Intellij (as users know...) will fail to build properly due to cache inconsistency. That is when the famous 'invalidate caches and restart' option (File menu) may be used.
 
 == Run Configurations
 
