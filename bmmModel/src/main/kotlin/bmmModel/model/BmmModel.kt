@@ -35,7 +35,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
     val builtinTypes: Set<String>
         get() {
             val result = mutableSetOf<String>()
-            for ((_, classDef) in classDefinitions) {
+            classDefinitions.forEach { (_, classDef) ->
                 if (classDef.isBuiltin)
                     result.add(classDef.name)
             }
@@ -48,7 +48,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
     val enumerationTypes: Set<String>
         get() {
             val result = mutableSetOf<String>()
-            for ((_, classDef) in classDefinitions) {
+            classDefinitions.forEach { (_, classDef) ->
                 if (classDef is BmmEnumeration)
                     result.add(classDef.name)
             }
@@ -186,14 +186,14 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
 
         // Get the types of all the properties (including inherited)
         val flatBmmClass = bmmClass.asFlat()
-        for ((_, prop) in flatBmmClass.features) {
+        flatBmmClass.features.forEach { (_, prop) ->
             // Get the statically defined type(s) of the property (could be >1 due to generics)
             val ftl = prop.bmmType.flattenedTypeList
             result.addAll(ftl)
             // Now get the descendant types, since these could be bound at runtime
-            for (genType in ftl) {
+            ftl.forEach { genType ->
                 if (hasClassDefinition(genType)) {
-                    for (immDesc in classDefinition(genType).immediateDescendants) {
+                    classDefinition(genType).immediateDescendants.forEach { immDesc ->
                         result.add(immDesc.name)
                     }
                 }
@@ -247,7 +247,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
         val immSuppliers = suppliers(aTypeName)
         result.addAll(immSuppliers)
 
-        for (supplier in immSuppliers) {
+        immSuppliers.forEach { supplier ->
             if (!closureTypesDone.contains(supplier) && hasClassDefinition(supplier)) {
                 result.addAll(supplierClosure(supplier))
                 closureTypesDone.add(supplier)
@@ -538,7 +538,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
         val genericKey = "Generic classes"
         statisticsTable[genericKey] = 0
 
-        for ((_, classDef) in classDefinitions) {
+        classDefinitions.forEach { (_, classDef) ->
             statisticsTable[classCountKey] = (statisticsTable[classCountKey] ?: 0) + 1
 
             if (classDef.isBuiltin)
@@ -550,7 +550,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
             if (classDef is BmmGenericClass)
                 statisticsTable[genericKey] = (statisticsTable[genericKey] ?: 0) + 1
 
-            for (anc in ancestorClasses) {
+            ancestorClasses.forEach { anc ->
                 val ancKey = "$anc classes"
                 if (classDef.hasAncestor(ancKey))
                     statisticsTable[ancKey] = (statisticsTable[ancKey] ?: 0) + 1
@@ -633,53 +633,52 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
 
         val result = mutableSetOf<String>()
 
-        for (baseClassName in baseClassList) {
-            if (!hasClassDefinition(baseClassName)) continue
+        baseClassList.forEach { baseClassName ->
+            if (hasClassDefinition(baseClassName)) {
+                val baseClass = classDefinition(baseClassName)
 
-            val baseClass = classDefinition(baseClassName)
+                if (baseClass is BmmGenericClass) {
+                    // For generic classes, we need to generate permutations of generic parameters
+                    val genParamSubTypes = mutableListOf<Set<String>>()
 
-            if (baseClass is BmmGenericClass) {
-                // For generic classes, we need to generate permutations of generic parameters
-                val genParamSubTypes = mutableListOf<Set<String>>()
+                    baseClass.genericParameters.forEach { (_, genParm) ->
+                        // Check if anEntityType has an open formal type of same name
+                        val shouldGenerateSubtypes = when {
+                            anEntityType is BmmGenericType && anEntityType.hasFormalGenericType(genParm.name) -> true
+                            anEntityType is BmmSimpleType -> true
+                            else -> false
+                        }
 
-                for ((_, genParm) in baseClass.genericParameters) {
-                    // Check if anEntityType has an open formal type of same name
-                    val shouldGenerateSubtypes = when {
-                        anEntityType is BmmGenericType && anEntityType.hasFormalGenericType(genParm.name) -> true
-                        anEntityType is BmmSimpleType -> true
-                        else -> false
-                    }
-
-                    if (shouldGenerateSubtypes) {
-                        val paramSubs = typeSubstitutions(genParm.effectiveType).toMutableSet()
-                        paramSubs.add(genParm.effectiveType.typeName)
-                        genParamSubTypes.add(paramSubs)
-                    }
-                }
-
-                // Generate all permutations
-                val permutations = generatePermutations(genParamSubTypes)
-                for (perm in permutations) {
-                    val typeStr = buildString {
-                        append(baseClassName)
-                        if (perm.isNotEmpty()) {
-                            append(BmmDefinitions.GENERIC_LEFT_DELIM)
-                            perm.forEachIndexed { idx, type ->
-                                append(type)
-                                if (idx < perm.size - 1) {
-                                    append("${BmmDefinitions.GENERIC_SEPARATOR} ")
-                                }
-                            }
-                            append(BmmDefinitions.GENERIC_RIGHT_DELIM)
+                        if (shouldGenerateSubtypes) {
+                            val paramSubs = typeSubstitutions(genParm.effectiveType).toMutableSet()
+                            paramSubs.add(genParm.effectiveType.typeName)
+                            genParamSubTypes.add(paramSubs)
                         }
                     }
-                    result.add(typeStr)
+
+                    // Generate all permutations
+                    val permutations = generatePermutations(genParamSubTypes)
+                    permutations.forEach { perm ->
+                        val typeStr = buildString {
+                            append(baseClassName)
+                            if (perm.isNotEmpty()) {
+                                append(BmmDefinitions.GENERIC_LEFT_DELIM)
+                                perm.forEachIndexed { idx, type ->
+                                    append(type)
+                                    if (idx < perm.size - 1) {
+                                        append("${BmmDefinitions.GENERIC_SEPARATOR} ")
+                                    }
+                                }
+                                append(BmmDefinitions.GENERIC_RIGHT_DELIM)
+                            }
+                        }
+                        result.add(typeStr)
+                    }
+                } else {
+                    result.add(baseClassName)
                 }
-            } else {
-                result.add(baseClassName)
             }
         }
-
         return result
     }
 
@@ -695,16 +694,16 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
             val indexSubTypeList = aContType.indexType.definingClass.allDescendants.toMutableList()
             indexSubTypeList.add(aContType.indexType.definingClass.name)
 
-            for (contType in contSubTypeList) {
-                for (itemType in itemSubTypeList) {
-                    for (indexType in indexSubTypeList) {
+            contSubTypeList.forEach { contType ->
+                itemSubTypeList.forEach { itemType ->
+                    indexSubTypeList.forEach { indexType ->
                         result.add("$contType${BmmDefinitions.GENERIC_LEFT_DELIM}$indexType${BmmDefinitions.GENERIC_SEPARATOR}$itemType${BmmDefinitions.GENERIC_RIGHT_DELIM}")
                     }
                 }
             }
         } else {
-            for (contType in contSubTypeList) {
-                for (itemType in itemSubTypeList) {
+            contSubTypeList.forEach { contType ->
+                itemSubTypeList.forEach { itemType ->
                     result.add("$contType${BmmDefinitions.GENERIC_LEFT_DELIM}$itemType${BmmDefinitions.GENERIC_RIGHT_DELIM}")
                 }
             }
@@ -720,8 +719,8 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
         val first = lists.first().toList()
         val rest = generatePermutations(lists.drop(1))
 
-        for (item in first) {
-            for (restPerm in rest) {
+        first.forEach { item ->
+            rest.forEach { restPerm ->
                 result.add(listOf(item) + restPerm)
             }
         }
@@ -743,7 +742,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
             return index + 1 >= pathParts.size
         } else {
             // Look in the descendants
-            for (desc in aBmmClass.immediateDescendants) {
+            aBmmClass.immediateDescendants.forEach { desc ->
                 if (doHasPropertyPath(desc, pathParts, index)) {
                     return true
                 }
@@ -768,7 +767,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
             return result as BmmProperty
         } else {
             // Look in the descendants
-            for (desc in aBmmClass.immediateDescendants) {
+            aBmmClass.immediateDescendants.forEach { desc ->
                 if (doHasPropertyPath(desc, pathParts, index)) {
                     return doPropertyAtPath(desc, pathParts, index)
                 }
@@ -793,7 +792,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
             return aBmmClass
         } else {
             // Look in the descendants
-            for (desc in aBmmClass.immediateDescendants) {
+            aBmmClass.immediateDescendants.forEach { desc ->
                 if (doHasPropertyPath(desc, pathParts, index)) {
                     return doClassAtPath(desc, pathParts, index)
                 }
