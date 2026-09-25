@@ -5,7 +5,7 @@
 |    author::      Test Author
 +---------------------------------------------------------------------------------
 
-import org.openEHR.base.foundation_types ;
+import org.openEHR.base:foundation_types ;
 
 
 class Person
