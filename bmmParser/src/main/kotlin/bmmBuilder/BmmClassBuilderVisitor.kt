@@ -71,7 +71,7 @@ import java.util.Stack
 import kotlin.collections.contains
 
 /**
- * This class is an implementation of [BmmlParserVisitor], that is used to build BmmClass
+ * This class is an implementation of [BmmlParserBaseVisitor], that is used to build BmmClass
  * objects from their initial instantiated but empty state. This phase builds a full BmmClass
  * or BmmEnumeration.
  */
@@ -1501,7 +1501,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
     override fun visitPrimitiveValue(ctx: BmmlParser.PrimitiveValueContext) {
         visitChildren(ctx)
     }
-    
+
     /**
      * Process the list from the rule; primitiveValues contains the actual values
      *      primitiveList: '(' primitiveValues? ')' ;

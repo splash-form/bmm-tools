@@ -213,12 +213,14 @@ class BmmModelBuilder(srcDir: File) {
     }
 
     /**
-     * Populate instantiated (but empty) classes.
+     * Perform post-parse whole-of-model validation.
      */
     fun validateModel () {
         require(compileState == CS_BUILT) {"validateModel() only callable in BUILT state"}
 
         try {
+            val validator: BmmModelValidator = BmmModelValidator()
+
             // perform some validation
             bmmModelBuildContext.bmmClassAsts.values.forEach { ctx ->
                 val bmmClass = ctx.bmmClass

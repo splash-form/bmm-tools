@@ -9,7 +9,7 @@ data class CallSite(val className: String, val methodName: String)
 class BmmErrorReporter {
 
     /**
-     * Error table, keyed by source contaxt (i.e. class) package path. This sorts the errors on a per-class basis.
+     * Error table, keyed by source context (i.e. class) package path. This sorts the errors on a per-class basis.
      */
     val errors: MutableMap<String, MutableList<BmmError>> = mutableMapOf()
 

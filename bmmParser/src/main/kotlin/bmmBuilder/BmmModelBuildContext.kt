@@ -14,6 +14,7 @@ import org.splashform.bmmUtils.Logger
 class BmmModelBuildContext {
 
     var bmmClassAsts: MutableMap<String, BmmClassBuildContext> = mutableMapOf()
+
     var bmmEnumAsts: MutableMap<String, BmmEnumerationBuildContext> = mutableMapOf()
 
     val errorReporter: BmmErrorReporter = BmmErrorReporter()
