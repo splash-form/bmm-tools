@@ -81,7 +81,7 @@ h|*Inherit*
      */
     private val featureGroupTpl: String = """
 h|
-2+^h|*Feature Group "{{featureGroup}}"*
+2+^h|*{{featureGroup}}*
 """
 
     fun makeFeatureGroup(featureGroup: String): String {
