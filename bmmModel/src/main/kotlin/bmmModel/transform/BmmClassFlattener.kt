@@ -49,7 +49,7 @@ class BmmClassFlattener(bmmClass: BmmClass)
             }
         )
 
-        // flatten invariants
+        // TODO: flatten invariants
 
         result.markIsBuilt()
         return result

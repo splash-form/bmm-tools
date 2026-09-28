@@ -397,10 +397,13 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
             val descBaseClass = descTypeName.name
             val ancBaseClass = ancTypeName.name
 
+            // If the descendant base class = the ancestor, keep going
             if (descBaseClass.equals(ancBaseClass, ignoreCase = true) ||
                 (hasClassDefinition(descBaseClass) &&
                         classDefinition(descBaseClass).hasAncestor(ancBaseClass))) {
 
+                // If the descendant is generic, and has a generic base class (i.e. same class
+                // as the ancestor being checked here), keep going
                 if (BmmDefinitions.validGenericTypeName(aDescType) &&
                     hasClassDefinition(descBaseClass) &&
                     classDefinition(descBaseClass) is BmmGenericClass) {
@@ -440,7 +443,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
                         return true
                     }
                 } else {
-                    // In the following case, the descendant type is not generic,
+                    // In this case, the descendant type is not generic,
                     // so the ancestor type cannot be either, for conformance
                     return !BmmDefinitions.validGenericTypeName(anAncType)
                 }

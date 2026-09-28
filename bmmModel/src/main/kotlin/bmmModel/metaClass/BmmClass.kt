@@ -20,7 +20,8 @@ import java.io.File
 abstract class BmmClass(name: String, documentation: String, abstractFlag: Boolean) :
     BmmModelElement(name, documentation), BmmEntity, Cloneable {
 
-    // ------------ Meta-model ------------
+    // ------------------------- Meta-model -------------------------
+
     open val metaTypeName: String
         get() = BmmDefinitions.SYM_CLASS
 
@@ -33,7 +34,7 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
      */
     var component: String = ""
 
-    // ------------ Access ------------
+    // ------------------------- Access -------------------------
 
     /**
      * Package (in the UML or Java sense) this class belongs to.
@@ -59,7 +60,8 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
     }
 
     /**
-     * List of features defined in this class, keyed by name.
+     * List of features defined in this class, keyed by name; extracted from
+     * feature groups.
      */
     override val features: MutableMap<String, BmmFeature>
         get() {
@@ -250,7 +252,7 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
     val invariants: Map<String, BmmTaggedExpression>
         get() = _invariants
 
-    // ------------ Status Report ------------
+    // ------------------------- Status Report -------------------------
 
     /**
      * True if this class is designated an abstract type.
@@ -312,7 +314,7 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
         return asFlat().features[aPropName]?.bmmType?.typeName ?: BmmDefinitions.UNKNOWN_TYPE_NAME
     }
 
-    // ------------ Modification ------------
+    // ------------------------- Modification -------------------------
 
     /**
      * During the building phase, set the package of this class.
@@ -406,7 +408,7 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
         _invariants.put(inv.name, inv)
     }
 
-    // ------------ Factory ------------
+    // ------------------------- Factory -------------------------
 
     /**
      * Type related to this class
@@ -481,7 +483,7 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
         return result
     }
 
-    // ------------ Implementation ------------
+    // ------------------------- Implementation -------------------------
 
     internal fun addImmediateDescendant(aClass: BmmClass) {
         require (!isBuilt) {"class is already built"}
