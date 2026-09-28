@@ -217,17 +217,15 @@ class BmmModelBuilder(srcDir: File) {
      */
     fun validateModel () {
         require(compileState == CS_BUILT) {"validateModel() only callable in BUILT state"}
+        Logger.trace { "============== Validating BmmModel ${bmmModel.name} classes ===============" }
 
         try {
-            val validator: BmmModelValidator = BmmModelValidator()
+            val validator: BmmModelValidator = BmmModelValidator(bmmModel, bmmModelBuildContext.errorReporter)
 
-            // perform some validation
-            bmmModelBuildContext.bmmClassAsts.values.forEach { ctx ->
-                val bmmClass = ctx.bmmClass
-                if (bmmClass is BmmGenericClass && bmmClass.genericParameters.isEmpty())
-                    reportError(bmmClass, "class is generic but has no generic parameters")
-            }
-            _compileState = CS_VALIDATED
+            validator.validate()
+
+            if (bmmModelBuildContext.errorReporter.errors.isEmpty())
+                _compileState = CS_VALIDATED
 
         } catch (e: BmmBuilderException) {
             bmmModelBuildContext.errorReporter.logErrors()
