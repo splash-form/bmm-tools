@@ -6,7 +6,16 @@ import org.splashform.bmmUtils.Logger
 
 data class CallSite(val className: String, val methodName: String)
 
-class BmmErrorReporter {
+/**
+ * Error reporter for one model, named [modelName].
+ */
+class BmmErrorReporter(modelName: String) {
+
+    /**
+     * Name of the model whose errors are reported here; the same class may be included in, and
+     * therefore reported by, more than one model.
+     */
+    val modelName: String = modelName
 
     /**
      * Error table, keyed by source context (i.e. class) package path. This sorts the errors on a per-class basis.
@@ -42,9 +51,12 @@ class BmmErrorReporter {
         throw BmmBuilderException("Fatal error")
     }
 
+    /**
+     * Log all errors, grouped by class, with each group headed by the model name and class path.
+     */
     fun logErrors() {
         errors.forEach { (clPath, errs) ->
-            Logger.error{"---------- $clPath ----------"}
+            Logger.error{"---------- model: $modelName / $clPath ----------"}
             errs.forEach { err ->
                 Logger.error{"  $err"}
             }

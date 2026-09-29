@@ -22,6 +22,7 @@ import org.splashform.bmmModel.type.BmmTupleType
 import org.splashform.bmmModel.type.BmmType
 import org.splashform.bmmModel.type.BmmUnitaryType
 import org.splashform.bmmParser.BmmErrorReporter
+import org.splashform.util.BmmBuilderException
 import org.splashform.bmmUtils.LogLevel
 import org.splashform.bmmUtils.LoggerConfig
 import java.io.File
@@ -51,7 +52,7 @@ class BmmTypeConformanceTest {
                     .all { model.hasClassDefinition(it) }
             } ?: error("No model containing the required classes found in ${BmmModelAccess.bmmModels.keys}")
 
-            validator = BmmModelValidator(bmmModel, BmmErrorReporter())
+            validator = BmmModelValidator(bmmModel, BmmErrorReporter(bmmModel.name))
         }
     }
 
@@ -265,6 +266,44 @@ class BmmTypeConformanceTest {
         assertConforms("List<List<DV_CODED_TEXT>>", "Container<Container<DATA_VALUE>>")
         assertNotConforms("List<List<DV_TEXT>>", "List<List<DV_CODED_TEXT>>")
         assertNotConforms("List<Set<DV_TEXT>>", "List<List<DV_TEXT>>")
+    }
+
+    // ------------ Inheritance validation ------------
+
+    /**
+     * Run [BmmModelValidator.validateConformance] on [className] with a fresh error reporter, returning the errors.
+     */
+    private fun conformanceErrors(className: String): List<String> {
+        val errorReporter = BmmErrorReporter(bmmModel.name)
+        try {
+            BmmModelValidator(bmmModel, errorReporter).validateConformance(bmmModel.classDefinition(className))
+        } catch (e: BmmBuilderException) {
+            // reportError() throws after recording the error
+        }
+        return errorReporter.errors.values.flatten().map { it.toString() }
+    }
+
+    /**
+     * Open generic parameters are matched by name down the inheritance hierarchy, regardless of their position,
+     * e.g. `Map<K, V> is_a Container<V>`, `DV_INTERVAL<T> is_a DATA_VALUE, Interval<T>`.
+     */
+    @Test
+    fun genericClassesInheritByParameterName() {
+        listOf("Map", "List", "Point_Interval", "DV_INTERVAL", "FUNCTION", "PROCEDURE").forEach { className ->
+            val errors = conformanceErrors(className)
+            assertTrue(errors.isEmpty(), "$className should validate against its parents, but: $errors")
+        }
+    }
+
+    /**
+     * The open type `Map<K, V>` maps to its ancestor `Container<V>` via the parameter name V, not position.
+     */
+    @Test
+    fun openGenericTypeConformsToAncestorByParameterName() {
+        val openMapType = bmmModel.classDefinition("Map").type
+        assertTrue(validator.typeConforms(openMapType, type("Container<Any>")))
+        assertTrue(validator.typeConforms(type("Map<Integer, DV_TEXT>"), type("Container<DATA_VALUE>")))
+        assertFalse(validator.typeConforms(type("Map<Integer, DV_TEXT>"), type("Container<Integer>")))
     }
 
     // ------------ Open generic types ------------

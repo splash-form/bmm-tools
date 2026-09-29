@@ -48,6 +48,17 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
     val inheritanceParents: MutableMap<String, BmmModelType> = mutableMapOf()
 
     /**
+     * Source lines on which inheritance parents are declared, keyed by type name
+     */
+    private val inheritanceParentLines: MutableMap<String, Int> = mutableMapOf()
+
+    /**
+     * Source line on which inheritance parent [aTypeName] is declared; if unknown, the line of the class.
+     */
+    fun inheritanceParentLine(aTypeName: String): Int =
+        inheritanceParentLines[aTypeName]?.takeIf { it > 0 } ?: sourceLine
+
+    /**
      * List of all feature groups defined in this class, keyed by name
      */
     private var _featureGroups: MutableMap<String, BmmFeatureGroup> = mutableMapOf()
@@ -328,7 +339,7 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
     /**
      * During the building phase, add an inheritance parent.
      */
-    fun addInheritanceParent(anAncType: BmmModelType) {
+    fun addInheritanceParent(anAncType: BmmModelType, aSourceLine: Int = 0) {
         require (!isBuilt) {"class is already built"}
         require(!inheritanceParents.containsValue(anAncType)) { "New_ancestor" }
         require(!anAncType.definingClass.hasAncestor(name)) {
@@ -336,6 +347,7 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
         }
 
         inheritanceParents[anAncType.typeName] = anAncType
+        inheritanceParentLines[anAncType.typeName] = aSourceLine
         anAncType.definingClass.addImmediateDescendant(this)
 
         check(inheritanceParents[anAncType.typeName] == anAncType) { "Ancestor_added" }

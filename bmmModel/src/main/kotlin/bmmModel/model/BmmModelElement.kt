@@ -17,6 +17,12 @@ abstract class BmmModelElement(name: String, documentation: String) {
      */
     open var documentation: String = documentation
 
+    /**
+     * Line in the source file on which this element is declared; 0 if unknown, e.g. for
+     * built-in or synthesised elements.
+     */
+    var sourceLine: Int = 0
+
     // ------------ Lifecycle management ------------
 
     var _isBuilt: Boolean = false

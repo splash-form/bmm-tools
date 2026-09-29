@@ -103,6 +103,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
      */
     override fun visitBmmClassDecl(ctx: BmmlParser.BmmClassDeclContext) {
         bmmClassBuildCtx  = bmmModelBuildContext.bmmClassAstContext(ctx.classNameDecl().simpleTypeName().text)!!
+        bmmClassBuildCtx.bmmClass.sourceLine = sourceLine(ctx.classNameDecl())
         if (bmmModelBuildContext.bmmTypes.containsKey(BasicDefinitions.ANY_TYPE_NAME)) {
             val anyType: BmmType = bmmModelBuildContext.bmmTypes[BasicDefinitions.ANY_TYPE_NAME]!!
             if (anyType !is BmmSimpleType)
@@ -132,7 +133,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
             visitTypeId(inhTypeIdCtx)
             if (bmmType.peek() is BmmModelType) {
                 if (!bmmClassBuildCtx.bmmClass.hasInheritanceParent((bmmType.peek() as BmmModelType).definingClass.name))
-                    bmmClassBuildCtx.bmmClass.addInheritanceParent(bmmType.peek() as BmmModelType)
+                    bmmClassBuildCtx.bmmClass.addInheritanceParent(bmmType.peek() as BmmModelType, sourceLine(inhTypeIdCtx))
                 else
                     reportError (ctx,
                         "Error: adding type ${(bmmType.peek() as BmmModelType).definingClass.name} as ancestor of ${bmmClassBuildCtx.bmmClass.name} will create a cycle"
@@ -149,6 +150,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
      */
     override fun visitBmmEnumDecl(ctx: BmmlParser.BmmEnumDeclContext) {
         bmmEnumBuildCtx = bmmModelBuildContext.bmmEnumAstContext(ctx.classNameDecl().simpleTypeName().text)!!
+        bmmEnumBuildCtx.bmmEnumeration.sourceLine = sourceLine(ctx.classNameDecl())
         visitChildren(ctx)
 
         // add the type to the type table
@@ -232,14 +234,14 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
         // visit the type, which will generate its structural form
         visitChildren(ctx)
 
-        bmmClassBuildCtx.bmmClass.addFeature(featGroupName,
-            BmmConstant(
-                featureName,
-                bmmClassBuildCtx.featureDoc[featureName]!!,
-                bmmType.peek(),
-                elExpression.peek()
-            )
+        val bmmConstant = BmmConstant(
+            featureName,
+            bmmClassBuildCtx.featureDoc[featureName]!!,
+            bmmType.peek(),
+            elExpression.peek()
         )
+        bmmConstant.sourceLine = sourceLine(ctx.bmmStaticId())
+        bmmClassBuildCtx.bmmClass.addFeature(featGroupName, bmmConstant)
 
         // remove the ElExpression for the constant initialiser from the stack
         popElExpression("visitBmmConstantDecl: POP")
@@ -255,11 +257,13 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
 
         // Create type in bmmType
         visitChildren(ctx)
-        bmmClassBuildCtx.bmmClass.addFeature(featGroupName, BmmSingleton(
+        val bmmSingleton = BmmSingleton(
             featureName,
             bmmClassBuildCtx.featureDoc[featureName]!!,
-            bmmType.peek())
+            bmmType.peek()
         )
+        bmmSingleton.sourceLine = sourceLine(ctx.bmmStaticId())
+        bmmClassBuildCtx.bmmClass.addFeature(featGroupName, bmmSingleton)
 
         popBmmType("visitBmmSingletonDecl: POP bmmType")
     }
@@ -300,9 +304,12 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
             }
         }
 
+        val bmmProperty = bmmClassBuildCtx.bmmClass.featureWithName(featureName) as BmmProperty
+        bmmProperty.sourceLine = sourceLine(ctx.bmmFeatureName())
+
         // If the property represents a reference, set the appropriate flag
         if (ctx.SYM_REF() != null)
-            (bmmClassBuildCtx.bmmClass.featureWithName(featureName) as BmmProperty).isReference = true
+            bmmProperty.isReference = true
 
         popBmmType("visitBmmPropertyDecl(1): POP")
     }
@@ -324,6 +331,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
 
         // create the proc def
         bmmRoutine = BmmProcedure(procName, bmmClassBuildCtx.featureDoc[procName]!!, abstractFlag)
+        bmmRoutine!!.sourceLine = sourceLine(ctx.bmmFeatureName())
 
         // gather parameters
         visitChildren(ctx)
@@ -342,6 +350,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
         visitTypeId(ctx.typeId())
         bmmRoutine = BmmFunction(
             funcName, bmmClassBuildCtx.featureDoc[funcName]!!, bmmType.peek(), abstractFlag)
+        bmmRoutine!!.sourceLine = sourceLine(ctx.bmmFeatureName())
         popBmmType("visitBmmFunctionDecl(1): POP")
 
         if (ctx.bmmParamsDecl() != null)
@@ -2101,6 +2110,11 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
         elExpressionStackDebugIndent += 1
     }
     
+    /**
+     * Source line on which [ctx] starts, or 0 if unknown.
+     */
+    private fun sourceLine(ctx: ParserRuleContext): Int = ctx.start?.line ?: 0
+
     fun reportError (ctx: ParserRuleContext, msg: String) {
         val line: Int = if (ctx.start != null) ctx.start!!.line else -1
         bmmModelBuildContext.errorReporter.reportError(bmmClassBuildCtx.bmmClass, line, msg)

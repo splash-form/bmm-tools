@@ -44,7 +44,7 @@ class BmmModelValidator (bmmModel: BmmModel, errorReporter: BmmErrorReporter) {
 
     fun validateGenericClass(cl: BmmGenericClass) {
         if (cl.genericParameters.isEmpty())
-            reportError(cl, "class is generic but has no generic parameters")
+            reportError(cl, cl.sourceLine, "class is generic but has no generic parameters")
     }
 
     /**
@@ -58,58 +58,71 @@ class BmmModelValidator (bmmModel: BmmModel, errorReporter: BmmErrorReporter) {
      *    `class StringList inherit List<String>`, `List.first: T` is treated as `first: String`.
      */
     fun validateConformance(cl: BmmClass) {
+        // The builder creates a new unconstrained BmmParameterType for each use of a formal parameter name
+        // in a type; map these back to the class's declared formal parameters, so their constraints are known
+        val classParams: Map<String, BmmUnitaryType> = (cl as? BmmGenericClass)?.genericParameters ?: emptyMap()
+
         cl.inheritanceParents.values.forEach { inhParent ->
             val parentClass = inhParent.definingClass
+            val inhParentLine = cl.inheritanceParentLine(inhParent.typeName)
 
             // map of parent class formal generic parameter names to actual parameters in inheritance parent type
             var substitutions: Map<String, BmmUnitaryType> = emptyMap()
 
             if (inhParent is BmmGenericType) {
                 val formalParams = inhParent.definingClass.genericParameters.values.toList()
+                val actualParams = inhParent.genericParameters.map { substituted(it, classParams) as BmmUnitaryType }
                 if (formalParams.size != inhParent.genericParameters.size)
-                    reportError(cl, "inheritance parent ${inhParent.typeName} has ${inhParent.genericParameters.size} " +
+                    reportError(cl, inhParentLine, "inheritance parent ${inhParent.typeName} has ${inhParent.genericParameters.size} " +
                             "generic parameter(s); class ${parentClass.name} requires ${formalParams.size}")
 
-                formalParams.zip(inhParent.genericParameters).forEach { (formalParam, actualParam) ->
-                    if (!typeConforms(actualParam, formalParam))
-                        reportError(cl, "generic parameter ${actualParam.typeName} of inheritance parent " +
+                // check against the formal parameter's constraint (or Any) rather than the formal parameter
+                // itself, since an open actual parameter may have a different name, e.g. Map<K, V> is_a Container<V>
+                formalParams.zip(actualParams).forEach { (formalParam, actualParam) ->
+                    if (!typeConforms(actualParam, formalParam.effectiveType))
+                        reportError(cl, inhParentLine, "generic parameter ${actualParam.typeName} of inheritance parent " +
                                 "${inhParent.typeName} does not conform to ${formalParam.typeSignature}")
                 }
-                substitutions = formalParams.map { it.name }.zip(inhParent.genericParameters).toMap()
+                substitutions = formalParams.map { it.name }.zip(actualParams).toMap()
             }
 
             val parentFeatures = parentClass.asFlat().features
             cl.features.forEach { (featName, feature) ->
                 val parentFeature = parentFeatures[featName]
                 if (parentFeature != null)
-                    validateFeatureConformance(cl, feature, parentFeature, substitutions, inhParent)
+                    validateFeatureConformance(cl, feature, parentFeature, classParams, substitutions, inhParent)
             }
         }
     }
 
     /**
-     * Validate that [feature] of [cl] validly redefines [parentFeature] inherited via [inhParent].
+     * Validate that [feature] of [cl] validly redefines [parentFeature] inherited via [inhParent]; formal
+     * parameters in [feature] are resolved via [classParams], and those in [parentFeature] via [substitutions].
      */
     private fun validateFeatureConformance(cl: BmmClass, feature: BmmFeature, parentFeature: BmmFeature,
+                                           classParams: Map<String, BmmUnitaryType>,
                                            substitutions: Map<String, BmmUnitaryType>, inhParent: BmmModelType) {
         val context = "feature '${feature.name}' redefined from ${inhParent.typeName}"
+        val featureLine = if (feature.sourceLine > 0) feature.sourceLine else cl.sourceLine
         when {
             feature is BmmRoutine && parentFeature is BmmRoutine -> {
+                val signature = substituted(feature.signature, classParams)
                 val parentSignature = substituted(parentFeature.signature, substitutions)
-                if (!typeConforms(feature.signature, parentSignature))
-                    reportError(cl, "$context: signature ${feature.signature.typeName} does not conform to " +
+                if (!typeConforms(signature, parentSignature))
+                    reportError(cl, featureLine, "$context: signature ${signature.typeName} does not conform to " +
                             "inherited signature ${parentSignature.typeName}")
             }
 
             feature !is BmmRoutine && parentFeature !is BmmRoutine -> {
+                val featureType = substituted(feature.bmmType, classParams)
                 val parentType = substituted(parentFeature.bmmType, substitutions)
-                if (!typeConforms(feature.bmmType, parentType))
-                    reportError(cl, "$context: type ${feature.bmmType.typeName} does not conform to " +
+                if (!typeConforms(featureType, parentType))
+                    reportError(cl, featureLine, "$context: type ${featureType.typeName} does not conform to " +
                             "inherited type ${parentType.typeName}")
             }
 
             else ->
-                reportError(cl, "$context: cannot redefine ${parentFeature.javaClass.simpleName} " +
+                reportError(cl, featureLine, "$context: cannot redefine ${parentFeature.javaClass.simpleName} " +
                         "as ${feature.javaClass.simpleName}")
         }
     }
@@ -126,8 +139,10 @@ class BmmModelValidator (bmmModel: BmmModel, errorReporter: BmmErrorReporter) {
      *    constrainer type (always true if unconstrained);
      *  - a model type conforms to a simple type if its class is, or inherits from, the parent's class;
      *  - a model type conforms to a generic type if it has an ancestor type of the parent's class (obtained
-     *    by following inheritance with generic parameter substitution, so that e.g. `StringList` inheriting
-     *    `List<String>` maps to `List<String>`), whose generic parameters conform pairwise (covariantly);
+     *    by following inheritance, substituting open generic parameters by name, so that e.g. `Map<String, Integer>`
+     *    with `Map<K, V> is_a Container<V>` maps to `Container<Integer>`, and `StringList` inheriting
+     *    `List<String>` maps to `List<String>`), whose generic parameters conform to those of the parent
+     *    type (covariantly);
      *  - a tuple type conforms to another if it has at least as many item types, and each of its item types
      *    that has a counterpart in the parent conforms to it, i.e. the child may only add trailing items;
      *  - routine types of the same kind conform if they have the same number of arguments, and their
@@ -217,10 +232,10 @@ class BmmModelValidator (bmmModel: BmmModel, errorReporter: BmmErrorReporter) {
 
     /**
      * Find the type of class [ancClassName] that [bmmType] conforms to via inheritance, with any
-     * formal generic parameters in inherited types substituted by the actual generic parameters of
-     * [bmmType], e.g. for `class List<T> inherit Container<T>`, the ancestor type `Container` of
-     * `List<Person>` is `Container<Person>`. Returns [bmmType] itself if it is of class [ancClassName],
-     * or null if there is no such ancestor.
+     * formal generic parameters in inherited types substituted by name with the actual generic parameters of
+     * [bmmType], regardless of position, e.g. for `class Map<K, V> is_a Container<V>`, the ancestor type
+     * `Container` of `Map<String, Person>` is `Container<Person>`. Returns [bmmType] itself if it is of class
+     * [ancClassName], or null if there is no such ancestor.
      */
     private fun ancestorType(bmmType: BmmModelType, ancClassName: String): BmmModelType? {
         if (bmmType.definingClass.name == ancClassName)
@@ -290,7 +305,7 @@ class BmmModelValidator (bmmModel: BmmModel, errorReporter: BmmErrorReporter) {
             else -> bmmType
         }
 
-    private fun reportError (bmmClass: BmmClass, msg: String) {
-        errorReporter.reportError(bmmClass, 1, msg)
+    private fun reportError (bmmClass: BmmClass, sourceLine: Int, msg: String) {
+        errorReporter.reportError(bmmClass, sourceLine, msg)
     }
 }

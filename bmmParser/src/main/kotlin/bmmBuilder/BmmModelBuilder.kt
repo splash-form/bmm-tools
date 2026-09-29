@@ -35,7 +35,7 @@ class BmmModelBuilder(srcDir: File) {
 
     fun modelId(): String = bmmModel.name
 
-    private var bmmModelBuildContext: BmmModelBuildContext = BmmModelBuildContext()
+    private var bmmModelBuildContext: BmmModelBuildContext = BmmModelBuildContext(bmmModel.name)
 
     private var debugDepth: Int = 0
 
@@ -52,6 +52,7 @@ class BmmModelBuilder(srcDir: File) {
         Logger.trace {"============== created MODEL ${modelId} =============="}
 
         bmmModel = BmmModel(modelId, "$modelId model")
+        bmmModelBuildContext = BmmModelBuildContext(modelId)
         BmmModelAccess.addModel(bmmModel)
 
         // add the root package of the model: 'domain-xxxx'
