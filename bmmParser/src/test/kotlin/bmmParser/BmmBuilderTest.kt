@@ -18,7 +18,7 @@ class BmmBuilderTest {
     @Test
     @kotlin.Throws(IOException::class)
     fun testBuilder() {
-        LoggerConfig.autoDetect(LogLevel.TRACE)
+        LoggerConfig.autoDetect(LogLevel.WARN)
 
         val pwd = System.getProperty("user.dir")
         println("============== CWD: ${pwd} ===============")

@@ -13,9 +13,9 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-cli:0.3.6")
 
     implementation(project(":bmmParser"))
-    implementation("org.splashform:elParser:0.2.0")
+    implementation("org.splashform:elParser:0.2.1")
     implementation(project(":bmmModel"))
-    implementation("org.splashform:grammarUtils:0.2.0")
+    implementation("org.splashform:grammarUtils:0.2.1")
 
     testImplementation(kotlin("test"))
 }
