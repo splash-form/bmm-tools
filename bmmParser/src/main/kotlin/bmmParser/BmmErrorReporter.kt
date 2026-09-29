@@ -21,6 +21,10 @@ class BmmErrorReporter {
             errors[clPath] = mutableListOf(err)
     }
 
+    fun clearErrors() {
+        errors.clear()
+    }
+
     /**
      * Report an error for class 'context' - it will be added to the errors for that class.
      */
