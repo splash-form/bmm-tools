@@ -74,11 +74,15 @@ bmmPropertyDecl: (SYM_REF | SYM_PROPERTY) bmmFeatureName ( ':' | ':?' ) typeId (
 
 // ------------------------------ routines -----------------------------------
 
-bmmRoutineDecl: SYM_ABSTRACT? ( bmmProcedureDecl | bmmFunctionDecl ) bmmPrecondBlock? bmmStatementBlock? bmmPostcondBlock? ;
+bmmRoutineDecl: SYM_ABSTRACT? ( bmmProcedureDecl | bmmFunctionDecl )  ;
 
-bmmProcedureDecl: SYM_PROCEDURE bmmFeatureName bmmParamsDecl? ;
+bmmProcedureDecl: SYM_PROCEDURE bmmFeatureName bmmParamsDecl? bmmRoutineBody ;
 
-bmmFunctionDecl: SYM_FUNCTION bmmFeatureName bmmParamsDecl? ':' typeId bmmAliasBlock? ;
+bmmFunctionDecl: SYM_FUNCTION bmmFeatureName bmmParamsDecl? ':' typeId bmmAliasBlock? ( bmmRoutineBody | bmmFunctionExpr? ) ;
+
+bmmRoutineBody: bmmPrecondBlock? bmmStatementBlock? bmmPostcondBlock? ;
+
+bmmFunctionExpr: SYM_EQ elExpression ;
 
 // Re-use a form of LC_ID that has some keywords allowed as well; plus we allow others defined
 // only in BmmLexer

@@ -23,6 +23,7 @@ import org.splashform.bmmModel.metaClass.BmmEnumerationString
 import org.splashform.bmmModel.metaClass.BmmGenericClass
 import org.splashform.bmmModel.metaClass.BmmSimpleClass
 import org.splashform.bmmModel.metaClass.BmmValueSetSpec
+import org.splashform.bmmModel.statement.BmmFunctionExpression
 import org.splashform.bmmModel.type.BmmFunctionType
 import org.splashform.bmmModel.type.BmmProcedureType
 import org.splashform.bmmModel.type.BmmRoutineType
@@ -333,7 +334,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
         bmmRoutine = BmmProcedure(procName, bmmClassBuildCtx.featureDoc[procName]!!, abstractFlag)
         bmmRoutine!!.sourceLine = sourceLine(ctx.bmmFeatureName())
 
-        // gather parameters
+        // gather the params and body
         visitChildren(ctx)
 
         bmmClassBuildCtx.bmmClass.addFeature(featGroupName, bmmProcedure)
@@ -343,23 +344,48 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
     override fun visitBmmFunctionDecl(ctx: BmmlParser.BmmFunctionDeclContext) {
-        val funcName = ctx.bmmFeatureName().text
+        val funcName = ctx.bmmFeatureName()!!.text
         Logger.debug { "  ".repeat(bmmTypeStackDebugIndent) + "visitBmmFunctionDecl: ENTER" }
 
         // Creates type in bmmType
-        visitTypeId(ctx.typeId())
+        visitTypeId(ctx.typeId()!!)
         bmmRoutine = BmmFunction(
             funcName, bmmClassBuildCtx.featureDoc[funcName]!!, bmmType.peek(), abstractFlag)
-        bmmRoutine!!.sourceLine = sourceLine(ctx.bmmFeatureName())
+        bmmRoutine!!.sourceLine = sourceLine(ctx.bmmFeatureName()!!)
         popBmmType("visitBmmFunctionDecl(1): POP")
 
+        //
+        // From here, we process the pieces separately rather than just visting all children
+        //
         if (ctx.bmmParamsDecl() != null)
             visitBmmParamsDecl(ctx.bmmParamsDecl()!!)
 
         if (ctx.bmmAliasBlock() != null)
             visitBmmAliasBlock(ctx.bmmAliasBlock()!!)
 
+        if (ctx.bmmRoutineBody() != null)
+            visitBmmRoutineBody(ctx.bmmRoutineBody()!!)
+
+        if (ctx.bmmFunctionExpr() != null)
+            visitBmmFunctionExpr(ctx.bmmFunctionExpr()!!)
+
         bmmClassBuildCtx.bmmClass.addFeature(featGroupName, bmmFunction)
+    }
+
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitBmmRoutineBody(ctx: BmmlParser.BmmRoutineBodyContext) {
+        this.visitChildren(ctx)
+    }
+
+    /**
+     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     */
+    override fun visitBmmFunctionExpr(ctx: BmmlParser.BmmFunctionExprContext) {
+        visitChildren(ctx)
+        bmmFunction.definition = BmmFunctionExpression(elExpression.peek())
+        popElExpression("visitBmmFunctionExpr")
     }
 
     override fun visitBmmFeatureName(ctx: BmmlParser.BmmFeatureNameContext) {

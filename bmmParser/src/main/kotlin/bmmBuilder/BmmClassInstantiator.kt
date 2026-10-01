@@ -95,7 +95,7 @@ class BmmClassInstantiator (bmmlFile: File, bmmModelBuildContext: BmmModelBuildC
     }
     override fun exitBmmRoutineDecl(ctx: BmmlParser.BmmRoutineDeclContext) {
         if (ctx.bmmFunctionDecl() != null)
-            featureDoc[ctx.bmmFunctionDecl()!!.bmmFeatureName().text] = getCommentsBeforeNode(ctx).toString()
+            featureDoc[ctx.bmmFunctionDecl()!!.bmmFeatureName()!!.text] = getCommentsBeforeNode(ctx).toString()
         else
             featureDoc[ctx.bmmProcedureDecl()!!.bmmFeatureName().text] = getCommentsBeforeNode(ctx).toString()
     }
