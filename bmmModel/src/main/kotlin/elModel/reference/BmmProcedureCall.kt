@@ -18,14 +18,5 @@ class BmmProcedureCall(name: String) : BmmSimpleStatement(), ElAgentCall {
      * The procedure agent being called.
      */
     override var agent: ElAgent = ElProcedureAgent(name)
-        private set
 
-    // ------------ Modification ------------
-
-    /**
-     * Set the procedure agent for this call.
-     */
-    fun setAgent(value: ElProcedureAgent) {
-        agent = value
-    }
 }
