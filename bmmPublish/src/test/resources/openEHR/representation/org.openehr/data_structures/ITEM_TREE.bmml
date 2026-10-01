@@ -1,0 +1,43 @@
++---------------------------------------------------------------------------------
+|    description:: ITEM_TREE class definition
+|    keywords::    openEHR Data Structures model
+|    author::      Thomas Beale <thomas.beale@ArsSemantica.com>
+|    support::     https://openehr.atlassian.net/issues/
+|    copyright::   Copyright (c) 2026- openEHR Foundation <http://www.openEHR.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++---------------------------------------------------------------------------------
+
+
+
+|
+| Logical tree data structure. The tree may be empty. Used for representing data which are
+| logically a tree such as audiology results, microbiology results, biochemistry results.
+|
+class ITEM_TREE
+    is_a ITEM_STRUCTURE
+
+feature_group ("access")
+
+    |
+    | The items comprising the `ITEM_TREE`. Can include 0 or more `CLUSTERs` and/or 0 or more
+    | individual `ELEMENTs`.
+    |
+    prop items :? List<ITEM> ;
+
+    |
+    | True if path a_path' is a valid leaf path.
+    |
+    func has_element_path (a_path : String) : Boolean ;
+
+    |
+    | Return the leaf element at the path a_path'.
+    |
+    func element_at_path (a_path : String) : ELEMENT ;
+
+    |
+    | Generate a CEN EN13606-compatible hierarchy, which is the same as the tree's physical
+    | representation.
+    |
+    func as_hierarchy : CLUSTER ;
+
+end

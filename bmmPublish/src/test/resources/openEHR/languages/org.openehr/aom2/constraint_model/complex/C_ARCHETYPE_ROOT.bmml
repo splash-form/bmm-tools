@@ -1,0 +1,44 @@
++---------------------------------------------------------------------------------
+|    description:: C_ARCHETYPE_ROOT class definition
+|    keywords::    openEHR AOM2 model
+|    author::      Thomas Beale <thomas.beale@ArsSemantica.com>
+|    support::     https://openehr.atlassian.net/issues/
+|    copyright::   Copyright (c) 2026- openEHR Foundation <http://www.openEHR.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++---------------------------------------------------------------------------------
+
+import org.openehr:representation;
+
+|
+| A specialisation of `C_COMPLEX_OBJECT` whose node_id attribute is an archetype identifier
+| rather than the normal internal node code (i.e. at-code/id-code).
+|
+| Used in two situations. The first is to represent an 'external reference' to an archetype
+| from within another archetype or template. This supports re-use. The second use is within
+| a template, where it is used as a slot-filler.
+|
+| For a new external reference, the `node_id` is set in the normal way, i.e. with a new
+| code at the specialisation level of the archetype.
+|
+| For a slot-filler or a redefined external reference, the `node_id` is set to a
+| specialised version of the `node_id` of the node being specialised, allowing matching to
+| occur during flattening.
+|
+| In all uses within source archetypes and templates, the `children` attribute is `Void`.
+|
+| In an operational template, the `node_id` is converted to the `archetype_ref`, and the
+| structure contains the result of flattening any template overlay structure and the
+| underlying flat archetype.
+|
+class C_ARCHETYPE_ROOT
+    is_a C_COMPLEX_OBJECT
+
+feature_group ("access")
+
+    |
+    | Reference to archetype is being used to fill a slot or redefine an external reference.
+    | Typically an 'interface' archetype id, i.e. identifier with partial version information.
+    |
+    prop archetype_ref : String ;
+
+end

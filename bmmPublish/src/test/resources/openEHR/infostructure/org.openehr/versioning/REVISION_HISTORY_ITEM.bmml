@@ -1,0 +1,32 @@
++---------------------------------------------------------------------------------
+|    description:: REVISION_HISTORY_ITEM class definition
+|    keywords::    openEHR Common model
+|    author::      Thomas Beale <thomas.beale@ArsSemantica.com>
+|    support::     https://openehr.atlassian.net/issues/
+|    copyright::   Copyright (c) 2026- openEHR Foundation <http://www.openEHR.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++---------------------------------------------------------------------------------
+
+import org.openehr:representation;
+
+|
+| An entry in a revision history, corresponding to a version from a versioned container.
+| Consists of `AUDIT_DETAILS` instances with revision identifier of the revision to which
+| the `AUDIT_DETAILS` instance belongs.
+|
+class REVISION_HISTORY_ITEM
+
+feature_group ("access")
+
+    |
+    | Version identifier for this revision.
+    |
+    prop version_id : OBJECT_VERSION_ID ;
+
+    |
+    | The audits for this revision; there will always be at least one commit audit (which may
+    | itself be an `ATTESTATION`), there may also be further attestations.
+    |
+    prop audits : List<AUDIT_DETAILS> ;
+
+end

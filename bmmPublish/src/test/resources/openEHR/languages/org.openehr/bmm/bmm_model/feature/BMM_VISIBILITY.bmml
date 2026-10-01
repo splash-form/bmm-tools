@@ -1,0 +1,20 @@
++---------------------------------------------------------------------------------
+|    description:: BMM_VISIBILITY class definition
+|    keywords::    openEHR BMM model
+|    author::      Thomas Beale <thomas.beale@ArsSemantica.com>
+|    support::     https://openehr.atlassian.net/issues/
+|    copyright::   Copyright (c) 2026- openEHR Foundation <http://www.openEHR.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++---------------------------------------------------------------------------------
+
+import org.openehr:representation;
+
+|
+| Abstract parent of visibility representation.
+|
+| TODO: define schemes; probably need to support C++/Java scheme as well as better type-
+| based schemes.
+|
+abstract class BMM_VISIBILITY
+
+end

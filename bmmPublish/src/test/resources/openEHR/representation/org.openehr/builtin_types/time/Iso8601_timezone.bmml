@@ -1,0 +1,64 @@
++---------------------------------------------------------------------------------
+|    description:: Iso8601_timezone class definition
+|    keywords::    openEHR Foundation Types model
+|    author::      Thomas Beale <thomas.beale@ArsSemantica.com>
+|    support::     https://openehr.atlassian.net/issues/
+|    copyright::   Copyright (c) 2026- openEHR Foundation <http://www.openEHR.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++---------------------------------------------------------------------------------
+
+
+
+|
+| ISO8601 timezone string, in format:
+|
+| * `Z | ±hh[mm]`
+|
+| where:
+|
+| * `hh` is "00" - "23" (0-filled to two digits)
+| * `mm` is "00" - "59" (0-filled to two digits)
+| * `Z` is a literal meaning UTC (modern replacement for GMT), i.e. timezone `+0000`
+|
+class Iso8601_timezone
+    is_a Iso8601_type
+
+feature_group ("access")
+
+    |
+    | Extract the hour part of timezone, as an Integer in the range `00 - 14`.
+    |
+    func hour : Integer ;
+
+    |
+    | Extract the hour part of timezone, as an Integer, usually either 0 or 30.
+    |
+    func minute : Integer ;
+
+    |
+    | Direction of timezone expresssed as +1 or -1.
+    |
+    func sign : Integer ;
+
+    |
+    | Indicates whether minute part known.
+    |
+    func minute_unknown : Boolean ;
+
+    |
+    | True if timezone is UTC, i.e. `+0000`.
+    |
+    func is_gmt : Boolean ;
+
+    |
+    | Return timezone string in extended format.
+    |
+    func as_string : String ;
+
+invariant
+    min_hour_valid: sign = -1 ⇒ hour > 0 ∧ hour ≤ Min_timezone_hour;
+    max_hour_valid: sign = 1 ⇒ hour > 0 ∧ hour ≤ Max_timezone_hour;
+    minute_valid: ¬minute_unknown ⇒ valid_minute (minute);
+    sign_valid: sign = 1 ∨ sign = -1;
+
+end

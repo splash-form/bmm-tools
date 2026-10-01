@@ -1,0 +1,34 @@
++---------------------------------------------------------------------------------
+|    description:: EL_CONDITION_CHAIN class definition
+|    keywords::    openEHR BMM model
+|    author::      Thomas Beale <thomas.beale@ArsSemantica.com>
+|    support::     https://openehr.atlassian.net/issues/
+|    copyright::   Copyright (c) 2026- openEHR Foundation <http://www.openEHR.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++---------------------------------------------------------------------------------
+
+import org.openehr:representation;
+
+|
+| Compound expression consisting of a chain of condition-gated expressions, and an ungated
+| `else` member that as a whole, represents an if/then/elseif/else chains.
+|
+| Evaluated by iterating through `items` and for each one, evaluating its `condition`,
+| which if True, causes the evaluation result of the chain to be that item's `result`
+| evaluation result.
+|
+| If no member of `items` has a True-returning `condition`, the evaluation result is the
+| result of evaluating the `else` expression.
+|
+class EL_CONDITION_CHAIN<T: EL_TERMINAL>
+    is_a EL_DECISION_TABLE<T>
+
+feature_group ("access")
+
+    |
+    | Members of the chain, equivalent to branches in an if/then/else chain and cases in a case
+    | statement.
+    |
+    prop items : List<EL_CONDITIONAL_EXPRESSION<T>> ;
+
+end
