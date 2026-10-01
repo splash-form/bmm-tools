@@ -812,10 +812,10 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
             pkg.finalise()
         }
 
-        // Add inheritance to Any to any class with no ancestors
+        // Add inheritance to Any to classes with no other ancestors
         val bmmAnyType = classDefinition(BasicDefinitions.ANY_TYPE_NAME).type
         classDefinitions.forEach { (clName, cl) ->
-            if (!cl.hasAncestors() && !cl.name.equals(BasicDefinitions.ANY_TYPE_NAME, true))
+            if (cl.inheritanceParents.isEmpty() && !cl.name.equals(BasicDefinitions.ANY_TYPE_NAME, true))
                 cl.addInheritanceParent(bmmAnyType)
         }
 

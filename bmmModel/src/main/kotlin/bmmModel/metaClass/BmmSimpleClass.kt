@@ -5,8 +5,8 @@ import org.splashform.bmmModel.type.BmmSimpleType
 /**
  * BMM meta-type for the definition of a simple (non-generic) class in an object model.
  */
-open class BmmSimpleClass(name: String, documentation: String, abstractFlag: Boolean) :
-    BmmClass(name, documentation, abstractFlag) {
+open class BmmSimpleClass(srcDesc: BmmSourceArtifact, name: String, documentation: String, abstractFlag: Boolean) :
+    BmmClass(srcDesc, name, documentation, abstractFlag) {
 
     // ------------ Factory ------------
 

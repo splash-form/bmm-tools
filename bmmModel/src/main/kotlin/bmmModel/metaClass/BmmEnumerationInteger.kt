@@ -8,8 +8,8 @@ import org.splashform.bmmModel.value.BmmPrimitiveValue
  *
  * Converted from Eiffel BMM_ENUMERATION_INTEGER class.
  */
-class BmmEnumerationInteger(name: String, documentation: String) :
-    BmmEnumeration (name, documentation)
+class BmmEnumerationInteger(srcDesc: BmmSourceArtifact, name: String, documentation: String) :
+    BmmEnumeration (srcDesc, name, documentation)
 {
 
     // ------------ Access ------------

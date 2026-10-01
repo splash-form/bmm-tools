@@ -12,7 +12,8 @@ import org.splashform.definitions.BmmSyntaxDefinitions
 import org.splashform.publisher.BmmClassWriter
 
 /**
- * Write out native Bmml syntax, including in flat form
+ * Write out native Bmml syntax, including in flat form. This is written in a naive
+ * way right now; it should be done using a template generator class.
  */
 class BmmClassWriterBmml() : BmmClassWriter() {
 
@@ -20,6 +21,13 @@ class BmmClassWriterBmml() : BmmClassWriter() {
     override fun enterBmmClass(element: BmmClass) {
         val classDocSb: StringBuilder = StringBuilder()
 
+        // output any import statements
+        element.sourceDescriptor.imports.forEach { import ->
+            classDocSb.append("${BmmSyntaxDefinitions.SYM_IMPORT} $import ${BmmSyntaxDefinitions.SYM_STMT_TERMINATOR}\n")
+        }
+
+        // output the documentation block above the class (not the top of file banner comment)
+        classDocSb.append("\n")
         val classCmt = element.documentation.replace(
             BmmSyntaxDefinitions.BLOCK_COMMENT_MARKER,
             "${BmmSyntaxDefinitions.BLOCK_COMMENT_LEADER} "

@@ -4,6 +4,7 @@ import org.splashform.bmmModel.metaClass.BmmEnumerationInteger
 import org.splashform.bmmModel.metaClass.BmmEnumerationString
 import org.splashform.bmmModel.metaClass.BmmGenericClass
 import org.splashform.bmmModel.metaClass.BmmSimpleClass
+import org.splashform.bmmModel.metaClass.BmmSourceArtifact
 import org.splashform.bmmParser.BmmlListener
 import org.splashform.bmmParser.generated.BmmlParser
 import org.splashform.bmmUtils.Logger
@@ -18,10 +19,17 @@ class BmmClassInstantiator (bmmlFile: File, bmmModelBuildContext: BmmModelBuildC
     val bmmlFile = bmmlFile
     var bmmModelAstContext = bmmModelBuildContext
     var classBaseName: String = ""
+    var bmmSourceDescriptor: BmmSourceArtifact = BmmSourceArtifact("dummy")
+
     var featureDoc: MutableMap<String, String> = mutableMapOf()
+
+    override fun enterBmmModuleDef(ctx: BmmlParser.BmmModuleDefContext) {
+        bmmSourceDescriptor = BmmSourceArtifact(bmmlFile.canonicalPath)
+    }
 
     override fun exitBmmModuleImportId(ctx: BmmlParser.BmmModuleImportIdContext) {
         bmmModelAstContext.addImport(bmmlFile.canonicalPath, ctx)
+        bmmSourceDescriptor.addImport(ctx.text)
     }
 
     override fun enterBmmClassDecl (ctx: BmmlParser.BmmClassDeclContext) {
@@ -44,9 +52,10 @@ class BmmClassInstantiator (bmmlFile: File, bmmModelBuildContext: BmmModelBuildC
 
         val bmmClass =
             if (ctx.classNameDecl().classGenParmsDecl() == null)
-                BmmSimpleClass(classBaseName, classDoc, classAbstract)
+                BmmSimpleClass(bmmSourceDescriptor, classBaseName, classDoc, classAbstract)
             else
-                BmmGenericClass(classBaseName, classDoc, classAbstract)
+                BmmGenericClass(bmmSourceDescriptor, classBaseName, classDoc, classAbstract)
+
         bmmClass.isBuiltin = classBuiltin
 
         bmmModelAstContext.bmmClassAsts[classBaseName] = BmmClassBuildContext(bmmClass, ctx, featureDoc)
@@ -64,9 +73,9 @@ class BmmClassInstantiator (bmmlFile: File, bmmModelBuildContext: BmmModelBuildC
             if (ctx.bmmEnumBaseDecl().simpleTypeId().text.equals(
                     BmmEnumerationString.STRING_ENUM_TYPE_NAME, ignoreCase = true)
             )
-                BmmEnumerationString(classBaseName, classDoc)
+                BmmEnumerationString(bmmSourceDescriptor, classBaseName, classDoc)
             else
-                BmmEnumerationInteger(classBaseName, classDoc)
+                BmmEnumerationInteger(bmmSourceDescriptor, classBaseName, classDoc)
 
         bmmModelAstContext.bmmEnumAsts[classBaseName] = BmmEnumerationBuildContext(bmmClass, ctx, featureDoc)
         featureDoc = mutableMapOf()

@@ -18,6 +18,7 @@ import org.splashform.bmmModel.visitor.BmmClassIterator
 import org.splashform.bmmModel.visitor.BmmClassVisitor
 import org.splashform.elModel.visitor.ElExpressionVisitor
 import org.junit.jupiter.api.Test
+import org.splashform.bmmModel.metaClass.BmmSourceArtifact
 import kotlin.test.assertTrue
 import kotlin.test.assertEquals
 
@@ -160,7 +161,7 @@ class BmmClassVisitorTest {
     @Test
     fun testVisitorTraversesSimpleClass() {
         // Create a simple class programmatically for testing
-        val simpleClass = BmmSimpleClass("TestClass", "A test class", false)
+        val simpleClass = BmmSimpleClass(BmmSourceArtifact("test"),"TestClass", "A test class", false)
         simpleClass.addFeatureGroup("access")
 
         val visitor = RecordingBmmClassVisitor()
@@ -188,7 +189,7 @@ class BmmClassVisitorTest {
     @Test
     fun testVisitorTraversesEnumeration() {
         // Create an enumeration programmatically
-        val enumeration = BmmEnumerationInteger("Status", "A status enumeration")
+        val enumeration = BmmEnumerationInteger(BmmSourceArtifact("test"),"Status", "A status enumeration")
         enumeration.setItemNames(listOf("active", "inactive", "pending"))
 
         val visitor = RecordingBmmClassVisitor()
@@ -216,7 +217,7 @@ class BmmClassVisitorTest {
     @Test
     fun testDepthFirstTraversalOrder() {
         // Create a class with multiple feature groups
-        val simpleClass = BmmSimpleClass("OrderedClass", "Test traversal order", false)
+        val simpleClass = BmmSimpleClass(BmmSourceArtifact("test"),"OrderedClass", "Test traversal order", false)
         simpleClass.addFeatureGroup("group1")
         simpleClass.addFeatureGroup("group2")
 
@@ -247,7 +248,7 @@ class BmmClassVisitorTest {
      */
     @Test
     fun testEnterExitBalance() {
-        val simpleClass = BmmSimpleClass("BalanceTest", "Test enter/exit balance", false)
+        val simpleClass = BmmSimpleClass(BmmSourceArtifact("test"),"BalanceTest", "Test enter/exit balance", false)
         simpleClass.addFeatureGroup("features")
 
         val visitor = RecordingBmmClassVisitor()

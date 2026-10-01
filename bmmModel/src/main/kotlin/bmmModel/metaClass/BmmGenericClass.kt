@@ -9,8 +9,8 @@ import org.splashform.bmmModel.type.BmmUnitaryType
 /**
  * BMM meta-type for a generic (i.e. templated) class in an object model.
  */
-class BmmGenericClass(name: String, documentation: String, abstractFlag: Boolean) :
-    BmmClass(name, documentation, abstractFlag) {
+class BmmGenericClass(srcDesc: BmmSourceArtifact, name: String, documentation: String, abstractFlag: Boolean) :
+    BmmClass(srcDesc, name, documentation, abstractFlag) {
 
     // ------------ Access ------------
 

@@ -80,7 +80,10 @@ abstract class BmmProperty(name: String, documentation: String, aBmmType: BmmTyp
      * Formal signature of this element, in the form 'name: Type'
      */
     override val signatureString: String
-        get() = "$name${BmmSyntaxDefinitions.TYPE_DELIMITER} ${bmmType.typeSignature}"
+        get() {
+            val typeSym: String = if (isNullable) BmmSyntaxDefinitions.TYPE_DELIMITER_NULLABLE else BmmSyntaxDefinitions.TYPE_DELIMITER
+            return "$name $typeSym ${bmmType.typeSignature}"
+        }
 
     override fun signatureTypeAssociatedClass (formatterFunc: (BmmClass) -> String): String {
         return "$name${BmmSyntaxDefinitions.TYPE_DELIMITER} ${bmmType.typeSignatureAssociatedClass(formatterFunc)}"

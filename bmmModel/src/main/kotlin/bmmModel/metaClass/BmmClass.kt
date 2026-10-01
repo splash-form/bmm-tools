@@ -1,5 +1,6 @@
 package org.splashform.bmmModel.metaClass
 
+import org.splashform.bmmModel.BasicDefinitions
 import org.splashform.definitions.BmmSyntaxDefinitions
 import org.splashform.bmmModel.model.BmmModelElement
 import org.splashform.definitions.BmmDefinitions
@@ -17,8 +18,12 @@ import java.io.File
  * Definition of a class in an object model. A class is type that may be open
  * or closed in terms of other types mentioned within.
  */
-abstract class BmmClass(name: String, documentation: String, abstractFlag: Boolean) :
-    BmmModelElement(name, documentation), BmmEntity, Cloneable {
+abstract class BmmClass(srcDesc: BmmSourceArtifact, name: String, documentation: String, abstractFlag: Boolean) :
+    BmmModelElement(name, documentation), BmmEntity, BmmModule, Cloneable {
+
+    // ------------------------- File system -------------------------
+
+    override var sourceDescriptor: BmmSourceArtifact = srcDesc
 
     // ------------------------- Meta-model -------------------------
 
@@ -293,9 +298,12 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
     fun hasDescendants(): Boolean = immediateDescendants.isNotEmpty()
 
     /**
-     * True if this class has ancestors
+     * True if this class has ancestors, other than Any (if we include Any, this operation
+     * always returns true).
      */
-    fun hasAncestors(): Boolean = inheritanceParents.isNotEmpty()
+    fun hasAncestors(): Boolean = inheritanceParents.size > 1 ||
+            inheritanceParents.size == 1 && !inheritanceParents.containsKey(BasicDefinitions.ANY_TYPE_NAME) ||
+            inheritanceParents.size == 0
 
     /**
      * True if [aClassName] is the name of an ancestor class; excludes Any, which is an ancestor of everything.

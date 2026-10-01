@@ -80,7 +80,8 @@ object BmmSyntaxDefinitions {
     const val GENERIC_CONSTRAINT_DELIMITER: Char = ':'
 
     /** Appears between a name and a type in a declaration or type signature */
-    const val TYPE_DELIMITER: Char = ':'
+    const val TYPE_DELIMITER: String = ":"
+    const val TYPE_DELIMITER_NULLABLE: String = ":?"
 
     const val SYM_LEFT_GUILLEMET = "«" ;
     const val SYM_RIGHT_GUILLEMET = "»" ;

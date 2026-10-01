@@ -6,8 +6,8 @@ import org.splashform.bmmModel.value.BmmStringValue
 /**
  * String-based enumeration type.
  */
-class BmmEnumerationString(name: String, documentation: String) :
-    BmmEnumeration (name, documentation)
+class BmmEnumerationString(srcDesc: BmmSourceArtifact, name: String, documentation: String) :
+    BmmEnumeration (srcDesc, name, documentation)
 {
     // ------------ Access ------------
 

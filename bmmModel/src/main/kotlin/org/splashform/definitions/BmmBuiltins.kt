@@ -3,6 +3,7 @@ package org.splashform.definitions
 import org.splashform.bmmModel.BasicDefinitions
 import org.splashform.bmmModel.metaClass.BmmGenericClass
 import org.splashform.bmmModel.metaClass.BmmSimpleClass
+import org.splashform.bmmModel.metaClass.BmmSourceArtifact
 import org.splashform.bmmModel.type.BmmSimpleType
 import org.splashform.bmmModel.model.BmmPackage
 import org.splashform.bmmModel.type.BmmContainerType
@@ -43,7 +44,7 @@ object BmmBuiltins {
      * Built-in class definition corresponding to the top 'Any' class
      */
     val anyClass: BmmSimpleClass by lazy {
-        BmmSimpleClass(BasicDefinitions.ANY_TYPE_NAME, "Built-in Any class (root of type system)", true).apply {
+        BmmSimpleClass(BmmSourceArtifact("builtin"),BasicDefinitions.ANY_TYPE_NAME, "Built-in Any class (root of type system)", true).apply {
             setPackage(defaultAnyPackage)
         }
     }
@@ -67,7 +68,7 @@ object BmmBuiltins {
      * Built-in class definition corresponding to the top 'None' class
      */
     val noneClass: BmmSimpleClass by lazy {
-        BmmSimpleClass(BasicDefinitions.NONE_TYPE_NAME, "Built-in None class (non-conforming type)", true)
+        BmmSimpleClass(BmmSourceArtifact("builtin"),BasicDefinitions.NONE_TYPE_NAME, "Built-in None class (non-conforming type)", true)
     }
 
     /**
@@ -85,7 +86,7 @@ object BmmBuiltins {
      * Built-in class definition corresponding to the 'String' class
      */
     val stringClass: BmmSimpleClass by lazy {
-        BmmSimpleClass(STRING_TYPE_NAME, "Built-in String class", false)
+        BmmSimpleClass(BmmSourceArtifact("builtin"),STRING_TYPE_NAME, "Built-in String class", false)
     }
 
     /**
@@ -103,7 +104,7 @@ object BmmBuiltins {
      * Built-in class definition corresponding to the 'String' class
      */
     val characterClass: BmmSimpleClass by lazy {
-        BmmSimpleClass(CHARACTER_TYPE_NAME, "Built-in Character class", false)
+        BmmSimpleClass(BmmSourceArtifact("builtin"),CHARACTER_TYPE_NAME, "Built-in Character class", false)
     }
 
     /**
@@ -121,7 +122,7 @@ object BmmBuiltins {
      * Built-in class definition corresponding to the 'Integer' class
      */
     val integerClass: BmmSimpleClass by lazy {
-        BmmSimpleClass(INTEGER_TYPE_NAME, "Built-in Integer class", false)
+        BmmSimpleClass(BmmSourceArtifact("builtin"),INTEGER_TYPE_NAME, "Built-in Integer class", false)
     }
 
     /**
@@ -139,7 +140,7 @@ object BmmBuiltins {
      * Built-in class definition corresponding to the 'Decimal' class
      */
     val decimalClass: BmmSimpleClass by lazy {
-        BmmSimpleClass(DECIMAL_TYPE_NAME, "Built-in Decimal class", false)
+        BmmSimpleClass(BmmSourceArtifact("builtin"),DECIMAL_TYPE_NAME, "Built-in Decimal class", false)
     }
 
     /**
@@ -159,7 +160,7 @@ object BmmBuiltins {
      * Built-in class definition corresponding to the 'Boolean' class
      */
     val booleanClass: BmmSimpleClass by lazy {
-        BmmSimpleClass(BOOLEAN_TYPE_NAME, "Built-in Boolean class", false)
+        BmmSimpleClass(BmmSourceArtifact("builtin"),BOOLEAN_TYPE_NAME, "Built-in Boolean class", false)
     }
 
     /**
@@ -177,7 +178,7 @@ object BmmBuiltins {
      * Built-in class definition corresponding to the 'list<>' class
      */
     val listClass: BmmGenericClass by lazy {
-        BmmGenericClass(BUILTIN_LIST_TYPE_NAME, "Built-in List class", false)
+        BmmGenericClass(BmmSourceArtifact("builtin"),BUILTIN_LIST_TYPE_NAME, "Built-in List class", false)
     }
 
     /**
@@ -193,7 +194,7 @@ object BmmBuiltins {
      * Built-in class definition corresponding to the 'Map<K,V>' class
      */
     val mapClass: BmmGenericClass by lazy {
-        BmmGenericClass(BUILTIN_MAP_TYPE_NAME, "Built-in Map class", false)
+        BmmGenericClass(BmmSourceArtifact("builtin"),BUILTIN_MAP_TYPE_NAME, "Built-in Map class", false)
     }
 
     /**
@@ -211,7 +212,7 @@ object BmmBuiltins {
      * Built-in class definition corresponding to the 'list<>' class
      */
     val intervalClass: BmmGenericClass by lazy {
-        BmmGenericClass(INTERVAL_TYPE_NAME, "Built-in Interval<T> class", false)
+        BmmGenericClass(BmmSourceArtifact("builtin"),INTERVAL_TYPE_NAME, "Built-in Interval<T> class", false)
     }
 
     /**

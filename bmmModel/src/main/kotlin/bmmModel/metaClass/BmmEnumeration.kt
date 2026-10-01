@@ -9,8 +9,8 @@ import org.splashform.bmmModel.value.BmmPrimitiveValue
  * that the default type is Integer, and the default constants are numbered 0, 1, ...
  * Optional model elements can be specified to override the values and / or the type.
  */
-open class BmmEnumeration(name: String, documentation: String) :
-    BmmSimpleClass(name, documentation, false)
+open class BmmEnumeration(srcDesc: BmmSourceArtifact, name: String, documentation: String) :
+    BmmSimpleClass(srcDesc, name, documentation, false)
 {
 
     // ------------ Meta-model ------------

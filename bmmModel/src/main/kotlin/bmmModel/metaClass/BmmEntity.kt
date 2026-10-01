@@ -4,6 +4,7 @@ import org.splashform.bmmModel.feature.BmmConstant
 import org.splashform.bmmModel.feature.BmmFeature
 import org.splashform.bmmModel.feature.BmmFunction
 import org.splashform.bmmModel.feature.BmmProperty
+import org.splashform.definitions.BmmSyntaxDefinitions
 import kotlin.collections.component1
 
 /**
@@ -14,9 +15,8 @@ interface BmmEntity {
     // ------------ Definition ------------
 
     companion object {
-        const val ENTITY_CATEGORY_MODIFIER_ABSTRACT = "abstract"
-        const val ENTITY_CATEGORY_MODIFIER_BUILTIN = "builtin"
         const val ENTITY_CATEGORY_AXIS_DELIMITER = '-'
+
         /**
          * Generate a multi-axial code-string that represents the meta-type of
          * a model definition entity; useful for UI
@@ -26,11 +26,11 @@ interface BmmEntity {
                 append(aMetatype)
                 if (isAbstractFlag) {
                     append(ENTITY_CATEGORY_AXIS_DELIMITER)
-                    append(ENTITY_CATEGORY_MODIFIER_ABSTRACT)
+                    append(BmmSyntaxDefinitions.SYM_ABSTRACT)
                 }
                 if (isBuiltinFlag) {
                     append(ENTITY_CATEGORY_AXIS_DELIMITER)
-                    append(ENTITY_CATEGORY_MODIFIER_BUILTIN)
+                    append(BmmSyntaxDefinitions.SYM_BUILTIN)
                 }
             }
         }
