@@ -26,7 +26,7 @@ import org.splashform.bmmModel.statement.BmmActionTable
 import org.splashform.bmmModel.statement.BmmAssertion
 import org.splashform.bmmModel.statement.BmmAssignment
 import org.splashform.bmmModel.statement.BmmConditionalAction
-import org.splashform.bmmModel.statement.BmmRoutineBuiltin
+import org.splashform.bmmModel.statement.BmmBuiltinRoutine
 import org.splashform.bmmModel.statement.BmmRoutineDefinition
 import org.splashform.bmmModel.statement.BmmRoutineSpecification
 import org.splashform.bmmModel.statement.BmmSimpleStatement
@@ -237,6 +237,6 @@ abstract class BmmClassVisitor {
     open fun enterBmmRoutineDefinition(element: BmmRoutineDefinition) {}
     open fun exitBmmRoutineDefinition(element: BmmRoutineDefinition) {}
 
-    open fun enterBmmRoutineBuiltin(element: BmmRoutineBuiltin) {}
-    open fun exitBmmRoutineBuiltin(element: BmmRoutineBuiltin) {}
+    open fun enterBmmBuiltinRoutine(element: BmmBuiltinRoutine) {}
+    open fun exitBmmBuiltinRoutine(element: BmmBuiltinRoutine) {}
 }

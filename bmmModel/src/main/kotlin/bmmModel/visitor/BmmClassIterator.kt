@@ -12,7 +12,6 @@ import org.splashform.bmmModel.feature.BmmProperty
 import org.splashform.bmmModel.feature.BmmResult
 import org.splashform.bmmModel.feature.BmmRoutine
 import org.splashform.bmmModel.feature.BmmSingleton
-import org.splashform.bmmModel.feature.BmmStatic
 import org.splashform.bmmModel.feature.BmmTaggedExpression
 import org.splashform.bmmModel.feature.BmmUnitaryProperty
 import org.splashform.bmmModel.feature.BmmVariable
@@ -30,7 +29,7 @@ import org.splashform.bmmModel.statement.BmmActionTable
 import org.splashform.bmmModel.statement.BmmAssertion
 import org.splashform.bmmModel.statement.BmmAssignment
 import org.splashform.bmmModel.statement.BmmConditionalAction
-import org.splashform.bmmModel.statement.BmmRoutineBuiltin
+import org.splashform.bmmModel.statement.BmmBuiltinRoutine
 import org.splashform.bmmModel.statement.BmmRoutineDefinition
 import org.splashform.bmmModel.statement.BmmRoutineSpecification
 import org.splashform.bmmModel.statement.BmmSimpleStatement
@@ -41,10 +40,8 @@ import org.splashform.bmmModel.type.BmmContainerType
 import org.splashform.bmmModel.type.BmmEffectiveType
 import org.splashform.bmmModel.type.BmmGenericType
 import org.splashform.bmmModel.type.BmmIndexedContainerType
-import org.splashform.bmmModel.type.BmmModelType
 import org.splashform.bmmModel.type.BmmParameterType
 import org.splashform.bmmModel.type.BmmPropertySignature
-import org.splashform.bmmModel.type.BmmSignature
 import org.splashform.bmmModel.type.BmmSimpleType
 import org.splashform.bmmModel.type.BmmTupleType
 import org.splashform.bmmModel.type.BmmType
@@ -506,7 +503,7 @@ class BmmClassIterator(visitor: BmmClassVisitor) {
 
         when (spec) {
             is BmmRoutineDefinition -> visitRoutineDefinition(spec)
-            is BmmRoutineBuiltin -> visitRoutineBuiltin(spec)
+            is BmmBuiltinRoutine -> visitBuiltinRoutine(spec)
         }
 
         visitor.exitBmmRoutineSpecification(spec)
@@ -523,10 +520,10 @@ class BmmClassIterator(visitor: BmmClassVisitor) {
         visitor.exitBmmRoutineDefinition(routineDef)
     }
 
-    private fun visitRoutineBuiltin(builtin: BmmRoutineBuiltin) {
-        visitor.enterBmmRoutineBuiltin(builtin)
+    private fun visitBuiltinRoutine(builtin: BmmBuiltinRoutine) {
+        visitor.enterBmmBuiltinRoutine(builtin)
         // Builtin routines are leaf nodes
-        visitor.exitBmmRoutineBuiltin(builtin)
+        visitor.exitBmmBuiltinRoutine(builtin)
     }
 
     private fun visitStatementItem(item: BmmStatementItem) {
