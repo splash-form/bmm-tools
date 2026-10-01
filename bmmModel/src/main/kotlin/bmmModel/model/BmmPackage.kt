@@ -1,6 +1,6 @@
 package org.splashform.bmmModel.model
 
-import org.splashform.definitions.BmmDefinitions
+import org.splashform.definitions.BmmSyntaxDefinitions
 import org.splashform.bmmModel.metaClass.BmmClass
 import java.io.File
 
@@ -31,13 +31,13 @@ class BmmPackage(name: String, documentation: String) : BmmModelElement(name, do
      * Make from a path; will cause creation of a chain of child packages
      */
     constructor(aPath: String, aDoc: String, fromPath: Boolean) : this(
-        if (fromPath) aPath.split(BmmDefinitions.PACKAGE_NAME_DELIMITER).first() else aPath,
+        if (fromPath) aPath.split(BmmSyntaxDefinitions.PACKAGE_NAME_DELIMITER).first() else aPath,
         aDoc
     ) {
         if (fromPath) {
-            val pkgNames = aPath.split(BmmDefinitions.PACKAGE_NAME_DELIMITER)
+            val pkgNames = aPath.split(BmmSyntaxDefinitions.PACKAGE_NAME_DELIMITER)
             if (pkgNames.size > 1) {
-                val childPath = pkgNames.drop(1).joinToString(BmmDefinitions.PACKAGE_NAME_DELIMITER.toString())
+                val childPath = pkgNames.drop(1).joinToString(BmmSyntaxDefinitions.PACKAGE_NAME_DELIMITER.toString())
                 addPackage(BmmPackage(childPath, aDoc, fromPath = true))
             }
         }
@@ -61,7 +61,7 @@ class BmmPackage(name: String, documentation: String) : BmmModelElement(name, do
                 parts.add(0, csr.name)
                 csr = csr.parent
             }
-            return parts.joinToString(BmmDefinitions.PACKAGE_NAME_DELIMITER.toString())
+            return parts.joinToString(BmmSyntaxDefinitions.PACKAGE_NAME_DELIMITER.toString())
         }
 
 
@@ -76,7 +76,7 @@ class BmmPackage(name: String, documentation: String) : BmmModelElement(name, do
             parts.add(0, csr.name)
             csr = csr.parent
         }
-        return parts.joinToString(BmmDefinitions.PACKAGE_NAME_DELIMITER.toString())
+        return parts.joinToString(BmmSyntaxDefinitions.PACKAGE_NAME_DELIMITER.toString())
     }
 
     /**
@@ -154,7 +154,7 @@ class BmmPackage(name: String, documentation: String) : BmmModelElement(name, do
     // ------------ Factory ------------
 
     val packageFilePath: String
-        get() = path.replace(BmmDefinitions.PACKAGE_NAME_DELIMITER, File.separatorChar)
+        get() = path.replace(BmmSyntaxDefinitions.PACKAGE_NAME_DELIMITER, File.separatorChar)
 
     /**
      * Relative path to a package file, including an extension, which will add ".extension"

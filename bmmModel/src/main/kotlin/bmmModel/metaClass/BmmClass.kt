@@ -1,9 +1,9 @@
 package org.splashform.bmmModel.metaClass
 
+import org.splashform.definitions.BmmSyntaxDefinitions
 import org.splashform.bmmModel.model.BmmModelElement
 import org.splashform.definitions.BmmDefinitions
 import org.splashform.bmmModel.feature.BmmFeature
-import org.splashform.bmmModel.feature.BmmFunction
 import org.splashform.bmmModel.feature.BmmProperty
 import org.splashform.bmmModel.feature.BmmTaggedExpression
 import org.splashform.bmmModel.transform.BmmClassFlattener
@@ -23,7 +23,7 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
     // ------------------------- Meta-model -------------------------
 
     open val metaTypeName: String
-        get() = BmmDefinitions.SYM_CLASS
+        get() = BmmSyntaxDefinitions.SYM_CLASS
 
     /**
      * Model library component. The value of this field will depend on the class library
@@ -212,16 +212,16 @@ abstract class BmmClass(name: String, documentation: String, abstractFlag: Boole
      * Fully qualified class name, of form: 'package.package.Class'
      */
     val classPath: String
-        get() = "$packagePath${BmmDefinitions.PACKAGE_NAME_DELIMITER}$name"
+        get() = "$packagePath${BmmSyntaxDefinitions.PACKAGE_NAME_DELIMITER}$name"
 
     /**
      * Fully qualified class name prepended with schema id
      */
     val globallyQualifiedPath: String
-        get() = "${BmmDefinitions.MODEL_NAME_DELIMITER}$classPath"
+        get() = "${BmmSyntaxDefinitions.MODEL_NAME_DELIMITER}$classPath"
 
     val packageFilePath: String
-        get() = packagePath.replace(BmmDefinitions.PACKAGE_NAME_DELIMITER, File.separatorChar)
+        get() = packagePath.replace(BmmSyntaxDefinitions.PACKAGE_NAME_DELIMITER, File.separatorChar)
 
     /**
      * Relative path to differential (source) class file, including an extension, which will add ".extension"

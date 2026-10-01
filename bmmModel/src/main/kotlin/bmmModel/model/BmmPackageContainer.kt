@@ -1,6 +1,6 @@
 package org.splashform.bmmModel.model
 
-import org.splashform.definitions.BmmDefinitions
+import org.splashform.definitions.BmmSyntaxDefinitions
 
 /**
  * Abstraction of a model component that contains packages and classes.
@@ -20,7 +20,7 @@ interface BmmPackageContainer {
      */
     fun packageAtPath(aPath: String): BmmPackage? {
         require(hasPackagePath(aPath)) { "has_package_path (a_path)" }
-        val pkgNames = aPath.uppercase().split(BmmDefinitions.PACKAGE_NAME_DELIMITER)
+        val pkgNames = aPath.uppercase().split(BmmSyntaxDefinitions.PACKAGE_NAME_DELIMITER)
         var result: BmmPackage? = packages[pkgNames.first()]
         for (i in 1 until pkgNames.size) {
             if (result == null) break
@@ -35,7 +35,7 @@ interface BmmPackageContainer {
      * True if there is a package at the path [aPath].
      */
     fun hasPackagePath(aPath: String): Boolean {
-        val pkgNames = aPath.uppercase().split(BmmDefinitions.PACKAGE_NAME_DELIMITER)
+        val pkgNames = aPath.uppercase().split(BmmSyntaxDefinitions.PACKAGE_NAME_DELIMITER)
         var pkgCsr: BmmPackageContainer? = this
         var index = 0
         while (index < pkgNames.size && pkgCsr != null && pkgCsr.packages.containsKey(pkgNames[index])) {

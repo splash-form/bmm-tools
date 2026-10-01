@@ -1,6 +1,6 @@
 package org.splashform.bmmModel.type
 
-import org.splashform.definitions.BmmDefinitions
+import org.splashform.definitions.BmmSyntaxDefinitions
 import org.splashform.bmmModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaClass.BmmGenericClass
 
@@ -30,17 +30,17 @@ class BmmIndexedContainerType(
     override val typeName: String
         get() = buildString {
             append (containerClass.name)
-            append ("${BmmDefinitions.GENERIC_LEFT_DELIM}${indexType.typeName}${BmmDefinitions.GENERIC_SEPARATOR}")
-            append ("${itemType.typeName}${BmmDefinitions.GENERIC_RIGHT_DELIM}")
+            append ("${BmmSyntaxDefinitions.GENERIC_LEFT_DELIM}${indexType.typeName}${BmmSyntaxDefinitions.GENERIC_SEPARATOR}")
+            append ("${itemType.typeName}${BmmSyntaxDefinitions.GENERIC_RIGHT_DELIM}")
         }
 
     override fun typeSignatureAssociatedClass (formatterFunc: (BmmClass) -> String): String {
         return buildString {
             append(formatterFunc(containerClass))
-            append("${BmmDefinitions.GENERIC_LEFT_DELIM}")
-            append("${formatterFunc(indexType.definingClass)}${BmmDefinitions.GENERIC_SEPARATOR}")
+            append("${BmmSyntaxDefinitions.GENERIC_LEFT_DELIM}")
+            append("${formatterFunc(indexType.definingClass)}${BmmSyntaxDefinitions.GENERIC_SEPARATOR}")
             append(itemType.typeSignatureAssociatedClass(formatterFunc))
-            append("${BmmDefinitions.GENERIC_RIGHT_DELIM}")
+            append("${BmmSyntaxDefinitions.GENERIC_RIGHT_DELIM}")
         }
     }
 

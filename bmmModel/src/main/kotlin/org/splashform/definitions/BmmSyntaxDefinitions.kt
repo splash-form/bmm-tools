@@ -1,4 +1,4 @@
-package org.splashform.bmmSerialiser
+package org.splashform.definitions
 
 import org.splashform.bmmModel.feature.BmmConstant
 import org.splashform.bmmModel.feature.BmmContainerProperty
@@ -14,6 +14,8 @@ object BmmSyntaxDefinitions {
     const val BLOCK_COMMENT_LEADER = "|"
     const val BLOCK_COMMENT_MARKER = "\${CMT}"
 
+    // ------------ keywords -------------
+
     const val SYM_CLASS = "class"
     const val SYM_ENUMERATION = "enumeration"
 
@@ -24,9 +26,9 @@ object BmmSyntaxDefinitions {
     const val SYM_BASE_TYPE  = "base_type"
 
     const val SYM_CONSTANT   = "const"
-    const val SYM_SINGLETON   = "singleton"
+    const val SYM_SINGLETON  = "singleton"
     const val SYM_PROPERTY   = "prop"
-    const val SYM_REF   = "ref"
+    const val SYM_REF        = "ref"
     const val SYM_FUNCTION   = "func"
     const val SYM_PROCEDURE  = "proc"
 
@@ -41,6 +43,48 @@ object BmmSyntaxDefinitions {
     const val SYM_INVARIANT  = "invariant"
     const val SYM_END        = "end"
 
+    // ------------ symbols -------------
+
+    /** Delimiter between parts of model_id */
+    const val MODEL_ID_DELIMITER: Char = '_'
+
+    const val MODEL_NAME_DELIMITER: String = "::"
+
+    const val PACKAGE_NAME_DELIMITER: Char = '.'
+
+    const val GENERIC_LEFT_DELIM: Char = '<'
+    const val GENERIC_RIGHT_DELIM: Char = '>'
+
+    const val TUPLE_LEFT_DELIM: Char = '['
+    const val TUPLE_RIGHT_DELIM: Char = ']'
+
+    const val TUPLE_SEPARATOR: Char = ','
+
+    const val FUNCTION_LEFT_DELIM: Char = '('
+    const val FUNCTION_RIGHT_DELIM: Char = ')'
+
+    const val LAMBDA_ARROW: String = " -> "
+
+    const val MAP_LEFT_DELIM: Char = '{'
+    const val MAP_RIGHT_DELIM: Char = '}'
+
+    const val LIST_LEFT_DELIM: Char = '('
+    const val LIST_RIGHT_DELIM: Char = ')'
+
+    const val ARRAY_LEFT_DELIM: Char = '['
+    const val ARRAY_RIGHT_DELIM: Char = ']'
+
+    const val GENERIC_SEPARATOR: Char = ','
+
+    /** Appears between 'T' and constraining type if there is one */
+    const val GENERIC_CONSTRAINT_DELIMITER: Char = ':'
+
+    /** Appears between a name and a type in a declaration or type signature */
+    const val TYPE_DELIMITER: Char = ':'
+
+    const val SYM_LEFT_GUILLEMET = "«" ;
+    const val SYM_RIGHT_GUILLEMET = "»" ;
+
     const val SYM_NULLABLE_TYPE_DECL = " =?"
 
     const val SYM_CONSTANT_EQUAL = "="
@@ -52,6 +96,11 @@ object BmmSyntaxDefinitions {
     val BMM_INDENT3   = " ".repeat(BMM_INDENT_LENGTH * 3)
 
     const val BMM_INDENT_LENGTH = 4
+
+    /**
+     * Enum feature_group("values").
+     */
+    const val BMM_ENUM_VALUES_GROUP = "values"
 
     /**
      * Meta-type name of a BMM element in BMML syntax form.

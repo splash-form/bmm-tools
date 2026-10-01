@@ -1,6 +1,6 @@
 package org.splashform.adoc
 
-import org.splashform.bmmSerialiser.BmmSyntaxDefinitions
+import org.splashform.definitions.BmmSyntaxDefinitions
 
 /**
  * A simple Asciidoc template for a single class or enumeration.

@@ -1,5 +1,7 @@
 package org.splashform.plantuml
 
+import org.splashform.definitions.BmmSyntaxDefinitions
+
 /**
  * A simple PlantUML template for a single class or enumeration.
  */
@@ -27,9 +29,10 @@ object PlantumlClassTemplate {
         className: String,
         classLink: String
         ): String {
+        require(plantUmlMetaTypes.containsKey(classMetaType)){"BMM metatype $classMetaType does not exist"}
         return classStartTpl
             .replace("{{abstract}}", if (classAbstract) "abstract " else "")
-            .replace("{{classMetaType}}", classMetaType)
+            .replace("{{classMetaType}}", plantUmlMetaTypes[classMetaType]!!)
             .replace("{{className}}", className)
             .replace("{{classLink}}", classLink)
     }
@@ -132,7 +135,7 @@ object PlantumlClassTemplate {
     /**
      * ------------------ Enum types - value row (repeating) ------------------
      */
-    private val enumValueTpl: String = """        {{itemName}} = {{itemValue}}
+    private val enumValueTpl: String = """        {{itemName}}
 """
 
     fun makeEnumValue(itemName: String,
@@ -191,11 +194,22 @@ object PlantumlClassTemplate {
         className: String,
         classLink: String
     ): String {
+        require(plantUmlMetaTypes.containsKey(classMetaType)){"BMM metatype $classMetaType does not exist"}
         return emptyClassTpl
             .replace("{{classPackage}}", classPackage)
             .replace("{{abstract}}", if (classAbstract) "abstract " else "")
-            .replace("{{classMetaType}}", classMetaType)
+            .replace("{{classMetaType}}", plantUmlMetaTypes[classMetaType]!!)
             .replace("{{className}}", className)
             .replace("{{classLink}}", classLink)
     }
+
+    /**
+     * Convert BMM metatypes to PlantUml metatypes.
+     * TODO: create dedicated PlantUml constants class
+     */
+    val plantUmlMetaTypes: Map<String, String> = mutableMapOf(
+        BmmSyntaxDefinitions.SYM_CLASS to "class",
+        BmmSyntaxDefinitions.SYM_ENUMERATION to "enum"
+    )
+
 }

@@ -1,6 +1,6 @@
 package org.splashform.bmmModel.type
 
-import org.splashform.definitions.BmmDefinitions
+import org.splashform.definitions.BmmSyntaxDefinitions
 
 /**
  * Simple parser for BMM type name strings.
@@ -27,7 +27,7 @@ object BmmTypeNameParser {
         if (trimmed.isEmpty()) return null
 
         // Check for generic type: Name<...>
-        val genericStart = trimmed.indexOf(BmmDefinitions.GENERIC_LEFT_DELIM)
+        val genericStart = trimmed.indexOf(BmmSyntaxDefinitions.GENERIC_LEFT_DELIM)
 
         if (genericStart > 0) {
             // Generic type
@@ -57,7 +57,7 @@ object BmmTypeNameParser {
         }
 
         // Check for constrained formal parameter: T:SomeType
-        val constraintPos = trimmed.indexOf(BmmDefinitions.GENERIC_CONSTRAINT_DELIMITER)
+        val constraintPos = trimmed.indexOf(BmmSyntaxDefinitions.GENERIC_CONSTRAINT_DELIMITER)
         if (constraintPos > 0 && trimmed.substring(0, constraintPos).trim().length == 1) {
             val paramName = trimmed.substring(0, constraintPos).trim()
             val constrainerStr = trimmed.substring(constraintPos + 1).trim()
@@ -83,8 +83,8 @@ object BmmTypeNameParser {
         var depth = 0
         for (i in startPos until input.length) {
             when (input[i]) {
-                BmmDefinitions.GENERIC_LEFT_DELIM -> depth++
-                BmmDefinitions.GENERIC_RIGHT_DELIM -> {
+                BmmSyntaxDefinitions.GENERIC_LEFT_DELIM -> depth++
+                BmmSyntaxDefinitions.GENERIC_RIGHT_DELIM -> {
                     depth--
                     if (depth == 0) return i
                 }
@@ -103,9 +103,9 @@ object BmmTypeNameParser {
 
         for (i in paramsStr.indices) {
             when (paramsStr[i]) {
-                BmmDefinitions.GENERIC_LEFT_DELIM -> depth++
-                BmmDefinitions.GENERIC_RIGHT_DELIM -> depth--
-                BmmDefinitions.GENERIC_SEPARATOR -> {
+                BmmSyntaxDefinitions.GENERIC_LEFT_DELIM -> depth++
+                BmmSyntaxDefinitions.GENERIC_RIGHT_DELIM -> depth--
+                BmmSyntaxDefinitions.GENERIC_SEPARATOR -> {
                     if (depth == 0) {
                         result.add(paramsStr.substring(currentStart, i))
                         currentStart = i + 1

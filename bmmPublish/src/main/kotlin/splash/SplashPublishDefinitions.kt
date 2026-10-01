@@ -1,7 +1,7 @@
 package org.splashform.splash
 
+import org.splashform.definitions.BmmSyntaxDefinitions
 import org.splashform.app.AppConfig
-import org.splashform.definitions.BmmDefinitions
 import org.splashform.bmmModel.metaClass.BmmClass
 
 object SplashPublishDefinitions {
@@ -12,7 +12,7 @@ object SplashPublishDefinitions {
      * the site, e.g. "/splashlang-doc".
      */
     fun htmlLinkForClass (bmmClass: BmmClass, relDocRoot: String): String {
-        val pkgChain = bmmClass.packagePath.split(BmmDefinitions.PACKAGE_NAME_DELIMITER)
+        val pkgChain = bmmClass.packagePath.split(BmmSyntaxDefinitions.PACKAGE_NAME_DELIMITER)
         val xrefTail = ".html#_class_${bmmClass.name.lowercase()}"
         val xrefHead = "${pkgChain[0]}/${pkgChain[1]}${genMod()}"
 
@@ -24,7 +24,7 @@ object SplashPublishDefinitions {
      * convert a type to an Antora-form source link pointing to the documentation of its class
      */
     fun adocLinkForClass (bmmClass: BmmClass): String {
-        val pkgChain = bmmClass.packagePath.split(BmmDefinitions.PACKAGE_NAME_DELIMITER)
+        val pkgChain = bmmClass.packagePath.split(BmmSyntaxDefinitions.PACKAGE_NAME_DELIMITER)
         val xrefTail = ".adoc#_class_${bmmClass.name.lowercase()}[${bmmClass.name}]"
 
         // The following generates a ref whose last part is the name of a 'specifications',

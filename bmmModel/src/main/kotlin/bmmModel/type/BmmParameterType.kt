@@ -1,8 +1,8 @@
 package org.splashform.bmmModel.type
 
+import org.splashform.definitions.BmmSyntaxDefinitions
 import org.splashform.bmmModel.BasicDefinitions
 import org.splashform.definitions.BmmBuiltins
-import org.splashform.definitions.BmmDefinitions
 import org.splashform.bmmModel.feature.BmmFeature
 import org.splashform.bmmModel.metaClass.BmmClass
 
@@ -56,7 +56,7 @@ class BmmParameterType(aName: String) : BmmUnitaryType() {
         get() {
             val fctt = flattenedConformsToType
             return if (fctt != null)
-                "$name${BmmDefinitions.GENERIC_CONSTRAINT_DELIMITER}${fctt.typeName}"
+                "$name${BmmSyntaxDefinitions.GENERIC_CONSTRAINT_DELIMITER}${fctt.typeName}"
             else
                 name
         }

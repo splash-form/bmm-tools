@@ -1,6 +1,6 @@
 package org.splashform.bmmModel.metaClass
 
-import org.splashform.definitions.BmmDefinitions
+import org.splashform.definitions.BmmSyntaxDefinitions
 import org.splashform.bmmModel.value.BmmPrimitiveValue
 
 /**
@@ -15,7 +15,7 @@ open class BmmEnumeration(name: String, documentation: String) :
 
     // ------------ Meta-model ------------
     override val metaTypeName: String
-        get() = BmmDefinitions.SYM_ENUM
+        get() = BmmSyntaxDefinitions.SYM_ENUMERATION
 
     // ------------ Access ------------
 

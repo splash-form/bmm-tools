@@ -1,6 +1,6 @@
 package org.splashform.bmmModel.feature
 
-import org.splashform.definitions.BmmDefinitions
+import org.splashform.definitions.BmmSyntaxDefinitions
 import org.splashform.bmmModel.type.BmmIndexedContainerType
 
 /**
@@ -21,7 +21,7 @@ class BmmIndexedContainerProperty(aName: String, aDoc: String, aType: BmmIndexed
     // ------------ Identification ------------
 
     override val displayName: String
-        get() = "$name: ${indexedBmmType.containerClass.name}${BmmDefinitions.GENERIC_LEFT_DELIM}${indexedBmmType.indexType.typeName}${BmmDefinitions.GENERIC_SEPARATOR}${BmmDefinitions.GENERIC_RIGHT_DELIM}"
+        get() = "$name: ${indexedBmmType.containerClass.name}${BmmSyntaxDefinitions.GENERIC_LEFT_DELIM}${indexedBmmType.indexType.typeName}${BmmSyntaxDefinitions.GENERIC_SEPARATOR}${BmmSyntaxDefinitions.GENERIC_RIGHT_DELIM}"
 
     // ------------ Access ------------
 

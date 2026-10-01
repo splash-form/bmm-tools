@@ -1,6 +1,6 @@
 package org.splashform.bmmModel.feature
 
-import org.splashform.definitions.BmmDefinitions
+import org.splashform.definitions.BmmSyntaxDefinitions
 import org.splashform.bmmModel.metaClass.BmmClass
 import org.splashform.bmmModel.model.BmmFormalElement
 import org.splashform.bmmModel.type.BmmPropertySignature
@@ -22,10 +22,10 @@ abstract class BmmVariable(name: String, aBmmType: BmmType):
         get() = BmmPropertySignature(bmmType)
 
     override val signatureString: String
-        get() = "$name${BmmDefinitions.TYPE_DELIMITER} ${bmmType.typeSignature}"
+        get() = "$name${BmmSyntaxDefinitions.TYPE_DELIMITER} ${bmmType.typeSignature}"
 
     override fun signatureTypeAssociatedClass (formatterFunc: (BmmClass) -> String): String {
-        return "$name${BmmDefinitions.TYPE_DELIMITER} ${bmmType.typeSignatureAssociatedClass(formatterFunc)}"
+        return "$name${BmmSyntaxDefinitions.TYPE_DELIMITER} ${bmmType.typeSignatureAssociatedClass(formatterFunc)}"
     }
 
 }

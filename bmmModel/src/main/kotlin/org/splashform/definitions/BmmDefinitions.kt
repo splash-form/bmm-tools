@@ -16,58 +16,13 @@ object BmmDefinitions {
      * Current notional version of the BMM_MODEL class model used in this software;
      * used for comparison with the BMM version recorded in model files.
      */
-    const val BMM_INTERNAL_VERSION: String = "2.3"
+    const val BMM_INTERNAL_VERSION: String = "4.0"
 
     // ------------ Definitions ------------
-
-    /** Delimiter between parts of model_id */
-    const val MODEL_ID_DELIMITER: Char = '_'
-
-    const val MODEL_NAME_DELIMITER: String = "::"
-
-    const val PACKAGE_NAME_DELIMITER: Char = '.'
-
-    const val GENERIC_LEFT_DELIM: Char = '<'
-    const val GENERIC_RIGHT_DELIM: Char = '>'
-
-    const val FUNCTION_LEFT_DELIM: Char = '('
-    const val FUNCTION_RIGHT_DELIM: Char = ')'
-
-    const val LAMBDA_ARROW: String = " -> "
-
-    const val MAP_LEFT_DELIM: Char = '{'
-    const val MAP_RIGHT_DELIM: Char = '}'
-
-    const val LIST_LEFT_DELIM: Char = '('
-    const val LIST_RIGHT_DELIM: Char = ')'
-
-    const val ARRAY_LEFT_DELIM: Char = '['
-    const val ARRAY_RIGHT_DELIM: Char = ']'
-
-    const val TUPLE_LEFT_DELIM: Char = '['
-    const val TUPLE_RIGHT_DELIM: Char = ']'
-
-    const val TUPLE_SEPARATOR: Char = ','
 
     const val CONSTRAINT_LEFT_DELIM: Char = '\u00AB'  // «
 
     const val CONSTRAINT_RIGHT_DELIM: Char = '\u00BB'  // »
-
-    const val GENERIC_SEPARATOR: Char = ','
-
-    /** Appears between 'T' and constraining type if there is one */
-    const val GENERIC_CONSTRAINT_DELIMITER: Char = ':'
-
-    /** Appears between a name and a type in a declaration or type signature */
-    const val TYPE_DELIMITER: Char = ':'
-
-    const val SYM_LEFT_GUILLEMET = "«" ;
-
-    const val SYM_RIGHT_GUILLEMET = "»" ;
-
-    const val SYM_CLASS = "class" ;
-
-    const val SYM_ENUM = "enum" ;
 
     const val UNKNOWN_PACKAGE_NAME: String = "(uninitialised)"
 
@@ -203,9 +158,9 @@ object BmmDefinitions {
     fun createModelId(aModelPublisher: String, aModelName: String, aModelRelease: String): String {
         val result = buildString {
             append(aModelPublisher.ifEmpty { "unknown" })
-            append(MODEL_ID_DELIMITER)
+            append(BmmSyntaxDefinitions.MODEL_ID_DELIMITER)
             append(aModelName.ifEmpty { "unknown" })
-            append(MODEL_ID_DELIMITER)
+            append(BmmSyntaxDefinitions.MODEL_ID_DELIMITER)
             append(aModelRelease.ifEmpty { "0.0.0" })
         }.lowercase()
 
@@ -221,7 +176,7 @@ object BmmDefinitions {
     fun modelIdVersion(aModelId: String): String {
         // if there is any version part at all, then we extract it
         return if (aModelId.isNotEmpty() && aModelId.last().isDigit()) {
-            val lastDelimIndex = aModelId.lastIndexOf(MODEL_ID_DELIMITER)
+            val lastDelimIndex = aModelId.lastIndexOf(BmmSyntaxDefinitions.MODEL_ID_DELIMITER)
             if (lastDelimIndex >= 0) {
                 aModelId.substring(lastDelimIndex + 1)
             } else {
@@ -236,8 +191,8 @@ object BmmDefinitions {
      * Package name might be of form xxx.yyy.zzz; we only want 'zzz'
      */
     fun packageBaseName(aPackageName: String): String {
-        return if (aPackageName.contains(PACKAGE_NAME_DELIMITER))
-            aPackageName.split(PACKAGE_NAME_DELIMITER).last()
+        return if (aPackageName.contains(BmmSyntaxDefinitions.PACKAGE_NAME_DELIMITER))
+            aPackageName.split(BmmSyntaxDefinitions.PACKAGE_NAME_DELIMITER).last()
         else
             aPackageName
 

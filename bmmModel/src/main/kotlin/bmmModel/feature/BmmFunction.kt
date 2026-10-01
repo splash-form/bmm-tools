@@ -1,6 +1,6 @@
 package org.splashform.bmmModel.feature
 
-import org.splashform.definitions.BmmDefinitions
+import org.splashform.definitions.BmmSyntaxDefinitions
 import org.splashform.bmmModel.metaClass.BmmClass
 import org.splashform.bmmModel.type.BmmFunctionType
 import org.splashform.bmmModel.type.BmmTupleType
@@ -50,14 +50,14 @@ class BmmFunction(name: String, documentation: String, aBmmType: BmmType , abstr
     override val signatureString: String
         get() {
             val sb = StringBuilder(super.signatureString)
-            sb.append("${BmmDefinitions.TYPE_DELIMITER} ${bmmType.typeSignature}")
+            sb.append("${BmmSyntaxDefinitions.TYPE_DELIMITER} ${bmmType.typeSignature}")
 
             return sb.toString()
         }
 
     override fun signatureTypeAssociatedClass (formatterFunc: (BmmClass) -> String): String {
         val sb = StringBuilder(super.signatureTypeAssociatedClass (formatterFunc))
-        sb.append("${BmmDefinitions.TYPE_DELIMITER}\n${bmmType.typeSignatureAssociatedClass(formatterFunc)}")
+        sb.append("${BmmSyntaxDefinitions.TYPE_DELIMITER}\n${bmmType.typeSignatureAssociatedClass(formatterFunc)}")
 
         return sb.toString()
     }

@@ -1,6 +1,6 @@
 package org.splashform.bmmModel.type
 
-import org.splashform.definitions.BmmDefinitions
+import org.splashform.definitions.BmmSyntaxDefinitions
 import org.splashform.bmmModel.feature.BmmConstant
 import org.splashform.bmmModel.metaClass.BmmGenericClass
 import org.splashform.bmmModel.feature.BmmProperty
@@ -36,9 +36,9 @@ class BmmGenericType(aClass: BmmGenericClass) : BmmModelType(aClass) {
     override val typeName: String
         get() = buildString {
             append(definingClass.name)
-            append(BmmDefinitions.GENERIC_LEFT_DELIM)
+            append(BmmSyntaxDefinitions.GENERIC_LEFT_DELIM)
             append(genericParameters.joinToString(", ") { p -> p.typeName })
-            append(BmmDefinitions.GENERIC_RIGHT_DELIM)
+            append(BmmSyntaxDefinitions.GENERIC_RIGHT_DELIM)
         }
 
     /**
@@ -48,18 +48,18 @@ class BmmGenericType(aClass: BmmGenericClass) : BmmModelType(aClass) {
     override val typeSignature: String
         get() = buildString {
             append(definingClass.name)
-            append(BmmDefinitions.GENERIC_LEFT_DELIM)
+            append(BmmSyntaxDefinitions.GENERIC_LEFT_DELIM)
             append(genericParameters.joinToString(", ") { p -> p.typeSignature })
-            append(BmmDefinitions.GENERIC_RIGHT_DELIM)
+            append(BmmSyntaxDefinitions.GENERIC_RIGHT_DELIM)
             append(valueConstraintSignature)
         }
 
     override fun typeSignatureAssociatedClass (formatterFunc: (BmmClass) -> String): String {
         return buildString {
             append(formatterFunc(definingClass))
-            append(BmmDefinitions.GENERIC_LEFT_DELIM)
+            append(BmmSyntaxDefinitions.GENERIC_LEFT_DELIM)
             append(genericParameters.joinToString(", ") { p -> p.typeSignatureAssociatedClass (formatterFunc) })
-            append(BmmDefinitions.GENERIC_RIGHT_DELIM)
+            append(BmmSyntaxDefinitions.GENERIC_RIGHT_DELIM)
             append(valueConstraintSignature)
         }
     }

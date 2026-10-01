@@ -1,7 +1,6 @@
 package org.splashform.bmmModel.type
 
-import org.splashform.definitions.BmmDefinitions
-import org.splashform.bmmModel.type.BmmBuiltinType
+import org.splashform.definitions.BmmSyntaxDefinitions
 
 /**
  * Meta-type representing a signature. Primary constructor creates a parameterless
@@ -23,7 +22,7 @@ abstract class BmmSignature(aResultType: BmmType) : BmmBuiltinType() {
      */
     override val typeName: String
         get() = buildString {
-            append("$typeBaseName${BmmDefinitions.GENERIC_LEFT_DELIM}${resultType.typeName}${BmmDefinitions.GENERIC_RIGHT_DELIM}")
+            append("$typeBaseName${BmmSyntaxDefinitions.GENERIC_LEFT_DELIM}${resultType.typeName}${BmmSyntaxDefinitions.GENERIC_RIGHT_DELIM}")
         }
 
     override val typeBaseName = "Signature"

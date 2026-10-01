@@ -1,6 +1,6 @@
 package org.splashform.bmmModel.type
 
-import org.splashform.definitions.BmmDefinitions
+import org.splashform.definitions.BmmSyntaxDefinitions
 import org.splashform.bmmModel.metaClass.BmmGenericClass
 import org.splashform.bmmModel.feature.BmmFeature
 import org.splashform.bmmModel.metaClass.BmmClass
@@ -33,7 +33,7 @@ open class BmmContainerType(itemType: BmmUnitaryType, aContainerClass: BmmGeneri
      * Formal name of the type in the form "Container<V>"
      */
     override val typeName: String
-        get() = "${containerClass.name}${BmmDefinitions.GENERIC_LEFT_DELIM}${itemType.typeName}${BmmDefinitions.GENERIC_RIGHT_DELIM}"
+        get() = "${containerClass.name}${BmmSyntaxDefinitions.GENERIC_LEFT_DELIM}${itemType.typeName}${BmmSyntaxDefinitions.GENERIC_RIGHT_DELIM}"
 
     /**
      * Name of base generator class, i.e. excluding any generic parts if present
@@ -42,7 +42,7 @@ open class BmmContainerType(itemType: BmmUnitaryType, aContainerClass: BmmGeneri
         get() = containerClass.name
 
     override fun typeSignatureAssociatedClass (formatterFunc: (BmmClass) -> String): String {
-        return "${formatterFunc(containerClass)}${BmmDefinitions.GENERIC_LEFT_DELIM}${itemType.typeSignatureAssociatedClass(formatterFunc)}${BmmDefinitions.GENERIC_RIGHT_DELIM}"
+        return "${formatterFunc(containerClass)}${BmmSyntaxDefinitions.GENERIC_LEFT_DELIM}${itemType.typeSignatureAssociatedClass(formatterFunc)}${BmmSyntaxDefinitions.GENERIC_RIGHT_DELIM}"
     }
 
     // ------------ Access ------------

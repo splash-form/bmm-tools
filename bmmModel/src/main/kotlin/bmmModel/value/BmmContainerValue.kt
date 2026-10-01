@@ -1,11 +1,9 @@
 package org.splashform.bmmModel.value
 
+import org.splashform.definitions.BmmSyntaxDefinitions
 import org.splashform.definitions.BmmBuiltins
 import org.splashform.bmmModel.type.BmmContainerType
-import org.splashform.bmmModel.type.BmmIndexedContainerType
-import org.splashform.bmmModel.type.BmmSimpleType
 import org.splashform.bmmModel.type.BmmUnitaryType
-import org.splashform.definitions.BmmDefinitions
 
 /**
  * Meta-type for a literal container value.
@@ -37,9 +35,9 @@ class BmmContainerValue(aValueLiteral: String): BmmLiteralValue<BmmContainerType
         val sb = StringBuilder()
 
         // FIXME: we need to support arrays and sets; for now, we only support lists
-        sb.append(BmmDefinitions.LIST_LEFT_DELIM)
+        sb.append(BmmSyntaxDefinitions.LIST_LEFT_DELIM)
         sb.append(value.joinToString (", ") {item  -> item.toString()})
-        sb.append(BmmDefinitions.LIST_RIGHT_DELIM)
+        sb.append(BmmSyntaxDefinitions.LIST_RIGHT_DELIM)
         return sb.toString()
     }
 }

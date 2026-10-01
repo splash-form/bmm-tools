@@ -10,7 +10,6 @@ import org.splashform.bmmModel.type.BmmGenericType
 import org.splashform.bmmModel.type.BmmIndexedContainerType
 import org.splashform.bmmModel.type.BmmUnitType
 import org.splashform.bmmModel.value.BmmBooleanValue
-import org.splashform.bmmModel.value.BmmLiteralValue
 
 /**
  * Definition concepts for built-in types in the basic meta-model.

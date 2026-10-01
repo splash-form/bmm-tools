@@ -1,6 +1,6 @@
 package org.splashform.bmmModel.feature
 
-import org.splashform.definitions.BmmDefinitions
+import org.splashform.definitions.BmmSyntaxDefinitions
 import org.splashform.bmmModel.type.BmmContainerType
 import org.splashform.bmmUtils.model.MultiplicityInterval
 
@@ -27,7 +27,7 @@ open class BmmContainerProperty(aName: String, aDoc: String, aType: BmmContainer
      *     employees: List<Person>
      */
     override val displayName: String
-        get() = "$name: ${containerBmmType.containerClass.name}${BmmDefinitions.GENERIC_LEFT_DELIM}${BmmDefinitions.GENERIC_RIGHT_DELIM}"
+        get() = "$name: ${containerBmmType.containerClass.name}${BmmSyntaxDefinitions.GENERIC_LEFT_DELIM}${BmmSyntaxDefinitions.GENERIC_RIGHT_DELIM}"
 
     // ------------ Access ------------
 

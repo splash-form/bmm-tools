@@ -1,7 +1,6 @@
 package org.splashform.bmmModel.type
 
-import org.splashform.definitions.BmmDefinitions
-import org.splashform.bmmModel.type.BmmBuiltinType
+import org.splashform.definitions.BmmSyntaxDefinitions
 
 /**
  * Parent of type meta-types that correspond to defined types, rather than formal type parameters.
@@ -24,9 +23,9 @@ class BmmTupleType(aTypes: List<BmmType>) : BmmBuiltinType(), Iterable<BmmType> 
     override val typeName: String
         get() = buildString {
             append(typeBaseName)
-            append(BmmDefinitions.GENERIC_LEFT_DELIM)
+            append(BmmSyntaxDefinitions.GENERIC_LEFT_DELIM)
             append(itemTypes.joinToString ( ", "){ bmmType -> bmmType.typeSignature })
-            append(BmmDefinitions.GENERIC_RIGHT_DELIM)
+            append(BmmSyntaxDefinitions.GENERIC_RIGHT_DELIM)
         }
 
     // ------------ Access ------------

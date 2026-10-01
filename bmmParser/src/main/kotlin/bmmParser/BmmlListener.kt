@@ -1,7 +1,7 @@
 package org.splashform.bmmParser
 
-import org.splashform.bmmSerialiser.BmmSyntaxDefinitions.BLOCK_COMMENT_LEADER
-import org.splashform.bmmSerialiser.BmmSyntaxDefinitions.BLOCK_COMMENT_MARKER
+import org.splashform.definitions.BmmSyntaxDefinitions.BLOCK_COMMENT_LEADER
+import org.splashform.definitions.BmmSyntaxDefinitions.BLOCK_COMMENT_MARKER
 import org.antlr.v4.kotlinruntime.CommonTokenStream
 import org.antlr.v4.kotlinruntime.ParserRuleContext
 import org.antlr.v4.kotlinruntime.Token

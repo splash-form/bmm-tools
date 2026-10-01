@@ -1,6 +1,6 @@
 package org.splashform.bmmModel.type
 
-import org.splashform.definitions.BmmDefinitions
+import org.splashform.definitions.BmmSyntaxDefinitions
 
 /**
  * Structured representation of a type name, which may be generic.
@@ -141,15 +141,15 @@ class BmmTypeName private constructor() {
         return buildString {
             append(name)
             if (isGeneric) {
-                append(BmmDefinitions.GENERIC_LEFT_DELIM)
+                append(BmmSyntaxDefinitions.GENERIC_LEFT_DELIM)
                 genericParameters.forEachIndexed { index, param ->
                     append(param.asTypeString(withSpaces))
                     if (index < genericParameters.size - 1) {
-                        append(BmmDefinitions.GENERIC_SEPARATOR)
+                        append(BmmSyntaxDefinitions.GENERIC_SEPARATOR)
                         if (withSpaces) append(' ')
                     }
                 }
-                append(BmmDefinitions.GENERIC_RIGHT_DELIM)
+                append(BmmSyntaxDefinitions.GENERIC_RIGHT_DELIM)
             }
         }
     }
@@ -161,18 +161,18 @@ class BmmTypeName private constructor() {
         return buildString {
             append(name)
             if (isGeneric) {
-                append(BmmDefinitions.GENERIC_LEFT_DELIM)
+                append(BmmSyntaxDefinitions.GENERIC_LEFT_DELIM)
                 genericParameters.forEachIndexed { index, param ->
                     append(param.asTypeSignature(withSpaces))
                     if (index < genericParameters.size - 1) {
-                        append(BmmDefinitions.GENERIC_SEPARATOR)
+                        append(BmmSyntaxDefinitions.GENERIC_SEPARATOR)
                         if (withSpaces) append(' ')
                     }
                 }
-                append(BmmDefinitions.GENERIC_RIGHT_DELIM)
+                append(BmmSyntaxDefinitions.GENERIC_RIGHT_DELIM)
             } else {
                 constrainerType?.let { constType ->
-                    append(BmmDefinitions.GENERIC_CONSTRAINT_DELIMITER)
+                    append(BmmSyntaxDefinitions.GENERIC_CONSTRAINT_DELIMITER)
                     if (withSpaces) append(' ')
                     append(constType.asTypeString(withSpaces))
                 }

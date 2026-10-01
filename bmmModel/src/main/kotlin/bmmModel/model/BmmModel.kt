@@ -1,5 +1,6 @@
 package org.splashform.bmmModel.model
 
+import org.splashform.definitions.BmmSyntaxDefinitions
 import org.splashform.bmmModel.BasicDefinitions
 import org.splashform.definitions.BmmBuiltins
 import org.splashform.definitions.BmmDefinitions
@@ -585,8 +586,8 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
     private fun typeNameToClassKey(aTypeName: String): String {
         require(aTypeName.isNotEmpty()) { "Type_valid" }
 
-        var result = if (aTypeName.contains(BmmDefinitions.GENERIC_LEFT_DELIM))
-            aTypeName.substring(0, aTypeName.indexOf(BmmDefinitions.GENERIC_LEFT_DELIM))
+        var result = if (aTypeName.contains(BmmSyntaxDefinitions.GENERIC_LEFT_DELIM))
+            aTypeName.substring(0, aTypeName.indexOf(BmmSyntaxDefinitions.GENERIC_LEFT_DELIM))
         else
             aTypeName
 
@@ -665,14 +666,14 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
                         val typeStr = buildString {
                             append(baseClassName)
                             if (perm.isNotEmpty()) {
-                                append(BmmDefinitions.GENERIC_LEFT_DELIM)
+                                append(BmmSyntaxDefinitions.GENERIC_LEFT_DELIM)
                                 perm.forEachIndexed { idx, type ->
                                     append(type)
                                     if (idx < perm.size - 1) {
-                                        append("${BmmDefinitions.GENERIC_SEPARATOR} ")
+                                        append("${BmmSyntaxDefinitions.GENERIC_SEPARATOR} ")
                                     }
                                 }
-                                append(BmmDefinitions.GENERIC_RIGHT_DELIM)
+                                append(BmmSyntaxDefinitions.GENERIC_RIGHT_DELIM)
                             }
                         }
                         result.add(typeStr)
@@ -700,14 +701,14 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
             contSubTypeList.forEach { contType ->
                 itemSubTypeList.forEach { itemType ->
                     indexSubTypeList.forEach { indexType ->
-                        result.add("$contType${BmmDefinitions.GENERIC_LEFT_DELIM}$indexType${BmmDefinitions.GENERIC_SEPARATOR}$itemType${BmmDefinitions.GENERIC_RIGHT_DELIM}")
+                        result.add("$contType${BmmSyntaxDefinitions.GENERIC_LEFT_DELIM}$indexType${BmmSyntaxDefinitions.GENERIC_SEPARATOR}$itemType${BmmSyntaxDefinitions.GENERIC_RIGHT_DELIM}")
                     }
                 }
             }
         } else {
             contSubTypeList.forEach { contType ->
                 itemSubTypeList.forEach { itemType ->
-                    result.add("$contType${BmmDefinitions.GENERIC_LEFT_DELIM}$itemType${BmmDefinitions.GENERIC_RIGHT_DELIM}")
+                    result.add("$contType${BmmSyntaxDefinitions.GENERIC_LEFT_DELIM}$itemType${BmmSyntaxDefinitions.GENERIC_RIGHT_DELIM}")
                 }
             }
         }

@@ -1,6 +1,6 @@
 package org.splashform.adoc
 
-import org.splashform.definitions.BmmDefinitions
+import org.splashform.definitions.BmmSyntaxDefinitions
 import java.io.File
 
 /**
@@ -59,8 +59,8 @@ include::ROOT:example${'$'}bmm/{{componentName}}/{{specPackageName}}/{{packageNa
             .replace("{{packageName.sc}}", effPackageName.replaceFirstChar { it.uppercase() })
             .replace("{{componentName}}", componentName)
             .replace("{{specPackageName}}", if (!packageName.isEmpty()) specPackageName else "")
-            .replace("{{packageName}}", effPackageName.replace(BmmDefinitions.PACKAGE_NAME_DELIMITER, File.separatorChar))
-            .replace("{{packageBaseName}}", effPackageName.substringAfterLast(BmmDefinitions.PACKAGE_NAME_DELIMITER))
+            .replace("{{packageName}}", effPackageName.replace(BmmSyntaxDefinitions.PACKAGE_NAME_DELIMITER, File.separatorChar))
+            .replace("{{packageBaseName}}", effPackageName.substringAfterLast(BmmSyntaxDefinitions.PACKAGE_NAME_DELIMITER))
             .replace("{{CLASSES}}", classes)
     }
 
@@ -78,7 +78,7 @@ include::ROOT:example${'$'}bmm/{{componentName}}/{{specPackageName}}/{{packageNa
         return navPackageClassRefTemplate
             .replace("{{componentName}}", componentName)
             .replace("{{specPackageName}}", specPackageName)
-            .replace("{{packageName}}", packageName.replace(BmmDefinitions.PACKAGE_NAME_DELIMITER, File.separatorChar))
+            .replace("{{packageName}}", packageName.replace(BmmSyntaxDefinitions.PACKAGE_NAME_DELIMITER, File.separatorChar))
             .replace("{{className}}", className)
     }
 

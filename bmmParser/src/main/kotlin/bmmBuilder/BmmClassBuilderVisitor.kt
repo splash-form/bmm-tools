@@ -1,6 +1,7 @@
 // Generated from /home/thomas/Splash/splashform/bmm-tools/bmmParser/src/main/antlr/BmmlParser.g4 by ANTLR 4.13.1
 package org.splashform.bmmBuilder
 
+import org.splashform.definitions.BmmSyntaxDefinitions
 import org.antlr.v4.kotlinruntime.ParserRuleContext
 import org.antlr.v4.kotlinruntime.tree.TerminalNode
 import org.splashform.bmmModel.BasicDefinitions
@@ -44,7 +45,6 @@ import org.splashform.bmmModel.value.BmmIndexedContainerValue
 import org.splashform.bmmModel.value.BmmIntegerValue
 import org.splashform.bmmModel.value.BmmPrimitiveValue
 import org.splashform.bmmModel.value.BmmStringValue
-import org.splashform.definitions.BmmDefinitions
 import org.splashform.definitions.ElDefinitions
 import org.splashform.definitions.ElDefinitions.SYM_RESULT
 import org.splashform.definitions.ElDefinitions.SYM_SELF
@@ -66,7 +66,6 @@ import org.splashform.elModel.reference.ElTypeRef
 import org.splashform.elModel.reference.ElWritableVariableRef
 import org.splashform.bmmParser.generated.BmmlParser
 import org.splashform.bmmParser.generated.BmmlParserBaseVisitor
-import org.splashform.bmmParser.generated.BmmlParserVisitor
 import org.splashform.bmmUtils.Logger
 import java.util.Stack
 import kotlin.collections.contains
@@ -813,7 +812,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
      * or similar.
      */
     private fun typeIdIsContainer(ctx: BmmlParser.TypeIdContext): Boolean {
-        return ctx.text.count{it == BmmDefinitions.GENERIC_LEFT_DELIM} > 0 &&                       // generic
+        return ctx.text.count{it == BmmSyntaxDefinitions.GENERIC_LEFT_DELIM} > 0 &&                       // generic
             (BmmBuiltins.builtinContainerTypes.any { it -> ctx.text.startsWith(it) } ||     // List, Set etc
                     ctx.text.startsWith(BmmBuiltins.BUILTIN_MAP_TYPE_NAME)                  // Map
         )

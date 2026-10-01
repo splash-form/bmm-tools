@@ -1,9 +1,6 @@
 package org.splashform.bmmModel.type
 
-import org.splashform.definitions.BmmDefinitions
-import org.splashform.bmmModel.type.BmmSignature
-import org.splashform.bmmModel.type.BmmTupleType
-import org.splashform.bmmModel.type.BmmType
+import org.splashform.definitions.BmmSyntaxDefinitions
 
 
 /**
@@ -25,13 +22,13 @@ abstract class BmmRoutineType(resultType: BmmType): BmmSignature(resultType) {
      */
     override val typeName: String
         get() = buildString {
-            append(BmmDefinitions.FUNCTION_LEFT_DELIM)
+            append(BmmSyntaxDefinitions.FUNCTION_LEFT_DELIM)
             if (argumentTypes != null)
                 append(argumentTypes!!.itemTypes.joinToString (", ") { bmmType -> bmmType.typeSignature })
-            append(BmmDefinitions.FUNCTION_RIGHT_DELIM)
+            append(BmmSyntaxDefinitions.FUNCTION_RIGHT_DELIM)
 
             // Result part: always output something, because even Procedure has the Unit type
-            append(BmmDefinitions.LAMBDA_ARROW)
+            append(BmmSyntaxDefinitions.LAMBDA_ARROW)
             append(resultType.typeName)
         }
 

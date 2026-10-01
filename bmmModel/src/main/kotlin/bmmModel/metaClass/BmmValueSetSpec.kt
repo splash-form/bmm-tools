@@ -1,6 +1,6 @@
 package org.splashform.bmmModel.metaClass
 
-import org.splashform.definitions.BmmDefinitions
+import org.splashform.definitions.BmmSyntaxDefinitions
 
 /**
  * Specification of a value set constraint on a type. The value constraint becomes
@@ -12,7 +12,7 @@ class BmmValueSetSpec(resourceId: String, valueSetId: String) {
      * Make from a String of the form "resource_id::value_set_id". The first part may be empty.
      */
     constructor(aConstraintStr: String): this("","") {
-        val sepPos = aConstraintStr.lastIndexOf(BmmDefinitions.PACKAGE_NAME_DELIMITER)
+        val sepPos = aConstraintStr.lastIndexOf(BmmSyntaxDefinitions.PACKAGE_NAME_DELIMITER)
         if (sepPos >= 0) {
             resourceId = aConstraintStr.substring(0, sepPos)
             valueSetId = aConstraintStr.substring(sepPos + 1)
@@ -35,7 +35,7 @@ class BmmValueSetSpec(resourceId: String, valueSetId: String) {
 
     fun asString(): String {
         return if (resourceId.isNotEmpty()) {
-            "$resourceId${BmmDefinitions.PACKAGE_NAME_DELIMITER}$valueSetId"
+            "$resourceId${BmmSyntaxDefinitions.PACKAGE_NAME_DELIMITER}$valueSetId"
         } else {
             valueSetId
         }
@@ -46,6 +46,6 @@ class BmmValueSetSpec(resourceId: String, valueSetId: String) {
     // have to make this a function, because of Kotlin's dumb constructor rules that force
     // an initial create with this().
     fun typeSignature(): String =
-        BmmDefinitions.SYM_LEFT_GUILLEMET + toString() + BmmDefinitions.SYM_RIGHT_GUILLEMET
+        BmmSyntaxDefinitions.SYM_LEFT_GUILLEMET + toString() + BmmSyntaxDefinitions.SYM_RIGHT_GUILLEMET
 
 }

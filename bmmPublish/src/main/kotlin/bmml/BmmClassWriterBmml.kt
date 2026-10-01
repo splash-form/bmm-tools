@@ -8,7 +8,7 @@ import org.splashform.bmmModel.feature.BmmTaggedExpression
 import org.splashform.bmmModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaClass.BmmEnumeration
 import org.splashform.bmmModel.metaClass.BmmFeatureGroup
-import org.splashform.bmmSerialiser.BmmSyntaxDefinitions
+import org.splashform.definitions.BmmSyntaxDefinitions
 import org.splashform.publisher.BmmClassWriter
 
 /**
@@ -49,10 +49,18 @@ class BmmClassWriterBmml() : BmmClassWriter() {
     // Called after enterBmmClass, before enterBmmFeatureGroup
     override fun enterBmmEnumeration(element: BmmEnumeration) {
         val enumDocSb: StringBuilder = StringBuilder()
+
+        // output pseudo-feature_group("values"); this is not a real feature group,
+        // so not picked up below; we have to output the values here as well
+        enumDocSb.append("${BmmSyntaxDefinitions.SYM_FEATURE_GROUP} (\"${BmmSyntaxDefinitions.BMM_ENUM_VALUES_GROUP}\")\n\n")
         element.itemNames.forEachIndexed { index, name ->
-            enumDocSb.append("${BmmSyntaxDefinitions.BMM_INDENT2}$name (${element.itemValues[index].value})\n\n")
+            featureDoc.append( element.documentation.replace(
+                BmmSyntaxDefinitions.BLOCK_COMMENT_MARKER,
+                "${BmmSyntaxDefinitions.BMM_INDENT}${BmmSyntaxDefinitions.BLOCK_COMMENT_LEADER} "))
+            enumDocSb.append("${BmmSyntaxDefinitions.BMM_INDENT2}$name (${element.itemValues[index]})${BmmSyntaxDefinitions.SYM_STMT_TERMINATOR}\n\n")
         }
-        featureGroupsDoc["values"] = enumDocSb.toString()
+
+        featureGroupsDoc[BmmSyntaxDefinitions.BMM_ENUM_VALUES_GROUP] = enumDocSb.toString()
     }
 
     override fun exitBmmClass(element: BmmClass) {

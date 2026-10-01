@@ -1,7 +1,6 @@
 package org.splashform.bmmModel.type
 
 import org.splashform.definitions.BmmBuiltins
-import org.splashform.bmmModel.type.BmmTupleType
 
 /**
  * BMM meta-type of a procedure declaration.
