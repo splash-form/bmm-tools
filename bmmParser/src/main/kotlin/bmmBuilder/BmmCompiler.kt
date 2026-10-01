@@ -1,7 +1,7 @@
 package org.splashform.bmmBuilder
 
 import org.splashform.bmmBuilder.BmmModelBuilder.Companion.CS_BUILT
-import org.splashform.bmmModel.model.BmmModelAccess
+import org.splashform.bmmModel.modelAccess.BmmModelAccess
 import org.splashform.bmmUtils.Logger
 import org.splashform.bmmUtils.toClickableReport
 import org.splashform.splash.SplashComponentType

@@ -6,7 +6,7 @@ import org.splashform.adoc.AdocTabbedClassTemplate
 import org.splashform.adoc.BmmClassWriterAdoc
 import org.splashform.definitions.BmmDefinitions
 import org.splashform.bmmModel.metaClass.BmmClass
-import org.splashform.bmmModel.model.BmmModelAccess
+import org.splashform.bmmModel.modelAccess.BmmModelAccess
 import org.splashform.bmmModel.visitor.BmmClassIterator
 import org.splashform.bmml.BmmClassWriterBmml
 import org.splashform.bmmUtils.Logger

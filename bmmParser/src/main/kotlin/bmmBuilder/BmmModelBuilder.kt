@@ -1,9 +1,8 @@
 package org.splashform.bmmBuilder
 
-import org.splashform.bmmModel.metaClass.BmmGenericClass
 import org.splashform.definitions.BmmDefinitions
 import org.splashform.bmmModel.model.BmmModel
-import org.splashform.bmmModel.model.BmmModelAccess
+import org.splashform.bmmModel.modelAccess.BmmModelAccess
 import org.splashform.bmmModel.model.BmmPackage
 import org.splashform.bmmModel.model.BmmPackageMetadata
 import org.splashform.bmmModel.model.readBmmPackageMetadata

@@ -1,4 +1,6 @@
-package org.splashform.bmmModel.model
+package org.splashform.bmmModel.modelAccess
+
+import org.splashform.bmmModel.model.BmmModel
 
 /**
  * Access to service interface to object model.

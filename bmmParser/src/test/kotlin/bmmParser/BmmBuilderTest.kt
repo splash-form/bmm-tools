@@ -1,7 +1,7 @@
 package bmmParser
 
 import org.splashform.bmmModel.metaClass.BmmClass
-import org.splashform.bmmModel.model.BmmModelAccess
+import org.splashform.bmmModel.modelAccess.BmmModelAccess
 import org.junit.jupiter.api.Test
 import org.splashform.bmmBuilder.BmmCompiler
 import org.splashform.bmmUtils.LogLevel

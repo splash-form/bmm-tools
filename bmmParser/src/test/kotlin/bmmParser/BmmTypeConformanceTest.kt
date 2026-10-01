@@ -11,7 +11,7 @@ import org.splashform.bmmBuilder.BmmCompiler
 import org.splashform.bmmBuilder.BmmModelValidator
 import org.splashform.bmmModel.metaClass.BmmGenericClass
 import org.splashform.bmmModel.model.BmmModel
-import org.splashform.bmmModel.model.BmmModelAccess
+import org.splashform.bmmModel.modelAccess.BmmModelAccess
 import org.splashform.bmmModel.type.BmmContainerType
 import org.splashform.bmmModel.type.BmmFunctionType
 import org.splashform.bmmModel.type.BmmGenericType
