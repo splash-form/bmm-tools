@@ -64,7 +64,7 @@ class UmlDiagPackageWriter {
                 cl.packagePath,
                 cl.isAbstract,
                 cl.metaTypeName,
-                cl.name,
+                cl.type.typeSignature,
                 SplashPublishDefinitions.htmlLinkForClass(cl, AppConfig.relDocRoot)))
         }
 
@@ -112,7 +112,7 @@ class UmlDiagPackageWriter {
                 cl.packagePath,
                 cl.isAbstract,
                 cl.metaTypeName,
-                cl.name,
+                cl.type.typeSignature,
                 SplashPublishDefinitions.htmlLinkForClass(cl, AppConfig.relDocRoot))
             )
         }
