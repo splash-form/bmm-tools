@@ -7,7 +7,6 @@ import org.splashform.elModel.agent.ElFunctionAgent
 
 class ElForAll(agent: ElFunctionAgent): ElFunctionCall(ElDefinitions.SYM_FOR_ALL_TEXT, agent) {
 
-
     /**
      * Reference form of this function call.
      */
@@ -27,7 +26,7 @@ class ElForAll(agent: ElFunctionAgent): ElFunctionCall(ElDefinitions.SYM_FOR_ALL
 
         sb.append(" ${ElDefinitions.SYM_BROKEN_BAR} ")
 
-        sb.append ("${agent.closedArgs}")
+        sb.append (agent.closedArgs)
 
         return sb.toString()
     }

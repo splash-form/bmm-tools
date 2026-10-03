@@ -2,6 +2,7 @@
 package org.splashform.bmmBuilder
 
 import elModel.reference.ElForAll
+import elModel.reference.ElThereExists
 import org.splashform.definitions.BmmSyntaxDefinitions
 import org.antlr.v4.kotlinruntime.ParserRuleContext
 import org.antlr.v4.kotlinruntime.tree.TerminalNode
@@ -1028,7 +1029,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
      */
     override fun visitElExprThereExists(ctx: BmmlParser.ElExprThereExistsContext) {
         // first, create the function call object
-        val funcCall = ElFunctionCall(ElDefinitions.SYM_THERE_EXISTS_TEXT, ElFunctionAgent(ElDefinitions.SYM_THERE_EXISTS_TEXT))
+        val funcCall = ElThereExists(ElFunctionAgent(ElDefinitions.SYM_THERE_EXISTS_TEXT))
 
         // visit the valueGenerator, this will leave an ElExpression on the stack, which we take
         visitChildren (ctx.elValueGenerator())
@@ -1043,6 +1044,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
         val argsTupleList =  mutableListOf<ElTupleItem>()
         argsTupleList.add(0, ElTupleItem(elExpression.peek()))
         funcCall.agent.closedArgs = ElTuple(argsTupleList)
+        funcCall.agent.openArgs.add(ctx.elVariableId().text)
 
         popElExpression("visitElExprThereExists(2): POP there_exists expr arg")
 
