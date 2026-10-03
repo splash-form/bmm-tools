@@ -34,10 +34,10 @@ class BmmClassWriterBmml() : BmmClassWriter() {
         )
         classDocSb.append("$classCmt\n")
 
-        classDocSb.append(if (element.isBuiltin) "${BmmSyntaxDefinitions.SYM_BUILTIN} " else "")
         classDocSb.append(if (element.isAbstract) "${BmmSyntaxDefinitions.SYM_ABSTRACT} " else "")
+        classDocSb.append(if (element.isBuiltin) "${BmmSyntaxDefinitions.SYM_BUILTIN} " else "")
         classDocSb.append("${element.metaTypeName} ")
-        classDocSb.append("${element.name}\n")
+        classDocSb.append("${element.type.typeSignature}\n")
 
         if (element is BmmEnumeration) {
             classDocSb.append("${BmmSyntaxDefinitions.BMM_INDENT}${BmmSyntaxDefinitions.SYM_BASE_TYPE} ")

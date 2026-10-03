@@ -13,7 +13,6 @@
 | Abstract ancestor of container types whose items are addressable in some way.
 |
 abstract builtin class Container<T: Any>
-    is_a Any
 
 feature_group ("access")
 

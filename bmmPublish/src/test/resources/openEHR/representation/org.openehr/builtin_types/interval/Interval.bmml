@@ -14,7 +14,6 @@
 | included or not included. Interval of ordered items.
 |
 abstract class Interval<T: Ordered>
-    is_a Any
 
 feature_group ("access")
 

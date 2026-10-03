@@ -302,8 +302,7 @@ abstract class BmmClass(srcDesc: BmmSourceArtifact, name: String, documentation:
      * always returns true).
      */
     fun hasAncestors(): Boolean = inheritanceParents.size > 1 ||
-            inheritanceParents.size == 1 && !inheritanceParents.containsKey(BasicDefinitions.ANY_TYPE_NAME) ||
-            inheritanceParents.size == 0
+            inheritanceParents.size == 1 && !inheritanceParents.containsKey(BasicDefinitions.ANY_TYPE_NAME)
 
     /**
      * True if [aClassName] is the name of an ancestor class; excludes Any, which is an ancestor of everything.

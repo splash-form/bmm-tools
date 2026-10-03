@@ -4,6 +4,7 @@ import org.splashform.bmmModel.metaClass.BmmClass
 import org.splashform.definitions.BmmDefinitions
 
 data class BmmError (
+    val isWarning: Boolean,
     val compilerContext: String,
     val sourceContext: BmmClass,
     val sourceLine: Int,

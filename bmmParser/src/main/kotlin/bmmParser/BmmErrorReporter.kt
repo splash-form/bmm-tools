@@ -38,6 +38,21 @@ class BmmErrorReporter(modelName: String) {
      * Report an error for class 'context' - it will be added to the errors for that class.
      */
     fun reportError (sourceContext: BmmClass, contextLine: Int, msg: String) {
+        doReportError (false, sourceContext, contextLine, msg)
+        throw BmmBuilderException("Fatal error")
+    }
+
+    /**
+     * Report an error for class 'context' - it will be added to the errors for that class.
+     */
+    fun reportWarning (sourceContext: BmmClass, contextLine: Int, msg: String) {
+        doReportError (true, sourceContext, contextLine, msg)
+    }
+
+    /**
+     * Create the error object.
+     */
+    fun doReportError (isWarning: Boolean, sourceContext: BmmClass, contextLine: Int, msg: String) {
         val callSite = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE).walk { frames ->
             frames.skip(2).limit(1).findFirst().map { frame ->
                 CallSite(
@@ -46,9 +61,7 @@ class BmmErrorReporter(modelName: String) {
                 )
             }.orElse(CallSite("unknown", "unknown"))
         }
-        addError(BmmError("${callSite.className}.${callSite.methodName}", sourceContext, contextLine, msg))
-
-        throw BmmBuilderException("Fatal error")
+        addError(BmmError(isWarning, "${callSite.className}.${callSite.methodName}", sourceContext, contextLine, msg))
     }
 
     /**
@@ -58,7 +71,14 @@ class BmmErrorReporter(modelName: String) {
         errors.forEach { (clPath, errs) ->
             Logger.error{"---------- model: $modelName / $clPath ----------"}
             errs.forEach { err ->
-                Logger.error{"  $err"}
+                when (err.isWarning) {
+                    true -> {
+                        Logger.warn{"  $err"}
+                    }
+                    false -> {
+                        Logger.error{"  $err"}
+                    }
+                }
             }
         }
     }

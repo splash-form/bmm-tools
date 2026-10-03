@@ -132,11 +132,18 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
 
             visitTypeId(inhTypeIdCtx)
             if (bmmType.peek() is BmmModelType) {
-                if (!bmmClassBuildCtx.bmmClass.hasInheritanceParent((bmmType.peek() as BmmModelType).definingClass.name))
+                val inhClassname = (bmmType.peek() as BmmModelType).definingClass.name
+
+                // Warn if Any type is included, because it messes up round tripping
+                if (inhClassname.equals(BasicDefinitions.ANY_TYPE_NAME, ignoreCase = true))
+                    reportWarning (ctx,
+                        "Warning: inheritance to $inhClassname declaration ignored; recommend removal"
+                    )
+                else if (!bmmClassBuildCtx.bmmClass.hasInheritanceParent(inhClassname))
                     bmmClassBuildCtx.bmmClass.addInheritanceParent(bmmType.peek() as BmmModelType, sourceLine(inhTypeIdCtx))
                 else
                     reportError (ctx,
-                        "Error: adding type ${(bmmType.peek() as BmmModelType).definingClass.name} as ancestor of ${bmmClassBuildCtx.bmmClass.name} will create a cycle"
+                        "Error: adding type $inhClassname as ancestor of ${bmmClassBuildCtx.bmmClass.name} will create a cycle"
                     )
             } else
                 reportError (ctx,"In ${bmmClassBuildCtx.bmmClass}, could not create type for inherited type ${inhTypeIdCtx.text}")
@@ -2145,4 +2152,8 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
         bmmModelBuildContext.errorReporter.reportError(bmmClassBuildCtx.bmmClass, line, msg)
     }
 
+    fun reportWarning (ctx: ParserRuleContext, msg: String) {
+        val line: Int = if (ctx.start != null) ctx.start!!.line else -1
+        bmmModelBuildContext.errorReporter.reportWarning(bmmClassBuildCtx.bmmClass, line, msg)
+    }
 }
