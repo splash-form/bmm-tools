@@ -19,8 +19,8 @@ val libGrammars by configurations.creating {
 }
 
 dependencies {
-    libGrammars("org.splashform:grammar-core:0.2.1")
-    libGrammars("org.splashform:elParser:0.2.1")
+    libGrammars("org.splashform:grammar-core:0.2.2")
+    libGrammars("org.splashform:elParser:0.2.2")
 }
 
 // Using Sync (not Copy) so stale files are removed and Gradle's up-to-date checking fires
