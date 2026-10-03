@@ -40,7 +40,7 @@ class BmmIndexedContainerValue(aValueLiteral: String): BmmLiteralValue<BmmIndexe
             sb.append(v.toString())
             sb.append(",\n")
         }
-        sb.append("${BmmSyntaxDefinitions.MAP_RIGHT_DELIM}${BmmSyntaxDefinitions.ARRAY_RIGHT_DELIM}\n")
+        sb.append("${BmmSyntaxDefinitions.ARRAY_RIGHT_DELIM}${BmmSyntaxDefinitions.MAP_RIGHT_DELIM}\n")
 
         return sb.toString()
     }
