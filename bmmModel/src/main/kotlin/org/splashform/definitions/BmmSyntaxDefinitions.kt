@@ -13,6 +13,7 @@ object BmmSyntaxDefinitions {
 
     const val BLOCK_COMMENT_LEADER = "|"
     const val BLOCK_COMMENT_MARKER = "\${CMT}"
+    const val LINE_COMMENT_LEADER = "||"
 
     // ------------ keywords -------------
 
