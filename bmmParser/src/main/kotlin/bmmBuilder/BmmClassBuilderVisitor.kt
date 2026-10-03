@@ -1315,175 +1315,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
-    override fun visitCComplexObject(ctx: BmmlParser.CComplexObjectContext) {
-        visitChildren(ctx)
-    }
-
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
-    override fun visitNodeId(ctx: BmmlParser.NodeIdContext) {
-        visitChildren(ctx)
-    }
-
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
-    override fun visitNodeIdCode(ctx: BmmlParser.NodeIdCodeContext) {
-        visitChildren(ctx)
-    }
-
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
-    override fun visitCAttributes(ctx: BmmlParser.CAttributesContext) {
-        visitChildren(ctx)
-    }
-
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
-    override fun visitCAttribute(ctx: BmmlParser.CAttributeContext) {
-        visitChildren(ctx)
-    }
-
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
-    override fun visitCAttributeDef(ctx: BmmlParser.CAttributeDefContext) {
-        visitChildren(ctx)
-    }
-
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
-    override fun visitCRegularObjectOrdered(ctx: BmmlParser.CRegularObjectOrderedContext) {
-        visitChildren(ctx)
-    }
-
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
-    override fun visitSiblingOrder(ctx: BmmlParser.SiblingOrderContext) {
-        visitChildren(ctx)
-    }
-
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
-    override fun visitCRegularObject(ctx: BmmlParser.CRegularObjectContext) {
-        visitChildren(ctx)
-    }
-
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
-    override fun visitCArchetypeRoot(ctx: BmmlParser.CArchetypeRootContext) {
-        visitChildren(ctx)
-    }
-
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
-    override fun visitCComplexObjectProxy(ctx: BmmlParser.CComplexObjectProxyContext) {
-        visitChildren(ctx)
-    }
-
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
-    override fun visitCRegularPrimitiveObject(ctx: BmmlParser.CRegularPrimitiveObjectContext) {
-        visitChildren(ctx)
-    }
-
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
-    override fun visitArchetypeSlot(ctx: BmmlParser.ArchetypeSlotContext) {
-        visitChildren(ctx)
-    }
-
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
-    override fun visitCIncludes(ctx: BmmlParser.CIncludesContext) {
-        visitChildren(ctx)
-    }
-
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
-    override fun visitCExcludes(ctx: BmmlParser.CExcludesContext) {
-        visitChildren(ctx)
-    }
-
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
-    override fun visitArchetypeIdConstraint(ctx: BmmlParser.ArchetypeIdConstraintContext) {
-        visitChildren(ctx)
-    }
-
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
-    override fun visitCAttributeTuple(ctx: BmmlParser.CAttributeTupleContext) {
-        visitChildren(ctx)
-    }
-
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
-    override fun visitCAttributeTupleAttrs(ctx: BmmlParser.CAttributeTupleAttrsContext) {
-        visitChildren(ctx)
-    }
-
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
-    override fun visitCPrimitiveTuples(ctx: BmmlParser.CPrimitiveTuplesContext) {
-        visitChildren(ctx)
-    }
-
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
-    override fun visitCPrimitiveTuple(ctx: BmmlParser.CPrimitiveTupleContext) {
-        visitChildren(ctx)
-    }
-
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
-    override fun visitCExistence(ctx: BmmlParser.CExistenceContext) {
-        visitChildren(ctx)
-    }
-
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
-    override fun visitExistence(ctx: BmmlParser.ExistenceContext) {
-        visitChildren(ctx)
-    }
-
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
-    override fun visitCCardinality(ctx: BmmlParser.CCardinalityContext) {
-        visitChildren(ctx)
-    }
-
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
     override fun visitCardinality(ctx: BmmlParser.CardinalityContext) {
-        visitChildren(ctx)
-    }
-
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
-    override fun visitCOccurrences(ctx: BmmlParser.COccurrencesContext) {
         visitChildren(ctx)
     }
 
@@ -1729,11 +1561,10 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
     }
 
     /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     * the following will put a bunch of ElLiteral objects on the stack; if there is
+     * nothing, the object will be empty
      */
     override fun visitIntegerValues(ctx: BmmlParser.IntegerValuesContext) {
-        // the following will put a bunch of ElLiteral objects on the stack; if there is
-        // nothing, the object will be empty
         visitChildren(ctx)
 
         primitiveValues.clear()

@@ -54,12 +54,14 @@ class BmmClassWriterBmml() : BmmClassWriter() {
         classStartDoc = classDocSb.toString()
     }
 
+    //
     // Called after enterBmmClass, before enterBmmFeatureGroup
+    //
     override fun enterBmmEnumeration(element: BmmEnumeration) {
         val enumDocSb: StringBuilder = StringBuilder()
 
         // output pseudo-feature_group("values"); this is not a real feature group,
-        // so not picked up below; we have to output the values here as well
+        // so not picked up below
         enumDocSb.append("${BmmSyntaxDefinitions.SYM_FEATURE_GROUP} (\"${BmmSyntaxDefinitions.BMM_ENUM_VALUES_GROUP}\")\n\n")
         element.itemNames.forEachIndexed { index, name ->
             featureDoc.append( element.documentation.replace(
