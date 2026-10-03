@@ -63,11 +63,13 @@ class BmmClassWriterBmml() : BmmClassWriter() {
         // output pseudo-feature_group("values"); this is not a real feature group,
         // so not picked up below
         enumDocSb.append("${BmmSyntaxDefinitions.SYM_FEATURE_GROUP} (\"${BmmSyntaxDefinitions.BMM_ENUM_VALUES_GROUP}\")\n\n")
+
+        // We have to output the values here as well
         element.itemNames.forEachIndexed { index, name ->
-            featureDoc.append( element.documentation.replace(
+            enumDocSb.append( element.itemDocs[index].replace(
                 BmmSyntaxDefinitions.BLOCK_COMMENT_MARKER,
                 "${BmmSyntaxDefinitions.BMM_INDENT}${BmmSyntaxDefinitions.BLOCK_COMMENT_LEADER} "))
-            enumDocSb.append("${BmmSyntaxDefinitions.BMM_INDENT2}$name (${element.itemValues[index]})${BmmSyntaxDefinitions.SYM_STMT_TERMINATOR}\n\n")
+            enumDocSb.append("${BmmSyntaxDefinitions.BMM_INDENT}$name (${element.itemValues[index]})${BmmSyntaxDefinitions.SYM_STMT_TERMINATOR}\n\n")
         }
 
         featureGroupsDoc[BmmSyntaxDefinitions.BMM_ENUM_VALUES_GROUP] = enumDocSb.toString()
