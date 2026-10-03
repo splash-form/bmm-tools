@@ -1384,6 +1384,10 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
      *      primitiveList: '(' primitiveValues? ')' ;
      */
     override fun visitPrimitiveList(ctx: BmmlParser.PrimitiveListContext) {
+        // clear first: the nested primitiveValues rule (which repopulates this field) is not
+        // visited at all for an empty list, so without this an empty '()' would silently pick up
+        // whatever a previously-visited sibling list left behind.
+        primitiveValues.clear()
         // the following will populate primitiveValues if the list is not empty
         visitChildren(ctx)
 
@@ -1394,6 +1398,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
         pushElExpression(ElLiteral(newList), "visitPrimitiveList: PUSH ${newList}")
     }
     override fun visitPrimitiveArray(ctx: BmmlParser.PrimitiveArrayContext) {
+        primitiveValues.clear()
         visitChildren(ctx)
         val newList = BmmContainerValue(ctx.text)
         primitiveValues.forEach { it ->
@@ -1403,6 +1408,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
 
     }
     override fun visitPrimitiveSet(ctx: BmmlParser.PrimitiveSetContext) {
+        primitiveValues.clear()
         visitChildren(ctx)
         val newList = BmmContainerValue(ctx.text)
         primitiveValues.forEach { it ->
@@ -1551,7 +1557,8 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
         for (i in 1..ctx.stringValue().size) {
             val elExpr = elExpression.peek()
             if (elExpr is ElLiteral && elExpr.value is BmmStringValue) {
-                primitiveValues.add(elExpr.value as BmmPrimitiveValue)
+                // add at front, since on the stack it's reverse (last-pushed-first) order
+                primitiveValues.add(0, elExpr.value as BmmPrimitiveValue)
                 popElExpression("visitStringValues: POP item")
             }
             else
@@ -1575,7 +1582,8 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
         for (i in 1..ctx.integerValue().size) {
             val elExpr = elExpression.peek()
             if (elExpr is ElLiteral && elExpr.value is BmmIntegerValue) {
-                primitiveValues.add(elExpr.value as BmmPrimitiveValue)
+                // add at front, since on the stack it's reverse (last-pushed-first) order
+                primitiveValues.add(0, elExpr.value as BmmPrimitiveValue)
                 popElExpression("visitIntegerValues: POP item")
             }
             else
@@ -1622,7 +1630,8 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
         for (i in 1..ctx.realValue().size) {
             val elExpr = elExpression.peek()
             if (elExpr is ElLiteral && elExpr.value is BmmDecimalValue) {
-                primitiveValues.add(elExpr.value as BmmPrimitiveValue)
+                // add at front, since on the stack it's reverse (last-pushed-first) order
+                primitiveValues.add(0, elExpr.value as BmmPrimitiveValue)
                 popElExpression("visitRealValues: POP item")
             }
             else
@@ -1668,7 +1677,8 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
         for (i in 1..ctx.booleanValue().size) {
             val elExpr = elExpression.peek()
             if (elExpr is ElLiteral && elExpr.value is BmmBooleanValue) {
-                primitiveValues.add(elExpr.value as BmmPrimitiveValue)
+                // add at front, since on the stack it's reverse (last-pushed-first) order
+                primitiveValues.add(0, elExpr.value as BmmPrimitiveValue)
                 popElExpression("visitBooleanValues: POP item")
             }
             else
@@ -1694,7 +1704,8 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
         for (i in 1..ctx.characterValue().size) {
             val elExpr = elExpression.peek()
             if (elExpr is ElLiteral && elExpr.value is BmmCharacterValue) {
-                primitiveValues.add(elExpr.value as BmmPrimitiveValue)
+                // add at front, since on the stack it's reverse (last-pushed-first) order
+                primitiveValues.add(0, elExpr.value as BmmPrimitiveValue)
                 popElExpression("visitCharacterValues: POP item")
             }
             else
