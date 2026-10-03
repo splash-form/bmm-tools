@@ -2,6 +2,8 @@ package org.splashform.elModel.agent
 
 import org.splashform.bmmModel.feature.BmmRoutine
 import org.splashform.bmmModel.type.BmmType
+import org.splashform.definitions.BmmSyntaxDefinitions
+import org.splashform.definitions.ElDefinitions
 import org.splashform.elModel.ElFeatureRef
 import org.splashform.elModel.expression.ElTuple
 
@@ -23,7 +25,7 @@ abstract class ElAgent(name: String) : ElFeatureRef(name) {
     /**
      * Open (unbound) argument names of the agent, if any.
      */
-    var openArgs: List<String>? = null
+    val openArgs: MutableList<String> = mutableListOf()
 
     /**
      * The routine definition this agent refers to.
@@ -50,12 +52,10 @@ abstract class ElAgent(name: String) : ElFeatureRef(name) {
     /**
      * True if all arguments are closed, making this agent directly callable.
      *
-     * Post: Result = (openArgs = Void or else openArgs.isEmpty())
+     * Post: Result = openArgs.isEmpty()
      */
     fun isCallable(): Boolean {
-        val result = openArgs == null || openArgs!!.isEmpty()
-        check(result == (openArgs == null || openArgs!!.isEmpty())) { "Post_is_callable" }
-        return result
+        return openArgs.isEmpty()
     }
 
     /**
@@ -63,15 +63,25 @@ abstract class ElAgent(name: String) : ElFeatureRef(name) {
      */
     override fun reference(): String {
         val resultSb = StringBuilder()
+
+        // output the routine name
         resultSb.append(if (scoper != null) "${scoper!!.reference()}.${name}" else name)
 
+        // output the open paren
         resultSb.append("(")
 
-        // handle args
-        resultSb.append(closedArgs.toString())
+        // output the open args
+        if (openArgs.isNotEmpty()) {
+            if (openArgs.size > 1) {resultSb.append('(')}
+            resultSb.append(openArgs.joinToString(), )
+            if (openArgs.size > 1) {resultSb.append(')')}
 
-        resultSb.append(")")
+            // lambda arrow
+            resultSb.append(" ${ElDefinitions.SYM_LAMBDA_ARROW} ")
+        }
 
+        // closed args + closing paren
+        resultSb.append("$closedArgs)")
         return resultSb.toString()
     }
 }

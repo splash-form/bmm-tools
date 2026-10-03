@@ -99,7 +99,7 @@ feature_group ("access")
 
 |
 | invariant
-|    valid_structure: ∀ r:rows ¦ (∀ i:items ¦ i instance_of ELEMENT);
+|   valid_structure: ∀ r:rows ¦ (∀ i:items ¦ i instance_of ELEMENT);
 |
 
 end

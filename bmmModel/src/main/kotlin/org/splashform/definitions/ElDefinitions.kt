@@ -13,6 +13,7 @@ object ElDefinitions {
      */
     const val SYM_ASSIGNMENT = ":="
     const val SYM_INTERROGATION = "?" ;
+    const val SYM_LAMBDA_ARROW = "->"
 
     /**
      *Logic symbols

@@ -8,7 +8,7 @@ import org.splashform.elModel.agent.ElFunctionAgent
  * reference (to the called function) and an agent call (it invokes an agent
  * with all arguments closed).
  */
-class ElFunctionCall(name: String, agent: ElFunctionAgent): ElFeatureRef(name), ElAgentCall {
+open class ElFunctionCall(name: String, agent: ElFunctionAgent): ElFeatureRef(name), ElAgentCall {
 
     /**
      * The function agent being called.

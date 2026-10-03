@@ -1,6 +1,7 @@
 // Generated from /home/thomas/Splash/splashform/bmm-tools/bmmParser/src/main/antlr/BmmlParser.g4 by ANTLR 4.13.1
 package org.splashform.bmmBuilder
 
+import elModel.reference.ElForAll
 import org.splashform.definitions.BmmSyntaxDefinitions
 import org.antlr.v4.kotlinruntime.ParserRuleContext
 import org.antlr.v4.kotlinruntime.tree.TerminalNode
@@ -991,7 +992,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
      */
     override fun visitElExprForAll(ctx: BmmlParser.ElExprForAllContext) {
         // first, create the function call object
-        val funcCall = ElFunctionCall(ElDefinitions.SYM_FOR_ALL_TEXT, ElFunctionAgent(ElDefinitions.SYM_FOR_ALL_TEXT))
+        val funcCall = ElForAll(ElFunctionAgent(ElDefinitions.SYM_FOR_ALL_TEXT))
 
         // visit the valueGenerator, this will leave an ElExpression on the stack, which we take
         visitChildren (ctx.elValueGenerator())
@@ -1005,6 +1006,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
         val argsTupleList =  mutableListOf<ElTupleItem>()
         argsTupleList.add(0, ElTupleItem(elExpression.peek()))
         funcCall.agent.closedArgs = ElTuple(argsTupleList)
+        funcCall.agent.openArgs.add(ctx.elVariableId().text)
 
         popElExpression("visitElExprForAll(2): POP for_all expr arg")
 
