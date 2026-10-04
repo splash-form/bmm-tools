@@ -1730,7 +1730,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
 //        for (i in 1..ctx.dateValue().size) {
 //            val elExpr = elExpression.peek()
 //            if (elExpr is ElLiteral && elExpr.value is BmmDateValue) {
-//                primitiveValues.add(elExpr.value as BmmPrimitiveValue)
+//                primitiveValues.add(0, elExpr.value as BmmPrimitiveValue)
 //                popElExpression("visitDateValues: POP item")
 //            }
 //            else
