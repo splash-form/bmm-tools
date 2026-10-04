@@ -40,14 +40,14 @@ class BmmClassWriterAdoc() : BmmClassWriter() {
             if (element.isAbstract) "${BmmSyntaxDefinitions.SYM_ABSTRACT} " else "",
             element.type.typeSignature,
             element.metaTypeName,
-            if (terseView) "" else element.documentation
+            if (propertiesView) "" else element.documentation
                 .replace(BmmSyntaxDefinitions.BLOCK_COMMENT_MARKER, "")
                 .replace(AdocClassTemplate.ADOC_TABLE_SEP, AdocClassTemplate.ADOC_TABLE_SEP_QUOTED)
                 .trim())
         )
 
         // class inheritance row
-        if (!terseView && element.hasAncestors()) {
+        if (!propertiesView && element.hasAncestors()) {
             inheritanceDoc = classTpl.makeClassInheritanceBlock(element.inheritanceParents
                 .map { it -> SplashPublishDefinitions.adocLinkForClass(it.value.definingClass) }
                 .toList())
@@ -175,10 +175,12 @@ class BmmClassWriterAdoc() : BmmClassWriter() {
 
     private fun exitInstantiableFeature(element:BmmFeature) {
         featureDoc.append(classTpl.makePropertyRow(
-            BmmSyntaxDefinitions.syntaxFeatureMetaType(element),
+            if (!propertiesView) BmmSyntaxDefinitions.syntaxFeatureMetaType(element) else "",
             element.name,
             element.bmmType.typeSignatureAssociatedClass(SplashPublishDefinitions::adocLinkForClass),
-            if (element is BmmProperty && element.isNullable) "0..1" else "",
+            if (element is BmmProperty && element.isNullable)
+                                "0..1"
+                            else if (!propertiesView) "" else "1",
             featureCmt
         ))
     }
@@ -187,7 +189,7 @@ class BmmClassWriterAdoc() : BmmClassWriter() {
     private var featureCmt =  ""
 
     override fun enterInvariant(inv: BmmTaggedExpression) {
-        if (!terseView)
+        if (!propertiesView)
             invariantsDoc.add(classTpl.makeInvariant( inv.toString()))
     }
 

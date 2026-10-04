@@ -11,9 +11,10 @@ import org.splashform.elModel.visitor.ElExpressionVisitor
 abstract class BmmClassWriter() : BmmClassVisitor() {
 
     /**
-     * Terse view removes the description and inheritance from the output.
+     * Property view removes the description and inheritance from the output, also
+     * some other verbiage.
      */
-    var terseView: Boolean = false
+    var propertiesView: Boolean = false
 
     /**
      * The output

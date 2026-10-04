@@ -99,13 +99,20 @@ h|{{metaType}} +
 a|{{propDoc}}
 """
 
+    private val tersePropertyTpl: String = """
+h|{{propMultiplicity}}
+|*{{propName}}*: {{propType}}
+a|{{propDoc}}
+"""
+
     fun makePropertyRow(metaType: String,
                         propName: String,
                         propType: String,
                         propMultiplicity: String,
                         propDoc: String): String
     {
-        return propertyTpl
+        val tpl = if (metaType.isEmpty()) tersePropertyTpl else propertyTpl
+        return tpl
             .replace("{{metaType}}", metaType)
             .replace("{{propName}}",  propName)
             .replace("{{propType}}",  propType)

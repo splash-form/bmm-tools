@@ -72,12 +72,12 @@ object Publisher {
             Logger.trace {"============== Generating BmmModel $name ${fileExt} classes ==============="}
             model.classDefinitions.forEach { (name, cl) ->
                 // Write source class (differential) to Class.adoc
-                bmmVisitor.terseView = false
+                bmmVisitor.propertiesView = false
                 publishView(bmmVisitor, cl, "$absTargDir${File.separator}${cl.classRelFilePath(fileExt)}")
 
                 if (includeViews) {
                     // Write flat class to Class-flat.adoc
-                    bmmVisitor.terseView = false
+                    bmmVisitor.propertiesView = false
                     publishView(
                         bmmVisitor,
                         cl.asFlat(),
@@ -85,7 +85,8 @@ object Publisher {
                     )
 
                     // Write properties-only projection to Class-properties.adoc
-                    bmmVisitor.terseView = true
+                    bmmVisitor.propertiesView = true
+
                     publishView(
                         bmmVisitor,
                         cl.asProperties(),
@@ -93,7 +94,7 @@ object Publisher {
                     )
 
                     // Write properties-only flat projection to Class-properties-flat.adoc
-                    bmmVisitor.terseView = true
+                    bmmVisitor.propertiesView = true
                     publishView(
                         bmmVisitor,
                         cl.asFlatProperties(),

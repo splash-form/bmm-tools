@@ -173,7 +173,7 @@ class BmmClassWriterBmml() : BmmClassWriter() {
     }
 
     override fun enterInvariant(inv: BmmTaggedExpression) {
-        if (!terseView) {
+        if (!propertiesView) {
             invariantsDoc.add(inv.toString())
         }
     }
