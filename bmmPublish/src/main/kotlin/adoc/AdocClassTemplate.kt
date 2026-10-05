@@ -93,7 +93,7 @@ h|
      * ------------------ Property row (repeating) ------------------
      */
     private val propertyTpl: String = """
-h|{{metaType}} +
+h|{{override}}{{metaType}} +
   {{propMultiplicity}}
 |*{{propName}}*: {{propType}}
 a|{{propDoc}}
@@ -105,7 +105,8 @@ h|{{propMultiplicity}}
 a|{{propDoc}}
 """
 
-    fun makePropertyRow(metaType: String,
+    fun makePropertyRow(isOverride: Boolean,
+                        metaType: String,
                         propName: String,
                         propType: String,
                         propMultiplicity: String,
@@ -113,6 +114,7 @@ a|{{propDoc}}
     {
         val tpl = if (metaType.isEmpty()) tersePropertyTpl else propertyTpl
         return tpl
+            .replace("{{override}}", if (isOverride) "${BmmSyntaxDefinitions.SYM_OVERRIDE} " else "")
             .replace("{{metaType}}", metaType)
             .replace("{{propName}}",  propName)
             .replace("{{propType}}",  propType)
@@ -167,12 +169,13 @@ a|{{propDoc}}
      * ------------------ Function row (repeating) ------------------
      */
     private val functionTpl: String = """
-h|{{abstract}} {{metaType}}
+h|{{override}}{{abstract}}{{metaType}}
 |*{{routName}}* {{routParams}}: {{routType}}{{aliases}}{{preconds}}{{postconds}}
 a|{{routDoc}}
 """
 
-    fun makeFunctionRow(abstractFlag: Boolean,
+    fun makeFunctionRow(isOverride: Boolean,
+                        abstractFlag: Boolean,
                         metaType: String,
                         routName: String,
                         routParams: List<String>,
@@ -201,15 +204,16 @@ a|{{routDoc}}
             else ""
 
         return functionTpl
-                .replace("{{abstract}}", if (abstractFlag) BmmSyntaxDefinitions.SYM_ABSTRACT else "")
-                .replace("{{metaType}}", metaType)
-                .replace("{{routName}}", routName)
-                .replace("{{routParams}}", routParamsStr)
-                .replace("{{routType}}", routType)
-                .replace("{{routDoc}}", routDoc)
-                .replace("{{preconds}}", precondsStr)
-                .replace("{{postconds}}", postcondsStr)
-                .replace("{{aliases}}", aliasesStr)
+            .replace("{{override}}", if (isOverride) "${BmmSyntaxDefinitions.SYM_OVERRIDE} " else "")
+            .replace("{{abstract}}", if (abstractFlag) "${BmmSyntaxDefinitions.SYM_ABSTRACT} " else "")
+            .replace("{{metaType}}", metaType)
+            .replace("{{routName}}", routName)
+            .replace("{{routParams}}", routParamsStr)
+            .replace("{{routType}}", routType)
+            .replace("{{routDoc}}", routDoc)
+            .replace("{{preconds}}", precondsStr)
+            .replace("{{postconds}}", postcondsStr)
+            .replace("{{aliases}}", aliasesStr)
 
     }
 
@@ -217,12 +221,13 @@ a|{{routDoc}}
      * ------------------ Procedure row (repeating) ------------------
      */
     private val procedureTpl: String = """
-h|{{abstract}} {{metaType}}
+h|{{override}}{{abstract}}{{metaType}}
 |*{{routName}}* {{routParams}}{{preconds}}{{postconds}}
 a|{{routDoc}}
 """
 
-    fun makeProcedureRow(abstractFlag: Boolean,
+    fun makeProcedureRow(isOverride: Boolean,
+                         abstractFlag: Boolean,
                         metaType: String,
                          routName: String,
                          routParams: List<String>,
@@ -244,7 +249,8 @@ a|{{routDoc}}
             else ""
 
         return procedureTpl
-            .replace("{{abstract}}", if (abstractFlag) BmmSyntaxDefinitions.SYM_ABSTRACT else "")
+            .replace("{{override}}", if (isOverride) "${BmmSyntaxDefinitions.SYM_OVERRIDE} " else "")
+            .replace("{{abstract}}", if (abstractFlag) "${BmmSyntaxDefinitions.SYM_ABSTRACT} " else "")
             .replace("{{metaType}}", metaType)
             .replace("{{routName}}", routName)
             .replace("{{routParams}}", routParamsStr)

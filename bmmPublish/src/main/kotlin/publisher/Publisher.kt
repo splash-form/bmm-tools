@@ -73,11 +73,13 @@ object Publisher {
             model.classDefinitions.forEach { (name, cl) ->
                 // Write source class (differential) to Class.adoc
                 bmmVisitor.propertiesView = false
+                bmmVisitor.flatView = false
                 publishView(bmmVisitor, cl, "$absTargDir${File.separator}${cl.classRelFilePath(fileExt)}")
 
                 if (includeViews) {
                     // Write flat class to Class-flat.adoc
                     bmmVisitor.propertiesView = false
+                    bmmVisitor.flatView = true
                     publishView(
                         bmmVisitor,
                         cl.asFlat(),
@@ -86,7 +88,7 @@ object Publisher {
 
                     // Write properties-only projection to Class-properties.adoc
                     bmmVisitor.propertiesView = true
-
+                    bmmVisitor.flatView = false
                     publishView(
                         bmmVisitor,
                         cl.asProperties(),
@@ -95,6 +97,7 @@ object Publisher {
 
                     // Write properties-only flat projection to Class-properties-flat.adoc
                     bmmVisitor.propertiesView = true
+                    bmmVisitor.flatView = true
                     publishView(
                         bmmVisitor,
                         cl.asFlatProperties(),

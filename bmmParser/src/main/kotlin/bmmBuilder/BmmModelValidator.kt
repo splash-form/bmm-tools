@@ -86,11 +86,9 @@ class BmmModelValidator (bmmModel: BmmModel, errorReporter: BmmErrorReporter) {
                 substitutions = formalParams.map { it.name }.zip(actualParams).toMap()
             }
 
-            val parentFeatures = parentClass.asFlat().features
-            cl.features.forEach { (featName, feature) ->
-                val parentFeature = parentFeatures[featName]
-                if (parentFeature != null)
-                    validateFeatureConformance(cl, feature, parentFeature, classParams, substitutions, inhParent)
+            cl.features.values.forEach { feature ->
+                if (feature.override != null)
+                    validateFeatureConformance(cl, feature, feature.override!!, classParams, substitutions, inhParent)
             }
         }
     }

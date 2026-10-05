@@ -17,6 +17,11 @@ abstract class BmmClassWriter() : BmmClassVisitor() {
     var propertiesView: Boolean = false
 
     /**
+     * Flat view causes inclusion of all inherited features.
+     */
+    var flatView: Boolean = false
+
+    /**
      * The output
      */
     var textDoc: String = ""

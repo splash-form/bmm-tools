@@ -148,6 +148,7 @@ class BmmClassWriterAdoc() : BmmClassWriter() {
     override fun exitBmmFunction(element: BmmFunction) {
         // for functions and procedures, output pre- and post-conditions
         featureDoc.append(classTpl.makeFunctionRow(
+            element.override != null && !flatView,
             element.isAbstract,
             BmmSyntaxDefinitions.syntaxFeatureMetaType(element),
             element.name,
@@ -163,6 +164,7 @@ class BmmClassWriterAdoc() : BmmClassWriter() {
     override fun exitBmmProcedure(element: BmmProcedure) {
         // for functions and procedures, output pre- and post-conditions
         featureDoc.append(classTpl.makeProcedureRow(
+            element.override != null && !flatView,
             element.isAbstract,
             BmmSyntaxDefinitions.syntaxFeatureMetaType(element),
             element.name,
@@ -175,6 +177,7 @@ class BmmClassWriterAdoc() : BmmClassWriter() {
 
     private fun exitInstantiableFeature(element:BmmFeature) {
         featureDoc.append(classTpl.makePropertyRow(
+            element.override != null && !propertiesView && !flatView,
             if (!propertiesView) BmmSyntaxDefinitions.syntaxFeatureMetaType(element) else "",
             element.name,
             element.bmmType.typeSignatureAssociatedClass(SplashPublishDefinitions::adocLinkForClass),

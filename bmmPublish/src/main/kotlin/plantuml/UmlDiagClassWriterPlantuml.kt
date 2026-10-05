@@ -113,7 +113,7 @@ class UmlDiagClassWriterPlantuml: BmmClassWriter() {
             isUmlAttributeType (element.bmmType) -> {
                 featureDocSb.append(PlantumlClassTemplate.makeProperty(element.signatureString))
             }
-            isUmlUnitaryRelationType (element.bmmType) -> {
+            isUmlUnitaryRelationType (element.bmmType) && element.override == null -> {
                 val targBmmType = (element.bmmType as BmmModelType)
                 relsDocSb.append(
                     PlantumlClassTemplate.makePropertyRelationSingle(
@@ -123,7 +123,7 @@ class UmlDiagClassWriterPlantuml: BmmClassWriter() {
                         targBmmType.typeBaseName)
                 )
             }
-            isUmlContainerRelationType (element.bmmType) -> {
+            isUmlContainerRelationType (element.bmmType) && element.override == null -> {
                 val targBmmType = (element.bmmType as BmmContainerType).itemType
 
                 relsDocSb.append(

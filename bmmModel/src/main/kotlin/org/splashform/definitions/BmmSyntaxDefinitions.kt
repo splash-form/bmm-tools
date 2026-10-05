@@ -22,6 +22,8 @@ object BmmSyntaxDefinitions {
 
     const val SYM_IMPORT     = "import"
 
+    const val SYM_OVERRIDE   = "override"
+
     const val SYM_ABSTRACT   = "abstract"
     const val SYM_INHERIT    = "is_a"
     const val SYM_BASE_TYPE  = "base_type"

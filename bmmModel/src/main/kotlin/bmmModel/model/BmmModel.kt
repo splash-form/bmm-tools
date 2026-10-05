@@ -819,6 +819,18 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
                 cl.addInheritanceParent(bmmAnyType)
         }
 
+        // Mark features that are overrides
+        classDefinitions.forEach { (clName, cl) ->
+            cl.inheritanceParents.values.forEach { parentType ->
+                val parentFeatures = parentType.definingClass.asFlat().features
+                cl.features.forEach { (featName, feature) ->
+                    val parentFeature = parentFeatures[featName]
+                    if (parentFeature != null)
+                        feature.override = parentFeature
+                }
+            }
+        }
+
         classDefinitions.forEach { (clName, cl) -> cl.markIsBuilt()}
     }
 }
