@@ -2,7 +2,7 @@ package org.splashform.definitions
 
 import org.splashform.bmmModel.BasicDefinitions
 import org.splashform.bmmModel.type.BmmTypeName
-import org.splashform.bmmModel.type.BmmTypeNameParser
+import org.splashform.bmmModel.util.BmmTypeNameParser
 
 
 /**

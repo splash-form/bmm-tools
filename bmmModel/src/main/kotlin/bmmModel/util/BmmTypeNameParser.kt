@@ -1,5 +1,6 @@
-package org.splashform.bmmModel.type
+package org.splashform.bmmModel.util
 
+import org.splashform.bmmModel.type.BmmTypeName
 import org.splashform.definitions.BmmSyntaxDefinitions
 
 /**
@@ -42,9 +43,9 @@ object BmmTypeNameParser {
             val params = splitGenericParams(paramsStr)
 
             val typeName = if (name.length == 1)
-                BmmTypeName.makeFormalParameter(name)
+                BmmTypeName.Companion.makeFormalParameter(name)
             else
-                BmmTypeName.makeSimple(name)
+                BmmTypeName.Companion.makeSimple(name)
 
             params.forEach { paramStr ->
                 val param = parseTypeName(paramStr.trim())
@@ -64,16 +65,16 @@ object BmmTypeNameParser {
             val constrainer = parseTypeName(constrainerStr)
 
             return if (constrainer != null)
-                BmmTypeName.makeFormalParameterConstrained(paramName, constrainer)
+                BmmTypeName.Companion.makeFormalParameterConstrained(paramName, constrainer)
             else
-                BmmTypeName.makeFormalParameter(paramName)
+                BmmTypeName.Companion.makeFormalParameter(paramName)
         }
 
         // Simple type or formal parameter
         return if (trimmed.length == 1)
-            BmmTypeName.makeFormalParameter(trimmed)
+            BmmTypeName.Companion.makeFormalParameter(trimmed)
         else
-            BmmTypeName.makeSimple(trimmed)
+            BmmTypeName.Companion.makeSimple(trimmed)
     }
 
     /**
