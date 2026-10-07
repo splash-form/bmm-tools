@@ -8,6 +8,7 @@ import org.splashform.bmmModel.type.BmmTypeName
 import org.splashform.bmmModel.metaClass.*
 import org.splashform.bmmModel.feature.BmmProperty
 import org.splashform.bmmModel.type.*
+import org.splashform.bmmModel.util.BmmTypeNameParser
 import org.splashform.bmmUtils.model.MultiplicityInterval
 import kotlin.collections.component1
 import kotlin.collections.component2
@@ -17,7 +18,7 @@ import kotlin.collections.component2
  */
 class BmmModel(name: String, documentation: String) : BmmModelElement(name, documentation), BmmPackageContainer {
 
-    // ------------ Access ------------
+    // ------------------- Access --------------------
 
     /**
      * All classes in this model, including for used generic types,
@@ -258,19 +259,22 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
         return result
     }
 
-    // ------------ Status Report ------------
+    // ------------------- Status --------------------
 
     /**
-     * Is `aTypeString` a possible new generic type in the current model, but not yet known?
+     * Is `aTypeString` a possible new generic type in the current model? Must be based on
+     * classes in the model.
      */
     fun candidateGenericTypeName(aTypeString: String): Boolean {
         require(BmmDefinitions.validGenericTypeName(aTypeString)) { "valid_generic_type_name" }
-        if (!hasTypeClassDefinition(aTypeString)) {
-            val typeName = BmmDefinitions.createTypeNameFromString(aTypeString)
+
+        if (hasTypeClassDefinition(aTypeString)) {
+            val typeName = BmmTypeNameParser.execute(aTypeString)
             if (typeName != null && typeName.isGeneric) {
-                return typeName.asStringList().all { typeStr ->
-                    BmmDefinitions.formalGenericParameterName(typeStr) || hasTypeClassDefinition(typeStr)
-                }
+                val baseClassDef = classDefinition(typeName.name)
+                return baseClassDef is BmmGenericClass && baseClassDef.genericParameters.size == typeName.genericParameters.size &&
+                       typeName.asStringList().all { typeStr ->
+                       BmmDefinitions.formalGenericParameterName(typeStr) || hasTypeClassDefinition(typeStr)}
             }
         }
         return false
@@ -348,7 +352,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
         return false
     }
 
-    // ------------ Iteration ------------
+    // -------------------------- Iteration ---------------------------
 
     fun doAllClasses (proc: (cl: BmmClass, inhDepth: Int) -> Unit) {
         doAllClassesDo(anyClassDefinition, 0, proc)
@@ -359,7 +363,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
         cl.immediateDescendants.forEach { doAllClassesDo(it, inhDepth + 1, proc) }
     }
 
-    // ------------ Conformance ------------
+    // -------------------------- Conformance --------------------------
 
     /**
      * True if `aMsPropertyType` is a valid 'MS' dynamic type for `aProperty` in BMM type `aBmmTypeName`.
@@ -376,7 +380,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
 
             // Adjust for case where candidate type is not generic, but bmm_property type is
             if (BmmDefinitions.validGenericTypeName(propConfType) && !BmmDefinitions.validGenericTypeName(aMsPropertyType)) {
-                val typeName = BmmDefinitions.createTypeNameFromString(propConfType)
+                val typeName = BmmTypeNameParser.execute(propConfType)
                 if (typeName != null)
                     propConfType = typeNameToClassKey(typeName.name)
             }
@@ -391,8 +395,8 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
      * constrainer types, or Any during the conformance testing process.
      */
     fun typeConformsTo(aDescType: String, anAncType: String): Boolean {
-        val descTypeName = BmmDefinitions.createTypeNameFromString(aDescType)
-        val ancTypeName = BmmDefinitions.createTypeNameFromString(anAncType)
+        val descTypeName = BmmTypeNameParser.execute(aDescType)
+        val ancTypeName = BmmTypeNameParser.execute(anAncType)
 
         if (descTypeName != null && ancTypeName != null) {
             val descBaseClass = descTypeName.name
@@ -473,7 +477,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
     fun createBmmTypeFromName(aTypeString: String): BmmType {
         require(hasTypeClassDefinition(aTypeString)) { "Valid_name" }
 
-        val typeName = BmmDefinitions.createTypeNameFromString(aTypeString)!!
+        val typeName = BmmTypeNameParser.execute(aTypeString)!!
         return createBmmTypeFromBmmTypeName(typeName)
     }
 
@@ -483,7 +487,7 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
     fun createBmmGenericTypeFromName(aTypeString: String): BmmGenericType {
         require(candidateGenericTypeName(aTypeString)) { "Valid_name" }
 
-        val typeName = BmmDefinitions.createTypeNameFromString(aTypeString)!!
+        val typeName = BmmTypeNameParser.execute(aTypeString)!!
         return createBmmGenericTypeFromBmmTypeName(typeName)
     }
 
@@ -614,10 +618,16 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
         val result = BmmGenericType(genClassDef)
 
         if (aTypeName.isGeneric)
-            aTypeName.genericParameters.forEach { genType ->
+            aTypeName.genericParameters.forEachIndexed { idx, genType ->
                 if (genType.isFormalTypeParameter) {
-                    val genParmDef = genClassDef.genericParameters[genType.name]!!
-                    result.addGenericParameter(genParmDef)
+                    // use the parameter with the corresponding name, or else the one at the same
+                    // position. This allows e.g. List<T> to be used as a type, even if it is declared
+                    // as List<V> in the class definition
+                    val genParmDef = genClassDef.genericParameters[genType.name]
+                    if (genParmDef != null) {
+                        result.addGenericParameter(genParmDef)
+                    } else
+                        result.addGenericParameter (genClassDef.genericParameters.values.elementAt(idx))
                 } else
                     result.addGenericParameter(createBmmTypeFromBmmTypeName(genType))
             }
@@ -814,13 +824,13 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
 
         // Add inheritance to Any to classes with no other ancestors
         val bmmAnyType = classDefinition(BasicDefinitions.ANY_TYPE_NAME).type
-        classDefinitions.forEach { (clName, cl) ->
+        classDefinitions.values.forEach { cl ->
             if (cl.inheritanceParents.isEmpty() && !cl.name.equals(BasicDefinitions.ANY_TYPE_NAME, true))
                 cl.addInheritanceParent(bmmAnyType)
         }
 
         // Mark features that are overrides
-        classDefinitions.forEach { (clName, cl) ->
+        classDefinitions.values.forEach { cl ->
             cl.inheritanceParents.values.forEach { parentType ->
                 val parentFeatures = parentType.definingClass.asFlat().features
                 cl.features.forEach { (featName, feature) ->
@@ -831,7 +841,9 @@ class BmmModel(name: String, documentation: String) : BmmModelElement(name, docu
             }
         }
 
-        classDefinitions.forEach { (clName, cl) -> cl.markIsBuilt()}
+        classDefinitions.values.forEach { cl -> cl.markIsBuilt()}
+
+        markIsBuilt()
     }
 }
 

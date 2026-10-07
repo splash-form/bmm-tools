@@ -92,7 +92,7 @@ object BmmCompiler {
     }
 
     /**
-     * Check if repository is valid.
+     * Check if source repository is valid.
      */
     fun validRepository(): Boolean {
         require(absSrcDir.isDirectory) {"Root directory must be a directory: $absSrcDir"}
@@ -145,13 +145,15 @@ object BmmCompiler {
 
     private fun buildModels() {
         bmmModelBuilders.forEach { modelId, builder ->
-            Logger.trace {"============== Phase 1 - build classes for ${modelId} ==============="}
+            Logger.trace {"============== Phase 1 - build classes for $modelId ==============="}
             builder.buildModel()
 
-            if (builder.compileState == CS_BUILT)
+            if (builder.compileState == CS_BUILT) {
+                Logger.trace { "============== Phase 2 - validate classes for $modelId ===============" }
                 builder.validateModel()
+            }
             else
-                Logger.error {" Phase 1 (build) failed for ${modelId} "}
+                Logger.error {" Phase 1 (build) failed for $modelId"}
         }
     }
 
