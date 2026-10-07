@@ -1,7 +1,7 @@
 package org.splashform.bmmBuilder
 
-import org.splashform.bmmModel.BasicDefinitions
-import org.splashform.definitions.BmmBuiltins
+import org.splashform.bmmModel.definitions.BasicDefinitions
+import org.splashform.bmmModel.definitions.BmmBuiltins
 import org.splashform.bmmModel.metaClass.BmmClass
 import org.splashform.bmmModel.type.BmmType
 import org.splashform.bmmParser.BmmStatusReporter

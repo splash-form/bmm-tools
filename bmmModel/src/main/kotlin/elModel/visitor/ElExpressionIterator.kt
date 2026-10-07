@@ -1,4 +1,4 @@
-package org.splashform.elModel.visitor
+package elModel.visitor
 
 import org.splashform.elModel.ElFeatureRef
 import org.splashform.elModel.ElFunctionCall

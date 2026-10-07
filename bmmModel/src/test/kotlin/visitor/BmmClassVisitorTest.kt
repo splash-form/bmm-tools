@@ -16,7 +16,7 @@ import org.splashform.bmmModel.type.BmmSimpleType
 import org.splashform.bmmModel.type.BmmType
 import org.splashform.bmmModel.visitor.BmmClassIterator
 import org.splashform.bmmModel.visitor.BmmClassVisitor
-import org.splashform.elModel.visitor.ElExpressionVisitor
+import elModel.visitor.ElExpressionVisitor
 import org.junit.jupiter.api.Test
 import org.splashform.bmmModel.metaClass.BmmSourceArtifact
 import kotlin.test.assertTrue

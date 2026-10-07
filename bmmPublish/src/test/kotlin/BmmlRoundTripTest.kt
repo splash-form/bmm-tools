@@ -7,7 +7,7 @@ import org.splashform.bmmModel.modelAccess.BmmModelAccess
 import org.splashform.bmmModel.visitor.BmmClassIterator
 import org.splashform.bmmUtils.LogLevel
 import org.splashform.bmmUtils.LoggerConfig
-import org.splashform.definitions.BmmDefinitions
+import org.splashform.bmmModel.definitions.BmmDefinitions
 import java.io.File
 
 /** A line consisting only of a leading '+' and trailing '-'s, e.g. the top/bottom rule of a file header banner. */

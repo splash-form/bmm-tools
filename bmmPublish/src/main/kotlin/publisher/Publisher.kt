@@ -4,7 +4,7 @@ import org.splashform.app.AppConfig
 import org.splashform.adoc.AdocPackageNavWriter
 import org.splashform.adoc.AdocTabbedClassTemplate
 import org.splashform.adoc.BmmClassWriterAdoc
-import org.splashform.definitions.BmmDefinitions
+import org.splashform.bmmModel.definitions.BmmDefinitions
 import org.splashform.bmmModel.metaClass.BmmClass
 import org.splashform.bmmModel.modelAccess.BmmModelAccess
 import org.splashform.bmmModel.visitor.BmmClassIterator

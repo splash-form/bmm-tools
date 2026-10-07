@@ -1,7 +1,7 @@
 package org.splashform.bmmModel.util
 
 import org.splashform.bmmModel.type.BmmTypeName
-import org.splashform.definitions.BmmSyntaxDefinitions
+import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
 
 /**
  * Simple parser for BMM type name strings.

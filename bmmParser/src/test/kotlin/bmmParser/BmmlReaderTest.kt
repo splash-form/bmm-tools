@@ -6,7 +6,7 @@ import org.splashform.bmmParser.BmmlReader
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.splashform.bmmParser.BmmlListener
-import org.splashform.definitions.BmmDefinitions
+import org.splashform.bmmModel.definitions.BmmDefinitions
 import java.io.IOException
 
 class BmmlReaderTest {

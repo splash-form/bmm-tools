@@ -48,7 +48,7 @@ import org.splashform.bmmModel.type.BmmTupleType
 import org.splashform.bmmModel.type.BmmType
 import org.splashform.bmmModel.type.BmmUnitType
 import org.splashform.bmmModel.type.BmmUnitaryType
-import org.splashform.elModel.visitor.ElExpressionVisitor
+import elModel.visitor.ElExpressionVisitor
 
 /**
  * Abstract visitor for traversing BmmClass structures.

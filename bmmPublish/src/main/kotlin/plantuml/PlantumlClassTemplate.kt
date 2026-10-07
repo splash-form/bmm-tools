@@ -1,6 +1,6 @@
 package org.splashform.plantuml
 
-import org.splashform.definitions.BmmSyntaxDefinitions
+import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
 
 /**
  * A simple PlantUML template for a single class or enumeration.

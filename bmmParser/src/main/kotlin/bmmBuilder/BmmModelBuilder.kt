@@ -1,6 +1,6 @@
 package org.splashform.bmmBuilder
 
-import org.splashform.definitions.BmmDefinitions
+import org.splashform.bmmModel.definitions.BmmDefinitions
 import org.splashform.bmmModel.model.BmmModel
 import org.splashform.bmmModel.modelAccess.BmmModelAccess
 import org.splashform.bmmModel.model.BmmPackage

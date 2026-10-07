@@ -8,7 +8,7 @@ import org.splashform.bmmModel.feature.BmmTaggedExpression
 import org.splashform.bmmModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaClass.BmmEnumeration
 import org.splashform.bmmModel.metaClass.BmmFeatureGroup
-import org.splashform.definitions.BmmSyntaxDefinitions
+import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
 import org.splashform.publisher.BmmClassWriter
 
 /**

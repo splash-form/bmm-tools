@@ -1,6 +1,5 @@
 package org.splashform.adoc
 
-import org.splashform.adoc.AdocPackageNavTemplate
 import org.splashform.bmmModel.metaClass.BmmClass
 import org.splashform.bmmModel.model.BmmPackage
 import org.splashform.bmmUtils.Logger

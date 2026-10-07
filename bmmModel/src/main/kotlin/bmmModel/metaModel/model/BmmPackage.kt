@@ -1,0 +1,183 @@
+package org.splashform.bmmModel.model
+
+import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
+import org.splashform.bmmModel.metaClass.BmmClass
+import java.io.File
+
+/**
+ * Abstraction of a package as a tree structure whose nodes can contain other packages and classes.
+ */
+class BmmPackage(name: String, documentation: String) : BmmModelElement(name, documentation), BmmPackageContainer {
+
+    /**
+     * Child packages
+     */
+    override val packages: MutableMap<String, BmmPackage> = mutableMapOf()
+
+    /**
+     * Classes in this package
+     */
+    val classes: MutableSet<BmmClass> = mutableSetOf()
+
+    /**
+     * Parent package
+     */
+    var parent: BmmPackage? = null
+        private set
+
+    // ------------ Initialisation ------------
+
+    /**
+     * Make from a path; will cause creation of a chain of child packages
+     */
+    constructor(aPath: String, aDoc: String, fromPath: Boolean) : this(
+        if (fromPath) aPath.split(BmmSyntaxDefinitions.PACKAGE_NAME_DELIMITER).first() else aPath,
+        aDoc
+    ) {
+        if (fromPath) {
+            val pkgNames = aPath.split(BmmSyntaxDefinitions.PACKAGE_NAME_DELIMITER)
+            if (pkgNames.size > 1) {
+                val childPath = pkgNames.drop(1).joinToString(BmmSyntaxDefinitions.PACKAGE_NAME_DELIMITER.toString())
+                addPackage(BmmPackage(childPath, aDoc, fromPath = true))
+            }
+        }
+    }
+
+
+    // ------------ Meta-data ---------
+
+    var metadata = BmmPackageMetadata()
+
+    // ------------ Access ------------
+
+    /**
+     * Full path of this package from root
+     */
+    val path: String
+        get() {
+            val parts = mutableListOf<String>()
+            var csr: BmmPackage? = this
+            while (csr != null) {
+                parts.add(0, csr.name)
+                csr = csr.parent
+            }
+            return parts.joinToString(BmmSyntaxDefinitions.PACKAGE_NAME_DELIMITER.toString())
+        }
+
+
+    /**
+     * Generate the path of this package relative to aPkg, which must be a parent.
+     * Returns an empty string if this is the same package as parentPkg.
+     */
+    fun relativePath(parentPkg: BmmPackage): String {
+        val parts = mutableListOf<String>()
+        var csr: BmmPackage? = this
+        while (csr != parentPkg && csr != null) {
+            parts.add(0, csr.name)
+            csr = csr.parent
+        }
+        return parts.joinToString(BmmSyntaxDefinitions.PACKAGE_NAME_DELIMITER.toString())
+    }
+
+    /**
+     * Return a map of leaf packages, keyed by their paths relative to this package.
+     */
+    fun leafPackages(): Map<String, BmmPackage> {
+        val result = mutableMapOf<String, BmmPackage>()
+        doRecursivePackages { it ->
+            if (it != this && it.packages.isEmpty())
+                result[it.relativePath(this)] = it
+        }
+        return result
+    }
+
+    // ------------ Status Report ------------
+
+    /**
+     * True if this package has classes
+     */
+    val hasClasses: Boolean
+        get() = classes.isNotEmpty()
+
+    fun hasClass (aClassName: String): Boolean {
+        return classes.any { it.name == aClassName }
+    }
+
+    val isEmpty: Boolean
+        get() = packages.isEmpty() && classes.isEmpty()
+
+    // ------------ Modification ------------
+
+    /**
+     * Add a class to this package
+     */
+    fun addClass(aClass: BmmClass) {
+        require(!classes.contains(aClass)) { "New_class" }
+
+        classes.add(aClass)
+        aClass.setPackage(this)
+
+        check(classes.contains(aClass)) { "Class_added" }
+        check(aClass.bmmPackage == this) { "Parent_set" }
+    }
+
+    /**
+     * Add a child package (overrides BmmPackageContainer default)
+     */
+    override fun addPackage(aPkg: BmmPackage) {
+        require(!packages.containsValue(aPkg) && !packages.containsKey(aPkg.name)) { "Valid_package" }
+
+        packages[aPkg.name] = aPkg
+        aPkg.parent = this
+        check(packages[aPkg.name] === aPkg) { "Package_added" }
+    }
+
+    fun setParent(aParent: BmmPackage) {
+        parent = aParent
+    }
+
+    fun packageDepth(): Int {
+        var Result = 1
+        var csr: BmmPackage = this
+        while (csr.parent != null) {
+            Result++
+            csr = csr.parent!!
+        }
+        return Result
+    }
+
+    override fun toString(): String {
+        val indent: String = "----".repeat(packageDepth())
+        return "$indent $name"
+    }
+
+    // ------------ Factory ------------
+
+    val packageFilePath: String
+        get() = path.replace(BmmSyntaxDefinitions.PACKAGE_NAME_DELIMITER, File.separatorChar)
+
+    /**
+     * Relative path to a package file, including an extension, which will add ".extension"
+     * to the end. The file name will be <package_name>-package[-<variant>].extension, e.g.
+     * quantity-package-uml.adoc.
+     * Use empty string for no extension.
+     */
+    fun relFilePath(variant: String, extension: String): String {
+        val extStr = if (extension.isEmpty()) "" else ".$extension"
+        val variantStr = if (variant.isEmpty()) "" else "-$variant"
+
+        return "$packageFilePath${File.separator}${name}-package$variantStr$extStr"
+    }
+
+    fun finalise() {
+        // re-order packages according to metadata.packages order
+        if (metadata.packages.isNotEmpty()) {
+            val sortedPackages: MutableMap<String, BmmPackage> = mutableMapOf()
+            metadata.packages.forEach { pkgName ->
+                sortedPackages[pkgName] = packages[pkgName]!!
+            }
+            packages.clear()
+            packages.putAll(sortedPackages)
+        }
+    }
+}

@@ -1,13 +1,13 @@
 // Generated from /home/thomas/Splash/splashform/bmm-tools/bmmParser/src/main/antlr/BmmlParser.g4 by ANTLR 4.13.1
 package org.splashform.bmmBuilder
 
-import elModel.reference.ElForAll
-import elModel.reference.ElThereExists
-import org.splashform.definitions.BmmSyntaxDefinitions
+import elModel.metaModel.reference.ElForAll
+import elModel.metaModel.reference.ElThereExists
+import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
 import org.antlr.v4.kotlinruntime.ParserRuleContext
 import org.antlr.v4.kotlinruntime.tree.TerminalNode
-import org.splashform.bmmModel.BasicDefinitions
-import org.splashform.definitions.BmmBuiltins
+import org.splashform.bmmModel.definitions.BasicDefinitions
+import org.splashform.bmmModel.definitions.BmmBuiltins
 import org.splashform.bmmModel.feature.BmmConstant
 import org.splashform.bmmModel.feature.BmmContainerProperty
 import org.splashform.bmmModel.feature.BmmFunction
@@ -51,9 +51,9 @@ import org.splashform.bmmModel.value.BmmIntegerValue
 import org.splashform.bmmModel.value.BmmPrimitiveValue
 import org.splashform.bmmModel.value.BmmStringValue
 import org.splashform.bmmModel.value.BmmTimeValue
-import org.splashform.definitions.ElDefinitions
-import org.splashform.definitions.ElDefinitions.SYM_RESULT
-import org.splashform.definitions.ElDefinitions.SYM_SELF
+import elModel.ElDefinitions
+import elModel.ElDefinitions.SYM_RESULT
+import elModel.ElDefinitions.SYM_SELF
 import org.splashform.elModel.ElFeatureRef
 import org.splashform.elModel.ElFunctionCall
 import org.splashform.elModel.ElPropertyRef

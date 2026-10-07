@@ -1,6 +1,6 @@
 package org.splashform.adoc
 
-import org.splashform.definitions.BmmSyntaxDefinitions
+import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
 import java.io.File
 
 /**
@@ -15,6 +15,8 @@ open class AdocPackageNavTemplate {
 include::ROOT:partial${'$'}includes.adoc[]
 
 = {{specPackageName.sc}} Specification
+
+:sectnums:
 
 {{SPEC_PACKAGES}}
 
