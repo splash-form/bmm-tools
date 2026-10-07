@@ -78,7 +78,7 @@ bmmRoutineDecl: SYM_ABSTRACT? ( bmmProcedureDecl | bmmFunctionDecl )  ;
 
 bmmProcedureDecl: SYM_PROCEDURE bmmFeatureName bmmParamsDecl? bmmRoutineBody ;
 
-bmmFunctionDecl: SYM_FUNCTION bmmFeatureName bmmParamsDecl? ':' typeId bmmAliasBlock? ( bmmRoutineBody | bmmFunctionExpr? ) ;
+bmmFunctionDecl: SYM_FUNCTION bmmFeatureName bmmParamsDecl? ':' typeId bmmAliasBlock? ( bmmRoutineBody | bmmFunctionExpr ) ;
 
 bmmRoutineBody: bmmPrecondBlock? bmmStatementBlock? bmmPostcondBlock? ;
 
