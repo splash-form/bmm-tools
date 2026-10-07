@@ -208,7 +208,7 @@ class BmmModelBuilder(srcDir: File) {
             _compileState = CS_BUILT
 
         } catch (e: BmmBuilderException) {
-            bmmModelBuildContext.errorReporter.logErrors()
+            bmmModelBuildContext.errorReporter.logAll()
         }
     }
 
@@ -217,18 +217,20 @@ class BmmModelBuilder(srcDir: File) {
      */
     fun validateModel () {
         require(compileState == CS_BUILT) {"validateModel() only callable in BUILT state"}
-        Logger.trace { "============== Validating BmmModel ${bmmModel.name} classes ===============" }
 
         try {
-            val validator: BmmModelValidator = BmmModelValidator(bmmModel, bmmModelBuildContext.errorReporter)
+            val validator = BmmModelValidator(bmmModel, bmmModelBuildContext.errorReporter)
 
+            bmmModelBuildContext.errorReporter.clear()
             validator.validate()
 
-            if (bmmModelBuildContext.errorReporter.errors.isEmpty())
+            if (!bmmModelBuildContext.errorReporter.hasErrors()) {
+                bmmModelBuildContext.errorReporter.logAll()
                 _compileState = CS_VALIDATED
+            }
 
         } catch (e: BmmBuilderException) {
-            bmmModelBuildContext.errorReporter.logErrors()
+            bmmModelBuildContext.errorReporter.logAll()
         }
     }
 

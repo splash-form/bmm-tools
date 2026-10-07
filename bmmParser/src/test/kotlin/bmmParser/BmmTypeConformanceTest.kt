@@ -21,7 +21,7 @@ import org.splashform.bmmModel.type.BmmSimpleType
 import org.splashform.bmmModel.type.BmmTupleType
 import org.splashform.bmmModel.type.BmmType
 import org.splashform.bmmModel.type.BmmUnitaryType
-import org.splashform.bmmParser.BmmErrorReporter
+import org.splashform.bmmParser.BmmStatusReporter
 import org.splashform.util.BmmBuilderException
 import org.splashform.bmmUtils.LogLevel
 import org.splashform.bmmUtils.LoggerConfig
@@ -52,7 +52,10 @@ class BmmTypeConformanceTest {
                     .all { model.hasClassDefinition(it) }
             } ?: error("No model containing the required classes found in ${BmmModelAccess.bmmModels.keys}")
 
-            validator = BmmModelValidator(bmmModel, BmmErrorReporter(bmmModel.name))
+            if (!bmmModel.isBuilt)
+                error("Model ${bmmModel.name} - building failed with fatal errors")
+
+            validator = BmmModelValidator(bmmModel, BmmStatusReporter(bmmModel.name))
         }
     }
 
@@ -200,15 +203,15 @@ class BmmTypeConformanceTest {
     fun genericTypeConformsToGenericAncestor() {
         assertConforms("List<Integer>", "Container<Numeric>")
         assertConforms("Set<DV_CODED_TEXT>", "Container<DATA_VALUE>")
-        assertConforms("Point_Interval<Integer>", "Interval<Integer>")
-        assertConforms("Proper_Interval<Integer>", "Interval<Ordered>")
+        assertConforms("Point_interval<Integer>", "Interval<Integer>")
+        assertConforms("Proper_interval<Integer>", "Interval<Ordered>")
     }
 
     @Test
     fun genericTypeWithWrongParametersDoesNotConformToGenericAncestor() {
         assertNotConforms("List<String>", "Container<Numeric>")
-        assertNotConforms("Proper_Interval<Integer>", "Interval<Real>")
-        assertNotConforms("Point_Interval<Real>", "Interval<Integer>")
+        assertNotConforms("Proper_interval<Integer>", "Interval<Real>")
+        assertNotConforms("Point_interval<Real>", "Interval<Integer>")
     }
 
     /**
@@ -226,8 +229,8 @@ class BmmTypeConformanceTest {
     fun simpleTypeConformsToClosedGenericAncestor() {
         assertConforms("VERSIONED_COMPOSITION", "VERSIONED_OBJECT<COMPOSITION>")
         assertConforms("VERSIONED_COMPOSITION", "VERSIONED_OBJECT<LOCATABLE>")
-        assertConforms("Multiplicity_interval", "Proper_Interval<Integer>")
-        assertConforms("Multiplicity_interval", "Interval<Integer>")         // via Proper_Interval<Integer>
+        assertConforms("Multiplicity_interval", "Proper_interval<Integer>")
+        assertConforms("Multiplicity_interval", "Interval<Integer>")         // via Proper_interval<Integer>
     }
 
     @Test
@@ -274,13 +277,13 @@ class BmmTypeConformanceTest {
      * Run [BmmModelValidator.validateConformance] on [className] with a fresh error reporter, returning the errors.
      */
     private fun conformanceErrors(className: String): List<String> {
-        val errorReporter = BmmErrorReporter(bmmModel.name)
+        val errorReporter = BmmStatusReporter(bmmModel.name)
         try {
             BmmModelValidator(bmmModel, errorReporter).validateConformance(bmmModel.classDefinition(className))
         } catch (e: BmmBuilderException) {
             // reportError() throws after recording the error
         }
-        return errorReporter.errors.values.flatten().map { it.toString() }
+        return errorReporter.statuses.values.flatten().map { it.toString() }
     }
 
     /**
@@ -289,7 +292,7 @@ class BmmTypeConformanceTest {
      */
     @Test
     fun genericClassesInheritByParameterName() {
-        listOf("Map", "List", "Point_Interval", "DV_INTERVAL", "FUNCTION", "PROCEDURE").forEach { className ->
+        listOf("Map", "List", "Point_interval", "DV_INTERVAL", "FUNCTION", "PROCEDURE").forEach { className ->
             val errors = conformanceErrors(className)
             assertTrue(errors.isEmpty(), "$className should validate against its parents, but: $errors")
         }
@@ -324,7 +327,7 @@ class BmmTypeConformanceTest {
     @Test
     fun openTypesConformByParameterName() {
         assertConforms("Interval<T>", "Interval<T>")
-        assertConforms("Proper_Interval<T>", "Interval<T>")
+        assertConforms("Proper_interval<T>", "Interval<T>")
         assertNotConforms("Container<T>", "List<T>")
     }
 

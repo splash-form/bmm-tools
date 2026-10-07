@@ -19,15 +19,15 @@ import org.splashform.bmmModel.type.BmmTupleType
 import org.splashform.bmmModel.type.BmmType
 import org.splashform.bmmModel.type.BmmUnitaryType
 import org.splashform.bmmModel.type.BmmUnitType
-import org.splashform.bmmParser.BmmErrorReporter
+import org.splashform.bmmParser.BmmStatusReporter
 import org.splashform.util.BmmBuilderException
 import kotlin.collections.component1
 import kotlin.collections.component2
 
-class BmmModelValidator (bmmModel: BmmModel, errorReporter: BmmErrorReporter) {
+class BmmModelValidator (bmmModel: BmmModel, errorReporter: BmmStatusReporter) {
 
     private val bmmModel: BmmModel = bmmModel
-    private val errorReporter: BmmErrorReporter = errorReporter
+    private val errorReporter: BmmStatusReporter = errorReporter
 
     fun validate() {
         try {
@@ -38,7 +38,7 @@ class BmmModelValidator (bmmModel: BmmModel, errorReporter: BmmErrorReporter) {
                 validateConformance(cl)
             }
         } catch (e: BmmBuilderException) {
-            errorReporter.logErrors()
+            errorReporter.logAll()
         }
     }
 

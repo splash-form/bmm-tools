@@ -9,7 +9,7 @@ data class CallSite(val className: String, val methodName: String)
 /**
  * Error reporter for one model, named [modelName].
  */
-class BmmErrorReporter(modelName: String) {
+class BmmStatusReporter(modelName: String) {
 
     /**
      * Name of the model whose errors are reported here; the same class may be included in, and
@@ -20,7 +20,7 @@ class BmmErrorReporter(modelName: String) {
     /**
      * Error table, keyed by source context (i.e. class) package path. This sorts the errors on a per-class basis.
      */
-    val statuses: MutableMap<String, MutableList<BmmError>> = mutableMapOf()
+    val statuses: MutableMap<String, MutableList<BmmStatus>> = mutableMapOf()
 
     /**
      * True if there are any messages that are not warnings.
@@ -31,7 +31,7 @@ class BmmErrorReporter(modelName: String) {
         }
     }
 
-    private fun addStatus(err: BmmError) {
+    private fun addStatus(err: BmmStatus) {
         val clPath = err.sourceContext.classPath
         if (statuses.containsKey(clPath))
             statuses[clPath]?.add(err)
@@ -46,8 +46,8 @@ class BmmErrorReporter(modelName: String) {
     /**
      * Report an error for class 'context' - it will be added to the errors for that class.
      */
-    fun reportStatus (sourceContext: BmmClass, contextLine: Int, msg: String) {
-        doReportError (false, sourceContext, contextLine, msg)
+    fun reportError (sourceContext: BmmClass, contextLine: Int, msg: String) {
+        reportStatus (false, sourceContext, contextLine, msg)
         throw BmmBuilderException("Fatal error")
     }
 
@@ -55,13 +55,13 @@ class BmmErrorReporter(modelName: String) {
      * Report an error for class 'context' - it will be added to the errors for that class.
      */
     fun reportWarning (sourceContext: BmmClass, contextLine: Int, msg: String) {
-        doReportError (true, sourceContext, contextLine, msg)
+        reportStatus (true, sourceContext, contextLine, msg)
     }
 
     /**
      * Create the error object.
      */
-    fun doReportError (isWarning: Boolean, sourceContext: BmmClass, contextLine: Int, msg: String) {
+    fun reportStatus (isWarning: Boolean, sourceContext: BmmClass, contextLine: Int, msg: String) {
         val callSite = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE).walk { frames ->
             frames.skip(2).limit(1).findFirst().map { frame ->
                 CallSite(
@@ -70,13 +70,13 @@ class BmmErrorReporter(modelName: String) {
                 )
             }.orElse(CallSite("unknown", "unknown"))
         }
-        addStatus(BmmError(isWarning, "${callSite.className}.${callSite.methodName}", sourceContext, contextLine, msg))
+        addStatus(BmmStatus(isWarning, "${callSite.className}.${callSite.methodName}", sourceContext, contextLine, msg))
     }
 
     /**
      * Log all errors, grouped by class, with each group headed by the model name and class path.
      */
-    fun logErrors() {
+    fun logAll() {
         statuses.forEach { (clPath, errs) ->
             Logger.error{"---------- model: $modelName / $clPath ----------"}
             errs.forEach { err ->

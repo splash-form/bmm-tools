@@ -4,7 +4,7 @@ import org.splashform.bmmModel.BasicDefinitions
 import org.splashform.definitions.BmmBuiltins
 import org.splashform.bmmModel.metaClass.BmmClass
 import org.splashform.bmmModel.type.BmmType
-import org.splashform.bmmParser.BmmErrorReporter
+import org.splashform.bmmParser.BmmStatusReporter
 import org.splashform.bmmParser.generated.BmmlParser
 import org.splashform.bmmUtils.Logger
 
@@ -17,7 +17,7 @@ class BmmModelBuildContext(modelName: String) {
 
     var bmmEnumAsts: MutableMap<String, BmmEnumerationBuildContext> = mutableMapOf()
 
-    val errorReporter: BmmErrorReporter = BmmErrorReporter(modelName)
+    val errorReporter: BmmStatusReporter = BmmStatusReporter(modelName)
 
     /**
      * FIXME
