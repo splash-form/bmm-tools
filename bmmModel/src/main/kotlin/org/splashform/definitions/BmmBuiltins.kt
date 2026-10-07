@@ -71,9 +71,6 @@ object BmmBuiltins {
         BmmSimpleClass(BmmSourceArtifact("builtin"),BasicDefinitions.NONE_TYPE_NAME, "Built-in None class (non-conforming type)", true)
     }
 
-    /**
-     * Built-in type definition corresponding to the top 'None' class
-     */
     val noneType: BmmSimpleType by lazy {
         BmmSimpleType(noneClass)
     }
@@ -82,16 +79,10 @@ object BmmBuiltins {
 
     const val STRING_TYPE_NAME: String = "String"
 
-    /**
-     * Built-in class definition corresponding to the 'String' class
-     */
     val stringClass: BmmSimpleClass by lazy {
         BmmSimpleClass(BmmSourceArtifact("builtin"),STRING_TYPE_NAME, "Built-in String class", false)
     }
 
-    /**
-     * Built-in type definition corresponding to the 'String' class
-     */
     val stringType: BmmSimpleType by lazy {
         BmmSimpleType(stringClass)
     }
@@ -100,16 +91,10 @@ object BmmBuiltins {
 
     const val CHARACTER_TYPE_NAME: String = "Character"
 
-    /**
-     * Built-in class definition corresponding to the 'String' class
-     */
     val characterClass: BmmSimpleClass by lazy {
         BmmSimpleClass(BmmSourceArtifact("builtin"),CHARACTER_TYPE_NAME, "Built-in Character class", false)
     }
 
-    /**
-     * Built-in type definition corresponding to the 'String' class
-     */
     val characterType: BmmSimpleType by lazy {
         BmmSimpleType(characterClass)
     }
@@ -118,16 +103,10 @@ object BmmBuiltins {
 
     const val INTEGER_TYPE_NAME: String = "Integer"
 
-    /**
-     * Built-in class definition corresponding to the 'Integer' class
-     */
     val integerClass: BmmSimpleClass by lazy {
         BmmSimpleClass(BmmSourceArtifact("builtin"),INTEGER_TYPE_NAME, "Built-in Integer class", false)
     }
 
-    /**
-     * Built-in type definition corresponding to the 'Integer' class
-     */
     val integerType: BmmSimpleType by lazy {
         BmmSimpleType(integerClass)
     }
@@ -136,18 +115,60 @@ object BmmBuiltins {
 
     const val DECIMAL_TYPE_NAME: String = "Decimal"
 
-    /**
-     * Built-in class definition corresponding to the 'Decimal' class
-     */
     val decimalClass: BmmSimpleClass by lazy {
         BmmSimpleClass(BmmSourceArtifact("builtin"),DECIMAL_TYPE_NAME, "Built-in Decimal class", false)
     }
 
-    /**
-     * Built-in type definition corresponding to the 'Decimal' class
-     */
     val decimalType: BmmSimpleType by lazy {
         BmmSimpleType(decimalClass)
+    }
+
+    // ------------ Date Type ------------
+
+    const val DATE_TYPE_NAME: String = "Date"
+
+    val dateClass: BmmSimpleClass by lazy {
+        BmmSimpleClass(BmmSourceArtifact("builtin"),DATE_TYPE_NAME, "Built-in Date class", false)
+    }
+
+    val dateType: BmmSimpleType by lazy {
+        BmmSimpleType(dateClass)
+    }
+
+    // ------------ DateTime Type ------------
+
+    const val DATE_TIME_TYPE_NAME: String = "DateTime"
+
+    val dateTimeClass: BmmSimpleClass by lazy {
+        BmmSimpleClass(BmmSourceArtifact("builtin"),DATE_TIME_TYPE_NAME, "Built-in DateTime class", false)
+    }
+
+    val dateTimeType: BmmSimpleType by lazy {
+        BmmSimpleType(dateTimeClass)
+    }
+
+    // ------------ Time Type ------------
+
+    const val TIME_TYPE_NAME: String = "Time"
+
+    val timeClass: BmmSimpleClass by lazy {
+        BmmSimpleClass(BmmSourceArtifact("builtin"),TIME_TYPE_NAME, "Built-in Time class", false)
+    }
+
+    val timeType: BmmSimpleType by lazy {
+        BmmSimpleType(timeClass)
+    }
+
+    // ------------ Time Type ------------
+
+    const val DURATION_TYPE_NAME: String = "Duration"
+
+    val durationClass: BmmSimpleClass by lazy {
+        BmmSimpleClass(BmmSourceArtifact("builtin"),DURATION_TYPE_NAME, "Built-in Duration class", false)
+    }
+
+    val durationType: BmmSimpleType by lazy {
+        BmmSimpleType(durationClass)
     }
 
     // ------------ Boolean Type ------------
@@ -156,16 +177,10 @@ object BmmBuiltins {
     const val BOOLEAN_FALSE_VALUE: String = "false"
     const val BOOLEAN_TRUE_VALUE: String = "true"
 
-    /**
-     * Built-in class definition corresponding to the 'Boolean' class
-     */
     val booleanClass: BmmSimpleClass by lazy {
         BmmSimpleClass(BmmSourceArtifact("builtin"),BOOLEAN_TYPE_NAME, "Built-in Boolean class", false)
     }
 
-    /**
-     * Built-in type definition corresponding to the 'Boolean' class
-     */
     val booleanType: BmmSimpleType by lazy {
         BmmSimpleType(booleanClass)
     }
@@ -174,32 +189,20 @@ object BmmBuiltins {
 
     // ------------ List<Any> Type ------------
 
-    /**
-     * Built-in class definition corresponding to the 'list<>' class
-     */
     val listClass: BmmGenericClass by lazy {
         BmmGenericClass(BmmSourceArtifact("builtin"),BUILTIN_LIST_TYPE_NAME, "Built-in List class", false)
     }
 
-    /**
-     * Built-in type definition corresponding to the 'List<T>' class
-     */
     val listType: BmmContainerType by lazy {
         BmmContainerType(anyType, listClass)
     }
 
     // ------------ Map<T:Ordered, Any> Type ------------
 
-    /**
-     * Built-in class definition corresponding to the 'Map<K,V>' class
-     */
     val mapClass: BmmGenericClass by lazy {
         BmmGenericClass(BmmSourceArtifact("builtin"),BUILTIN_MAP_TYPE_NAME, "Built-in Map class", false)
     }
 
-    /**
-     * Built-in type definition corresponding to the 'Map<K,V>' class
-     */
     val mapType: BmmIndexedContainerType by lazy {
         BmmIndexedContainerType(anyType, anyType, mapClass)
     }
@@ -208,16 +211,10 @@ object BmmBuiltins {
 
     const val INTERVAL_TYPE_NAME: String = "Interval"
 
-    /**
-     * Built-in class definition corresponding to the 'list<>' class
-     */
     val intervalClass: BmmGenericClass by lazy {
         BmmGenericClass(BmmSourceArtifact("builtin"),INTERVAL_TYPE_NAME, "Built-in Interval<T> class", false)
     }
 
-    /**
-     * Built-in type definition corresponding to the 'list<T>' class
-     */
     val intervalType: BmmGenericType by lazy {
         BmmGenericType(intervalClass)
     }

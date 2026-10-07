@@ -8,13 +8,4 @@ import org.splashform.bmmModel.type.BmmSimpleType
  */
 class ElAttached(operand: ElValueGenerator) : ElPredicate(operand) {
 
-    // ------------ Access ------------
-
-    /**
-     * Effective type of this expression.
-     * Note: requires a Boolean BmmSimpleType from the model context.
-     */
-    override fun evalType(): BmmSimpleType {
-        throw UnsupportedOperationException("Requires Boolean type from model context")
-    }
 }

@@ -42,11 +42,15 @@ import org.splashform.bmmModel.type.BmmUnitaryType
 import org.splashform.bmmModel.value.BmmBooleanValue
 import org.splashform.bmmModel.value.BmmCharacterValue
 import org.splashform.bmmModel.value.BmmContainerValue
+import org.splashform.bmmModel.value.BmmDateTimeValue
+import org.splashform.bmmModel.value.BmmDateValue
 import org.splashform.bmmModel.value.BmmDecimalValue
+import org.splashform.bmmModel.value.BmmDurationValue
 import org.splashform.bmmModel.value.BmmIndexedContainerValue
 import org.splashform.bmmModel.value.BmmIntegerValue
 import org.splashform.bmmModel.value.BmmPrimitiveValue
 import org.splashform.bmmModel.value.BmmStringValue
+import org.splashform.bmmModel.value.BmmTimeValue
 import org.splashform.definitions.ElDefinitions
 import org.splashform.definitions.ElDefinitions.SYM_RESULT
 import org.splashform.definitions.ElDefinitions.SYM_SELF
@@ -352,14 +356,14 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
     override fun visitBmmFunctionDecl(ctx: BmmlParser.BmmFunctionDeclContext) {
-        val funcName = ctx.bmmFeatureName()!!.text
+        val funcName = ctx.bmmFeatureName().text
         Logger.debug { "  ".repeat(bmmTypeStackDebugIndent) + "visitBmmFunctionDecl: ENTER" }
 
         // Creates type in bmmType
         visitTypeId(ctx.typeId()!!)
         bmmRoutine = BmmFunction(
             funcName, bmmClassBuildCtx.featureDoc[funcName]!!, bmmType.peek(), abstractFlag)
-        bmmRoutine!!.sourceLine = sourceLine(ctx.bmmFeatureName()!!)
+        bmmRoutine!!.sourceLine = sourceLine(ctx.bmmFeatureName())
         popBmmType("visitBmmFunctionDecl(1): POP")
 
         //
@@ -1660,16 +1664,11 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
         visitChildren(ctx)
     }
 
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
     override fun visitBooleanValue(ctx: BmmlParser.BooleanValueContext) {
-        visitChildren(ctx)
+        pushElExpression(ElLiteral(BmmBooleanValue(ctx.text)),
+            "visitBooleanValue: PUSH boolean ${ctx.text}")
     }
 
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
     override fun visitBooleanValues(ctx: BmmlParser.BooleanValuesContext) {
         visitChildren(ctx)
 
@@ -1680,23 +1679,16 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
                 // add at front, since on the stack it's reverse (last-pushed-first) order
                 primitiveValues.add(0, elExpr.value as BmmPrimitiveValue)
                 popElExpression("visitBooleanValues: POP item")
-            }
-            else
+            } else
                 reportError (ctx, "item on Expression stack should be an ElLiteral item in a list")
         }
     }
 
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
     override fun visitCharacterValue(ctx: BmmlParser.CharacterValueContext) {
         pushElExpression(ElLiteral(BmmCharacterValue(ctx.text)),
             "visitCharacterValue: PUSH character ${ctx.text}")
     }
 
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
     override fun visitCharacterValues(ctx: BmmlParser.CharacterValuesContext) {
         visitChildren(ctx)
 
@@ -1707,8 +1699,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
                 // add at front, since on the stack it's reverse (last-pushed-first) order
                 primitiveValues.add(0, elExpr.value as BmmPrimitiveValue)
                 popElExpression("visitCharacterValues: POP item")
-            }
-            else
+            } else
                 reportError (ctx, "item on Expression stack should be an ElLiteral item in a list")
         }
     }
@@ -1717,7 +1708,8 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
     override fun visitDateValue(ctx: BmmlParser.DateValueContext) {
-        visitChildren(ctx)
+        pushElExpression(ElLiteral(BmmDateValue(ctx.text)),
+            "visitDateValue: PUSH date ${ctx.text}")
     }
 
     /**
@@ -1726,16 +1718,16 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
     override fun visitDateValues(ctx: BmmlParser.DateValuesContext) {
         visitChildren(ctx)
 
-//        primitiveValues.clear()
-//        for (i in 1..ctx.dateValue().size) {
-//            val elExpr = elExpression.peek()
-//            if (elExpr is ElLiteral && elExpr.value is BmmDateValue) {
-//                primitiveValues.add(0, elExpr.value as BmmPrimitiveValue)
-//                popElExpression("visitDateValues: POP item")
-//            }
-//            else
-//                reportError("item on Expression stack should be an ElLiteral item in a list")
-//        }
+        primitiveValues.clear()
+        for (i in 1..ctx.dateValue().size) {
+            val elExpr = elExpression.peek()
+            if (elExpr is ElLiteral && elExpr.value is BmmDateValue) {
+                primitiveValues.add(0, elExpr.value as BmmPrimitiveValue)
+                popElExpression("visitDateValues: POP item")
+            }
+            else
+                reportError(ctx, "item on Expression stack should be an ElLiteral item in a list")
+        }
     }
 
     /**
@@ -1763,7 +1755,8 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
     override fun visitTimeValue(ctx: BmmlParser.TimeValueContext) {
-        visitChildren(ctx)
+        pushElExpression(ElLiteral(BmmTimeValue(ctx.text)),
+            "visitTimeValue: PUSH time ${ctx.text}")
     }
 
     /**
@@ -1773,15 +1766,14 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
         visitChildren(ctx)
 
         primitiveValues.clear()
-//        for (i in 1..ctx.timeValue().size) {
-//            val elExpr = elExpression.peek()
-//            if (elExpr is ElLiteral && elExpr.value is BmmTimeValue) {
-//                primitiveValues.add(elExpr.value as BmmPrimitiveValue)
-//                popElExpression("visitTimeValues: POP item")
-//            }
-//            else
-//                reportError("item on Expression stack should be an ElLiteral item in a list")
-//        }
+        for (i in 1..ctx.timeValue().size) {
+            val elExpr = elExpression.peek()
+            if (elExpr is ElLiteral && elExpr.value is BmmTimeValue) {
+                primitiveValues.add(0, elExpr.value as BmmPrimitiveValue)
+                popElExpression("visitTimeValues: POP item")
+            } else
+                reportError(ctx, "item on Expression stack should be an ElLiteral item in a list")
+        }
     }
 
     /**
@@ -1809,7 +1801,8 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
     override fun visitDateTimeValue(ctx: BmmlParser.DateTimeValueContext) {
-        visitChildren(ctx)
+        pushElExpression(ElLiteral(BmmDateTimeValue(ctx.text)),
+            "visitDateTimeValue: PUSH datetime ${ctx.text}")
     }
 
     /**
@@ -1819,15 +1812,15 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
         visitChildren(ctx)
 
         primitiveValues.clear()
-//        for (i in 1..ctx.dateTimeValue().size) {
-//            val elExpr = elExpression.peek()
-//            if (elExpr is ElLiteral && elExpr.value is BmmDateTimeValue) {
-//                primitiveValues.add(elExpr.value as BmmPrimitiveValue)
-//                popElExpression("visitDateTimeValues: POP item")
-//            }
-//            else
-//                reportError("item on Expression stack should be an ElLiteral item in a list")
-//        }
+        for (i in 1..ctx.dateTimeValue().size) {
+            val elExpr = elExpression.peek()
+            if (elExpr is ElLiteral && elExpr.value is BmmDateTimeValue) {
+                primitiveValues.add(0, elExpr.value as BmmPrimitiveValue)
+                popElExpression("visitDateTimeValues: POP item")
+            }
+            else
+                reportError(ctx, "item on Expression stack should be an ElLiteral item in a list")
+        }
     }
 
     /**
@@ -1865,15 +1858,15 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
         visitChildren(ctx)
 
         primitiveValues.clear()
-//        for (i in 1..ctx.durationValue().size) {
-//            val elExpr = elExpression.peek()
-//            if (elExpr is ElLiteral && elExpr.value is BmmDurationValue) {
-//                primitiveValues.add(elExpr.value as BmmPrimitiveValue)
-//                popElExpression("visitDurationValues: POP item")
-//            }
-//            else
-//                reportError("item on Expression stack should be an ElLiteral item in a list")
-//        }
+        for (i in 1..ctx.durationValue().size) {
+            val elExpr = elExpression.peek()
+            if (elExpr is ElLiteral && elExpr.value is BmmDurationValue) {
+                primitiveValues.add(0, elExpr.value as BmmPrimitiveValue)
+                popElExpression("visitDurationValues: POP item")
+            }
+            else
+                reportError(ctx,"item on Expression stack should be an ElLiteral item in a list")
+        }
     }
 
     /**
@@ -1907,7 +1900,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
      */
-    override fun visitTermCodeListValue(ctx: BmmlParser.TermCodeListValueContext) {
+    override fun visitTermCodeValues(ctx: BmmlParser.TermCodeValuesContext) {
         visitChildren(ctx)
     }
 

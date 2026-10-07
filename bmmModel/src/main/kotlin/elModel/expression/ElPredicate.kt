@@ -1,6 +1,7 @@
 package org.splashform.elModel.expression
 
 import org.splashform.bmmModel.type.BmmSimpleType
+import org.splashform.definitions.BmmBuiltins
 
 /**
  * Abstract expression meta-type for predicates, i.e. expressions that test
@@ -18,5 +19,7 @@ abstract class ElPredicate(operand: ElValueGenerator): ElSimple() {
     /**
      * Effective type of this expression, which is always Boolean (a BmmSimpleType).
      */
-    abstract override fun evalType(): BmmSimpleType
+    override fun evalType(): BmmSimpleType {
+        return BmmBuiltins.booleanType
+    }
 }
