@@ -20,24 +20,33 @@ class BmmErrorReporter(modelName: String) {
     /**
      * Error table, keyed by source context (i.e. class) package path. This sorts the errors on a per-class basis.
      */
-    val errors: MutableMap<String, MutableList<BmmError>> = mutableMapOf()
+    val statuses: MutableMap<String, MutableList<BmmError>> = mutableMapOf()
 
-    private fun addError(err: BmmError) {
-        val clPath = err.sourceContext.classPath
-        if (errors.containsKey(clPath))
-            errors[clPath]?.add(err)
-        else
-            errors[clPath] = mutableListOf(err)
+    /**
+     * True if there are any messages that are not warnings.
+     */
+    fun hasErrors(): Boolean {
+        return statuses.values.any { errList ->
+            errList.any { it -> !it.isWarning }
+        }
     }
 
-    fun clearErrors() {
-        errors.clear()
+    private fun addStatus(err: BmmError) {
+        val clPath = err.sourceContext.classPath
+        if (statuses.containsKey(clPath))
+            statuses[clPath]?.add(err)
+        else
+            statuses[clPath] = mutableListOf(err)
+    }
+
+    fun clear () {
+        statuses.clear()
     }
 
     /**
      * Report an error for class 'context' - it will be added to the errors for that class.
      */
-    fun reportError (sourceContext: BmmClass, contextLine: Int, msg: String) {
+    fun reportStatus (sourceContext: BmmClass, contextLine: Int, msg: String) {
         doReportError (false, sourceContext, contextLine, msg)
         throw BmmBuilderException("Fatal error")
     }
@@ -61,14 +70,14 @@ class BmmErrorReporter(modelName: String) {
                 )
             }.orElse(CallSite("unknown", "unknown"))
         }
-        addError(BmmError(isWarning, "${callSite.className}.${callSite.methodName}", sourceContext, contextLine, msg))
+        addStatus(BmmError(isWarning, "${callSite.className}.${callSite.methodName}", sourceContext, contextLine, msg))
     }
 
     /**
      * Log all errors, grouped by class, with each group headed by the model name and class path.
      */
     fun logErrors() {
-        errors.forEach { (clPath, errs) ->
+        statuses.forEach { (clPath, errs) ->
             Logger.error{"---------- model: $modelName / $clPath ----------"}
             errs.forEach { err ->
                 when (err.isWarning) {
