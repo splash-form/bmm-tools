@@ -526,10 +526,14 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
         if (bmmClassBuildCtx.bmmClass is BmmGenericClass) {
             val bmmGenClass: BmmGenericClass = bmmClassBuildCtx.bmmClass as BmmGenericClass
             if (ctx.typeId() != null) {
-                bmmGenClass.addGenericParameter(
-                    BmmParameterType(ctx.simpleTypeName().text,
-                        bmmType.peek() as BmmEffectiveType,
-                        bmmAnyType))
+                // don't allow constrainer to be Any
+                if (ctx.typeId()!!.text == BasicDefinitions.ANY_TYPE_NAME)
+                    reportError (ctx,"Class ${bmmClassBuildCtx.bmmClass.name} generic type parameter ${ctx.simpleTypeName().text} constrained to ${BasicDefinitions.ANY_TYPE_NAME} (remove)")
+                else
+                    bmmGenClass.addGenericParameter(
+                        BmmParameterType(ctx.simpleTypeName().text,
+                            bmmType.peek() as BmmEffectiveType,
+                            bmmAnyType))
 
                 popBmmType("visitClassGenParmDecl(2): POP")
             } else
