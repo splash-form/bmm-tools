@@ -101,7 +101,7 @@ class BmmModelBuilder(srcDir: File) {
 
             parentPkg.addPackage(newChildPackage)
             childFile.listFiles()
-                ?.filter { it.isFile && it.extension == BmmDefinitions.BMM3_MODEL_FILE_EXTENSION || it.isDirectory }
+                ?.filter { it.isFile && it.extension == BmmDefinitions.BMM4_MODEL_FILE_EXTENSION || it.isDirectory }
                 ?.forEach { file ->
                     parseBmmFile(component, newChildPackage,file)
                 }
@@ -111,20 +111,20 @@ class BmmModelBuilder(srcDir: File) {
 
             Logger.debug {"    Phase 0 PARSE file -> ${childFile.shortPath(4)}"}
             reader.read(CharStreams.fromFileName(childFile.path, Charsets.UTF_8),
-                BmmDefinitions.BMM3_MODEL_FILE_EXTENSION, 0, listener)
+                BmmDefinitions.BMM4_MODEL_FILE_EXTENSION, 0, listener)
 
             // report results
             if (reader.errors.hasErrors()) {
                 Logger.error{"ERRORS:  ------------- ${childFile.shortPath(4)} ------------"}
                 reader.errors.errors().forEach { it ->
-                    Logger.error{"  *** ${listener.classBaseName}.${BmmDefinitions.BMM3_MODEL_FILE_EXTENSION}:${it.lineNumber}: ${it.qualifiedMessage()}"}
+                    Logger.error{"  *** ${listener.classBaseName}.${BmmDefinitions.BMM4_MODEL_FILE_EXTENSION}:${it.lineNumber}: ${it.qualifiedMessage()}"}
                 }
                 throw BmmBuilderException("  Parse failed")
             } else {
                 if (reader.errors.hasWarnings()) {
                     Logger.warn{"WARNINGS:  ------------- ${childFile.shortPath(4)} ------------"}
                     reader.errors.warnings().forEach { it ->
-                        Logger.warn{"  *** ${listener.classBaseName}.${BmmDefinitions.BMM3_MODEL_FILE_EXTENSION}:${it.lineNumber}: ${it.qualifiedMessage()}"}
+                        Logger.warn{"  *** ${listener.classBaseName}.${BmmDefinitions.BMM4_MODEL_FILE_EXTENSION}:${it.lineNumber}: ${it.qualifiedMessage()}"}
                     }
                 }
                 val bmmClass = bmmModelBuildContext.bmmClass(listener.classBaseName)
@@ -172,7 +172,7 @@ class BmmModelBuilder(srcDir: File) {
 
                     // iterate on the contents of a path like 'representation/org.splashform'
                     importDir.listFiles()!!
-                        .filter { it.isFile && it.extension == BmmDefinitions.BMM3_MODEL_FILE_EXTENSION || it.isDirectory }
+                        .filter { it.isFile && it.extension == BmmDefinitions.BMM4_MODEL_FILE_EXTENSION || it.isDirectory }
                         .forEach { file -> parseBmmFile(modelComponent, topPkg,file) }
                 }
             }

@@ -39,7 +39,7 @@ class BmmlRoundTripTest {
             libraryRoot = File(resourceUrl.toURI())
 
             bmmlFilesByClassName = libraryRoot.walkTopDown()
-                .filter { it.isFile && it.extension == BmmDefinitions.BMM3_MODEL_FILE_EXTENSION }
+                .filter { it.isFile && it.extension == BmmDefinitions.BMM4_MODEL_FILE_EXTENSION }
                 .associateBy { it.nameWithoutExtension }
 
             // Parse all BMML files, the same way the publisher does. BmmCompiler has no per-file

@@ -54,7 +54,7 @@ object Publisher {
 
         // publish bmml native format
         if (AppConfig.bmmlGen)
-            publishClasses(BmmClassWriterBmml(), absTargGenDir, BmmDefinitions.BMM3_MODEL_FILE_EXTENSION, false)
+            publishClasses(BmmClassWriterBmml(), absTargGenDir, BmmDefinitions.BMM4_MODEL_FILE_EXTENSION, false)
 
         // publish adoc format
         publishClasses(BmmClassWriterAdoc(), absTargGenDir, BmmDefinitions.ADOC_MODEL_FILE_EXTENSION, true)

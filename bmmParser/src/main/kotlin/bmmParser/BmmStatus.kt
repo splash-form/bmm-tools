@@ -11,6 +11,6 @@ data class BmmStatus (
     val message: String) {
 
     override fun toString(): String {
-        return "${sourceContext.metaTypeName} ${sourceContext.name}.${BmmDefinitions.BMM3_MODEL_FILE_EXTENSION}:$sourceLine $message ($compilerContext)"
+        return "${sourceContext.metaTypeName} ${sourceContext.name}.${BmmDefinitions.BMM4_MODEL_FILE_EXTENSION}:$sourceLine $message ($compilerContext)"
     }
 }

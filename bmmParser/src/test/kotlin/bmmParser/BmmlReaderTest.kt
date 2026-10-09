@@ -19,8 +19,8 @@ class BmmlReaderTest {
     fun testAllBmml() {
         val testRunner = ReaderTestUtil()
         testRunner.runTest(
-            BmmDefinitions.BMM3_MODEL_FILE_EXTENSION,
-            BmmDefinitions.BMM3_MODEL_FILE_EXTENSION,
+            BmmDefinitions.BMM4_MODEL_FILE_EXTENSION,
+            BmmDefinitions.BMM4_MODEL_FILE_EXTENSION,
             BmmlReader(false, false),
             BmmlListener(),
             this::class.java
