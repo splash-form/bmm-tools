@@ -1,15 +1,15 @@
-package org.splashform.bmmModel.model
+package org.splashform.bmmModel.metaModel.model
 
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
 import org.splashform.bmmModel.definitions.BasicDefinitions
 import org.splashform.bmmModel.definitions.BmmBuiltins
 import org.splashform.bmmModel.definitions.BmmDefinitions
-import org.splashform.bmmModel.type.BmmTypeName
-import org.splashform.bmmModel.metaClass.*
-import org.splashform.bmmModel.feature.BmmProperty
-import org.splashform.bmmModel.type.*
+import org.splashform.bmmModel.metaModel.type.BmmTypeName
+import org.splashform.bmmModel.metaModel.metaClass.*
+import org.splashform.bmmModel.metaModel.feature.BmmProperty
+import org.splashform.bmmModel.metaModel.type.*
 import org.splashform.bmmModel.util.BmmTypeNameParser
-import org.splashform.bmmUtils.model.MultiplicityInterval
+import org.splashform.grammarUtils.model.MultiplicityInterval
 import kotlin.collections.component1
 import kotlin.collections.component2
 

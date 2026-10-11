@@ -1,13 +1,13 @@
 package org.splashform.bmml
 
-import org.splashform.bmmModel.feature.BmmConstant
-import org.splashform.bmmModel.feature.BmmFeature
-import org.splashform.bmmModel.feature.BmmFunction
-import org.splashform.bmmModel.feature.BmmRoutine
-import org.splashform.bmmModel.feature.BmmTaggedExpression
-import org.splashform.bmmModel.metaClass.BmmClass
-import org.splashform.bmmModel.metaClass.BmmEnumeration
-import org.splashform.bmmModel.metaClass.BmmFeatureGroup
+import org.splashform.bmmModel.metaModel.feature.BmmConstant
+import org.splashform.bmmModel.metaModel.feature.BmmFeature
+import org.splashform.bmmModel.metaModel.feature.BmmFunction
+import org.splashform.bmmModel.metaModel.feature.BmmRoutine
+import org.splashform.bmmModel.metaModel.feature.BmmTaggedExpression
+import org.splashform.bmmModel.metaModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaModel.metaClass.BmmEnumeration
+import org.splashform.bmmModel.metaModel.metaClass.BmmFeatureGroup
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
 import org.splashform.publisher.BmmClassWriter
 

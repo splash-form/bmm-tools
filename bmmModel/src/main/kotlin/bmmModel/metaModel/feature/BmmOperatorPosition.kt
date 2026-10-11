@@ -1,4 +1,4 @@
-package org.splashform.bmmModel.feature
+package org.splashform.bmmModel.metaModel.feature
 
 /**
  * Lexical position of operator with respect to parameters.

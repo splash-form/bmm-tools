@@ -1,7 +1,7 @@
 package org.splashform.elModel.agent
 
-import org.splashform.bmmModel.feature.BmmFunction
-import org.splashform.bmmModel.type.BmmFunctionType
+import org.splashform.bmmModel.metaModel.feature.BmmFunction
+import org.splashform.bmmModel.metaModel.type.BmmFunctionType
 
 /**
  * Expression meta-type for agent references to functions. The eval_type()

@@ -1,9 +1,9 @@
-package org.splashform.bmmModel.metaClass
+package org.splashform.bmmModel.metaModel.metaClass
 
-import org.splashform.bmmModel.feature.BmmUnitaryProperty
+import org.splashform.bmmModel.metaModel.feature.BmmUnitaryProperty
 import org.splashform.bmmModel.transform.BmmClassFlattener
-import org.splashform.bmmModel.type.BmmGenericType
-import org.splashform.bmmModel.type.BmmParameterType
+import org.splashform.bmmModel.metaModel.type.BmmGenericType
+import org.splashform.bmmModel.metaModel.type.BmmParameterType
 import kotlin.collections.iterator
 
 /**

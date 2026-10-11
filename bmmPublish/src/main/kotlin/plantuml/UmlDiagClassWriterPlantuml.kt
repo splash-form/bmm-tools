@@ -2,15 +2,15 @@ package org.splashform.plantuml
 
 import org.splashform.app.AppConfig
 import org.splashform.bmmModel.definitions.BasicDefinitions
-import org.splashform.bmmModel.metaClass.BmmClass
-import org.splashform.bmmModel.feature.BmmFeature
-import org.splashform.bmmModel.feature.BmmRoutine
-import org.splashform.bmmModel.metaClass.BmmEnumeration
-import org.splashform.bmmModel.metaClass.BmmFeatureGroup
-import org.splashform.bmmModel.type.BmmContainerType
-import org.splashform.bmmModel.type.BmmModelType
-import org.splashform.bmmModel.type.BmmParameterType
-import org.splashform.bmmModel.type.BmmType
+import org.splashform.bmmModel.metaModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaModel.feature.BmmFeature
+import org.splashform.bmmModel.metaModel.feature.BmmRoutine
+import org.splashform.bmmModel.metaModel.metaClass.BmmEnumeration
+import org.splashform.bmmModel.metaModel.metaClass.BmmFeatureGroup
+import org.splashform.bmmModel.metaModel.type.BmmContainerType
+import org.splashform.bmmModel.metaModel.type.BmmModelType
+import org.splashform.bmmModel.metaModel.type.BmmParameterType
+import org.splashform.bmmModel.metaModel.type.BmmType
 import org.splashform.publisher.BmmClassWriter
 import org.splashform.splash.SplashComponentType
 import org.splashform.splash.SplashPublishDefinitions

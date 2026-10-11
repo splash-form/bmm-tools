@@ -1,15 +1,15 @@
 package org.splashform.bmmModel.definitions
 
-import org.splashform.bmmModel.metaClass.BmmGenericClass
-import org.splashform.bmmModel.metaClass.BmmSimpleClass
-import org.splashform.bmmModel.metaClass.BmmSourceArtifact
-import org.splashform.bmmModel.type.BmmSimpleType
-import org.splashform.bmmModel.model.BmmPackage
-import org.splashform.bmmModel.type.BmmContainerType
-import org.splashform.bmmModel.type.BmmGenericType
-import org.splashform.bmmModel.type.BmmIndexedContainerType
-import org.splashform.bmmModel.type.BmmUnitType
-import org.splashform.bmmModel.value.BmmBooleanValue
+import org.splashform.bmmModel.metaModel.metaClass.BmmGenericClass
+import org.splashform.bmmModel.metaModel.metaClass.BmmSimpleClass
+import org.splashform.bmmModel.metaModel.metaClass.BmmSourceArtifact
+import org.splashform.bmmModel.metaModel.type.BmmSimpleType
+import org.splashform.bmmModel.metaModel.model.BmmPackage
+import org.splashform.bmmModel.metaModel.type.BmmContainerType
+import org.splashform.bmmModel.metaModel.type.BmmGenericType
+import org.splashform.bmmModel.metaModel.type.BmmIndexedContainerType
+import org.splashform.bmmModel.metaModel.type.BmmUnitType
+import org.splashform.bmmModel.metaModel.value.BmmBooleanValue
 
 /**
  * Definition concepts for built-in types in the basic meta-model.

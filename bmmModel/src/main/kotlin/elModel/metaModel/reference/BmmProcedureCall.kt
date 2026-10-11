@@ -1,6 +1,6 @@
 package org.splashform.elModel.reference
 
-import org.splashform.bmmModel.statement.BmmSimpleStatement
+import org.splashform.bmmModel.metaModel.statement.BmmSimpleStatement
 import org.splashform.elModel.agent.ElAgent
 import org.splashform.elModel.ElAgentCall
 import org.splashform.elModel.agent.ElProcedureAgent

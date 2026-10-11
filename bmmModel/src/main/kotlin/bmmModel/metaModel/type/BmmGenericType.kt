@@ -1,15 +1,15 @@
-package org.splashform.bmmModel.type
+package org.splashform.bmmModel.metaModel.type
 
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
-import org.splashform.bmmModel.feature.BmmConstant
-import org.splashform.bmmModel.metaClass.BmmGenericClass
-import org.splashform.bmmModel.feature.BmmProperty
-import org.splashform.bmmModel.feature.BmmFeature
-import org.splashform.bmmModel.feature.BmmFunction
-import org.splashform.bmmModel.feature.BmmProcedure
-import org.splashform.bmmModel.feature.BmmSingleton
-import org.splashform.bmmModel.feature.BmmUnitaryProperty
-import org.splashform.bmmModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaModel.feature.BmmConstant
+import org.splashform.bmmModel.metaModel.metaClass.BmmGenericClass
+import org.splashform.bmmModel.metaModel.feature.BmmProperty
+import org.splashform.bmmModel.metaModel.feature.BmmFeature
+import org.splashform.bmmModel.metaModel.feature.BmmFunction
+import org.splashform.bmmModel.metaModel.feature.BmmProcedure
+import org.splashform.bmmModel.metaModel.feature.BmmSingleton
+import org.splashform.bmmModel.metaModel.feature.BmmUnitaryProperty
+import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import kotlin.collections.component1
 import kotlin.collections.component2
 

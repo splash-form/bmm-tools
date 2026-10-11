@@ -1,6 +1,6 @@
 package org.splashform.bmmParser
 
-import org.splashform.bmmModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.definitions.BmmDefinitions
 
 data class BmmStatus (

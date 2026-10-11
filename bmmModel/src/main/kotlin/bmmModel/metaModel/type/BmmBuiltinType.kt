@@ -1,7 +1,7 @@
-package org.splashform.bmmModel.type
+package org.splashform.bmmModel.metaModel.type
 
-import org.splashform.bmmModel.feature.BmmFeature
-import org.splashform.bmmModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaModel.feature.BmmFeature
+import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 
 /**
  * Abstract meta-type of meta-types representing built-in types, such as of

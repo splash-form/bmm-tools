@@ -1,6 +1,6 @@
 package org.splashform.elModel.decision
 
-import org.splashform.bmmModel.type.BmmType
+import org.splashform.bmmModel.metaModel.type.BmmType
 import org.splashform.elModel.expression.ElTerminal
 import org.splashform.elModel.expression.ElValueGenerator
 

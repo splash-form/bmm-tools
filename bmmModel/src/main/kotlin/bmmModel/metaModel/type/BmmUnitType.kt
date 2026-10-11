@@ -1,6 +1,6 @@
-package org.splashform.bmmModel.type
+package org.splashform.bmmModel.metaModel.type
 
-import org.splashform.bmmModel.feature.BmmFeature
+import org.splashform.bmmModel.metaModel.feature.BmmFeature
 
 /**
  * BMM meta-type of the built-in 'unit' type, used to represent the return type

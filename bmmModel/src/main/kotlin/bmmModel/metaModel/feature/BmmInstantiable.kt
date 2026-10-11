@@ -1,6 +1,6 @@
-package org.splashform.bmmModel.feature
+package org.splashform.bmmModel.metaModel.feature
 
-import org.splashform.bmmModel.type.BmmType
+import org.splashform.bmmModel.metaModel.type.BmmType
 
 /**
  * Meta-type representing instantiable features, i.e. features that are created as value objects.

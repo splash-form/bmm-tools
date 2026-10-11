@@ -1,4 +1,4 @@
-package org.splashform.bmmModel.statement
+package org.splashform.bmmModel.metaModel.statement
 
 /**
  * Class representing a through to external code.

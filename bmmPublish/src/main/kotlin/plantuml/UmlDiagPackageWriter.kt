@@ -1,11 +1,11 @@
 package org.splashform.plantuml
 
 import org.splashform.app.AppConfig
-import org.splashform.bmmModel.metaClass.BmmClass
-import org.splashform.bmmModel.model.BmmPackage
+import org.splashform.bmmModel.metaModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaModel.model.BmmPackage
 import org.splashform.bmmModel.util.BmmInheritanceGraph
 import org.splashform.bmmModel.visitor.BmmClassIterator
-import org.splashform.bmmUtils.Logger
+import org.splashform.grammarUtils.Logger
 import org.splashform.publisher.BmmClassWriter
 import org.splashform.splash.SplashPublishDefinitions
 import java.io.File

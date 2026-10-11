@@ -1,6 +1,6 @@
-package org.splashform.bmmModel.feature
+package org.splashform.bmmModel.metaModel.feature
 
-import org.splashform.bmmModel.type.BmmType
+import org.splashform.bmmModel.metaModel.type.BmmType
 
 /**
  * Parent of meta-types for readonly variables within the scope of a routine.

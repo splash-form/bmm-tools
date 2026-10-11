@@ -1,6 +1,6 @@
 package org.splashform.elModel
 
-import org.splashform.bmmModel.type.BmmType
+import org.splashform.bmmModel.metaModel.type.BmmType
 import org.splashform.elModel.agent.ElFunctionAgent
 
 /**

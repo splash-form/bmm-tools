@@ -1,6 +1,6 @@
 package org.splashform.bmmModel.definitions
 
-import org.splashform.bmmModel.type.BmmTypeName
+import org.splashform.bmmModel.metaModel.type.BmmTypeName
 import org.splashform.bmmModel.util.BmmTypeNameParser
 
 

@@ -1,4 +1,4 @@
-package org.splashform.bmmModel.metaClass
+package org.splashform.bmmModel.metaModel.metaClass
 
 /**
  * A source code artifact.

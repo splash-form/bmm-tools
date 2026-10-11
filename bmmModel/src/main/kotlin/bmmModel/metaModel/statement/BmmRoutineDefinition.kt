@@ -1,6 +1,6 @@
-package org.splashform.bmmModel.statement
+package org.splashform.bmmModel.metaModel.statement
 
-import org.splashform.bmmModel.feature.BmmLocal
+import org.splashform.bmmModel.metaModel.feature.BmmLocal
 
 /**
  * Class representing a regular inline routine definition, i.e. 'code'.

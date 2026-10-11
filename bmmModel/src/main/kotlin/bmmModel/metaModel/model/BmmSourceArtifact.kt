@@ -1,4 +1,4 @@
-package org.splashform.bmmModel.metaClass
+package org.splashform.bmmModel.metaModel.metaClass
 
 /**
  * BMM meta-type for the definition of a simple (non-generic) class in an object model.

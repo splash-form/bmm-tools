@@ -1,9 +1,9 @@
-package org.splashform.bmmModel.model
+package org.splashform.bmmModel.metaModel.model
 
-import org.splashform.bmmModel.metaClass.BmmClass
-import org.splashform.bmmModel.type.BmmSignature
-import org.splashform.bmmModel.type.BmmType
-import org.splashform.bmmUtils.model.MultiplicityInterval
+import org.splashform.bmmModel.metaModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaModel.type.BmmSignature
+import org.splashform.bmmModel.metaModel.type.BmmType
+import org.splashform.grammarUtils.model.MultiplicityInterval
 
 /**
  * A mutable value-returning entity, i.e. one whose value may change during computation.

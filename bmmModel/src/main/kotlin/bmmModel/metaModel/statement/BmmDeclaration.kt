@@ -1,6 +1,6 @@
-package org.splashform.bmmModel.statement
+package org.splashform.bmmModel.metaModel.statement
 
-import org.splashform.bmmModel.type.BmmType
+import org.splashform.bmmModel.metaModel.type.BmmType
 
 /**
  * Statement type representing declaration of a variable.

@@ -1,4 +1,4 @@
-package org.splashform.bmmModel.model
+package org.splashform.bmmModel.metaModel.model
 
 /**
  * Model metadata attributes.

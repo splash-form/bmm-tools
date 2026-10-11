@@ -1,9 +1,9 @@
-package org.splashform.bmmModel.value
+package org.splashform.bmmModel.metaModel.value
 
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
 import org.splashform.bmmModel.definitions.BmmBuiltins
-import org.splashform.bmmModel.type.BmmContainerType
-import org.splashform.bmmModel.type.BmmUnitaryType
+import org.splashform.bmmModel.metaModel.type.BmmContainerType
+import org.splashform.bmmModel.metaModel.type.BmmUnitaryType
 
 /**
  * Meta-type for a literal container value.

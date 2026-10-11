@@ -1,9 +1,9 @@
-package org.splashform.bmmModel.feature
+package org.splashform.bmmModel.metaModel.feature
 
-import org.splashform.bmmModel.type.BmmProcedureType
-import org.splashform.bmmModel.type.BmmTupleType
-import org.splashform.bmmModel.type.BmmType
-import org.splashform.bmmModel.type.BmmUnitType
+import org.splashform.bmmModel.metaModel.type.BmmProcedureType
+import org.splashform.bmmModel.metaModel.type.BmmTupleType
+import org.splashform.bmmModel.metaModel.type.BmmType
+import org.splashform.bmmModel.metaModel.type.BmmUnitType
 
 /**
  * Meta-type representing a procedure definition.

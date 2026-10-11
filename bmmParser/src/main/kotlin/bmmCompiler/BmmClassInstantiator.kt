@@ -1,13 +1,13 @@
-package org.splashform.bmmBuilder
+package org.splashform.bmmCompiler
 
-import org.splashform.bmmModel.metaClass.BmmEnumerationInteger
-import org.splashform.bmmModel.metaClass.BmmEnumerationString
-import org.splashform.bmmModel.metaClass.BmmGenericClass
-import org.splashform.bmmModel.metaClass.BmmSimpleClass
-import org.splashform.bmmModel.metaClass.BmmSourceArtifact
+import org.splashform.bmmModel.metaModel.metaClass.BmmEnumerationInteger
+import org.splashform.bmmModel.metaModel.metaClass.BmmEnumerationString
+import org.splashform.bmmModel.metaModel.metaClass.BmmGenericClass
+import org.splashform.bmmModel.metaModel.metaClass.BmmSimpleClass
+import org.splashform.bmmModel.metaModel.metaClass.BmmSourceArtifact
 import org.splashform.bmmParser.BmmlListener
 import org.splashform.bmmParser.generated.BmmlParser
-import org.splashform.bmmUtils.Logger
+import org.splashform.grammarUtils.Logger
 import java.io.File
 
 /**

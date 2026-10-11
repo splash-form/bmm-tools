@@ -1,4 +1,4 @@
-package org.splashform.bmmModel.type
+package org.splashform.bmmModel.metaModel.type
 
 /**
  * A concrete, unitary meta-type that can be used as an actual parameter

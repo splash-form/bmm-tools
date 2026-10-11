@@ -1,6 +1,6 @@
 package org.splashform.elModel.expression
 
-import org.splashform.bmmModel.type.BmmType
+import org.splashform.bmmModel.metaModel.type.BmmType
 
 /**
  * Abstract expression meta-type for constrained expressions, i.e. expressions

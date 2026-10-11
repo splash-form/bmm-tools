@@ -1,13 +1,13 @@
 package org.splashform.bmmModel.definitions
 
-import org.splashform.bmmModel.feature.BmmConstant
-import org.splashform.bmmModel.feature.BmmContainerProperty
-import org.splashform.bmmModel.feature.BmmFeature
-import org.splashform.bmmModel.feature.BmmFunction
-import org.splashform.bmmModel.feature.BmmIndexedContainerProperty
-import org.splashform.bmmModel.feature.BmmProcedure
-import org.splashform.bmmModel.feature.BmmSingleton
-import org.splashform.bmmModel.feature.BmmUnitaryProperty
+import org.splashform.bmmModel.metaModel.feature.BmmConstant
+import org.splashform.bmmModel.metaModel.feature.BmmContainerProperty
+import org.splashform.bmmModel.metaModel.feature.BmmFeature
+import org.splashform.bmmModel.metaModel.feature.BmmFunction
+import org.splashform.bmmModel.metaModel.feature.BmmIndexedContainerProperty
+import org.splashform.bmmModel.metaModel.feature.BmmProcedure
+import org.splashform.bmmModel.metaModel.feature.BmmSingleton
+import org.splashform.bmmModel.metaModel.feature.BmmUnitaryProperty
 
 object BmmSyntaxDefinitions {
 

@@ -1,7 +1,7 @@
-package org.splashform.bmmModel.model
+package org.splashform.bmmModel.metaModel.model
 
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
-import org.splashform.bmmModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import java.io.File
 
 /**

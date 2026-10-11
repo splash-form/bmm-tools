@@ -1,7 +1,7 @@
 package org.splashform.elModel.expression
 
-import org.splashform.bmmModel.type.BmmType
-import org.splashform.bmmModel.value.BmmLiteralValue
+import org.splashform.bmmModel.metaModel.type.BmmType
+import org.splashform.bmmModel.metaModel.value.BmmLiteralValue
 
 /**
  * Expression meta-type for literal values, e.g. integers, strings, etc.

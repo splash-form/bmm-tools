@@ -1,8 +1,8 @@
-package org.splashform.bmmModel.type
+package org.splashform.bmmModel.metaModel.type
 
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
-import org.splashform.bmmModel.metaClass.BmmClass
-import org.splashform.bmmModel.metaClass.BmmGenericClass
+import org.splashform.bmmModel.metaModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaModel.metaClass.BmmGenericClass
 
 /**
  * Meta-type of linear container type that indexes the contained items in

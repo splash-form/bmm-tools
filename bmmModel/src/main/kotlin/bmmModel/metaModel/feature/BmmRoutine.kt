@@ -1,8 +1,8 @@
-package org.splashform.bmmModel.feature
+package org.splashform.bmmModel.metaModel.feature
 
-import org.splashform.bmmModel.metaClass.BmmClass
-import org.splashform.bmmModel.statement.BmmRoutineSpecification
-import org.splashform.bmmModel.type.BmmType
+import org.splashform.bmmModel.metaModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaModel.statement.BmmRoutineSpecification
+import org.splashform.bmmModel.metaModel.type.BmmType
 
 /**
  * Ancestor meta-type of routine definition types.

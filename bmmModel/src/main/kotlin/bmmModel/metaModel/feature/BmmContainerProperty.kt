@@ -1,8 +1,8 @@
-package org.splashform.bmmModel.feature
+package org.splashform.bmmModel.metaModel.feature
 
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
-import org.splashform.bmmModel.type.BmmContainerType
-import org.splashform.bmmUtils.model.MultiplicityInterval
+import org.splashform.bmmModel.metaModel.type.BmmContainerType
+import org.splashform.grammarUtils.model.MultiplicityInterval
 
 /**
  * Subtype of BmmProperty that represents the meta-type of a container property, i.e.

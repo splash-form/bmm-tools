@@ -1,7 +1,7 @@
-package org.splashform.bmmModel.type
+package org.splashform.bmmModel.metaModel.type
 
-import org.splashform.bmmModel.metaClass.BmmClass
-import org.splashform.bmmModel.metaClass.BmmSimpleClass
+import org.splashform.bmmModel.metaModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaModel.metaClass.BmmSimpleClass
 
 /**
  * Type reference to a single type, either open or closed.

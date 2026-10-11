@@ -1,8 +1,8 @@
 package org.splashform.adoc
 
-import org.splashform.bmmModel.metaClass.BmmClass
-import org.splashform.bmmModel.model.BmmPackage
-import org.splashform.bmmUtils.Logger
+import org.splashform.bmmModel.metaModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaModel.model.BmmPackage
+import org.splashform.grammarUtils.Logger
 
 class AdocPackageNavWriter {
 

@@ -3,7 +3,7 @@ package org.splashform.bmmParser
 import org.antlr.v4.kotlinruntime.*
 import org.antlr.v4.kotlinruntime.tree.ParseTreeListener
 import org.antlr.v4.kotlinruntime.tree.ParseTreeWalker
-import org.splashform.elParser.common.SyntaxReader
+import org.splashform.grammarUtils.common.SyntaxReader
 import org.splashform.bmmParser.generated.BmmlLexer
 import org.splashform.bmmParser.generated.BmmlParser
 

@@ -1,4 +1,4 @@
-package org.splashform.bmmModel.type
+package org.splashform.bmmModel.metaModel.type
 
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
 

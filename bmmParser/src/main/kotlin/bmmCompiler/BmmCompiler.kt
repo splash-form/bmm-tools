@@ -1,9 +1,9 @@
-package org.splashform.bmmBuilder
+package org.splashform.bmmCompiler
 
-import org.splashform.bmmBuilder.BmmModelBuilder.Companion.CS_BUILT
+import org.splashform.bmmCompiler.BmmModelBuilder.Companion.CS_BUILT
 import org.splashform.bmmModel.modelAccess.BmmModelAccess
-import org.splashform.bmmUtils.Logger
-import org.splashform.bmmUtils.toClickableReport
+import org.splashform.grammarUtils.Logger
+import org.splashform.grammarUtils.toClickableReport
 import org.splashform.splash.SplashComponentType
 import java.io.File
 

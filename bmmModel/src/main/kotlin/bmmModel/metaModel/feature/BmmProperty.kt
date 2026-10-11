@@ -1,11 +1,11 @@
-package org.splashform.bmmModel.feature
+package org.splashform.bmmModel.metaModel.feature
 
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
-import org.splashform.bmmModel.metaClass.BmmClass
-import org.splashform.bmmModel.type.BmmContainerType
-import org.splashform.bmmModel.type.BmmPropertySignature
-import org.splashform.bmmModel.type.BmmType
-import org.splashform.bmmUtils.model.MultiplicityInterval
+import org.splashform.bmmModel.metaModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaModel.type.BmmContainerType
+import org.splashform.bmmModel.metaModel.type.BmmPropertySignature
+import org.splashform.bmmModel.metaModel.type.BmmType
+import org.splashform.grammarUtils.model.MultiplicityInterval
 
 /**
  * Abstract idea of a property definition within a class definition.

@@ -1,6 +1,6 @@
-package org.splashform.bmmModel.metaClass
+package org.splashform.bmmModel.metaModel.metaClass
 
-import org.splashform.bmmModel.value.BmmStringValue
+import org.splashform.bmmModel.metaModel.value.BmmStringValue
 
 /**
  * String-based enumeration type.

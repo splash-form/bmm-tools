@@ -2,9 +2,9 @@
 
 package org.splashform.app
 
-import org.splashform.bmmUtils.LogLevel
-import org.splashform.bmmUtils.Logger
-import org.splashform.bmmUtils.LoggerConfig
+import org.splashform.grammarUtils.LogLevel
+import org.splashform.grammarUtils.Logger
+import org.splashform.grammarUtils.LoggerConfig
 import org.splashform.publisher.Publisher
 import org.splashform.splash.SplashPublishDefinitions
 import java.io.File
@@ -13,7 +13,7 @@ import kotlinx.cli.ArgParser
 import kotlinx.cli.ArgType
 import kotlinx.cli.default
 import kotlinx.cli.required
-import org.splashform.bmmBuilder.BmmCompiler
+import org.splashform.bmmCompiler.BmmCompiler
 import kotlin.io.path.Path
 import kotlin.io.path.name
 

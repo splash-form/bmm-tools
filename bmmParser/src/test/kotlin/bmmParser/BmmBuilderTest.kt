@@ -1,11 +1,11 @@
 package bmmParser
 
-import org.splashform.bmmModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.modelAccess.BmmModelAccess
 import org.junit.jupiter.api.Test
-import org.splashform.bmmBuilder.BmmCompiler
-import org.splashform.bmmUtils.LogLevel
-import org.splashform.bmmUtils.LoggerConfig
+import org.splashform.bmmCompiler.BmmCompiler
+import org.splashform.grammarUtils.LogLevel
+import org.splashform.grammarUtils.LoggerConfig
 import java.io.File
 import java.io.IOException
 

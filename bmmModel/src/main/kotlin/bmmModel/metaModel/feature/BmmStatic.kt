@@ -1,9 +1,9 @@
-package org.splashform.bmmModel.feature
+package org.splashform.bmmModel.metaModel.feature
 
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
-import org.splashform.bmmModel.metaClass.BmmClass
-import org.splashform.bmmModel.type.BmmPropertySignature
-import org.splashform.bmmModel.type.BmmType
+import org.splashform.bmmModel.metaModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaModel.type.BmmPropertySignature
+import org.splashform.bmmModel.metaModel.type.BmmType
 
 /**
  * Parent meta-type of BMM static features, which are defined to be readonly singletons within

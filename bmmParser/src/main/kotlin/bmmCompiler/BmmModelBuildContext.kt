@@ -1,12 +1,12 @@
-package org.splashform.bmmBuilder
+package org.splashform.bmmCompiler
 
 import org.splashform.bmmModel.definitions.BasicDefinitions
 import org.splashform.bmmModel.definitions.BmmBuiltins
-import org.splashform.bmmModel.metaClass.BmmClass
-import org.splashform.bmmModel.type.BmmType
+import org.splashform.bmmModel.metaModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaModel.type.BmmType
 import org.splashform.bmmParser.BmmStatusReporter
 import org.splashform.bmmParser.generated.BmmlParser
-import org.splashform.bmmUtils.Logger
+import org.splashform.grammarUtils.Logger
 
 /**
  * Build context for the model named [modelName].

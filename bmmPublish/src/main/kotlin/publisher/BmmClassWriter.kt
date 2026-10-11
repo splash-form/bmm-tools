@@ -1,7 +1,7 @@
 package org.splashform.publisher
 
 import org.splashform.bmmModel.definitions.BmmBuiltins
-import org.splashform.bmmModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.visitor.BmmClassVisitor
 import elModel.visitor.ElExpressionVisitor
 

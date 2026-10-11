@@ -1,7 +1,7 @@
 package org.splashform.elModel.agent
 
-import org.splashform.bmmModel.feature.BmmRoutine
-import org.splashform.bmmModel.type.BmmType
+import org.splashform.bmmModel.metaModel.feature.BmmRoutine
+import org.splashform.bmmModel.metaModel.type.BmmType
 import elModel.ElDefinitions
 import org.splashform.elModel.ElFeatureRef
 import org.splashform.elModel.expression.ElTuple

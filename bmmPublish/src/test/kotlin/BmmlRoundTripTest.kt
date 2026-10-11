@@ -1,12 +1,12 @@
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
-import org.splashform.bmmBuilder.BmmCompiler
+import org.splashform.bmmCompiler.BmmCompiler
 import org.splashform.bmml.BmmClassWriterBmml
 import org.splashform.bmmModel.modelAccess.BmmModelAccess
 import org.splashform.bmmModel.visitor.BmmClassIterator
-import org.splashform.bmmUtils.LogLevel
-import org.splashform.bmmUtils.LoggerConfig
+import org.splashform.grammarUtils.LogLevel
+import org.splashform.grammarUtils.LoggerConfig
 import org.splashform.bmmModel.definitions.BmmDefinitions
 import java.io.File
 

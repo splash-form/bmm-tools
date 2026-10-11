@@ -1,6 +1,6 @@
 package org.splashform.elModel.reference
 
-import org.splashform.bmmModel.type.BmmType
+import org.splashform.bmmModel.metaModel.type.BmmType
 import org.splashform.elModel.expression.ElValueGenerator
 
 /**

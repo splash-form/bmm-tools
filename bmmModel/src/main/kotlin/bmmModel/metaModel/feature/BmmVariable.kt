@@ -1,11 +1,11 @@
-package org.splashform.bmmModel.feature
+package org.splashform.bmmModel.metaModel.feature
 
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
-import org.splashform.bmmModel.metaClass.BmmClass
-import org.splashform.bmmModel.model.BmmFormalElement
-import org.splashform.bmmModel.type.BmmPropertySignature
-import org.splashform.bmmModel.type.BmmSignature
-import org.splashform.bmmModel.type.BmmType
+import org.splashform.bmmModel.metaModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaModel.model.BmmFormalElement
+import org.splashform.bmmModel.metaModel.type.BmmPropertySignature
+import org.splashform.bmmModel.metaModel.type.BmmSignature
+import org.splashform.bmmModel.metaModel.type.BmmType
 
 /**
  * Abstract parent meta-type of a variable within the scope of a routine.

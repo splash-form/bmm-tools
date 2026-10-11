@@ -1,7 +1,7 @@
-package org.splashform.bmmModel.feature
+package org.splashform.bmmModel.metaModel.feature
 
-import org.splashform.bmmModel.model.BmmFormalElement
-import org.splashform.bmmModel.type.BmmType
+import org.splashform.bmmModel.metaModel.model.BmmFormalElement
+import org.splashform.bmmModel.metaModel.type.BmmType
 
 /**
  * Ancestor type of formally referenceable model elements, which all have a signature.

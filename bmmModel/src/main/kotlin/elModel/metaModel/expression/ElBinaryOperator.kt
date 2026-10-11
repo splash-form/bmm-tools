@@ -1,6 +1,6 @@
 package org.splashform.elModel.expression
 
-import org.splashform.bmmModel.feature.BmmOperator
+import org.splashform.bmmModel.metaModel.feature.BmmOperator
 
 /**
  * Expression meta-type for binary operator expressions, i.e. operators with

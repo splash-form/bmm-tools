@@ -5,11 +5,11 @@ import org.splashform.adoc.AdocPackageNavWriter
 import org.splashform.adoc.AdocTabbedClassTemplate
 import org.splashform.adoc.BmmClassWriterAdoc
 import org.splashform.bmmModel.definitions.BmmDefinitions
-import org.splashform.bmmModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.modelAccess.BmmModelAccess
 import org.splashform.bmmModel.visitor.BmmClassIterator
 import org.splashform.bmml.BmmClassWriterBmml
-import org.splashform.bmmUtils.Logger
+import org.splashform.grammarUtils.Logger
 import org.splashform.plantuml.UmlDiagClassWriterPlantuml
 import org.splashform.plantuml.UmlDiagPackageWriter
 import org.splashform.splash.SplashPublishDefinitions

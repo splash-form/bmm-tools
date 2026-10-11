@@ -1,6 +1,6 @@
 package org.splashform.bmmModel.modelAccess
 
-import org.splashform.bmmModel.model.BmmModel
+import org.splashform.bmmModel.metaModel.model.BmmModel
 
 /**
  * Access to service interface to object model.
@@ -51,10 +51,10 @@ object BmmModelAccess {
      * Discard all previously accumulated models.
      *
      * BmmModelAccess is a process-wide singleton, not per-invocation state: a host that
-     * calls [BmmCompiler.readBmmRepository][org.splashform.bmmBuilder.BmmCompiler.readBmmRepository]
+     * calls [BmmCompiler.readBmmRepository][org.splashform.bmmCompiler.BmmCompiler.readBmmRepository]
      * more than once in the same process (e.g. an IDE plugin, once per open project) must
      * reset it first, or models from a previous scan leak into the next one's results.
-     * [BmmCompiler.readBmmRepository][org.splashform.bmmBuilder.BmmCompiler.readBmmRepository]
+     * [BmmCompiler.readBmmRepository][org.splashform.bmmCompiler.BmmCompiler.readBmmRepository]
      * calls this itself at the start of every scan.
      */
     fun reset() {

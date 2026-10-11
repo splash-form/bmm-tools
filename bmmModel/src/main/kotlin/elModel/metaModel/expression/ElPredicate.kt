@@ -1,6 +1,6 @@
 package org.splashform.elModel.expression
 
-import org.splashform.bmmModel.type.BmmSimpleType
+import org.splashform.bmmModel.metaModel.type.BmmSimpleType
 import org.splashform.bmmModel.definitions.BmmBuiltins
 
 /**

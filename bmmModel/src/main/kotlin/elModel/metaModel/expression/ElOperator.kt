@@ -1,7 +1,7 @@
 package org.splashform.elModel.expression
 
-import org.splashform.bmmModel.feature.BmmOperator
-import org.splashform.bmmModel.type.BmmType
+import org.splashform.bmmModel.metaModel.feature.BmmOperator
+import org.splashform.bmmModel.metaModel.type.BmmType
 import org.splashform.elModel.ElFunctionCall
 
 /**

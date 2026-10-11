@@ -1,9 +1,9 @@
-package org.splashform.bmmModel.type
+package org.splashform.bmmModel.metaModel.type
 
-import org.splashform.bmmModel.feature.BmmFeature
-import org.splashform.bmmModel.metaClass.BmmClass
-import org.splashform.bmmModel.metaClass.BmmEntity
-import org.splashform.bmmUtils.model.MultiplicityInterval
+import org.splashform.bmmModel.metaModel.feature.BmmFeature
+import org.splashform.bmmModel.metaModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaModel.metaClass.BmmEntity
+import org.splashform.grammarUtils.model.MultiplicityInterval
 
 /**
  * Abstract idea of specifying a type in some context. This is not the same as 'defining' a class.

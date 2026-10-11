@@ -1,7 +1,7 @@
-package org.splashform.bmmModel.value
+package org.splashform.bmmModel.metaModel.value
 
 import org.splashform.bmmModel.definitions.BmmBuiltins
-import org.splashform.bmmModel.type.BmmSimpleType
+import org.splashform.bmmModel.metaModel.type.BmmSimpleType
 
 /**
  * Meta-type for a String value, for which type is fixed to the BmmType representing String.

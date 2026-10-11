@@ -1,6 +1,6 @@
-package org.splashform.bmmModel.value
+package org.splashform.bmmModel.metaModel.value
 
-import org.splashform.bmmModel.type.BmmSimpleType
+import org.splashform.bmmModel.metaModel.type.BmmSimpleType
 
 /**
  * Meta-type for a value of a builtin type.

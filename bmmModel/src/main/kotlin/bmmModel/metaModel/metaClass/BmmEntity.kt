@@ -1,7 +1,7 @@
-package org.splashform.bmmModel.metaClass
+package org.splashform.bmmModel.metaModel.metaClass
 
-import org.splashform.bmmModel.feature.BmmFeature
-import org.splashform.bmmModel.feature.BmmProperty
+import org.splashform.bmmModel.metaModel.feature.BmmFeature
+import org.splashform.bmmModel.metaModel.feature.BmmProperty
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
 import kotlin.collections.component1
 

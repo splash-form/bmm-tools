@@ -1,4 +1,4 @@
-package org.splashform.bmmModel.statement
+package org.splashform.bmmModel.metaModel.statement
 
 /**
  * Abstract parent of individual statements within a block.

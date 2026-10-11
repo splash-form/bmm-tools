@@ -1,6 +1,6 @@
-package org.splashform.bmmBuilder
+package org.splashform.bmmCompiler
 
-import org.splashform.bmmModel.metaClass.BmmEnumeration
+import org.splashform.bmmModel.metaModel.metaClass.BmmEnumeration
 import org.splashform.bmmParser.generated.BmmlParser
 
 /**

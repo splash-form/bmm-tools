@@ -1,4 +1,4 @@
-package org.splashform.bmmModel.statement
+package org.splashform.bmmModel.metaModel.statement
 
 import org.splashform.elModel.expression.ElExpression
 import org.splashform.elModel.expression.ElValueGenerator

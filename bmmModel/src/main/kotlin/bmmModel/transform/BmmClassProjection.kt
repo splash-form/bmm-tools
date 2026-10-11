@@ -1,8 +1,8 @@
 package org.splashform.bmmModel.transform
 
-import org.splashform.bmmModel.feature.BmmFeature
-import org.splashform.bmmModel.feature.BmmProperty
-import org.splashform.bmmModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaModel.feature.BmmFeature
+import org.splashform.bmmModel.metaModel.feature.BmmProperty
+import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import kotlin.collections.forEach
 
 /**

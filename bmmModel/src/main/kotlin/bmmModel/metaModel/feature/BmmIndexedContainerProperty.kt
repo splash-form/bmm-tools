@@ -1,7 +1,7 @@
-package org.splashform.bmmModel.feature
+package org.splashform.bmmModel.metaModel.feature
 
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
-import org.splashform.bmmModel.type.BmmIndexedContainerType
+import org.splashform.bmmModel.metaModel.type.BmmIndexedContainerType
 
 /**
  * Subtype of BmmContainerProperty that represents a container type based on one of the
