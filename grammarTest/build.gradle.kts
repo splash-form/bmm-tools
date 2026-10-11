@@ -1,9 +1,9 @@
 // This module compiles nothing and publishes nothing. Its sole purpose is to keep a flat
 // directory of all .g4 grammar files bmmParser's BmmlLexer/BmmlParser transitively import
-// (from grammar-core and elParser, in the sibling grammar-tools included build) plus bmmParser's
-// own grammars, in sync in one place - so the IntelliJ ANTLR plugin's "Test Rule" tool, which
-// can't resolve grammar imports across Gradle projects, has somewhere to point its "library
-// directory" setting at.
+// (from grammar-core, in the sibling grammar-tools included build, and elParser, a native sibling
+// module of this build) plus bmmParser's own grammars, in sync in one place - so the IntelliJ
+// ANTLR plugin's "Test Rule" tool, which can't resolve grammar imports across Gradle projects, has
+// somewhere to point its "library directory" setting at.
 plugins {
     base
 }
