@@ -17,8 +17,10 @@ import java.io.File
 import java.nio.file.Files
 import kotlin.collections.component1
 import kotlin.collections.component2
+import kotlin.io.path.Path
 import kotlin.io.path.deleteIfExists
 import kotlin.io.path.isRegularFile
+import kotlin.io.path.name
 import kotlin.text.replaceFirstChar
 
 object AntoraPublisher {
@@ -29,9 +31,25 @@ object AntoraPublisher {
     val umlPackageWriter: UmlDiagPackageWriter = UmlDiagPackageWriter()
     val navPackageWriter: AdocPackageNavWriter = AdocPackageNavWriter()
 
-    fun publishBmmModels(absTargGenDir: String, absTargSiteDir: String) {
-        this.absTargGenDir = absTargGenDir
-        this.absTargSiteDir = absTargSiteDir
+    fun publishBmmModels() {
+
+        // this is the location for generated class and UML files, which for an Antora
+        // site, go under /modules/ROOT/examples; in our case, we add /bmm to the end,
+        // since /ROOT/examples can contain anything
+        absTargGenDir = "${AntoraPublisherConfig.output}${AntoraDefinitions.antoraRelativeGenDir}"
+        val absTargetGenDirFile = File(absTargGenDir)
+        if (!absTargetGenDirFile.exists() || !absTargetGenDirFile.isDirectory) {
+            absTargetGenDirFile.mkdirs()
+        }
+
+        // this is the location for the Antora site itself, which is under /modules
+        // This publisher generates default site files.
+        absTargSiteDir = "${AntoraPublisherConfig.output}${AntoraDefinitions.antoraRelativeSiteDir}"
+        val targetSiteRootPath = Path(AntoraPublisherConfig.output)
+
+        // create a site relative doc root path like /splash-doc/latest
+        AntoraPublisherConfig.relDocRoot = "${File.separator}${targetSiteRootPath.name}"
+
 
         // Wipe out current contents of publishing area under ROOT/examples
         File(absTargGenDir).listFiles()?.forEach { child ->

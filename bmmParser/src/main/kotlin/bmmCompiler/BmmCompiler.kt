@@ -1,5 +1,6 @@
 package org.splashform.bmmCompiler
 
+import bmmCompiler.BmmModelRepository
 import org.splashform.bmmCompiler.BmmModelBuilder.Companion.CS_BUILT
 import org.splashform.bmmCompiler.BmmModelBuilder.Companion.CS_PARSED
 import org.splashform.bmmModel.modelAccess.BmmModelAccess
@@ -72,7 +73,7 @@ object BmmCompiler {
      */
     fun loadRepository(absSrcPath: String) {
         absSrcDir = File(absSrcPath)
-        bmmModelBuilders.clear()
+        BmmModelRepository.clear()
         BmmModelAccess.reset()
         phaseFailed = false
 
@@ -141,23 +142,23 @@ object BmmCompiler {
                         Logger.trace {"============== Pass 0 - parse ${tld.name}:${tld.name} classes ==============="}
                         builder.loadModel()
 
-                        bmmModelBuilders[builder.modelId()] = builder
+                        BmmModelRepository.addModel(builder)
                     }
             }
     }
 
     private fun buildModels() {
-        bmmModelBuilders.forEach { modelId, builder ->
-            if (builder.compileState == CS_PARSED) {
+        BmmModelRepository.items.forEach { (modelId, repoItem) ->
+            if (repoItem.builder.compileState == CS_PARSED) {
                 Logger.trace { "============== Pass 1 - populate $modelId from ASTs ===============" }
-                builder.populateModel()
+                repoItem.builder.populateModel()
             }
             else
                 Logger.error {" Pass 0 (parse) failed for $modelId"}
 
-            if (builder.compileState == CS_BUILT) {
+            if (repoItem.builder.compileState == CS_BUILT) {
                 Logger.trace { "============== Pass 2 - validate classes for $modelId ===============" }
-                builder.validateModel()
+                repoItem.builder.validateModel()
             }
             else
                 Logger.error {" Pass 1 (populate) failed for $modelId"}
@@ -166,10 +167,5 @@ object BmmCompiler {
 
     // location of the library
     private var absSrcDir = File(System.getProperty("user.dir"))
-
-    /**
-     * BmmModel builders table
-     */
-    private val bmmModelBuilders: MutableMap<String, BmmModelBuilder> = mutableMapOf()
 
 }

@@ -54,6 +54,7 @@ import org.splashform.bmmModel.metaModel.value.BmmTimeValue
 import elModel.ElDefinitions
 import elModel.ElDefinitions.SYM_RESULT
 import elModel.ElDefinitions.SYM_SELF
+import org.splashform.bmmParser.BmmStatusReporter
 import org.splashform.elModel.ElFeatureRef
 import org.splashform.elModel.ElFunctionCall
 import org.splashform.elModel.ElPropertyRef
@@ -81,7 +82,7 @@ import kotlin.collections.contains
  * objects from their initial instantiated but empty state. This phase builds a full BmmClass
  * or BmmEnumeration.
  */
-class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
+class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorReporter: BmmStatusReporter) :
     BmmlParserBaseVisitor<Unit>()
 {
     /**
@@ -1992,11 +1993,14 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext) :
 
     fun reportError (ctx: ParserRuleContext, msg: String) {
         val line: Int = if (ctx.start != null) ctx.start!!.line else -1
-        bmmModelBuildContext.errorReporter.reportError(bmmClassBuildCtx.bmmClass, line, msg)
+        errorReporter.reportError(bmmClassBuildCtx.bmmClass, line, msg)
     }
 
     fun reportWarning (ctx: ParserRuleContext, msg: String) {
         val line: Int = if (ctx.start != null) ctx.start!!.line else -1
-        bmmModelBuildContext.errorReporter.reportWarning(bmmClassBuildCtx.bmmClass, line, msg)
+        errorReporter.reportWarning(bmmClassBuildCtx.bmmClass, line, msg)
     }
+
+    val errorReporter: BmmStatusReporter = errorReporter
+
 }

@@ -17,7 +17,7 @@ class BmmModelBuildContext(modelName: String) {
 
     var bmmEnumAsts: MutableMap<String, BmmEnumerationBuildContext> = mutableMapOf()
 
-    val errorReporter: BmmStatusReporter = BmmStatusReporter(modelName)
+    //val errorReporter: BmmStatusReporter = BmmStatusReporter(modelName)
 
     /**
      * FIXME

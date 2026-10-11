@@ -1,5 +1,6 @@
 package org.splashform.bmmCompiler
 
+import bmmCompiler.BmmModelRepositoryItem
 import org.splashform.bmmModel.definitions.BmmDefinitions
 import org.splashform.bmmModel.metaModel.model.BmmModel
 import org.splashform.bmmModel.modelAccess.BmmModelAccess
@@ -8,6 +9,7 @@ import org.splashform.bmmModel.metaModel.model.BmmPackageMetadata
 import org.splashform.bmmModel.metaModel.model.readBmmPackageMetadata
 import org.antlr.v4.kotlinruntime.CharStreams
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
+import org.splashform.bmmParser.BmmStatusReporter
 import org.splashform.bmmParser.BmmlReader
 import org.splashform.util.BmmBuilderException
 import org.splashform.grammarUtils.Logger
@@ -31,8 +33,10 @@ class BmmModelBuilder(srcDir: File, publisherDir: File, domainId: String) {
     val compileState: Int
         get() = _compileState
 
-    private var bmmModel: BmmModel = BmmModel("null", "null");
-    fun modelId(): String = bmmModel.name
+    var bmmModel: BmmModel = BmmModel("null", "null");
+    val modelId: String = "${publisherDir.name}:$domainId"
+    val errorReporter: BmmStatusReporter = BmmStatusReporter(modelId)
+
     private var bmmModelBuildContext: BmmModelBuildContext = BmmModelBuildContext(bmmModel.name)
 
     private var debugDepth: Int = 0
@@ -44,12 +48,9 @@ class BmmModelBuilder(srcDir: File, publisherDir: File, domainId: String) {
     fun loadModel () {
         require(compileState == CS_INITIAL) {"createModel() only callable in INITIAL state"}
 
-        // create a new BmmModel object
-        val modelId = "${publisherDir.name}:$domainId"
-
         Logger.trace {"============== created MODEL ${modelId} =============="}
-
         bmmModel = BmmModel(modelId, "$modelId model")
+
         bmmModelBuildContext = BmmModelBuildContext(modelId)
         BmmModelAccess.addModel(bmmModel)
 
@@ -189,14 +190,14 @@ class BmmModelBuilder(srcDir: File, publisherDir: File, domainId: String) {
         try {
             // build all the class definitions
             bmmModelBuildContext.bmmEnumAsts.values.forEach { ctx ->
-                val visitor = BmmClassBuilderVisitor(bmmModelBuildContext)
-                Logger.debug { "     Phase 1: BUILD enumeration for ${ctx.bmmEnumeration.name}" }
+                val visitor = BmmClassBuilderVisitor(bmmModelBuildContext, errorReporter)
+                Logger.debug { "     Pass 1: BUILD enumeration for ${ctx.bmmEnumeration.name}" }
                 visitor.visitBmmEnumDecl(ctx.ctx)
             }
 
             bmmModelBuildContext.bmmClassAsts.values.forEach { ctx ->
-                val visitor = BmmClassBuilderVisitor(bmmModelBuildContext)
-                Logger.debug { "     Phase 1: BUILD class for ${ctx.bmmClass.name}" }
+                val visitor = BmmClassBuilderVisitor(bmmModelBuildContext, errorReporter)
+                Logger.debug { "     Pass 1: BUILD class for ${ctx.bmmClass.name}" }
                 visitor.visitBmmClassDecl(ctx.ctx)
             }
 
@@ -209,7 +210,7 @@ class BmmModelBuilder(srcDir: File, publisherDir: File, domainId: String) {
             _compileState = CS_BUILT
 
         } catch (e: BmmBuilderException) {
-            bmmModelBuildContext.errorReporter.logAll()
+            errorReporter.logAll()
         }
     }
 
@@ -220,23 +221,23 @@ class BmmModelBuilder(srcDir: File, publisherDir: File, domainId: String) {
         require(compileState == CS_BUILT) {"validateModel() only callable in BUILT state"}
 
         try {
-            val validator = BmmModelValidator(bmmModel, bmmModelBuildContext.errorReporter)
+            val validator = BmmModelValidator(bmmModel, errorReporter)
 
-            bmmModelBuildContext.errorReporter.clear()
+            errorReporter.clear()
             validator.validate()
 
-            if (!bmmModelBuildContext.errorReporter.hasErrors()) {
-                bmmModelBuildContext.errorReporter.logAll()
+            if (!errorReporter.hasErrors()) {
+                errorReporter.logAll()
                 _compileState = CS_VALIDATED
             }
 
         } catch (e: BmmBuilderException) {
-            bmmModelBuildContext.errorReporter.logAll()
+            errorReporter.logAll()
         }
     }
 
     fun reportError (bmmClass: BmmClass, msg: String) {
-        bmmModelBuildContext.errorReporter.reportError(bmmClass, 1, msg)
+        errorReporter.reportError(bmmClass, 1, msg)
     }
 
     companion object {
