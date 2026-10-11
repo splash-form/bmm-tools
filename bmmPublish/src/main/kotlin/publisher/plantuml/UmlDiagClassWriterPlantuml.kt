@@ -1,6 +1,6 @@
-package org.splashform.plantuml
+package org.splashform.publisher.plantuml
 
-import org.splashform.app.AppConfig
+import org.splashform.app.AntoraPublisherConfig
 import org.splashform.bmmModel.definitions.BasicDefinitions
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.feature.BmmFeature
@@ -13,7 +13,7 @@ import org.splashform.bmmModel.metaModel.type.BmmParameterType
 import org.splashform.bmmModel.metaModel.type.BmmType
 import org.splashform.publisher.BmmClassWriter
 import org.splashform.splash.SplashComponentType
-import org.splashform.splash.SplashPublishDefinitions
+import org.splashform.app.publisher.AntoraDefinitions
 
 class UmlDiagClassWriterPlantuml: BmmClassWriter() {
 
@@ -25,7 +25,7 @@ class UmlDiagClassWriterPlantuml: BmmClassWriter() {
             element.isAbstract,
             element.metaTypeName,
             element.type.typeSignature,
-            SplashPublishDefinitions.htmlLinkForClass(element, AppConfig.relDocRoot))
+            AntoraDefinitions.htmlLinkForClass(element, AntoraPublisherConfig.relDocRoot))
 
         // class inheritance row(s)
         val ancList: List<BmmModelType> = element.inheritanceParents.values

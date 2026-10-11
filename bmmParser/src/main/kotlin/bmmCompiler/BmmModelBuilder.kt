@@ -21,19 +21,18 @@ import java.io.File
  * A model builder for one model. It performs phase 0 (instantiation of model entities)
  * and then phase 1 (population of model entities).
  */
-class BmmModelBuilder(srcDir: File) {
+class BmmModelBuilder(srcDir: File, publisherDir: File, domainId: String) {
 
     val srcDir: File = srcDir
+    val publisherDir: File = publisherDir
+    val domainId: String = domainId
 
     private var _compileState: Int = CS_INITIAL
-
     val compileState: Int
         get() = _compileState
 
     private var bmmModel: BmmModel = BmmModel("null", "null");
-
     fun modelId(): String = bmmModel.name
-
     private var bmmModelBuildContext: BmmModelBuildContext = BmmModelBuildContext(bmmModel.name)
 
     private var debugDepth: Int = 0
@@ -42,7 +41,7 @@ class BmmModelBuilder(srcDir: File) {
      * Create a BmmModel for the models found under publisherDir and perform
      * pass 0 - parsing classes.
      */
-    fun createModel (publisherDir: File, domainId: String) {
+    fun loadModel () {
         require(compileState == CS_INITIAL) {"createModel() only callable in INITIAL state"}
 
         // create a new BmmModel object
@@ -109,6 +108,8 @@ class BmmModelBuilder(srcDir: File) {
             val reader = BmmlReader(false, false)
             val listener = BmmClassInstantiator(childFile, bmmModelBuildContext)
 
+            // The main parse operation; the listener pass instantiates the class from
+            // the source, but doesn't populate it.
             Logger.debug {"    Phase 0 PARSE file -> ${childFile.shortPath(4)}"}
             reader.read(CharStreams.fromFileName(childFile.path, Charsets.UTF_8),
                 BmmDefinitions.BMM4_MODEL_FILE_EXTENSION, 0, listener)
@@ -180,9 +181,9 @@ class BmmModelBuilder(srcDir: File) {
     }
 
     /**
-     * Populate instantiated (but empty) classes.
+     * Populate instantiated (but empty) classes from Antlr parse trees.
      */
-    fun buildModel () {
+    fun populateModel () {
         require(compileState == CS_PARSED) {"buildModel() only callable in PARSED state"}
 
         try {

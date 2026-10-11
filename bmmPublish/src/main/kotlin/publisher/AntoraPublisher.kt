@@ -1,18 +1,18 @@
 package org.splashform.publisher
 
-import org.splashform.app.AppConfig
-import org.splashform.adoc.AdocPackageNavWriter
-import org.splashform.adoc.AdocTabbedClassTemplate
-import org.splashform.adoc.BmmClassWriterAdoc
+import org.splashform.app.AntoraPublisherConfig
+import org.splashform.publisher.adoc.AdocPackageNavWriter
+import org.splashform.publisher.adoc.AdocTabbedClassTemplate
+import org.splashform.publisher.adoc.BmmClassWriterAdoc
 import org.splashform.bmmModel.definitions.BmmDefinitions
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.modelAccess.BmmModelAccess
 import org.splashform.bmmModel.visitor.BmmClassIterator
-import org.splashform.bmml.BmmClassWriterBmml
+import org.splashform.publisher.bmml.BmmClassWriterBmml
 import org.splashform.grammarUtils.Logger
-import org.splashform.plantuml.UmlDiagClassWriterPlantuml
-import org.splashform.plantuml.UmlDiagPackageWriter
-import org.splashform.splash.SplashPublishDefinitions
+import org.splashform.publisher.plantuml.UmlDiagClassWriterPlantuml
+import org.splashform.publisher.plantuml.UmlDiagPackageWriter
+import org.splashform.app.publisher.AntoraDefinitions
 import java.io.File
 import java.nio.file.Files
 import kotlin.collections.component1
@@ -21,7 +21,7 @@ import kotlin.io.path.deleteIfExists
 import kotlin.io.path.isRegularFile
 import kotlin.text.replaceFirstChar
 
-object Publisher {
+object AntoraPublisher {
 
     var absTargGenDir: String = ""
     var absTargSiteDir: String = ""
@@ -53,7 +53,7 @@ object Publisher {
         }
 
         // publish bmml native format
-        if (AppConfig.bmmlGen)
+        if (AntoraPublisherConfig.bmmlGen)
             publishClasses(BmmClassWriterBmml(), absTargGenDir, BmmDefinitions.BMM4_MODEL_FILE_EXTENSION, false)
 
         // publish adoc format
@@ -63,7 +63,7 @@ object Publisher {
         publishDiagrams(UmlDiagClassWriterPlantuml(), absTargGenDir, BmmDefinitions.ADOC_MODEL_FILE_EXTENSION)
 
         // publish navigation files
-        if (AppConfig.navGen)
+        if (AntoraPublisherConfig.navGen)
             publishNavigation()
     }
 
@@ -113,7 +113,7 @@ object Publisher {
                         tabTpl.makeClassSectionTabbed(
                             cl.metaTypeName,
                             name,
-                            AppConfig.bmmlGen
+                            AntoraPublisherConfig.bmmlGen
                         )
                     )
                 }
@@ -164,7 +164,7 @@ object Publisher {
                         componentNavFileSb.append("* xref:${componentPkgName}:${file.name}[]")
                         componentNavFileSb.append("\n")
                     }
-                val componentNavFile = File("$absTargSiteDir${File.separator}${componentPkgName}${File.separator}nav${SplashPublishDefinitions.generatedFileModifier}.adoc")
+                val componentNavFile = File("$absTargSiteDir${File.separator}${componentPkgName}${File.separator}nav${AntoraDefinitions.generatedFileModifier}.adoc")
                 componentNavFile.parentFile.mkdirs()
                 componentNavFile.writeText(componentNavFileSb.toString())
             }
@@ -176,7 +176,7 @@ object Publisher {
     // location will be something like '/modules/<component>/pages/index-<components>.adoc'
     //
     private fun writeSpecFile(specDocSb: String, component: String, specPkg: String) {
-        val path = "$absTargSiteDir${File.separator}${component}${File.separator}pages${File.separator}${specPkg}${SplashPublishDefinitions.generatedFileModifier}.adoc"
+        val path = "$absTargSiteDir${File.separator}${component}${File.separator}pages${File.separator}${specPkg}${AntoraDefinitions.generatedFileModifier}.adoc"
         Logger.trace { "   -- Writing $path --" }
 
         val specTargFile = File (path)
@@ -185,6 +185,6 @@ object Publisher {
     }
 
     // filename pattern that will match all xxx-gen.adoc files
-    val genFilePattern = Regex(""".+${SplashPublishDefinitions.generatedFileModifier}\.adoc""")
+    val genFilePattern = Regex(""".+${AntoraDefinitions.generatedFileModifier}\.adoc""")
 
 }

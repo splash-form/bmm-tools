@@ -2,7 +2,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.splashform.bmmCompiler.BmmCompiler
-import org.splashform.bmml.BmmClassWriterBmml
+import org.splashform.publisher.bmml.BmmClassWriterBmml
 import org.splashform.bmmModel.modelAccess.BmmModelAccess
 import org.splashform.bmmModel.visitor.BmmClassIterator
 import org.splashform.grammarUtils.LogLevel
@@ -45,7 +45,7 @@ class BmmlRoundTripTest {
             // Parse all BMML files, the same way the publisher does. BmmCompiler has no per-file
             // recovery - a syntax error anywhere aborts the whole scan - so a failure here is
             // reported but left for the test phase to deal with (it will simply find no classes).
-            BmmCompiler.readRepository(libraryRoot.absolutePath)
+            BmmCompiler.loadRepository(libraryRoot.absolutePath)
             if (BmmCompiler.phaseFailed)
                 println("SETUP: failed to parse BMM repository at $libraryRoot - see log above for the offending file")
         }

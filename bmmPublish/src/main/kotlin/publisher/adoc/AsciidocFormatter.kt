@@ -1,4 +1,4 @@
-package org.splashform.adoc
+package org.splashform.publisher.adoc
 
 import org.splashform.publisher.Formatter
 

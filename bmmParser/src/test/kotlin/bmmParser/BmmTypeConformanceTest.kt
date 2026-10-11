@@ -44,7 +44,7 @@ class BmmTypeConformanceTest {
 
             val resourceUrl = BmmTypeConformanceTest::class.java.classLoader.getResource("bmml/pass/openEHR")
                 ?: error("Resource not found")
-            BmmCompiler.readRepository(File(resourceUrl.toURI()).absolutePath)
+            BmmCompiler.loadRepository(File(resourceUrl.toURI()).absolutePath)
 
             // use the model that contains the healthcare domain classes, and everything they depend on
             bmmModel = BmmModelAccess.bmmModels.values.firstOrNull { model ->

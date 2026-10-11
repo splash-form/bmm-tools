@@ -1,6 +1,7 @@
 package org.splashform.bmmCompiler
 
 import org.splashform.bmmCompiler.BmmModelBuilder.Companion.CS_BUILT
+import org.splashform.bmmCompiler.BmmModelBuilder.Companion.CS_PARSED
 import org.splashform.bmmModel.modelAccess.BmmModelAccess
 import org.splashform.grammarUtils.Logger
 import org.splashform.grammarUtils.toClickableReport
@@ -48,9 +49,9 @@ import java.io.File
  *     +--- representation
  *           +--- etc
  *
- * This builder performs phases 0 and 1 of BMM model generation, because BMM generation requires a
- * multi-pass strategy. In the phase 0, the empty BmmClass objects are instantiated so
- * that later phases can create *_TYPE objects with something to point to.
+ * This builder performs phases 0, 1 and 2 of BMM model generation. BMM generation requires a
+ * multi-pass strategy. In phase 0, the empty BmmClass objects are instantiated so
+ * that later phases can create BmmType objects with something to point to.
  */
 object BmmCompiler {
 
@@ -69,7 +70,7 @@ object BmmCompiler {
      * builders and models from a previous, unrelated scan leak into this one's results.
      * Hence the reset of [bmmModelBuilders], [BmmModelAccess] and [phaseFailed] below.
      */
-    fun readRepository(absSrcPath: String) {
+    fun loadRepository(absSrcPath: String) {
         absSrcDir = File(absSrcPath)
         bmmModelBuilders.clear()
         BmmModelAccess.reset()
@@ -77,10 +78,10 @@ object BmmCompiler {
 
         try {
             if (validRepository()) {
-                // phase 0: scan the class files in
+                // scan the class files in
                 parseRepository()
 
-                // phase 1: build the classes
+                // build the models
                 buildModels()
             } else
                 throw IllegalArgumentException ("Invalid Bmm Library")
@@ -136,8 +137,10 @@ object BmmCompiler {
                         //  domain-<domain>, <publisher>
                         //  languages, <publisher>
                         // and so on.
-                        val builder = BmmModelBuilder(absSrcDir)
-                        builder.createModel ( publisher,tld.name)
+                        val builder = BmmModelBuilder(absSrcDir, publisher,tld.name)
+                        Logger.trace {"============== Pass 0 - parse ${tld.name}:${tld.name} classes ==============="}
+                        builder.loadModel()
+
                         bmmModelBuilders[builder.modelId()] = builder
                     }
             }
@@ -145,15 +148,19 @@ object BmmCompiler {
 
     private fun buildModels() {
         bmmModelBuilders.forEach { modelId, builder ->
-            Logger.trace {"============== Phase 1 - build classes for $modelId ==============="}
-            builder.buildModel()
+            if (builder.compileState == CS_PARSED) {
+                Logger.trace { "============== Pass 1 - populate $modelId from ASTs ===============" }
+                builder.populateModel()
+            }
+            else
+                Logger.error {" Pass 0 (parse) failed for $modelId"}
 
             if (builder.compileState == CS_BUILT) {
-                Logger.trace { "============== Phase 2 - validate classes for $modelId ===============" }
+                Logger.trace { "============== Pass 2 - validate classes for $modelId ===============" }
                 builder.validateModel()
             }
             else
-                Logger.error {" Phase 1 (build) failed for $modelId"}
+                Logger.error {" Pass 1 (populate) failed for $modelId"}
         }
     }
 

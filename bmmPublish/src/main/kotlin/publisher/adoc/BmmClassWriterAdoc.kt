@@ -1,4 +1,4 @@
-package org.splashform.adoc
+package org.splashform.publisher.adoc
 
 import org.splashform.bmmModel.metaModel.feature.BmmConstant
 import org.splashform.bmmModel.metaModel.feature.BmmContainerProperty
@@ -15,7 +15,7 @@ import org.splashform.bmmModel.metaModel.metaClass.BmmEnumeration
 import org.splashform.bmmModel.metaModel.metaClass.BmmFeatureGroup
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
 import org.splashform.publisher.BmmClassWriter
-import org.splashform.splash.SplashPublishDefinitions
+import org.splashform.app.publisher.AntoraDefinitions
 
 /**
  * Write out Asciidoc syntax, including in flat form
@@ -49,7 +49,7 @@ class BmmClassWriterAdoc() : BmmClassWriter() {
         // class inheritance row
         if (!propertiesView && element.hasAncestors()) {
             inheritanceDoc = classTpl.makeClassInheritanceBlock(element.inheritanceParents
-                .map { it -> SplashPublishDefinitions.adocLinkForClass(it.value.definingClass) }
+                .map { it -> AntoraDefinitions.adocLinkForClass(it.value.definingClass) }
                 .toList())
         }
 
@@ -134,7 +134,7 @@ class BmmClassWriterAdoc() : BmmClassWriter() {
         featureDoc.append(classTpl.makeConstRow(
             BmmSyntaxDefinitions.syntaxFeatureMetaType(element),
             element.name,
-            element.bmmType.typeSignatureAssociatedClass(SplashPublishDefinitions::adocLinkForClass),
+            element.bmmType.typeSignatureAssociatedClass(AntoraDefinitions::adocLinkForClass),
             "",
             featureCmt,
             element.generator.toString().replace("\n", " +\n"))
@@ -152,8 +152,8 @@ class BmmClassWriterAdoc() : BmmClassWriter() {
             element.isAbstract,
             BmmSyntaxDefinitions.syntaxFeatureMetaType(element),
             element.name,
-            element.parameters.values.map { p -> p.signatureTypeAssociatedClass(SplashPublishDefinitions::adocLinkForClass)}.toList(),
-            element.bmmType.typeSignatureAssociatedClass(SplashPublishDefinitions::adocLinkForClass),
+            element.parameters.values.map { p -> p.signatureTypeAssociatedClass(AntoraDefinitions::adocLinkForClass)}.toList(),
+            element.bmmType.typeSignatureAssociatedClass(AntoraDefinitions::adocLinkForClass),
             featureCmt,
             element.preConditions.map { it -> it.toString() }.toList(),
             element.postConditions.map { it -> it.toString() }.toList(),
@@ -168,7 +168,7 @@ class BmmClassWriterAdoc() : BmmClassWriter() {
             element.isAbstract,
             BmmSyntaxDefinitions.syntaxFeatureMetaType(element),
             element.name,
-            element.parameters.values.map { p -> p.signatureTypeAssociatedClass(SplashPublishDefinitions::adocLinkForClass)}.toList(),
+            element.parameters.values.map { p -> p.signatureTypeAssociatedClass(AntoraDefinitions::adocLinkForClass)}.toList(),
             featureCmt,
             element.preConditions.map { it -> it.toString() }.toList(),
             element.postConditions.map { it -> it.toString() }.toList()
@@ -180,7 +180,7 @@ class BmmClassWriterAdoc() : BmmClassWriter() {
             element.override != null && !propertiesView && !flatView,
             if (!propertiesView) BmmSyntaxDefinitions.syntaxFeatureMetaType(element) else "",
             element.name,
-            element.bmmType.typeSignatureAssociatedClass(SplashPublishDefinitions::adocLinkForClass),
+            element.bmmType.typeSignatureAssociatedClass(AntoraDefinitions::adocLinkForClass),
             if (element is BmmProperty && element.isNullable)
                                 "0..1"
                             else if (!propertiesView) "" else "1",

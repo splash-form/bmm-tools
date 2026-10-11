@@ -1,4 +1,4 @@
-package org.splashform.plantuml
+package org.splashform.publisher.plantuml
 
 /**
  * A simple PlantUML template for the package structure below a package.

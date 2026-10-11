@@ -1,4 +1,4 @@
-package org.splashform.adoc
+package org.splashform.publisher.adoc
 
 /**
  * A simple Asciidoc template for a tabbed block containing multiple views

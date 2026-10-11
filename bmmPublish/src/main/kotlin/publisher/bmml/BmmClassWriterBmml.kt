@@ -1,4 +1,4 @@
-package org.splashform.bmml
+package org.splashform.publisher.bmml
 
 import org.splashform.bmmModel.metaModel.feature.BmmConstant
 import org.splashform.bmmModel.metaModel.feature.BmmFeature

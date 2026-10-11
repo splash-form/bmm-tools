@@ -1,4 +1,4 @@
-package org.splashform.adoc
+package org.splashform.publisher.adoc
 
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.model.BmmPackage

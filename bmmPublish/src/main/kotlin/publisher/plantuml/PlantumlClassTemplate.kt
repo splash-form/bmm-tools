@@ -1,4 +1,4 @@
-package org.splashform.plantuml
+package org.splashform.publisher.plantuml
 
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
 

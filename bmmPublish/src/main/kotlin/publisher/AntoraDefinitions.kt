@@ -1,10 +1,10 @@
-package org.splashform.splash
+package org.splashform.app.publisher
 
+import org.splashform.app.AntoraPublisherConfig
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
-import org.splashform.app.AppConfig
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 
-object SplashPublishDefinitions {
+object AntoraDefinitions {
 
     /**
      * convert a type to a link pointing to a relative HTML link for the documentation of
@@ -49,7 +49,7 @@ object SplashPublishDefinitions {
     // modify file names with this if the site specifications and navigation are generated
     val generatedFileModifier = "-gen"
     fun genMod(): String {
-        return if (AppConfig.navGen) generatedFileModifier else ""
+        return if (AntoraPublisherConfig.navGen) generatedFileModifier else ""
     }
 
 }

@@ -5,8 +5,8 @@ package org.splashform.app
 import org.splashform.grammarUtils.LogLevel
 import org.splashform.grammarUtils.Logger
 import org.splashform.grammarUtils.LoggerConfig
-import org.splashform.publisher.Publisher
-import org.splashform.splash.SplashPublishDefinitions
+import org.splashform.publisher.AntoraPublisher
+import org.splashform.app.publisher.AntoraDefinitions
 import java.io.File
 
 import kotlinx.cli.ArgParser
@@ -17,12 +17,26 @@ import org.splashform.bmmCompiler.BmmCompiler
 import kotlin.io.path.Path
 import kotlin.io.path.name
 
-object AppConfig {
+object AntoraPublisherConfig {
+    // location of BMM sources
     var source: String = "."
+
+    // location of root of Antora site source (i.e. what is built into an actual site by
+    // running Antora
     var output: String = "/tmp"
+
+    // if true, generate nav.adoc files as well as default pages containing links to the
+    // class level files
     var navGen: Boolean = false
+
+    // generate BMML source files (i.e. round-tripped from original source) as well; these
+    // will appear in a tab in the class level generated documentation
     var bmmlGen: Boolean = false
+
+    // set logging level
     var logging: String = "warn"
+
+    // HTML site relative doc root. Defaults to root, could be /docs or similar.
     var relDocRoot: String = "/"
 }
 
@@ -73,11 +87,11 @@ fun parseArgs(args: Array<String>) {
     parser.parse(args)
 
     // set the global config
-    AppConfig.source = source
-    AppConfig.output = output
-    AppConfig.navGen = navGen
-    AppConfig.bmmlGen = bmmlGen
-    AppConfig.logging = logging
+    AntoraPublisherConfig.source = source
+    AntoraPublisherConfig.output = output
+    AntoraPublisherConfig.navGen = navGen
+    AntoraPublisherConfig.bmmlGen = bmmlGen
+    AntoraPublisherConfig.logging = logging
 }
 
 fun parseOrFail(args: Array<String>) {
@@ -103,26 +117,26 @@ fun main(args: Array<String>) {
     // (the IntelliJ BMML plugin routes this to its tool-window console)
     if (Logger.sink == null) {
         LoggerConfig.autoDetect(LogLevel.entries.firstOrNull { it ->
-            it.name.equals(AppConfig.logging, ignoreCase = true)
+            it.name.equals(AntoraPublisherConfig.logging, ignoreCase = true)
         } ?: LogLevel.WARN)
     }
 
     // check if source directory actually valid
-    val absSrcDir = AppConfig.source
+    val absSrcDir = AntoraPublisherConfig.source
     val absSrcDirFile = File(absSrcDir)
     if (!absSrcDirFile.exists() || !absSrcDirFile.isDirectory) {
         throw IllegalArgumentException("Error: '$absSrcDir' is not a valid directory")
     }
 
     // Build the BMM library; it will be in BmmModelAccess.bmmModels
-    BmmCompiler.readRepository(absSrcDir)
+    BmmCompiler.loadRepository(absSrcDir)
 
     if (!BmmCompiler.phaseFailed) {
 
         // this is the location for generated class and UML files, which for an Antora
         // site, go under /modules/ROOT/examples; in our case, we add /bmm to the end,
         // since /ROOT/examples can contain anything
-        val absTargetGenDir = "${AppConfig.output}${SplashPublishDefinitions.antoraRelativeGenDir}"
+        val absTargetGenDir = "${AntoraPublisherConfig.output}${AntoraDefinitions.antoraRelativeGenDir}"
         val absTargetGenDirFile = File(absTargetGenDir)
         if (!absTargetGenDirFile.exists() || !absTargetGenDirFile.isDirectory) {
             absTargetGenDirFile.mkdirs()
@@ -130,13 +144,13 @@ fun main(args: Array<String>) {
 
         // this is the location for the Antora site itself, which is under /modules
         // This publisher generates default site files.
-        val absTargetSiteDir = "${AppConfig.output}${SplashPublishDefinitions.antoraRelativeSiteDir}"
-        val targetSiteRootPath = Path(AppConfig.output)
+        val absTargetSiteDir = "${AntoraPublisherConfig.output}${AntoraDefinitions.antoraRelativeSiteDir}"
+        val targetSiteRootPath = Path(AntoraPublisherConfig.output)
 
         // create a site relative doc root path like /splash-doc/latest
-        AppConfig.relDocRoot = "${File.separator}${targetSiteRootPath.name}"
+        AntoraPublisherConfig.relDocRoot = "${File.separator}${targetSiteRootPath.name}"
 
-        Publisher.publishBmmModels(absTargetGenDir, absTargetSiteDir)
+        AntoraPublisher.publishBmmModels(absTargetGenDir, absTargetSiteDir)
     }
 }
 

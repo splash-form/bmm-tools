@@ -28,7 +28,7 @@ class BmmBuilderTest {
             ?: error("Resource not found")
         val rootPath: String = File(resourceUrl.toURI()).absolutePath
 
-        BmmCompiler.readRepository(rootPath)
+        BmmCompiler.loadRepository(rootPath)
 
         // ----------- debug: output the file system package structure -----------
         BmmModelAccess.bmmModels.forEach { name, model ->
