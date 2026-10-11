@@ -19,8 +19,10 @@ val libGrammars by configurations.creating {
 }
 
 dependencies {
+    // grammar-core comes from the included grammar-tools build; elParser is a native sibling
+    // module of this build, so it's a project() reference.
     libGrammars("org.splashform:grammar-core:0.2.2")
-    libGrammars("org.splashform:elParser:0.2.2")
+    libGrammars(project(":elParser"))
 }
 
 // Using Sync (not Copy) so stale files are removed and Gradle's up-to-date checking fires

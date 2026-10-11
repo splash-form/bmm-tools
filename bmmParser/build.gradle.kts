@@ -24,11 +24,12 @@ val libGrammars by configurations.creating {
 }
 
 dependencies {
-    // grammar-core and elParser come from the included grammar-tools build (see settings.gradle.kts)
+    // grammar-core comes from the included grammar-tools build (see settings.gradle.kts);
+    // elParser is now a native sibling module of this build, so it's a project() reference.
     libGrammars("org.splashform:grammar-core:0.2.2")
-    libGrammars("org.splashform:elParser:0.2.2")
+    libGrammars(project(":elParser"))
 
-    implementation("org.splashform:elParser:0.2.2")
+    implementation(project(":elParser"))
     implementation(project(":bmmModel"))
     implementation("org.splashform:grammarUtils:0.2.2")
 

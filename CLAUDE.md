@@ -39,7 +39,7 @@ BmmPublisher <BMM absolute source root> <absolute publish root> <extension>
 ```
 bmmPublish  (application entry point)
 ├── bmmParser
-│   ├── elParser        (base ANTLR parser framework, error handling — external, see below)
+│   ├── elParser        (base ANTLR parser framework, error handling — native module, see below)
 │   └── bmmModel
 │       └── grammarUtils  (Interval, MultiplicityInterval, utilities — external, see below)
 ├── elParser
@@ -47,11 +47,14 @@ bmmPublish  (application entry point)
 └── grammarUtils
 ```
 
-`elParser`, `grammar-core`, `grammarUtils` (formerly this repo's own `bmmUtils`), and `testFixtures`
+`grammar-core`, `grammarUtils` (formerly this repo's own `bmmUtils`), and `testFixtures`
 (formerly this repo's own `testFixtures`, used by `bmmParser`'s tests) are **not** modules of this
 repo — they live in the sibling [`grammar-tools`](../grammar-tools) repo, shared with `amm-tools`,
 and are pulled in via a Gradle composite build (`includeBuild("../grammar-tools")` in
-`settings.gradle.kts`). See "ANTLR Grammar Sharing" below.
+`settings.gradle.kts`). `elParser` itself, however, **is** a native module of this repo (moved here
+from `grammar-tools` to simplify the BMM/EL metamodel interdependencies) — it still depends on
+`grammar-core`/`grammarUtils`/`testFixtures` by coordinate the same way the other native modules
+do. See "ANTLR Grammar Sharing" below.
 
 ## Architecture
 
@@ -81,24 +84,20 @@ Parses BMML source files and constructs `BmmModel` instances:
 ANTLR grammars: `bmmParser/src/main/antlr/BmmlLexer.g4`, `BmmlParser.g4`
 Generated sources go to: `build/generatedSrc/org/splashform/bmmParser/generated/`
 
-### elParser — Expression Language Parser Framework (external, from grammar-tools)
+### elParser — Expression Language Parser Framework
 Packages: `antlr`, `common`, `cadlReader`, `elReader`
 
-Base ANTLR parser infrastructure shared by bmmParser. Lives in the `grammar-tools` repo (path
-`elParser` there) so it can also be consumed by `amm-tools`; this repo pulls it in as an included
-build and consumes it as `"org.splashform:elParser:<version>"`:
+Base ANTLR parser infrastructure shared by `bmmParser`. A native module of this repo (moved here
+from `grammar-tools`, where it previously lived alongside `grammar-core`, to simplify the BMM/EL
+metamodel interdependencies — it's still consumed by `amm-tools` the same way, by coordinate via
+`amm-tools`' own composite build):
 - `common/SyntaxReader` — Abstract base for all syntax readers
 - `antlr/` — ANTLR error handling (`ANTLRParserErrors`, `CommonErrorListener`, `MultiSyntaxErrorCollector`)
 - `cadlReader/Cadl2Reader` — cADL constraint language parser
 - `elReader/ElReader` — Expression Language parser
 - ANTLR grammars in `elParser/src/main/antlr/`: EL, cADL, AdlPath (domain-specific)
 
-Shared foundational grammars (`PrimitiveTypes`, `GeneralIds`, `OpenehrIds`, `Symbols`, `PrimitiveValues`) live in `grammar-core`, also in `grammar-tools` — see ANTLR Grammar Sharing below.
-
-To work on `elParser`/`grammar-core` source, edit the checkout at `../grammar-tools` (a sibling
-directory) — changes are picked up immediately by this build via the included-build reference, no
-publish step needed for local iteration. To make a change visible to `amm-tools` or CI elsewhere,
-commit and push it from `grammar-tools` directly (it's an independent git repo, not vendored here).
+Shared foundational grammars (`PrimitiveTypes`, `GeneralIds`, `OpenehrIds`, `Symbols`, `PrimitiveValues`) live in `grammar-core`, in the sibling `grammar-tools` repo — see ANTLR Grammar Sharing below. `elParser`'s own `common`/`antlr` support classes (`SyntaxReader`, `SyntaxUtils`, etc.) live in `grammarUtils`, also in `grammar-tools`; `elParser` consumes it by coordinate like any other native module here.
 
 ### bmmPublish — Documentation Publisher
 Package: `org.splashform.app`
@@ -131,60 +130,65 @@ the same helper for its own reader tests. Consumed the same way as `grammarUtils
 
 ## ANTLR Code Generation
 
-Both `bmmParser` and `elParser` use the `com.strumenta.antlr-kotlin` Gradle plugin. The default `generateGrammarSource` task is disabled; instead, a custom `generateKotlinGrammarSource` task generates Kotlin sources. This task runs automatically before Kotlin compilation.
+Both `bmmParser` and `elParser` (both native modules of this repo) use the `com.strumenta.antlr-kotlin` Gradle plugin. The default `generateGrammarSource` task is disabled; instead, a custom `generateKotlinGrammarSource` task generates Kotlin sources. This task runs automatically before Kotlin compilation.
 
 Generated sources go to `build/generatedSrc/` under each module and are excluded from sources JARs and Dokka output.
 
 ## ANTLR Grammar Sharing
 
-ANTLR grammar reuse is a **source-level** concern — the ANTLR tool needs `.g4` files at generation time, not compiled JARs. Standard Gradle module dependencies are therefore insufficient on their own, and (since `grammar-core`/`elParser` now live in a separate repo) neither is a normal binary Maven dependency.
+ANTLR grammar reuse is a **source-level** concern — the ANTLR tool needs `.g4` files at generation time, not compiled JARs. Standard Gradle module dependencies are therefore insufficient on their own, and (since `grammar-core` lives in a separate repo) neither is a normal binary Maven dependency.
 
 **Design:** `grammar-core` exposes its `src/main/antlr/` directory via a custom Gradle configuration (`antlr-grammar-source`). Consumer modules resolve this configuration and sync the files to their own `build/antlr-lib/` before running ANTLR generation. The `-lib` flag on `generateKotlinGrammarSource` points at `build/antlr-lib/`, keeping everything within Gradle's dependency model.
 
-- `bmmParser` syncs from both `grammar-core` and `elParser` via the `syncLibGrammars` task (it needs the full transitive closure because `BmmlLexer` imports `ElLexer`, which itself imports `Cadl2Lexer`, etc.)
-- `elParser` itself syncs from `grammar-core` the same way (via `syncCoreGrammars`) and exposes its own grammars via `grammarElements` so downstream consumers can resolve them too — this is all internal to `grammar-tools`, since both modules live there together
+- `bmmParser` syncs from both `grammar-core` (coordinate, from the included `grammar-tools` build) and `elParser` (`project(":elParser")`, now a sibling in this build) via the `syncLibGrammars` task (it needs the full transitive closure because `BmmlLexer` imports `ElLexer`, which itself imports `Cadl2Lexer`, etc.)
+- `elParser` itself syncs from `grammar-core` the same way (via `syncCoreGrammars`, now by coordinate since the two no longer live in the same repo) and exposes its own grammars via `grammarElements` so downstream consumers (`bmmParser`, and `grammarTest`) can resolve them too
 
 Using `Sync` (not `Copy`) ensures Gradle's up-to-date checking fires correctly when any upstream `.g4` file changes, triggering ANTLR re-generation in all consumers.
 
-**Cross-repo wiring:** `grammar-core`, `elParser`, `grammarUtils` (formerly this repo's own
-`bmmUtils`), and `testFixtures` (formerly this repo's own module of the same name) moved to the
-sibling `grammar-tools` repo (shared with `amm-tools`) via `git subtree split`, with history
-preserved. This repo consumes them via a Gradle **composite build**:
+**Cross-repo wiring:** `grammar-core`, `grammarUtils` (formerly this repo's own `bmmUtils`), and
+`testFixtures` (formerly this repo's own module of the same name) live in the sibling
+`grammar-tools` repo (shared with `amm-tools`). This repo consumes them via a Gradle **composite
+build**:
 
 ```kotlin
 // settings.gradle.kts
 includeBuild("../grammar-tools")
 ```
 
-`bmmParser`'s dependency declarations then reference them by coordinate instead of `project()`:
+`bmmParser`'s dependency declarations then reference them by coordinate (dependency substitution
+to the real `grammar-tools` projects, matching on group/name — the version string is required
+syntactically but ignored for substitution purposes):
 ```kotlin
 libGrammars("org.splashform:grammar-core:0.1.0")
-libGrammars("org.splashform:elParser:0.1.0")
-implementation("org.splashform:elParser:0.1.0")
 implementation("org.splashform:grammarUtils:0.1.0")
 testImplementation("org.splashform:testFixtures:0.1.0")
 ```
-Gradle substitutes these with the actual `grammar-tools` projects because the group/name match
-(the version string is required syntactically but ignored for substitution purposes) — the custom
-`antlr-grammar-source` attribute matching works unchanged across the included build.
 
-This is all resolved entirely **at source level** — `elParser`'s own dependency on `grammarUtils`
-is a plain `project(":grammarUtils")` reference inside `grammar-tools` (both live in that repo
-together), so no publish-to-mavenLocal step is needed for any of this to build; a change to
-`grammarUtils` or `elParser` in the sibling `../grammar-tools` checkout is picked up immediately.
-(An earlier version of this setup had `elParser` depend on a *published* `bmmUtils` binary
-artifact, which required `mavenLocal()` in this repo's repository list and a manual
-`publishToMavenLocal` step whenever `bmmUtils` changed — that's gone now that `bmmUtils` moved to
-`grammar-tools` as `grammarUtils` and became a same-repo source dependency instead.)
+`elParser`, by contrast, is a **native** module of this repo (moved here from `grammar-tools` —
+see its own section above), so it's referenced the ordinary same-build way, via `project(":elParser")`,
+not by coordinate:
+```kotlin
+libGrammars(project(":elParser"))
+implementation(project(":elParser"))
+```
+This distinction matters: a Maven-coordinate dependency only gets composite-build substitution to
+a real project when that project lives in a build pulled in via `includeBuild` — for a sibling
+subproject of the *same* build (like `elParser` now), the coordinate form would just try to
+resolve an external artifact instead, so it must be `project()`.
 
-This mirrors exactly how `amm-tools` consumes the same `grammar-tools` repo — see its own
-`CLAUDE.md`/`settings.gradle.kts`.
+This is all resolved entirely **at source level** for the `grammar-tools` pieces — `elParser`'s
+own dependency on `grammar-core`/`grammarUtils`/`testFixtures` is by coordinate against the
+included `grammar-tools` build, so no publish-to-mavenLocal step is needed; a change to
+`grammarUtils` in the sibling `../grammar-tools` checkout is picked up immediately.
+
+This mirrors how `amm-tools` consumes `grammar-tools`, and now also `bmm-tools` for `elParser` —
+see `amm-tools`' own `CLAUDE.md`/`settings.gradle.kts`.
 
 ## Publishing
 
-Three modules in this repo are publishable: `bmmModel`, `bmmParser`, and `bmmPublish`. `bmmPublish` is also an `application`, but is published so the IntelliJ BMML plugin can call its `org.splashform.app.BmmPublisher.main()` in-process for its Publish action. `elParser` and `grammarUtils` are published separately, from the `grammar-tools` repo (`grammar-core` is grammar sources only and `testFixtures` is test-only; neither is ever published, from either repo).
+Four modules in this repo are publishable: `bmmModel`, `bmmParser`, `elParser`, and `bmmPublish`. `bmmPublish` is also an `application`, but is published so the IntelliJ BMML plugin can call its `org.splashform.app.BmmPublisher.main()` in-process for its Publish action. `grammarUtils` is published separately, from the `grammar-tools` repo (`grammar-core` is grammar sources only and `testFixtures` is test-only; neither is ever published, from either repo).
 
-The `kotlin-publish` convention plugin in `buildSrc/src/main/kotlin/kotlin-publish.gradle.kts` applies to all five and provides:
+The `kotlin-publish` convention plugin in `buildSrc/src/main/kotlin/kotlin-publish.gradle.kts` applies to all four library/app modules and provides:
 - **Dokka** (`dokkaGeneratePublicationJavadoc` task) — generates Javadoc-compatible HTML; the `*.generated` package is suppressed so ANTLR-generated classes are excluded
 - **`javadocJar`** — packages Dokka output; required by Maven Central
 - **`sourcesJar`** — hand-written sources only (filters out `build/generatedSrc/`)
