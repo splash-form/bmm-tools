@@ -17,6 +17,7 @@
                   <project path="$PROJECT_DIR$/../grammar-tools" />
                   <project path="$PROJECT_DIR$/../grammar-tools/grammar-core" />
                   <project path="$PROJECT_DIR$/../grammar-tools/grammarUtils" />
+                  <project path="$PROJECT_DIR$/../grammar-tools/odinParser" />
                   <project path="$PROJECT_DIR$/../grammar-tools/testFixtures" />
                 </projects>
               </build>
@@ -43,6 +44,7 @@
             <option value="$PROJECT_DIR$/../grammar-tools/buildSrc" />
             <option value="$PROJECT_DIR$/../grammar-tools/grammar-core" />
             <option value="$PROJECT_DIR$/../grammar-tools/grammarUtils" />
+            <option value="$PROJECT_DIR$/../grammar-tools/odinParser" />
             <option value="$PROJECT_DIR$/../grammar-tools/testFixtures" />
           </set>
         </option>
