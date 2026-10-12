@@ -1934,7 +1934,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
     private val bmmType: Stack<BmmType> = Stack<BmmType>()
     private val bmmRoutineType: Stack<BmmRoutineType> = Stack<BmmRoutineType>()
 
-    var inNestedContainer: Boolean = false
+    private var inNestedContainer: Boolean = false
 
     private lateinit var bmmAnyType: BmmSimpleType
 

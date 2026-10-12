@@ -7,8 +7,7 @@ import org.splashform.grammarUtils.common.SyntaxReader
 import org.splashform.elParser.generated.Cadl2Lexer
 import org.splashform.elParser.generated.Cadl2Parser
 
-class Cadl2Reader  // -------------- Creation ------------------
-    (logging: Boolean, keepAntlrErrors: Boolean) : SyntaxReader<Cadl2Lexer, Cadl2Parser>(logging, keepAntlrErrors) {
+class Cadl2Reader (logging: Boolean, keepAntlrErrors: Boolean) : SyntaxReader<Cadl2Lexer, Cadl2Parser>(logging, keepAntlrErrors) {
 
     // -------------- Implementation ------------------
     override fun createLexerParser(textStream: CharStream, listener: ParseTreeListener) {
