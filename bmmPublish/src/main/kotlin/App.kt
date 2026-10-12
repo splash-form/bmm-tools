@@ -5,8 +5,6 @@ package org.splashform.app
 import org.splashform.grammarUtils.LogLevel
 import org.splashform.grammarUtils.Logger
 import org.splashform.grammarUtils.LoggerConfig
-import org.splashform.publisher.AntoraPublisher
-import org.splashform.app.publisher.AntoraDefinitions
 import java.io.File
 
 import kotlinx.cli.ArgParser
@@ -14,10 +12,9 @@ import kotlinx.cli.ArgType
 import kotlinx.cli.default
 import kotlinx.cli.required
 import org.splashform.bmmCompiler.BmmCompiler
-import kotlin.io.path.Path
-import kotlin.io.path.name
+import org.splashform.publisher.AntoraPublisher
 
-object AntoraPublisherConfig {
+object AntoraPublishSettings {
     // location of BMM sources
     var source: String = "."
 
@@ -88,11 +85,11 @@ fun parseArgs(args: Array<String>) {
     parser.parse(args)
 
     // set the global config
-    AntoraPublisherConfig.source = source
-    AntoraPublisherConfig.output = output
-    AntoraPublisherConfig.navGen = navGen
-    AntoraPublisherConfig.bmmlGen = bmmlGen
-    AntoraPublisherConfig.logging = logging
+    AntoraPublishSettings.source = source
+    AntoraPublishSettings.output = output
+    AntoraPublishSettings.navGen = navGen
+    AntoraPublishSettings.bmmlGen = bmmlGen
+    AntoraPublishSettings.logging = logging
 }
 
 fun parseOrFail(args: Array<String>) {
@@ -118,11 +115,11 @@ fun main(args: Array<String>) {
     // (the IntelliJ BMML plugin routes this to its tool-window console)
     if (Logger.sink == null)
         LoggerConfig.autoDetect(LogLevel.entries.firstOrNull { it ->
-            it.name.equals(AntoraPublisherConfig.logging, ignoreCase = true)
+            it.name.equals(AntoraPublishSettings.logging, ignoreCase = true)
         } ?: LogLevel.WARN)
 
     // check if source directory actually valid
-    val absSrcDir = AntoraPublisherConfig.source
+    val absSrcDir = AntoraPublishSettings.source
     val absSrcDirFile = File(absSrcDir)
     if (!absSrcDirFile.exists() || !absSrcDirFile.isDirectory)
         throw IllegalArgumentException("Error: '$absSrcDir' is not a valid directory")

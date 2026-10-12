@@ -1,6 +1,6 @@
 package org.splashform.publisher.plantuml
 
-import org.splashform.app.AntoraPublisherConfig
+import org.splashform.app.AntoraPublishSettings
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.model.BmmPackage
 import org.splashform.bmmModel.util.BmmInheritanceGraph
@@ -65,7 +65,7 @@ class UmlDiagPackageWriter {
                 cl.isAbstract,
                 cl.metaTypeName,
                 cl.type.typeSignature,
-                AntoraDefinitions.htmlLinkForClass(cl, AntoraPublisherConfig.relDocRoot)))
+                AntoraDefinitions.htmlLinkForClass(cl, AntoraPublishSettings.relDocRoot)))
         }
 
         // add missing inheritance paths between these extra classes
@@ -113,7 +113,7 @@ class UmlDiagPackageWriter {
                 cl.isAbstract,
                 cl.metaTypeName,
                 cl.type.typeSignature,
-                AntoraDefinitions.htmlLinkForClass(cl, AntoraPublisherConfig.relDocRoot))
+                AntoraDefinitions.htmlLinkForClass(cl, AntoraPublishSettings.relDocRoot))
             )
         }
         candInhLinks.forEach { (inhClass, inhTarget) ->

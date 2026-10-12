@@ -1,6 +1,6 @@
 package org.splashform.app.publisher
 
-import org.splashform.app.AntoraPublisherConfig
+import org.splashform.app.AntoraPublishSettings
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 
@@ -49,7 +49,7 @@ object AntoraDefinitions {
     // modify file names with this if the site specifications and navigation are generated
     val generatedFileModifier = "-gen"
     fun genMod(): String {
-        return if (AntoraPublisherConfig.navGen) generatedFileModifier else ""
+        return if (AntoraPublishSettings.navGen) generatedFileModifier else ""
     }
 
 }
