@@ -79,13 +79,10 @@ object BmmCompiler {
 
         try {
             if (validRepository()) {
-                // scan the class files in
                 parseRepository()
-
-                // build the models
                 buildModels()
             } else
-                throw IllegalArgumentException ("Invalid Bmm Library")
+                throw IllegalArgumentException ("Invalid BMM Library at $absSrcPath")
 
         } catch (e: Exception) {
             Logger.error { "Failed: ${e.toClickableReport()}" }
