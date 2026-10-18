@@ -4,14 +4,13 @@ import org.splashform.bmmModel.definitions.BasicDefinitions
 import org.splashform.bmmModel.definitions.BmmBuiltins
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.type.BmmType
-import org.splashform.bmmParser.BmmStatusReporter
 import org.splashform.bmmParser.generated.BmmlParser
 import org.splashform.grammarUtils.Logger
 
 /**
  * Build context for the model named [modelName].
  */
-class BmmModelBuildContext(modelName: String) {
+class BmmModelBuildContext() {
 
     var bmmClassAsts: MutableMap<String, BmmClassBuildContext> = mutableMapOf()
 

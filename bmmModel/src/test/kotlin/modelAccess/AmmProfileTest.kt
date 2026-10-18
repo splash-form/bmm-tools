@@ -1,0 +1,57 @@
+package modelAccess
+
+import org.splashform.bmmModel.modelAccess.AmmProfile
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+
+class AmmProfileTest {
+
+    @Test
+    fun roundTripsThroughJson() {
+        val profile = AmmProfile(
+            profileName = "openEHR",
+            archetypeParentClass = "LOCATABLE",
+            rmPrimitiveTypeEquivalences = mapOf("Octet" to "Integer"),
+            aomRmTypeSubstitutions = mapOf("INTEGER" to "Real", "Real" to "Double"),
+            aomLifecycleMappings = mapOf("Draft" to "in_development")
+        )
+
+        val file = File.createTempFile("amm_profile", ".json")
+        try {
+            AmmProfile.writeTo(profile, file)
+            val reloaded = AmmProfile.readFrom(file)
+
+            assertEquals(profile, reloaded)
+            assertTrue(reloaded.hasTypeSubstitution("INTEGER", "Double"))
+            assertEquals("in_development", reloaded.aomLifecycleMapping("Draft"))
+        } finally {
+            file.delete()
+        }
+    }
+
+    @Test
+    fun readsRealOpenEhrProfile() {
+        val repoDir = File(System.getProperty("user.home"), "openEHR/openehr-bmm")
+        require(repoDir.isDirectory) { "openehr-bmm sibling checkout not found at $repoDir" }
+
+        val profile = AmmProfile.readFromRepository(repoDir)
+        assertNotNull(profile)
+
+        assertEquals("openEHR", profile.profileName)
+        assertEquals("LOCATABLE", profile.archetypeParentClass)
+        assertEquals("DATA_VALUE", profile.archetypeDataValueParentClass)
+
+        val terminologyCodeMapping = profile.aomRmTypeMappings.getValue("TERMINOLOGY_CODE")
+        assertEquals("CODE_PHRASE", terminologyCodeMapping.targetClassName)
+        assertEquals(
+            "terminology_id",
+            terminologyCodeMapping.propertyMappings.getValue("terminology_id").targetPropertyName
+        )
+
+        assertTrue(profile.hasTypeSubstitution("INTEGER", "Double"))
+        assertEquals("in_development", profile.aomLifecycleMapping("Draft"))
+    }
+}

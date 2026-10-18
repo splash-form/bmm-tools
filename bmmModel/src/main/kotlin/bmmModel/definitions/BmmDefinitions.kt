@@ -37,6 +37,12 @@ object BmmDefinitions {
 
     const val ADOC_MODEL_FILE_EXTENSION: String = "adoc"
 
+    // location of BMM files within a BMM repository, which also
+    // has other BMM-related files
+    const val BMM_FILES_LOCATION: String = "bmm"
+
+    const val PROFILE_FILE_NAME: String = "amm_profile.json"
+
     val bmm2ModelFileMatchRegex: String by lazy {
         ".*\\$BMM2_MODEL_FILE_EXTENSION$"
     }

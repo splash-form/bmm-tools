@@ -2,6 +2,7 @@ package bmmCompiler
 
 import org.splashform.bmmCompiler.BmmModelBuilder
 import org.splashform.bmmModel.metaModel.model.BmmModel
+import org.splashform.bmmModel.modelAccess.BmmModelAccess.bmmModels
 import org.splashform.bmmParser.BmmStatusReporter
 
 class BmmModelRepositoryItem(builder: BmmModelBuilder) {
@@ -27,9 +28,22 @@ object BmmModelRepository {
         return items.containsKey(modelName)
     }
 
+    /**
+     * Get a BMM model by key.
+     */
+    fun bmmModel(aModelKey: String): BmmModel? {
+        return bmmModels[aModelKey.uppercase()]
+    }
+
+    /**
+     * Discard all previously accumulated models.
+     */
     fun clear() {
         items.clear()
     }
 
+    /**
+     * All validated models, keyed by model_id.
+     */
     val items: MutableMap<String, BmmModelRepositoryItem> = mutableMapOf()
 }

@@ -3,6 +3,8 @@ package org.splashform.bmmCompiler
 import bmmCompiler.BmmModelRepository
 import org.splashform.bmmCompiler.BmmModelBuilder.Companion.CS_BUILT
 import org.splashform.bmmCompiler.BmmModelBuilder.Companion.CS_PARSED
+import org.splashform.bmmModel.definitions.BmmDefinitions
+import org.splashform.bmmModel.modelAccess.AmmProfile
 import org.splashform.bmmModel.modelAccess.BmmModelAccess
 import org.splashform.grammarUtils.Logger
 import org.splashform.grammarUtils.toClickableReport
@@ -69,10 +71,11 @@ object BmmCompiler {
      * state, so a host that calls this more than once in the same process (e.g. an IDE
      * plugin, once per open project) must start from a clean slate each time - otherwise
      * builders and models from a previous, unrelated scan leak into this one's results.
-     * Hence the reset of [bmmModelBuilders], [BmmModelAccess] and [phaseFailed] below.
+     * Hence the reset of [BmmModelRepository], [BmmModelAccess] and [phaseFailed] below.
      */
-    fun loadRepository(absSrcPath: String) {
-        absSrcDir = File(absSrcPath)
+    fun loadRepository(absPath: String) {
+        absSrcRepoDir = File(absPath)
+        absBmmSrcDir = File(absSrcRepoDir, BmmDefinitions.BMM_FILES_LOCATION)
         BmmModelRepository.clear()
         BmmModelAccess.reset()
         phaseFailed = false
@@ -81,8 +84,9 @@ object BmmCompiler {
             if (validRepository()) {
                 parseRepository()
                 buildModels()
+                loadAmmProfile()
             } else
-                throw IllegalArgumentException ("Invalid BMM Library at $absSrcPath")
+                throw IllegalArgumentException ("Invalid BMM Library at $absSrcRepoDir")
 
         } catch (e: Exception) {
             Logger.error { "Failed: ${e.toClickableReport()}" }
@@ -94,9 +98,9 @@ object BmmCompiler {
      * Check if source repository is valid.
      */
     fun validRepository(): Boolean {
-        require(absSrcDir.isDirectory) {"Root directory must be a directory: $absSrcDir"}
+        require(absBmmSrcDir.isDirectory) {"Root directory must be a directory: $absBmmSrcDir"}
 
-        val dirList: List<String> = absSrcDir.listFiles()!!
+        val dirList: List<String> = absBmmSrcDir.listFiles()!!
             .filter { it.isDirectory }
             .map { it.name }
 
@@ -118,11 +122,11 @@ object BmmCompiler {
      * top-level such as 'languages'.
      */
     private fun parseRepository() {
-        require(validRepository()) { "Root directory must contain 'domain-xxx', 'foundation' and 'representation' directories: ${absSrcDir.path}" }
+        require(validRepository()) { "Root directory must contain 'domain-xxx', 'foundation' and 'representation' directories: ${absBmmSrcDir.path}" }
 
         // look in root area for directories like 'domain-xxx', as well as infrastructure directories,
         // 'tld' = top-level directory
-        absSrcDir.listFiles()
+        absBmmSrcDir.listFiles()
             ?.filter { tld ->
                 tld.isDirectory && SplashComponentType.topLevelDirsPatternRegex.matches(tld.name)
             }
@@ -135,8 +139,8 @@ object BmmCompiler {
                         //  domain-<domain>, <publisher>
                         //  languages, <publisher>
                         // and so on.
-                        val builder = BmmModelBuilder(absSrcDir, publisher,tld.name)
-                        Logger.trace {"============== Pass 0 - parse ${tld.name}:${tld.name} classes ==============="}
+                        val builder = BmmModelBuilder(absBmmSrcDir, publisher,tld.name)
+                        Logger.trace {"============== Pass 0 - parse ${publisher}:${tld.name} classes ==============="}
                         builder.loadModel()
 
                         BmmModelRepository.addModel(builder)
@@ -151,18 +155,33 @@ object BmmCompiler {
                 repoItem.builder.populateModel()
             }
             else
-                Logger.error {" Pass 0 (parse) failed for $modelId"}
+                Logger.error {"Pass 0 (parse) failed for $modelId"}
 
             if (repoItem.builder.compileState == CS_BUILT) {
                 Logger.trace { "============== Pass 2 - validate classes for $modelId ===============" }
                 repoItem.builder.validateModel()
             }
             else
-                Logger.error {" Pass 1 (populate) failed for $modelId"}
+                Logger.error {"Pass 1 (populate) failed for $modelId"}
         }
     }
 
-    // location of the library
-    private var absSrcDir = File(System.getProperty("user.dir"))
+    private fun loadAmmProfile() {
+        if (AmmProfile.hasProfileFile(absSrcRepoDir)) {
+            val profile = AmmProfile.readFromRepository(absSrcRepoDir)
+
+            // TODO: validate types mentioned in profile against the BMM
+
+            BmmModelRepository.items.values.forEach { repoItem ->
+                repoItem.model.ammProfile = profile
+            }
+        }
+    }
+
+    // location of the BMM source repository
+    private var absSrcRepoDir = File(System.getProperty("user.dir"))
+
+    // location of the BMM source files in the source repository; should be at /bmm
+    private var absBmmSrcDir = File(System.getProperty("user.dir"))
 
 }

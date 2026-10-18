@@ -33,11 +33,11 @@ class BmmModelBuilder(srcDir: File, publisherDir: File, domainId: String) {
     val compileState: Int
         get() = _compileState
 
-    var bmmModel: BmmModel = BmmModel("null", "null");
     val modelId: String = "${publisherDir.name}:$domainId"
+    var bmmModel: BmmModel = BmmModel(modelId, "$modelId model");
     val errorReporter: BmmStatusReporter = BmmStatusReporter(modelId)
 
-    private var bmmModelBuildContext: BmmModelBuildContext = BmmModelBuildContext(bmmModel.name)
+    private var bmmModelBuildContext: BmmModelBuildContext = BmmModelBuildContext()
 
     private var debugDepth: Int = 0
 
@@ -46,12 +46,8 @@ class BmmModelBuilder(srcDir: File, publisherDir: File, domainId: String) {
      * pass 0 - parsing classes.
      */
     fun loadModel () {
-        require(compileState == CS_INITIAL) {"createModel() only callable in INITIAL state"}
+        require(compileState == CS_INITIAL) {"loadModel() only callable in INITIAL state"}
 
-        Logger.trace {"============== created MODEL ${modelId} =============="}
-        bmmModel = BmmModel(modelId, "$modelId model")
-
-        bmmModelBuildContext = BmmModelBuildContext(modelId)
         BmmModelAccess.addModel(bmmModel)
 
         // add the root package of the model: 'domain-xxxx'

@@ -8,6 +8,7 @@ import org.splashform.bmmModel.metaModel.type.BmmTypeName
 import org.splashform.bmmModel.metaModel.metaClass.*
 import org.splashform.bmmModel.metaModel.feature.BmmProperty
 import org.splashform.bmmModel.metaModel.type.*
+import org.splashform.bmmModel.modelAccess.AmmProfile
 import org.splashform.bmmModel.util.BmmTypeNameParser
 import org.splashform.grammarUtils.model.MultiplicityInterval
 import kotlin.collections.component1
@@ -19,6 +20,12 @@ import kotlin.collections.component2
 class BmmModel(name: String, documentation: String) : BmmModelElement(name, documentation), BmmPackageContainer {
 
     // ------------------- Access --------------------
+
+    /**
+     * Set of rules, mappings and other meta-info useful for certain users of a
+     * BmmModel.
+     */
+    var ammProfile: AmmProfile? = null
 
     /**
      * All classes in this model, including for used generic types,
