@@ -76,8 +76,7 @@ abstract class BmmClass(srcDesc: BmmSourceArtifact, name: String, documentation:
     }
 
     /**
-     * List of features defined in this class, keyed by name; extracted from
-     * feature groups.
+     * List of features defined in this class, keyed by name; extracted from feature groups.
      */
     override val features: MutableMap<String, BmmFeature>
         get() {
@@ -187,15 +186,15 @@ abstract class BmmClass(srcDesc: BmmSourceArtifact, name: String, documentation:
     /**
      * Type names of all descendant classes of this class
      */
-    val allDescendants: Set<String>
+    val allDescendants: Set<BmmClass>
         get() {
-            var result = mutableSetOf<String>()
+            var result = mutableSetOf<BmmClass>()
 
             if (_allDescendantsCache != null)
                 result = _allDescendantsCache!!
             else
                 immediateDescendants.forEach { desc ->
-                    result.add(desc.name)
+                    result.add(desc)
                     result.addAll(desc.allDescendants)
                 }
 
@@ -535,7 +534,7 @@ abstract class BmmClass(srcDesc: BmmSourceArtifact, name: String, documentation:
 
     private var _allAncestorTypesCache: MutableSet<String>? = null
     private var _ancestorsGraphCache: BmmInheritanceGraph? = null
-    private var _allDescendantsCache: MutableSet<String>? = null
+    private var _allDescendantsCache: MutableSet<BmmClass>? = null
 
     protected var _flatCache: BmmClass? = null
     protected var _propertiesCache: BmmClass? = null

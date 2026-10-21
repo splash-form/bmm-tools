@@ -40,8 +40,7 @@ class BmmModel(publisher: String, modelName: String, documentation: String) :
     val modelId: String = name
 
     /**
-     * Set of rules, mappings and other meta-info useful for certain users of a
-     * BmmModel.
+     * Set of rules, mappings, and other meta-info useful for certain users of a BmmModel.
      */
     var ammProfile: AmmProfile? = null
 
@@ -201,27 +200,33 @@ class BmmModel(publisher: String, modelName: String, documentation: String) :
     /**
      * List of names of immediate supplier classes, including concrete generic parameters,
      * concrete descendants of abstract statically defined types, and inherited suppliers.
-     * This list includes primitive types.
+     * This list may include primitive types, depending on [ancTypeFilter].
+     * [propertiesOnly] generates suppliers only for properties, i.e. the data suppliers.
+     * [ancTypeFilter] if set limits all classes in the result to have the specified type as an ancestor.
+     *
+     * Enumeration subtypes of primitive types are not included in the result.
      */
-    fun suppliers(aTypeName: String): Set<String> {
+    fun suppliers(aTypeName: String, propertiesOnly: Boolean = false, ancTypeFilter: String?): Set<String> {
         require(hasClassDefinition(aTypeName)) { "Type_name_valid" }
         val bmmClass = classDefinition(typeNameToClassKey(aTypeName))
-
-        bmmClass.suppliersCache?.let { return it }
 
         val result = mutableSetOf<String>()
 
         // Get the types of all the properties (including inherited)
-        val flatBmmClass = bmmClass.asFlat()
+        val flatBmmClass = if (propertiesOnly) bmmClass.asFlatProperties() else bmmClass.asFlat()
         flatBmmClass.features.forEach { (_, prop) ->
-            // Get the statically defined type(s) of the property (could be >1 due to generics)
-            val ftl = prop.bmmType.flattenedTypeList
-            result.addAll(ftl)
+            // Get the statically defined type(s) of the feature (could be >1 due to generics)
+            val ftl = prop.bmmType.flattenedTypeList.filter{cl -> cl != BasicDefinitions.ANY_TYPE_NAME }.toMutableList()
+
             // Now get the descendant types, since these could be bound at runtime
-            ftl.forEach { genType ->
-                if (hasClassDefinition(genType)) {
-                    classDefinition(genType).immediateDescendants.forEach { immDesc ->
-                        result.add(immDesc.name)
+            ftl.forEach { featType ->
+                if (hasClassDefinition(featType)) {
+                    val featClass = classDefinition(featType)
+                    if (ancTypeFilter == null || featClass.hasAncestor(ancTypeFilter)) {
+                        result.add(featType)
+                        featClass.allDescendants.filter{cl -> cl !is BmmEnumeration}.forEach { immDesc ->
+                            result.add(immDesc.name)
+                        }
                     }
                 }
             }
@@ -229,29 +234,31 @@ class BmmModel(publisher: String, modelName: String, documentation: String) :
 
         if (bmmClass is BmmGenericClass) {
             // Get the types defined in formal generics
-            val ftl = bmmClass.type.flattenedTypeList.toMutableList()
-            if (ftl.isNotEmpty()) {
+            val ftl = bmmClass.type.flattenedTypeList.filter{cl -> cl != BasicDefinitions.ANY_TYPE_NAME }.toMutableList()
+            if (ftl.size > 1) {
                 ftl.removeAt(0) // Remove root class
-                result.addAll(ftl)
+                ftl.forEach { genType ->
+                    if (hasClassDefinition(genType)) {
+                        val genClass = classDefinition(genType)
+                        if (ancTypeFilter == null || genClass.hasAncestor(ancTypeFilter))
+                            result.add(genType)
+                    }
+                }
+
             }
         }
 
-        bmmClass.suppliersCache = result
         return result
     }
 
     /**
      * Same as `suppliers` minus built-in types.
      */
-    fun suppliersNonBuiltin(aTypeName: String): Set<String> {
+    fun suppliersNonBuiltin(aTypeName: String, propertiesOnly: Boolean = false, ancTypeFilter: String?): Set<String> {
         require(hasClassDefinition(aTypeName)) { "Type_name_valid" }
 
-        val bmmClass = classDefinition(typeNameToClassKey(aTypeName))
-        bmmClass.suppliersNonBuiltinCache?.let { return it }
-
-        val result = suppliers(aTypeName).toMutableSet()
+        val result = suppliers(aTypeName, propertiesOnly, ancTypeFilter).toMutableSet()
         result.removeAll(builtinTypes)
-        bmmClass.suppliersNonBuiltinCache = result
         return result
     }
 
@@ -259,24 +266,20 @@ class BmmModel(publisher: String, modelName: String, documentation: String) :
      * List of names of all classes in full supplier closure, including concrete generic parameters.
      * This list includes primitive types.
      */
-    fun supplierClosure(aTypeName: String): Set<String> {
+    fun supplierClosure(aTypeName: String, propertiesOnly: Boolean = false, ancTypeFilter: String?): Set<String> {
         require(hasClassDefinition(aTypeName)) { "Type_name_valid" }
         val bmmClass = classDefinition(typeNameToClassKey(aTypeName))
-
-        bmmClass.supplierClosureCache?.let { return it }
 
         closureTypesDone.clear()
         closureTypesDone.add(bmmClass.name)
 
         val result = mutableSetOf<String>()
-        bmmClass.supplierClosureCache = result
-
-        val immSuppliers = suppliers(aTypeName)
+        val immSuppliers = suppliers(aTypeName, propertiesOnly, ancTypeFilter)
         result.addAll(immSuppliers)
 
         immSuppliers.forEach { supplier ->
             if (!closureTypesDone.contains(supplier) && hasClassDefinition(supplier)) {
-                result.addAll(supplierClosure(supplier))
+                result.addAll(supplierClosure(supplier, propertiesOnly, ancTypeFilter))
                 closureTypesDone.add(supplier)
             }
         }
@@ -667,7 +670,7 @@ class BmmModel(publisher: String, modelName: String, documentation: String) :
 
     private fun entityTypeSubstitutions(anEntityType: BmmModelType): Set<String> {
         // Find set of base classes of descendants of `anEntityType`
-        val baseClassList = anEntityType.definingClass.allDescendants.toMutableList()
+        val baseClassList = anEntityType.definingClass.allDescendants.map{cl -> cl.name}.toMutableList()
         baseClassList.add(anEntityType.definingClass.name)
 
         val result = mutableSetOf<String>()
@@ -722,7 +725,7 @@ class BmmModel(publisher: String, modelName: String, documentation: String) :
     }
 
     private fun containerTypeSubstitutions(aContType: BmmContainerType): Set<String> {
-        val contSubTypeList = aContType.containerClass.allDescendants.toMutableList()
+        val contSubTypeList = aContType.containerClass.allDescendants.map{cl -> cl.name}.toMutableList()
         contSubTypeList.add(aContType.containerClass.name)
 
         val itemSubTypeList = typeSubstitutions(aContType.unitaryType)
@@ -730,7 +733,7 @@ class BmmModel(publisher: String, modelName: String, documentation: String) :
         val result = mutableSetOf<String>()
 
         if (aContType is BmmIndexedContainerType) {
-            val indexSubTypeList = aContType.indexType.definingClass.allDescendants.toMutableList()
+            val indexSubTypeList = aContType.indexType.definingClass.allDescendants.map{cl -> cl.name}.toMutableList()
             indexSubTypeList.add(aContType.indexType.definingClass.name)
 
             contSubTypeList.forEach { contType ->
@@ -872,21 +875,3 @@ class BmmModel(publisher: String, modelName: String, documentation: String) :
     }
 }
 
-/**
- * Extension properties for BmmClass to support supplier caching
- */
-internal var BmmClass.suppliersCache: Set<String>?
-    get() = _suppliersCache[this]
-    set(value) { _suppliersCache[this] = value }
-
-internal var BmmClass.suppliersNonBuiltinCache: Set<String>?
-    get() = _suppliersNonBuiltinCache[this]
-    set(value) { _suppliersNonBuiltinCache[this] = value }
-
-internal var BmmClass.supplierClosureCache: MutableSet<String>?
-    get() = _supplierClosureCache[this]
-    set(value) { _supplierClosureCache[this] = value }
-
-private val _suppliersCache = mutableMapOf<BmmClass, Set<String>?>()
-private val _suppliersNonBuiltinCache = mutableMapOf<BmmClass, Set<String>?>()
-private val _supplierClosureCache = mutableMapOf<BmmClass, MutableSet<String>?>()
