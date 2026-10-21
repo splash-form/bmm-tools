@@ -134,13 +134,13 @@ object BmmCompiler {
                 // iterate across publishers
                 tld.listFiles()
                     ?.filter { publisher -> publisher.isDirectory }
-                    ?.forEach { publisher ->
+                    ?.forEach { publisherDir ->
                         // Create a BmmModel builder for each top-level domain directory formed by
                         //  domain-<domain>, <publisher>
                         //  languages, <publisher>
                         // and so on.
-                        val builder = BmmModelBuilder(absBmmSrcDir, publisher,tld.name)
-                        Logger.trace {"============== Pass 0 - parse ${publisher}:${tld.name} classes ==============="}
+                        val builder = BmmModelBuilder(absBmmSrcDir, publisherDir,tld.name)
+                        Logger.trace {"============== Pass 0 - parse ${publisherDir}:${tld.name} classes ==============="}
                         builder.loadModel()
 
                         BmmModelRepository.addModel(builder)

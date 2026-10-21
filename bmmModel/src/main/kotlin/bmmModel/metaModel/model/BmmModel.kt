@@ -16,10 +16,28 @@ import kotlin.collections.component2
 
 /**
  * Root of a BMM model, containing packages and class definitions.
+ *
+ * A 'Model' in SPLASH is considered to be the combination of the following two things
+ *  * one top-level package, either domain-based (e.g. "healthcare", "finance", etc) or technical / infrastructure model,
+ *    like "languages"
+ *  * a publisher, e.g. org.openEHR, uk.gov.nhs
+ *
+ *  Domain based names like "healthcare" appear as "domain-healthcare" on the file-system, but are passed here without
+ *  the "domain-" prefix.
+ *
+ *  Consequently, healthcare/org.openEHR is distinct from healthcare/uk.gov.nhs. Imports of lower
+ *  level files from the 'foundation', 'representation', 'infrastructure' and other non-root packages may be from
+ *  different publishers, i.e. org.openEHR:representation or org.hl7:representation could be imported into a file
+ *  in org.openEHR:healthcare.
+ *
  */
-class BmmModel(name: String, documentation: String) : BmmModelElement(name, documentation), BmmPackageContainer {
+class BmmModel(publisher: String, modelName: String, documentation: String) :
+    BmmModelElement(BmmSyntaxDefinitions.modelId(publisher, modelName), documentation), BmmPackageContainer {
 
     // ------------------- Access --------------------
+    val publisher: String = publisher
+    val modelName: String = modelName
+    val modelId: String = name
 
     /**
      * Set of rules, mappings and other meta-info useful for certain users of a

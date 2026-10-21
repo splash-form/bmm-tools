@@ -1,6 +1,5 @@
 package org.splashform.bmmCompiler
 
-import bmmCompiler.BmmModelRepositoryItem
 import org.splashform.bmmModel.definitions.BmmDefinitions
 import org.splashform.bmmModel.metaModel.model.BmmModel
 import org.splashform.bmmModel.modelAccess.BmmModelAccess
@@ -8,6 +7,7 @@ import org.splashform.bmmModel.metaModel.model.BmmPackage
 import org.splashform.bmmModel.metaModel.model.BmmPackageMetadata
 import org.splashform.bmmModel.metaModel.model.readBmmPackageMetadata
 import org.antlr.v4.kotlinruntime.CharStreams
+import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmParser.BmmStatusReporter
 import org.splashform.bmmParser.BmmlReader
@@ -20,22 +20,29 @@ import org.splashform.splash.SplashDefinitions
 import java.io.File
 
 /**
- * A model builder for one model. It performs phase 0 (instantiation of model entities)
- * and then phase 1 (population of model entities).
+ * A model builder for one model. It performs phase 0 (instantiation of model entities) and then phase 1
+ * (population of model entities).
+ *
+ * [srcRootDir] is the root of the BMML source file tree; needed to process import paths
+ * [publisherModelDir] is a directory 2 levels down, such as domain-healthcare/org.splashform, languages/org.openehr,
+ *      and is where we will look for BMML package structure and files
+ * [topLevelModelDirName] is the domain-healthcare or languages part. If it follows the pattern domain-xxx,
+ *      we strip off the "domain-" part here, which is only used to make the file system layout more comprehensible.
  */
-class BmmModelBuilder(srcDir: File, publisherDir: File, domainId: String) {
+class BmmModelBuilder(srcRootDir: File, publisherModelDir: File, topLevelModelDirName: String) {
 
-    val srcDir: File = srcDir
-    val publisherDir: File = publisherDir
-    val domainId: String = domainId
+    val srcRootDir: File = srcRootDir
+    val publisherModelDir: File = publisherModelDir
+    val modelName: String = SplashComponentType.logicalModelName(topLevelModelDirName)
+
+    var bmmModel: BmmModel = BmmModel(publisherModelDir.name, modelName, "");
+    val modelId: String = bmmModel.modelId
+
+    val errorReporter: BmmStatusReporter = BmmStatusReporter(modelId)
 
     private var _compileState: Int = CS_INITIAL
     val compileState: Int
         get() = _compileState
-
-    val modelId: String = "${publisherDir.name}:$domainId"
-    var bmmModel: BmmModel = BmmModel(modelId, "$modelId model");
-    val errorReporter: BmmStatusReporter = BmmStatusReporter(modelId)
 
     private var bmmModelBuildContext: BmmModelBuildContext = BmmModelBuildContext()
 
@@ -51,14 +58,14 @@ class BmmModelBuilder(srcDir: File, publisherDir: File, domainId: String) {
         BmmModelAccess.addModel(bmmModel)
 
         // add the root package of the model: 'domain-xxxx'
-        val topPkg = BmmPackage(domainId, "$domainId package")
+        val topPkg = BmmPackage(modelName, "$modelName package")
         bmmModel.addPackage(topPkg)
 
         // bypass the publisher directory (since we included it in the model name), and add
         // all packages found beneath the publisher directory.
-        publisherDir.listFiles()
+        publisherModelDir.listFiles()
             ?.forEach {pkg ->
-                parseBmmFile(domainId, topPkg,pkg)
+                parseBmmFile(modelName, topPkg,pkg)
             }
 
         mergeImports()
@@ -150,7 +157,7 @@ class BmmModelBuilder(srcDir: File, publisherDir: File, domainId: String) {
             if (!SplashComponentType.isModelComponent (modelComponent))
                 throw BmmBuilderException("ERROR: In file:///${it.first}: imported component $modelComponent is not a valid model component")
             else {
-                val importPath = "$srcDir/$modelComponent/${it.second.namespaceId().text}"
+                val importPath = "$srcRootDir/$modelComponent/${it.second.namespaceId().text}"
                 val importDir = File (importPath)
                 if(!importDir.exists())
                     throw BmmBuilderException("ERROR: In file:///${it.first}: imported component $importPath does not exist")

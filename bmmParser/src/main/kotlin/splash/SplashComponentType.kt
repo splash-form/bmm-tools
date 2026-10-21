@@ -1,5 +1,7 @@
 package org.splashform.splash
 
+import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
+
 /**
  * Enumeration defining SPLASH component names, where component name is 'representation', etc.
  * There is an 'ontology' component name as well, that would allow for an ontology (say in RDF)
@@ -44,9 +46,15 @@ enum class SplashComponentType(val componentName: String) {
         )}
 
         // patterns for domain directories, of the form "domain-healthcare", "domain-finance" etc"
-        val domainDirPattern = "${DOMAIN_COMPONENT.componentName}-.+"
+        val domainPrefix = "${DOMAIN_COMPONENT.componentName}${BmmSyntaxDefinitions.MODEL_DOMAIN_DELIMITER}"
+        val prefixedDomainDirPattern = "$domainPrefix.+"
 
-        val topLevelDirsPattern = "$domainDirPattern|${LANGUAGES_COMPONENT.componentName}|${ONTOLOGY_COMPONENT.componentName}"
+        val topLevelDirsPattern = "$prefixedDomainDirPattern|${LANGUAGES_COMPONENT.componentName}|${ONTOLOGY_COMPONENT.componentName}"
         val topLevelDirsPatternRegex = Regex(topLevelDirsPattern)
+
+        // Remove "domain-" from a Top-level model name from the SPLASH file system structure, which could be
+        // "domain-healthcare", "languages" or similar. Don't tuch anything if it is not there.
+        fun logicalModelName(topLevelDirName: String): String = topLevelDirName.removePrefix(domainPrefix)
+
     }
 }

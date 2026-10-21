@@ -155,44 +155,6 @@ object BmmDefinitions {
     // ------------ Conversion ------------
 
     /**
-     * Derived name of model in 3 part form model_publisher '_' a_model_name '_' model_release.
-     * Any or all arguments can be empty; for each missing element,
-     * result contains "unknown", e.g. "unknown_test_1.0"
-     * Result is lower case
-     */
-    fun createModelId(aModelPublisher: String, aModelName: String, aModelRelease: String): String {
-        val result = buildString {
-            append(aModelPublisher.ifEmpty { "unknown" })
-            append(BmmSyntaxDefinitions.MODEL_ID_DELIMITER)
-            append(aModelName.ifEmpty { "unknown" })
-            append(BmmSyntaxDefinitions.MODEL_ID_DELIMITER)
-            append(aModelRelease.ifEmpty { "0.0.0" })
-        }.lowercase()
-
-        check(BasicDefinitions.validFullVersion(modelIdVersion(result))) { "Result_valid" }
-        check(result == result.lowercase()) { "Result_lower_case" }
-        return result
-    }
-
-    /**
-     * Extract version string from 3-part model_id as created by `createModelId`,
-     * otherwise an empty string
-     */
-    fun modelIdVersion(aModelId: String): String {
-        // if there is any version part at all, then we extract it
-        return if (aModelId.isNotEmpty() && aModelId.last().isDigit()) {
-            val lastDelimIndex = aModelId.lastIndexOf(BmmSyntaxDefinitions.MODEL_ID_DELIMITER)
-            if (lastDelimIndex >= 0) {
-                aModelId.substring(lastDelimIndex + 1)
-            } else {
-                ""
-            }
-        } else {
-            ""
-        }
-    }
-
-    /**
      * Package name might be of form xxx.yyy.zzz; we only want 'zzz'
      */
     fun packageBaseName(aPackageName: String): String {

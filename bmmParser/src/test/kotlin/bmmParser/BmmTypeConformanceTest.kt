@@ -55,7 +55,7 @@ class BmmTypeConformanceTest {
             if (!bmmModel.isBuilt)
                 error("Model ${bmmModel.name} - building failed with fatal errors")
 
-            validator = BmmModelValidator(bmmModel, BmmStatusReporter(bmmModel.name))
+            validator = BmmModelValidator(bmmModel, BmmStatusReporter(bmmModel.modelId))
         }
     }
 
@@ -277,7 +277,7 @@ class BmmTypeConformanceTest {
      * Run [BmmModelValidator.validateConformance] on [className] with a fresh error reporter, returning the errors.
      */
     private fun conformanceErrors(className: String): List<String> {
-        val errorReporter = BmmStatusReporter(bmmModel.name)
+        val errorReporter = BmmStatusReporter(bmmModel.modelId)
         try {
             BmmModelValidator(bmmModel, errorReporter).validateConformance(bmmModel.classDefinition(className))
         } catch (e: BmmBuilderException) {

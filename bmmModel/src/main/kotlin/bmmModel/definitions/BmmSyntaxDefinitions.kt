@@ -11,6 +11,24 @@ import org.splashform.bmmModel.metaModel.feature.BmmUnitaryProperty
 
 object BmmSyntaxDefinitions {
 
+    // ------------ model ids -------------
+
+    /** Delimiter between parts of model_id */
+    const val MODEL_ID_DELIMITER: Char = ':'
+    const val MODEL_DOMAIN_DELIMITER: Char = '-'
+    const val MODEL_NAME_DELIMITER: String = "::"
+
+    /** delimiter between parts of a namespace */
+    const val NAMESPACE_DELIMITER: String = "."
+
+    /**
+     * Generate a model id of the form <reverse-domain-name>:<model name>, e.g.
+     *      org.splashform:healthcare
+     */
+    fun modelId(publisher: String, modelName: String): String = "$publisher${MODEL_ID_DELIMITER}$modelName"
+
+    // ------------ comments -------------
+
     const val BLOCK_COMMENT_LEADER = "|"
     const val BLOCK_COMMENT_MARKER = "\${CMT}"
     const val LINE_COMMENT_LEADER = "||"
@@ -47,11 +65,6 @@ object BmmSyntaxDefinitions {
     const val SYM_END        = "end"
 
     // ------------ symbols -------------
-
-    /** Delimiter between parts of model_id */
-    const val MODEL_ID_DELIMITER: Char = '_'
-
-    const val MODEL_NAME_DELIMITER: String = "::"
 
     const val PACKAGE_NAME_DELIMITER: Char = '.'
 
