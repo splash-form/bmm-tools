@@ -1,6 +1,7 @@
 package org.splashform.bmmModel.metaModel.model
 
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
+import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 
 /**
  * Abstraction of a model component that contains packages and classes.
@@ -90,6 +91,19 @@ interface BmmPackageContainer {
 
         packages.forEach { (_, pkg) ->
             pkg.doRecursivePackages(action)
+        }
+    }
+
+
+    /**
+     * Recursively execute [action] procedure, on every class in the container.
+     */
+    fun doAllClasses(action: (BmmClass) -> Unit) {
+        if (this is BmmPackage)
+            classes.forEach { action(it) }
+
+        packages.forEach { (_, pkg) ->
+            pkg.doAllClasses(action)
         }
     }
 }

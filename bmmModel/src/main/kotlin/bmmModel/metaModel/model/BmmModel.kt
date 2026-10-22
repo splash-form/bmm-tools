@@ -247,7 +247,6 @@ class BmmModel(publisher: String, modelName: String, documentation: String) :
 
             }
         }
-
         return result
     }
 
@@ -264,27 +263,26 @@ class BmmModel(publisher: String, modelName: String, documentation: String) :
 
     /**
      * List of names of all classes in full supplier closure, including concrete generic parameters.
-     * This list includes primitive types.
+     * This list may include primitive types, if ancTypeFilter not set.
      */
     fun supplierClosure(aTypeName: String, propertiesOnly: Boolean = false, ancTypeFilter: String?): Set<String> {
         require(hasClassDefinition(aTypeName)) { "Type_name_valid" }
         val bmmClass = classDefinition(typeNameToClassKey(aTypeName))
 
-        closureTypesDone.clear()
-        closureTypesDone.add(bmmClass.name)
-
         val result = mutableSetOf<String>()
-        val immSuppliers = suppliers(aTypeName, propertiesOnly, ancTypeFilter)
-        result.addAll(immSuppliers)
+        doSupplierClosure(result, bmmClass, propertiesOnly, ancTypeFilter)
+        return result
+    }
 
-        immSuppliers.forEach { supplier ->
-            if (!closureTypesDone.contains(supplier) && hasClassDefinition(supplier)) {
-                result.addAll(supplierClosure(supplier, propertiesOnly, ancTypeFilter))
-                closureTypesDone.add(supplier)
+    private fun doSupplierClosure(result: MutableSet<String>, bmmClass: BmmClass, propertiesOnly: Boolean = false, ancTypeFilter: String?) {
+        suppliers(bmmClass.name, propertiesOnly, ancTypeFilter).forEach { supplier ->
+            if (!result.contains(supplier) && hasClassDefinition(supplier)) {
+                result.add(supplier)
+                if (supplier != bmmClass.name)
+                    doSupplierClosure(result,
+                    classDefinition(typeNameToClassKey(supplier)), propertiesOnly, ancTypeFilter)
             }
         }
-
-        return result
     }
 
     // ------------------- Status --------------------
@@ -608,8 +606,6 @@ class BmmModel(publisher: String, modelName: String, documentation: String) :
     // ------------ Implementation ------------
 
     private var packageCount: Int = 0
-
-    private val closureTypesDone: MutableSet<String> = mutableSetOf()
 
     /**
      * Convert a type name which might have a generic part to a class name key for the
