@@ -15,7 +15,7 @@ enum class SplashComponentType(val componentName: String) {
     FOUNDATION_COMPONENT("foundation"),
     INFOSTRUCTURE_COMPONENT("infostructure"),
     LANGUAGES_COMPONENT("languages"),
-    ONTOLOGY_COMPONENT("ontology");
+    TEST_COMPONENT("test");
 
     override fun toString(): String {
         return componentName
@@ -36,7 +36,7 @@ enum class SplashComponentType(val componentName: String) {
             FOUNDATION_COMPONENT,
             INFOSTRUCTURE_COMPONENT,
             LANGUAGES_COMPONENT,
-            ONTOLOGY_COMPONENT
+            TEST_COMPONENT
         )}
 
         val minimalModelComponents by lazy { listOf(
@@ -49,7 +49,7 @@ enum class SplashComponentType(val componentName: String) {
         val domainPrefix = "${DOMAIN_COMPONENT.componentName}${BmmSyntaxDefinitions.MODEL_DOMAIN_DELIMITER}"
         val prefixedDomainDirPattern = "$domainPrefix.+"
 
-        val topLevelDirsPattern = "$prefixedDomainDirPattern|${LANGUAGES_COMPONENT.componentName}|${ONTOLOGY_COMPONENT.componentName}"
+        val topLevelDirsPattern = "$prefixedDomainDirPattern|${LANGUAGES_COMPONENT.componentName}|${TEST_COMPONENT.componentName}"
         val topLevelDirsPatternRegex = Regex(topLevelDirsPattern)
 
         // Remove "domain-" from a Top-level model name from the SPLASH file system structure, which could be

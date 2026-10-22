@@ -10,13 +10,12 @@
 import org.openehr:representation ;
 import org.openehr:foundation ;
 
-
 |
 | The EHR object is the root object and access point of an EHR for a subject of care.
 |
 class EHR
 
-feature_group ("access")
+feature_group ("runtime")
 
     |
     | The identifier of the logical EHR management system in which this EHR was created.
@@ -35,28 +34,28 @@ feature_group ("access")
     | versions, which may include references to any number of `VERSION` instances, i.e. items of
     | type `VERSIONED_COMPOSITION` and `VERSIONED_FOLDER`.
     |
-    prop contributions :? List<OBJECT_REF> ;
+    prop contributions :? List<OBJECT_REF<CONTRIBUTION>> ;
 
     |
     | Reference to `EHR_STATUS` object for this EHR.
     |
-    prop ehr_status : OBJECT_REF ;
+    prop ehr_status : OBJECT_REF<EHR_STATUS> ;
 
     |
     | Reference to `EHR_ACCESS` object for this EHR.
     |
-    prop ehr_access : OBJECT_REF ;
+    prop ehr_access : OBJECT_REF<EHR_ACCESS> ;
 
     |
     | Master list of all Versioned Composition references in this EHR.
     |
-    prop compositions :? List<OBJECT_REF> ;
+    prop compositions :? List<OBJECT_REF<COMPOSITION>> ;
 
     |
     | Optional directory structure for this EHR. If present, this is a reference to the first
     | member of `folders`.
     |
-    prop directory :? OBJECT_REF ;
+    prop directory :? OBJECT_REF<FOLDER> ;
 
     |
     | Time of creation of the EHR.
@@ -67,13 +66,13 @@ feature_group ("access")
     | Optional additional Folder structures for this EHR. If set, the `directory` attribute
     | refers to the first member.
     |
-    prop folders :? List<OBJECT_REF> ;
+    prop folders :? List<OBJECT_REF<FOLDER>> ;
 
     |
     | Optional list of tags associated with this EHR. Tag `target` values can only be within
     | the same EHR.
     |
-    prop tags :? List<OBJECT_REF> ;
+    prop tags :? List<OBJECT_REF<ITEM_TAG>> ;
 
 invariant
     contributions_valid: ∀ c:contributions ¦ c.type.is_equal("CONTRIBUTION");
