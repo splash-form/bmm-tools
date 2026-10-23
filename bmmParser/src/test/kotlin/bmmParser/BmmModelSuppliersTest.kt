@@ -45,10 +45,17 @@ class BmmModelSuppliersTest {
 
     // ------------ EHR ------------
     // EHR has no ancestor (other than the implicit Any) and no `func`/`procedure` features, so
-    // `propertiesOnly` makes no difference to its result; none of its suppliers descend from
-    // LOCATABLE, so filtering on that ancestor yields nothing.
+    // `propertiesOnly` makes no difference to its result. Several of its suppliers (COMPOSITION,
+    // EHR_ACCESS, EHR_STATUS, FOLDER) descend from LOCATABLE; CONTRIBUTION/ITEM_TAG/HIER_OBJECT_ID/
+    // OBJECT_REF/PARTY_REF/LOCATABLE_REF/DV_DATE_TIME do not, so filtering on that ancestor
+    // narrows to just the four LOCATABLE descendants.
 
-    private val ehrSuppliers = setOf("HIER_OBJECT_ID", "OBJECT_REF", "PARTY_REF", "LOCATABLE_REF", "DV_DATE_TIME")
+    private val ehrSuppliers = setOf(
+        "HIER_OBJECT_ID", "OBJECT_REF", "PARTY_REF", "LOCATABLE_REF", "DV_DATE_TIME",
+        "CONTRIBUTION", "EHR_STATUS", "EHR_ACCESS", "COMPOSITION", "FOLDER", "ITEM_TAG",
+    )
+
+    private val ehrSuppliersLocatableDescendants = setOf("EHR_STATUS", "EHR_ACCESS", "COMPOSITION", "FOLDER")
 
     @Test
     fun suppliersOfEhr() {
@@ -58,8 +65,8 @@ class BmmModelSuppliersTest {
 
     @Test
     fun suppliersOfEhrWithAncTypeFilter() {
-        assertEquals(emptySet<String>(), bmmModel.suppliers("EHR", ancTypeFilter = "LOCATABLE"))
-        assertEquals(emptySet<String>(), bmmModel.suppliers("EHR", propertiesOnly = true, ancTypeFilter = "LOCATABLE"))
+        assertEquals(ehrSuppliersLocatableDescendants, bmmModel.suppliers("EHR", ancTypeFilter = "LOCATABLE"))
+        assertEquals(ehrSuppliersLocatableDescendants, bmmModel.suppliers("EHR", propertiesOnly = true, ancTypeFilter = "LOCATABLE"))
     }
 
     /**
@@ -69,7 +76,7 @@ class BmmModelSuppliersTest {
     fun suppliersNonBuiltinOfEhr() {
         assertEquals(ehrSuppliers, bmmModel.suppliersNonBuiltin("EHR", ancTypeFilter = null))
         assertEquals(ehrSuppliers, bmmModel.suppliersNonBuiltin("EHR", propertiesOnly = true, ancTypeFilter = null))
-        assertEquals(emptySet<String>(), bmmModel.suppliersNonBuiltin("EHR", ancTypeFilter = "LOCATABLE"))
+        assertEquals(ehrSuppliersLocatableDescendants, bmmModel.suppliersNonBuiltin("EHR", ancTypeFilter = "LOCATABLE"))
     }
 
     // ------------ PARTY ------------
