@@ -13,5 +13,6 @@
 | schema. Abstract root of the `TEST_CLUSTER`/`TEST_ELEMENT` validity-test hierarchy.
 |
 abstract class TEST_ITEM
+    is_a LOCATABLE
 
 end

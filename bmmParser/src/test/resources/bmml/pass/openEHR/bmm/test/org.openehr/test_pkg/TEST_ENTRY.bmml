@@ -15,6 +15,7 @@ import org.openehr:representation;
 | schema. Illustrates a mix of single-valued and container properties, all optional.
 |
 class TEST_ENTRY
+    is_a LOCATABLE
 
 feature_group ("access")
 

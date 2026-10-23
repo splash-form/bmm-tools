@@ -13,6 +13,7 @@
 | schema.
 |
 class ENGINE_PART
+    is_a ENGINE_PART_ITEM
 
 feature_group ("access")
 

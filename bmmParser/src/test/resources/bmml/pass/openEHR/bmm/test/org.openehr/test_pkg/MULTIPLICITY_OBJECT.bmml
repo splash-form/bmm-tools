@@ -15,6 +15,7 @@ import org.openehr:representation;
 | schema. Illustrates container properties of primitive leaf types.
 |
 class MULTIPLICITY_OBJECT
+    is_a LOCATABLE
 
 feature_group ("access")
 
