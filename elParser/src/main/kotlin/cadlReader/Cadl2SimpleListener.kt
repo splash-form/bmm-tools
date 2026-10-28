@@ -1,5 +1,5 @@
 // Generated from /home/thomas/Splash/splashform/grammar-tools/elParser/src/main/antlr/Cadl2Parser.g4 by ANTLR 4.13.1
-package cadlReader
+package org.splashform.elParser.cadlReader
 
 import org.antlr.v4.kotlinruntime.ParserRuleContext
 import org.antlr.v4.kotlinruntime.tree.ErrorNode

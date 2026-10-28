@@ -1,5 +1,5 @@
 // Generated from /home/thomas/Splash/splashform/grammar-tools/elParser/src/main/antlr/ElParser.g4 by ANTLR 4.13.1
-package elReader
+package org.splashform.elParser.elReader
 
 import org.antlr.v4.kotlinruntime.ParserRuleContext
 import org.antlr.v4.kotlinruntime.tree.ErrorNode
