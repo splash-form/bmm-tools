@@ -54,6 +54,7 @@ import org.splashform.bmmModel.metaModel.value.BmmTimeValue
 import elModel.ElDefinitions
 import elModel.ElDefinitions.SYM_RESULT
 import elModel.ElDefinitions.SYM_SELF
+import org.splashform.bmmModel.metaModel.feature.BmmAbstractProperty
 import org.splashform.bmmParser.BmmStatusReporter
 import org.splashform.elModel.ElFeatureRef
 import org.splashform.elModel.ElFunctionCall
@@ -106,7 +107,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
     }
 
     /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     * bmmClassDecl: SYM_ABSTRACT? SYM_BUILTIN? SYM_CLASS classNameDecl bmmClassInheritDecl? bmmFeatureGroup* bmmInvariantDecl? ;
      */
     override fun visitBmmClassDecl(ctx: BmmlParser.BmmClassDeclContext) {
         bmmClassBuildCtx  = bmmModelBuildContext.bmmClassAstContext(ctx.classNameDecl().simpleTypeName().text)!!
@@ -125,12 +126,15 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
         visitChildren(ctx)
     }
 
+    /**
+     * classGenParmsDecl: '<' classGenParmDecl ( ',' classGenParmDecl )* '>' ;
+     */
     override fun visitClassGenParmsDecl(ctx: BmmlParser.ClassGenParmsDeclContext) {
         visitChildren(ctx)
     }
 
     /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     * bmmClassInheritDecl: SYM_INHERIT typeId ( ',' typeId )* ;
      */
     override fun visitBmmClassInheritDecl(ctx: BmmlParser.BmmClassInheritDeclContext) {
         ctx.typeId().forEach { inhTypeIdCtx ->
@@ -160,7 +164,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
     }
 
     /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     * bmmEnumDecl: SYM_ENUMERATION classNameDecl bmmEnumBaseDecl bmmEnumValueGroup ;
      */
     override fun visitBmmEnumDecl(ctx: BmmlParser.BmmEnumDeclContext) {
         bmmEnumBuildCtx = bmmModelBuildContext.bmmEnumAstContext(ctx.classNameDecl().simpleTypeName().text)!!
@@ -172,7 +176,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
     }
 
     /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     * bmmEnumBaseDecl: SYM_BASE_TYPE simpleTypeId ;
      */
     override fun visitBmmEnumBaseDecl(ctx: BmmlParser.BmmEnumBaseDeclContext) {
         if (ctx.simpleTypeId().text.equals(
@@ -183,23 +187,14 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
             bmmEnumBuildCtx.bmmEnumeration.addInheritanceParent(bmmModelBuildContext.bmmClassAsts[BmmEnumerationInteger.INTEGER_ENUM_TYPE_NAME]!!.bmmClass.type)
     }
 
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
     override fun visitBmmEnumValueGroup(ctx: BmmlParser.BmmEnumValueGroupContext) {
         visitChildren(ctx)
     }
 
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
     override fun visitBmmEnumValueDecl(ctx: BmmlParser.BmmEnumValueDeclContext) {
         visitChildren(ctx)
     }
 
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
     override fun visitBmmEnumIntegerValueDecl(ctx: BmmlParser.BmmEnumIntegerValueDeclContext) {
         val featureName = ctx.bmmVarId().text
         bmmEnumBuildCtx.bmmEnumeration.addItem( featureName,
@@ -207,9 +202,6 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
             bmmEnumBuildCtx.featureDoc[featureName]!!)
     }
 
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
     override fun visitBmmEnumStringValueDecl(ctx: BmmlParser.BmmEnumStringValueDeclContext) {
         val featureName = ctx.bmmVarId().text
         bmmEnumBuildCtx.bmmEnumeration.addItem( featureName,
@@ -217,25 +209,42 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
             bmmEnumBuildCtx.featureDoc[featureName]!!)
     }
 
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
     override fun visitBmmFeatureGroup(ctx: BmmlParser.BmmFeatureGroupContext) {
         featGroupName = ctx.bmmFeatureGroupDecl().STRING().text.removePrefix("\"").removeSuffix("\"")
         bmmClassBuildCtx.bmmClass.addFeatureGroup(featGroupName)
         visitChildren(ctx)
     }
 
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
     override fun visitBmmFeatureGroupDecl(ctx: BmmlParser.BmmFeatureGroupDeclContext) {}
 
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
     override fun visitBmmFeatureDecl(ctx: BmmlParser.BmmFeatureDeclContext) {
         visitChildren(ctx)
+    }
+
+    /**
+     * Process AST of the following rule:
+     *     bmmAbstractProperty: SYM_ABSTRACT bmmFeatureName ':' typeId ;
+     */
+    override fun visitBmmAbstractProperty(ctx: BmmlParser.BmmAbstractPropertyContext) {
+        val featureName = ctx.bmmFeatureName().text
+        // Create type in bmmType stack
+        Logger.debug { "  ".repeat(bmmTypeStackDebugIndent) + "visitBmmAbstractProperty: ENTER $featureName" }
+
+        visitChildren(ctx)
+        val featBmmType = when {
+            bmmType.peek() is BmmIndexedContainerType -> bmmType.peek() as BmmIndexedContainerType
+            bmmType.peek() is BmmContainerType -> bmmType.peek() as BmmContainerType
+            else -> bmmType.peek() as BmmUnitaryType
+        }
+
+        bmmClassBuildCtx.bmmClass.addFeature(featGroupName, BmmAbstractProperty(
+            featureName, bmmClassBuildCtx.featureDoc[featureName]!!,
+            featBmmType))
+
+        val bmmProperty = bmmClassBuildCtx.bmmClass.featureWithName(featureName) as BmmAbstractProperty
+        bmmProperty.sourceLine = sourceLine(ctx.bmmFeatureName())
+
+        popBmmType("visitBmmAbstractProperty(1): POP")
     }
 
     /**
@@ -264,7 +273,8 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
     }
 
     /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     * Process AST of the rule:
+     *      bmmSingletonDecl: SYM_SINGLETON bmmStaticId ':' typeId bmmStatementBlock? ;
      */
     override fun visitBmmSingletonDecl(ctx: BmmlParser.BmmSingletonDeclContext) {
         val featureName = ctx.bmmStaticId().text
@@ -283,7 +293,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
     }
 
     /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     * bmmPropertyDecl: (SYM_REF | SYM_PROPERTY) bmmFeatureName ( ':' | ':?' ) typeId ( SYM_ASSIGNMENT elExpression )? ;
      */
     override fun visitBmmPropertyDecl(ctx: BmmlParser.BmmPropertyDeclContext) {
         val featureName = ctx.bmmFeatureName().text
@@ -329,7 +339,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
     }
 
     /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     * bmmRoutineDecl: SYM_ABSTRACT? ( bmmProcedureDecl | bmmFunctionDecl )  ;
      */
     override fun visitBmmRoutineDecl(ctx: BmmlParser.BmmRoutineDeclContext) {
         abstractFlag = ctx.SYM_ABSTRACT() != null
@@ -338,7 +348,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
     }
 
     /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     * bmmProcedureDecl: SYM_PROCEDURE bmmFeatureName bmmParamsDecl? bmmRoutineBody ;
      */
     override fun visitBmmProcedureDecl(ctx: BmmlParser.BmmProcedureDeclContext) {
         val procName = ctx.bmmFeatureName().text
@@ -354,7 +364,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
     }
 
     /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     * bmmFunctionDecl: SYM_FUNCTION bmmFeatureName bmmParamsDecl? ':' typeId bmmAliasBlock? ( bmmRoutineBody | bmmFunctionExpr ) ;
      */
     override fun visitBmmFunctionDecl(ctx: BmmlParser.BmmFunctionDeclContext) {
         val funcName = ctx.bmmFeatureName().text
@@ -386,14 +396,14 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
     }
 
     /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     * bmmRoutineBody: bmmPrecondBlock? bmmStatementBlock? bmmPostcondBlock? ;
      */
     override fun visitBmmRoutineBody(ctx: BmmlParser.BmmRoutineBodyContext) {
         this.visitChildren(ctx)
     }
 
     /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     * bmmFunctionExpr: SYM_EQ elExpression ;
      */
     override fun visitBmmFunctionExpr(ctx: BmmlParser.BmmFunctionExprContext) {
         visitChildren(ctx)
@@ -405,14 +415,14 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
     }
 
     /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     * bmmParamsDecl: '(' bmmParamDecl ( ',' bmmParamDecl )* ')' ;
      */
     override fun visitBmmParamsDecl(ctx: BmmlParser.BmmParamsDeclContext) {
         visitChildren(ctx)
     }
 
     /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     * bmmParamDecl: bmmVarId ':' ( typeId | functionalTypeId ) ;
      */
     override fun visitBmmParamDecl(ctx: BmmlParser.BmmParamDeclContext) {
         // Create type in bmmType
@@ -424,7 +434,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
     }
 
     /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     * bmmAliasBlock: SYM_ALIAS bmmAliasId ( ',' bmmAliasId )* ';' ;
      */
     override fun visitBmmAliasBlock(ctx: BmmlParser.BmmAliasBlockContext) {
         val symbols = ctx.bmmAliasId().map { bmmAliasId ->
@@ -437,7 +447,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
     }
 
     /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     * bmmPrecondBlock: SYM_PRECOND bmmRoutineAssertion+ ;
      */
     override fun visitBmmPrecondBlock(ctx: BmmlParser.BmmPrecondBlockContext) {
         // following this call, there should be a routineAssertionFunction to add to the
@@ -451,6 +461,9 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
         Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitBmmPrecondBlock: EXIT" }
     }
 
+    /**
+     * bmmPostcondBlock: SYM_POSTCOND bmmRoutineAssertion+ ;
+     */
     override fun visitBmmPostcondBlock(ctx: BmmlParser.BmmPostcondBlockContext) {
         Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitBmmPostcondBlock: ENTER ${ctx.text}" }
 
@@ -462,12 +475,15 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
     }
 
     /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     * bmmStatementBlock: SYM_DO bmmStatement+ ;
      */
     override fun visitBmmStatementBlock(ctx: BmmlParser.BmmStatementBlockContext) {
         visitChildren(ctx)
     }
 
+    /**
+     * functionalTypeId: '(' functionalParamTypeId ( ',' functionalParamTypeId )* ')' SYM_ARROW functionalResultTypeId;
+     */
     override fun visitFunctionalTypeId(ctx: BmmlParser.FunctionalTypeIdContext) {
         if (ctx.functionalResultTypeId().text == BasicDefinitions.UNIT_TYPE_NAME)
             bmmRoutineType.push(BmmProcedureType())
@@ -522,6 +538,9 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
         visitChildren(ctx)
     }
 
+    /**
+     * classGenParmDecl: simpleTypeName ( ':' typeId )? ;
+     */
     override fun visitClassGenParmDecl(ctx: BmmlParser.ClassGenParmDeclContext) {
         visitChildren(ctx)
         if (bmmClassBuildCtx.bmmClass is BmmGenericClass) {

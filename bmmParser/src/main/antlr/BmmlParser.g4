@@ -49,7 +49,14 @@ bmmFeatureGroup: bmmFeatureGroupDecl ( bmmFeatureDecl ';' )+ ;
 
 bmmFeatureGroupDecl: SYM_FEATURE_GROUP '(' STRING ')' ;
 
-bmmFeatureDecl: bmmConstantDecl | bmmSingletonDecl | bmmPropertyDecl | bmmRoutineDecl ;
+bmmFeatureDecl: bmmConstantDecl | bmmSingletonDecl | bmmPropertyDecl | bmmRoutineDecl | bmmAbstractProperty;
+
+//
+// Ab abstract signature that may only be effected by a property or a parameterless function;
+// intended to allow a logical 'property' to be stored (using an actual property) or computed
+// (using a function).
+//
+bmmAbstractProperty: SYM_ABSTRACT bmmFeatureName ':' typeId ;
 
 //
 // A constant declaration consists of a type declaration and an assignment that sets
