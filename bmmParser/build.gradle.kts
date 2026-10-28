@@ -13,6 +13,7 @@ plugins {
 
 val antlrKotlinVersion = extra["antlrKotlinVersion"]
 val antlrVersion = extra["antlrVersion"]
+val grammarToolsVersion = extra["grammarToolsVersion"]
 
 // Resolves .g4 source files from grammar-core and elParser for use by ANTLR -lib
 val libGrammars by configurations.creating {
@@ -26,14 +27,14 @@ val libGrammars by configurations.creating {
 dependencies {
     // grammar-core comes from the included grammar-tools build (see settings.gradle.kts);
     // elParser is now a native sibling module of this build, so it's a project() reference.
-    libGrammars("org.splashform:grammar-core:0.2.2")
+    libGrammars("org.splashform:grammar-core:$grammarToolsVersion")
     libGrammars(project(":elParser"))
 
     implementation(project(":elParser"))
     implementation(project(":bmmModel"))
-    implementation("org.splashform:grammarUtils:0.2.2")
+    implementation("org.splashform:grammarUtils:$grammarToolsVersion")
 
-    testImplementation("org.splashform:testFixtures:0.2.2")
+    testImplementation("org.splashform:testFixtures:$grammarToolsVersion")
 
     antlr("org.antlr:antlr4:$antlrVersion")
     antlr("com.strumenta:antlr-kotlin-target:$antlrKotlinVersion")

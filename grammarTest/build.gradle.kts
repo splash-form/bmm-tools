@@ -4,9 +4,13 @@
 // module of this build) plus bmmParser's own grammars, in sync in one place - so the IntelliJ
 // ANTLR plugin's "Test Rule" tool, which can't resolve grammar imports across Gradle projects, has
 // somewhere to point its "library directory" setting at.
+import org.gradle.internal.extensions.core.extra
+
 plugins {
     base
 }
+
+val grammarToolsVersion = extra["grammarToolsVersion"]
 
 // Resolves .g4 source files from grammar-core and elParser, the same way bmmParser's own
 // syncLibGrammars task does (see bmmParser/build.gradle.kts and CLAUDE.md "ANTLR Grammar Sharing").
@@ -21,7 +25,7 @@ val libGrammars by configurations.creating {
 dependencies {
     // grammar-core comes from the included grammar-tools build; elParser is a native sibling
     // module of this build, so it's a project() reference.
-    libGrammars("org.splashform:grammar-core:0.2.2")
+    libGrammars("org.splashform:grammar-core:$grammarToolsVersion")
     libGrammars(project(":elParser"))
 }
 

@@ -19,7 +19,7 @@ class BuildConvention : Plugin<Project> {
 
         with (target) {
             group = "org.splashform"
-            version = "0.4.5"
+            version = target.extra["bmmToolsVersion"] as String
 
             pluginManager.apply("org.jetbrains.kotlin.plugin.serialization")
 

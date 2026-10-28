@@ -13,6 +13,7 @@ plugins {
 
 val antlrKotlinVersion = extra["antlrKotlinVersion"]
 val antlrVersion = extra["antlrVersion"]
+val grammarToolsVersion = extra["grammarToolsVersion"]
 
 // Resolves .g4 source files from grammar-core for use by ANTLR -lib
 val coreGrammars by configurations.creating {
@@ -40,16 +41,16 @@ dependencies {
     // grammar-core, grammarUtils, and testFixtures now live in the sibling grammar-tools repo
     // (included as a composite build in this repo's settings.gradle.kts), so they're referenced
     // by coordinate rather than project() the way they were when elParser itself lived there.
-    coreGrammars("org.splashform:grammar-core:0.2.2")
+    coreGrammars("org.splashform:grammar-core:$grammarToolsVersion")
 
-    implementation("org.splashform:grammarUtils:0.2.2")
+    implementation("org.splashform:grammarUtils:$grammarToolsVersion")
 
     antlr("org.antlr:antlr4:$antlrVersion")
     antlr("com.strumenta:antlr-kotlin-target:$antlrKotlinVersion")
 
     implementation("com.strumenta:antlr-kotlin-runtime:${antlrKotlinVersion}")
     testImplementation(kotlin("test"))
-    testImplementation("org.splashform:testFixtures:0.2.2")
+    testImplementation("org.splashform:testFixtures:$grammarToolsVersion")
 }
 
 val syncCoreGrammars by tasks.registering(Sync::class) {
