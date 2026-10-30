@@ -1,7 +1,10 @@
 package org.splashform.bmmCompiler
 
 import org.splashform.bmmModel.definitions.BasicDefinitions
+import org.splashform.bmmModel.metaModel.feature.BmmAbstractProperty
 import org.splashform.bmmModel.metaModel.feature.BmmFeature
+import org.splashform.bmmModel.metaModel.feature.BmmFunction
+import org.splashform.bmmModel.metaModel.feature.BmmProperty
 import org.splashform.bmmModel.metaModel.feature.BmmRoutine
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.metaClass.BmmGenericClass
@@ -103,6 +106,14 @@ class BmmModelValidator (bmmModel: BmmModel, errorReporter: BmmStatusReporter) {
         val context = "feature '${feature.name}' redefined from ${inhParent.typeName}"
         val featureLine = if (feature.sourceLine > 0) feature.sourceLine else cl.sourceLine
         when {
+            (feature is BmmFunction && feature.parameters.isEmpty() || feature is BmmProperty) && parentFeature is BmmAbstractProperty -> {
+                val featureType = substituted(feature.bmmType, classParams)
+                val parentType = substituted(parentFeature.bmmType, substitutions)
+                if (!typeConforms(featureType, parentType))
+                    reportError(cl, featureLine, "$context: type ${featureType.typeName} does not conform to " +
+                            "inherited abstract property type ${parentType.typeName}")
+            }
+
             feature is BmmRoutine && parentFeature is BmmRoutine -> {
                 val signature = substituted(feature.signature, classParams)
                 val parentSignature = substituted(parentFeature.signature, substitutions)

@@ -328,6 +328,7 @@ class BmmModel(publisher: String, modelName: String, documentation: String) :
      */
     fun hasEnumerationDefinition(aClassName: String): Boolean {
         require(aClassName.isNotEmpty()) { "Type_valid" }
+
         return hasClassDefinition(aClassName) && classDefinition(aClassName) is BmmEnumeration
     }
 
@@ -337,6 +338,7 @@ class BmmModel(publisher: String, modelName: String, documentation: String) :
     fun hasProperty(aTypeName: String, aPropName: String): Boolean {
         require(hasTypeClassDefinition(aTypeName)) { "Type_name_valid" }
         require(aPropName.isNotEmpty()) { "Property_valid" }
+
         return classDefinition(typeNameToClassKey(aTypeName)).hasProperty(aPropName)
     }
 
@@ -345,6 +347,7 @@ class BmmModel(publisher: String, modelName: String, documentation: String) :
      */
     fun isBuiltinType(aClassName: String): Boolean {
         require(hasClassDefinition(aClassName)) { "has_class_definition" }
+
         return classDefinition(typeNameToClassKey(aClassName)).isBuiltin
     }
 
@@ -353,6 +356,7 @@ class BmmModel(publisher: String, modelName: String, documentation: String) :
      */
     fun isEnumeratedType(aClassName: String): Boolean {
         require(hasClassDefinition(aClassName)) { "has_class_definition" }
+
         return classDefinition(aClassName) is BmmEnumeration
     }
 

@@ -227,10 +227,11 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
      */
     override fun visitBmmAbstractProperty(ctx: BmmlParser.BmmAbstractPropertyContext) {
         val featureName = ctx.bmmFeatureName().text
-        // Create type in bmmType stack
         Logger.debug { "  ".repeat(bmmTypeStackDebugIndent) + "visitBmmAbstractProperty: ENTER $featureName" }
 
+        // Create type in bmmType stack
         visitChildren(ctx)
+
         val featBmmType = when {
             bmmType.peek() is BmmIndexedContainerType -> bmmType.peek() as BmmIndexedContainerType
             bmmType.peek() is BmmContainerType -> bmmType.peek() as BmmContainerType
@@ -238,7 +239,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
         }
 
         bmmClassBuildCtx.bmmClass.addFeature(featGroupName, BmmAbstractProperty(
-            featureName, bmmClassBuildCtx.featureDoc[featureName]!!,
+            featureName, bmmClassBuildCtx.featureDoc[featureName] ?: "",
             featBmmType))
 
         val bmmProperty = bmmClassBuildCtx.bmmClass.featureWithName(featureName) as BmmAbstractProperty
@@ -259,7 +260,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
 
         val bmmConstant = BmmConstant(
             featureName,
-            bmmClassBuildCtx.featureDoc[featureName]!!,
+            bmmClassBuildCtx.featureDoc[featureName] ?: "",
             bmmType.peek(),
             elExpression.peek()
         )
@@ -283,7 +284,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
         visitChildren(ctx)
         val bmmSingleton = BmmSingleton(
             featureName,
-            bmmClassBuildCtx.featureDoc[featureName]!!,
+            bmmClassBuildCtx.featureDoc[featureName] ?: "",
             bmmType.peek()
         )
         bmmSingleton.sourceLine = sourceLine(ctx.bmmStaticId())
@@ -305,7 +306,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
             // ------ BmmIndexedContainerType ------
             (bmmType.peek() is BmmIndexedContainerType) -> {
                 bmmClassBuildCtx.bmmClass.addFeature(featGroupName, BmmIndexedContainerProperty(
-                    featureName, bmmClassBuildCtx.featureDoc[featureName]!!,
+                    featureName, bmmClassBuildCtx.featureDoc[featureName] ?: "",
                     bmmType.peek() as BmmIndexedContainerType,
                     ctx.SYM_NULLABLE_TYPE_DECL() != null)
                 )
@@ -313,7 +314,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
             // ------ BmmContainerType ------
             (bmmType.peek() is BmmContainerType) -> {
                 bmmClassBuildCtx.bmmClass.addFeature(featGroupName, BmmContainerProperty(
-                    featureName, bmmClassBuildCtx.featureDoc[featureName]!!,
+                    featureName, bmmClassBuildCtx.featureDoc[featureName] ?: "",
                     bmmType.peek() as BmmContainerType,
                     ctx.SYM_NULLABLE_TYPE_DECL() != null)
                 )
@@ -321,7 +322,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
             // ------ BmmUnitaryType ------
             else -> {
                 bmmClassBuildCtx.bmmClass.addFeature(featGroupName, BmmUnitaryProperty(
-                    featureName, bmmClassBuildCtx.featureDoc[featureName]!!,
+                    featureName, bmmClassBuildCtx.featureDoc[featureName] ?: "",
                     bmmType.peek() as BmmUnitaryType,
                     ctx.SYM_NULLABLE_TYPE_DECL() != null)
                 )
