@@ -55,7 +55,6 @@ import elModel.ElDefinitions
 import elModel.ElDefinitions.SYM_RESULT
 import elModel.ElDefinitions.SYM_SELF
 import org.splashform.bmmModel.metaModel.feature.BmmAbstractProperty
-import org.splashform.bmmParser.BmmStatusReporter
 import org.splashform.elModel.ElFeatureRef
 import org.splashform.elModel.ElFunctionCall
 import org.splashform.elModel.ElPropertyRef
@@ -75,6 +74,7 @@ import org.splashform.elModel.reference.ElWritableVariableRef
 import org.splashform.bmmParser.generated.BmmlParser
 import org.splashform.bmmParser.generated.BmmlParserBaseVisitor
 import org.splashform.grammarUtils.Logger
+import org.splashform.grammarUtils.logger.CompileStatusReporter
 import java.util.Stack
 import kotlin.collections.contains
 
@@ -83,7 +83,7 @@ import kotlin.collections.contains
  * objects from their initial instantiated but empty state. This phase builds a full BmmClass
  * or BmmEnumeration.
  */
-class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorReporter: BmmStatusReporter) :
+class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorReporter: CompileStatusReporter) :
     BmmlParserBaseVisitor<Unit>()
 {
     /**
@@ -2013,14 +2013,14 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
 
     fun reportError (ctx: ParserRuleContext, msg: String) {
         val line: Int = if (ctx.start != null) ctx.start!!.line else -1
-        errorReporter.reportError(bmmClassBuildCtx.bmmClass, line, msg)
+        errorReporter.reportError(bmmClassBuildCtx.bmmClass.metaTypeName, bmmClassBuildCtx.bmmClass.name, line, msg)
     }
 
     fun reportWarning (ctx: ParserRuleContext, msg: String) {
         val line: Int = if (ctx.start != null) ctx.start!!.line else -1
-        errorReporter.reportWarning(bmmClassBuildCtx.bmmClass, line, msg)
+        errorReporter.reportWarning(bmmClassBuildCtx.bmmClass.metaTypeName, bmmClassBuildCtx.bmmClass.name, line, msg)
     }
 
-    val errorReporter: BmmStatusReporter = errorReporter
+    val errorReporter: CompileStatusReporter = errorReporter
 
 }

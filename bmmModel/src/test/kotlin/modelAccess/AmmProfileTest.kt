@@ -44,7 +44,7 @@ class AmmProfileTest {
         assertEquals("LOCATABLE", profile.archetypeParentClass)
         assertEquals("DATA_VALUE", profile.archetypeDataValueParentClass)
 
-        val terminologyCodeMapping = profile.aomRmTypeMappings.getValue("TERMINOLOGY_CODE")
+        val terminologyCodeMapping = profile.aomRmTypeMappings.getValue("Terminology_code")
         assertEquals("CODE_PHRASE", terminologyCodeMapping.targetClassName)
         assertEquals(
             "terminology_id",

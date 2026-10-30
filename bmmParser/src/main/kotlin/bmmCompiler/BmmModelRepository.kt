@@ -3,7 +3,7 @@ package bmmCompiler
 import org.splashform.bmmCompiler.BmmModelBuilder
 import org.splashform.bmmModel.metaModel.model.BmmModel
 import org.splashform.bmmModel.modelAccess.BmmModelAccess.bmmModels
-import org.splashform.bmmParser.BmmStatusReporter
+import org.splashform.grammarUtils.logger.CompileStatusReporter
 
 class BmmModelRepositoryItem(builder: BmmModelBuilder) {
     val model: BmmModel
@@ -14,7 +14,7 @@ class BmmModelRepositoryItem(builder: BmmModelBuilder) {
 
     val builder: BmmModelBuilder = builder
 
-    val errorReporter: BmmStatusReporter
+    val errorReporter: CompileStatusReporter
         get() = builder.errorReporter
 }
 

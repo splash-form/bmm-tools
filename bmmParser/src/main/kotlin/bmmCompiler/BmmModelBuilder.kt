@@ -7,12 +7,11 @@ import org.splashform.bmmModel.metaModel.model.BmmPackage
 import org.splashform.bmmModel.metaModel.model.BmmPackageMetadata
 import org.splashform.bmmModel.metaModel.model.readBmmPackageMetadata
 import org.antlr.v4.kotlinruntime.CharStreams
-import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
-import org.splashform.bmmParser.BmmStatusReporter
 import org.splashform.bmmParser.BmmlReader
 import org.splashform.util.BmmBuilderException
 import org.splashform.grammarUtils.Logger
+import org.splashform.grammarUtils.logger.CompileStatusReporter
 import org.splashform.grammarUtils.packagesMatchDirectories
 import org.splashform.grammarUtils.shortPath
 import org.splashform.splash.SplashComponentType
@@ -38,7 +37,7 @@ class BmmModelBuilder(srcRootDir: File, publisherModelDir: File, topLevelModelDi
     var bmmModel: BmmModel = BmmModel(publisherModelDir.name, modelName, "");
     val modelId: String = bmmModel.modelId
 
-    val errorReporter: BmmStatusReporter = BmmStatusReporter(modelId)
+    val errorReporter: CompileStatusReporter = CompileStatusReporter(modelId)
 
     private var _compileState: Int = CS_INITIAL
     val compileState: Int
@@ -240,7 +239,7 @@ class BmmModelBuilder(srcRootDir: File, publisherModelDir: File, topLevelModelDi
     }
 
     fun reportError (bmmClass: BmmClass, msg: String) {
-        errorReporter.reportError(bmmClass, 1, msg)
+        errorReporter.reportError(bmmClass.metaTypeName, bmmClass.name, 1, msg)
     }
 
     companion object {

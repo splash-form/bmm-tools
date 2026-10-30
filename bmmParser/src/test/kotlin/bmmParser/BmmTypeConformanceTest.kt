@@ -21,10 +21,10 @@ import org.splashform.bmmModel.metaModel.type.BmmSimpleType
 import org.splashform.bmmModel.metaModel.type.BmmTupleType
 import org.splashform.bmmModel.metaModel.type.BmmType
 import org.splashform.bmmModel.metaModel.type.BmmUnitaryType
-import org.splashform.bmmParser.BmmStatusReporter
 import org.splashform.util.BmmBuilderException
 import org.splashform.grammarUtils.LogLevel
 import org.splashform.grammarUtils.LoggerConfig
+import org.splashform.grammarUtils.logger.CompileStatusReporter
 import java.io.File
 
 /**
@@ -55,7 +55,7 @@ class BmmTypeConformanceTest {
             if (!bmmModel.isBuilt)
                 error("Model ${bmmModel.name} - building failed with fatal errors")
 
-            validator = BmmModelValidator(bmmModel, BmmStatusReporter(bmmModel.modelId))
+            validator = BmmModelValidator(bmmModel, CompileStatusReporter(bmmModel.modelId))
         }
     }
 
@@ -277,7 +277,7 @@ class BmmTypeConformanceTest {
      * Run [BmmModelValidator.validateConformance] on [className] with a fresh error reporter, returning the errors.
      */
     private fun conformanceErrors(className: String): List<String> {
-        val errorReporter = BmmStatusReporter(bmmModel.modelId)
+        val errorReporter = CompileStatusReporter(bmmModel.modelId)
         try {
             BmmModelValidator(bmmModel, errorReporter).validateConformance(bmmModel.classDefinition(className))
         } catch (e: BmmBuilderException) {
