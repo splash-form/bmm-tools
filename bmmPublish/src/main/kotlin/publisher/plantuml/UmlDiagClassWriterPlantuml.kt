@@ -1,6 +1,5 @@
 package org.splashform.publisher.plantuml
 
-import org.splashform.app.AntoraPublishSettings
 import org.splashform.bmmModel.definitions.BasicDefinitions
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.feature.BmmFeature
@@ -14,6 +13,7 @@ import org.splashform.bmmModel.metaModel.type.BmmType
 import org.splashform.publisher.BmmClassWriter
 import org.splashform.splash.SplashComponentType
 import org.splashform.app.publisher.AntoraDefinitions
+import org.splashform.app.publisher.AntoraPublishSettings
 
 class UmlDiagClassWriterPlantuml: BmmClassWriter() {
 

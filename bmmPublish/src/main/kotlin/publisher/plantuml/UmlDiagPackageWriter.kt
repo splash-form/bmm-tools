@@ -1,6 +1,5 @@
 package org.splashform.publisher.plantuml
 
-import org.splashform.app.AntoraPublishSettings
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.model.BmmPackage
 import org.splashform.bmmModel.util.BmmInheritanceGraph
@@ -8,6 +7,7 @@ import org.splashform.bmmModel.visitor.BmmClassIterator
 import org.splashform.grammarUtils.Logger
 import org.splashform.publisher.BmmClassWriter
 import org.splashform.app.publisher.AntoraDefinitions
+import org.splashform.app.publisher.AntoraPublishSettings
 import java.io.File
 import kotlin.collections.component1
 import kotlin.collections.component2

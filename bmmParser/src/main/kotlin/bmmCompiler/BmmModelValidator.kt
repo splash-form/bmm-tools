@@ -23,6 +23,7 @@ import org.splashform.bmmModel.metaModel.type.BmmType
 import org.splashform.bmmModel.metaModel.type.BmmUnitaryType
 import org.splashform.bmmModel.metaModel.type.BmmUnitType
 import org.splashform.grammarUtils.logger.CompileStatusReporter
+import org.splashform.grammarUtils.logger.CompilerOptions
 import org.splashform.util.BmmBuilderException
 import kotlin.collections.component1
 import kotlin.collections.component2
@@ -41,7 +42,7 @@ class BmmModelValidator (bmmModel: BmmModel, errorReporter: CompileStatusReporte
                 validateConformance(cl)
             }
         } catch (e: BmmBuilderException) {
-            errorReporter.logAll()
+            errorReporter.logAll(CompilerOptions.reportingLevel)
         }
     }
 

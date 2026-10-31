@@ -1,0 +1,25 @@
+package org.splashform.app.publisher
+
+object AntoraPublishSettings {
+    // location of BMM sources
+    var source: String = "."
+
+    // location of root of Antora site source (i.e. what is built into an actual site by
+    // running Antora
+    var output: String = "/tmp"
+
+    // if true, generate nav.adoc files as well as default pages containing links to the
+    // class level files
+    var navGen: Boolean = false
+
+    // generate BMML source files (i.e. round-tripped from original source) as well; these
+    // will appear in a tab in the class level generated documentation
+    var bmmlGen: Boolean = false
+
+    // set logging level
+    var logging: String = "warn"
+
+    // HTML site relative doc root. Defaults to root, could be /docs or similar; will be
+    // modified to something under root, below.
+    var relDocRoot: String = "/"
+}

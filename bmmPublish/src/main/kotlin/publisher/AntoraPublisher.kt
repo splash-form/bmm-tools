@@ -1,6 +1,5 @@
 package org.splashform.publisher
 
-import org.splashform.app.AntoraPublishSettings
 import org.splashform.publisher.adoc.AdocPackageNavWriter
 import org.splashform.publisher.adoc.AdocTabbedClassTemplate
 import org.splashform.publisher.adoc.BmmClassWriterAdoc
@@ -13,6 +12,7 @@ import org.splashform.grammarUtils.Logger
 import org.splashform.publisher.plantuml.UmlDiagClassWriterPlantuml
 import org.splashform.publisher.plantuml.UmlDiagPackageWriter
 import org.splashform.app.publisher.AntoraDefinitions
+import org.splashform.app.publisher.AntoraPublishSettings
 import java.io.File
 import java.nio.file.Files
 import kotlin.collections.component1

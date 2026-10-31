@@ -1,6 +1,5 @@
 package org.splashform.app.publisher
 
-import org.splashform.app.AntoraPublishSettings
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 

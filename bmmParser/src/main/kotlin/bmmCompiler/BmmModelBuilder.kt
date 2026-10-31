@@ -9,9 +9,11 @@ import org.splashform.bmmModel.metaModel.model.readBmmPackageMetadata
 import org.antlr.v4.kotlinruntime.CharStreams
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmParser.BmmlReader
+import org.splashform.grammarUtils.LogLevel
 import org.splashform.util.BmmBuilderException
 import org.splashform.grammarUtils.Logger
 import org.splashform.grammarUtils.logger.CompileStatusReporter
+import org.splashform.grammarUtils.logger.CompilerOptions
 import org.splashform.grammarUtils.packagesMatchDirectories
 import org.splashform.grammarUtils.shortPath
 import org.splashform.splash.SplashComponentType
@@ -212,7 +214,7 @@ class BmmModelBuilder(srcRootDir: File, publisherModelDir: File, topLevelModelDi
             _compileState = CS_BUILT
 
         } catch (e: BmmBuilderException) {
-            errorReporter.logAll()
+            errorReporter.logAll(CompilerOptions.reportingLevel)
         }
     }
 
@@ -228,13 +230,13 @@ class BmmModelBuilder(srcRootDir: File, publisherModelDir: File, topLevelModelDi
             errorReporter.clear()
             validator.validate()
 
-            if (!errorReporter.hasErrors()) {
-                errorReporter.logAll()
+            if (!errorReporter.hasStatuses(LogLevel.ERROR)) {
+                errorReporter.logAll(CompilerOptions.reportingLevel)
                 _compileState = CS_VALIDATED
             }
 
         } catch (e: BmmBuilderException) {
-            errorReporter.logAll()
+            errorReporter.logAll(CompilerOptions.reportingLevel)
         }
     }
 

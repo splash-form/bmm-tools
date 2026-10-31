@@ -6,37 +6,14 @@ import org.splashform.grammarUtils.LogLevel
 import org.splashform.grammarUtils.Logger
 import org.splashform.grammarUtils.LoggerConfig
 import java.io.File
-
 import kotlinx.cli.ArgParser
 import kotlinx.cli.ArgType
 import kotlinx.cli.default
 import kotlinx.cli.required
+import org.splashform.app.publisher.AntoraPublishSettings
 import org.splashform.bmmCompiler.BmmCompiler
+import org.splashform.grammarUtils.logger.CompilerOptions
 import org.splashform.publisher.AntoraPublisher
-
-object AntoraPublishSettings {
-    // location of BMM sources
-    var source: String = "."
-
-    // location of root of Antora site source (i.e. what is built into an actual site by
-    // running Antora
-    var output: String = "/tmp"
-
-    // if true, generate nav.adoc files as well as default pages containing links to the
-    // class level files
-    var navGen: Boolean = false
-
-    // generate BMML source files (i.e. round-tripped from original source) as well; these
-    // will appear in a tab in the class level generated documentation
-    var bmmlGen: Boolean = false
-
-    // set logging level
-    var logging: String = "warn"
-
-    // HTML site relative doc root. Defaults to root, could be /docs or similar; will be
-    // modified to something under root, below.
-    var relDocRoot: String = "/"
-}
 
 private const val PROGRAM_NAME = "BmmPublisher"
 
@@ -75,21 +52,32 @@ fun parseArgs(args: Array<String>) {
         description = "Generate BMML files"
     ).default(false)
 
+    val compilerReporting by parser.option(
+        type = ArgType.String,
+        fullName = "compiler-reporting-level",
+        shortName = "r",
+        description = "Set compiler logging level: warn | error"
+    ).default("warn")
+
     val logging by parser.option(
         type = ArgType.String,
-        fullName = "logging level: debug | trace | info | warn | error",
+        fullName = "logging-level",
         shortName = "l",
-        description = "Enable logging"
+        description = "General logging level: debug | trace | info | warn | error"
     ).default("warn")
 
     parser.parse(args)
 
-    // set the global config
+    // set options objects
     AntoraPublishSettings.source = source
     AntoraPublishSettings.output = output
     AntoraPublishSettings.navGen = navGen
     AntoraPublishSettings.bmmlGen = bmmlGen
     AntoraPublishSettings.logging = logging
+
+    CompilerOptions.reportingLevel = LogLevel.entries.firstOrNull { it ->
+        it.name.equals(compilerReporting, ignoreCase = true)
+    } ?: LogLevel.WARN
 }
 
 fun parseOrFail(args: Array<String>) {
