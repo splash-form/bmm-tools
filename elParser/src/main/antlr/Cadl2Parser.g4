@@ -43,6 +43,7 @@ siblingOrder: ( SYM_AFTER | SYM_BEFORE ) nodeId ;
 cRegularObject:
       cComplexObject
     | cArchetypeRoot
+    | cArchetypeRootFilled  // operational templates only
     | cComplexObjectProxy
     | archetypeSlot
     | cRegularPrimitiveObject
@@ -51,7 +52,9 @@ cRegularObject:
 
 cComplexObject: cObjectType SYM_MATCHES '{' cAttributes '}'  ;
 
-cArchetypeRoot: SYM_USE_ARCHETYPE rmTypeId '[' ID_CODE ',' ( FULLY_QUALIFIED_RM_ENTITY | ARCHETYPE_REF ) ']' cOccurrences? ;
+cArchetypeRoot: SYM_USE_ARCHETYPE rmTypeId '[' ID_CODE ',' (ARCHETYPE_REF | ARCHETYPE_ID_ROOT) ']' cOccurrences? ;
+
+cArchetypeRootFilled: cArchetypeRoot SYM_MATCHES '{' cAttributes '}' ;
 
 cComplexObjectProxy: SYM_USE_NODE cObjectType adlPath ;
 
