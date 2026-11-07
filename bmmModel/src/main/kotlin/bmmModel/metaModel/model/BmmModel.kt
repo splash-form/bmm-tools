@@ -37,7 +37,10 @@ class BmmModel(publisher: String, modelName: String, documentation: String) :
     // ------------------- Access --------------------
     val publisher: String = publisher
     val modelName: String = modelName
-    val modelId: String = name
+
+    // derived combination of publisher:modelName
+    val modelId: String
+        get() = name
 
     /**
      * Set of rules, mappings, and other meta-info useful for certain users of a BmmModel.

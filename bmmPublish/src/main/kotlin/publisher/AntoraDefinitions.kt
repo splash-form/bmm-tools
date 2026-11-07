@@ -18,7 +18,6 @@ object AntoraDefinitions {
         return "$relDocRoot$antoraLatest$xrefHead$xrefTail"
     }
 
-
     /**
      * convert a type to an Antora-form source link pointing to the documentation of its class
      */
