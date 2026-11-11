@@ -24,6 +24,15 @@ The application entry point is `bmmPublish/src/main/kotlin/App.kt`:
 BmmPublisher <BMM absolute source root> <absolute publish root> <extension>
 ```
 
+`bmmWorkbench` is a desktop GUI (Compose Multiplatform) for browsing a BMM repository:
+```
+./gradlew :bmmWorkbench:run --args="<BMM repository root>"   # no argument: reload the last repository
+```
+Its package `org.splashform.workbenchUi` holds UI components not specific to BMM (lazy
+`TreeView`/`TreeSource`, `TabbedPane`, `HorizontalSplitPane`), intended to be reused (e.g. by
+amm-tools' archetype workbench); `org.splashform.bmmWorkbench` holds the BMM-specific parts.
+Compose needs Google's Maven repository (AndroidX dependencies), declared in `settings.gradle.kts`.
+
 ## Build System
 
 - Gradle 8.12 with Kotlin DSL and Gradle Wrapper

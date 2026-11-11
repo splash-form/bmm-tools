@@ -1,0 +1,421 @@
+package org.splashform.bmmWorkbench
+
+import androidx.compose.foundation.ContextMenuArea
+import androidx.compose.foundation.ContextMenuItem
+import androidx.compose.foundation.VerticalScrollbar
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.rememberScrollbarAdapter
+import androidx.compose.foundation.text.selection.DisableSelection
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.dp
+import org.splashform.bmmModel.metaModel.feature.BmmFeature
+import org.splashform.bmmModel.metaModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaModel.metaClass.BmmEnumeration
+import org.splashform.workbenchUi.IconImage
+import org.splashform.workbenchUi.Tab
+import org.splashform.workbenchUi.TabbedPane
+import org.splashform.workbenchUi.TableColumn
+import org.splashform.workbenchUi.TableView
+import org.splashform.workbenchUi.TabsState
+import org.splashform.workbenchUi.TreeState
+import org.splashform.workbenchUi.TreeView
+
+/**
+ * Page of [bmmClass]: a header, over the [subTabs] of its views (see [classViewTabs]).
+ */
+@Composable
+fun ClassPage(bmmClass: BmmClass, subTabs: TabsState) {
+    Column(Modifier.fillMaxSize()) {
+        Text(
+            "${classKind(bmmClass)} ${bmmClass.type.typeSignature}",
+            modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 8.dp),
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold
+        )
+        TabbedPane(subTabs, Modifier.fillMaxSize(), closable = false)
+    }
+}
+
+/**
+ * What can be done with a class named in a view: a click on the name [open]s it; a right click
+ * offers to [select] it or [retarget] to it (see [classContextMenu]).
+ */
+interface ClassActions {
+
+    /** Open the tab of [bmmClass], or bring it to the front if it is open already. */
+    fun open(bmmClass: BmmClass)
+
+    /** Select [bmmClass] in the tree of the models, and open its tab. */
+    fun select(bmmClass: BmmClass)
+
+    /** Show [bmmClass] in the current class tab instead of its class, and select it in the tree. */
+    fun retarget(bmmClass: BmmClass)
+}
+
+/** The context menu of a class name: Select and Retarget (see [ClassActions]). */
+fun ClassActions.classContextMenu(bmmClass: BmmClass): List<ContextMenuItem> =
+    listOf(
+        ContextMenuItem("Select") { select(bmmClass) },
+        ContextMenuItem("Retarget") { retarget(bmmClass) }
+    )
+
+/**
+ * The context menu of text naming [classes] (e.g. a type): that of [classContextMenu] if one
+ * class, else Select and Retarget for each class, with its name; empty if none.
+ */
+fun ClassActions.classesContextMenu(classes: List<BmmClass>): List<ContextMenuItem> =
+    when (classes.size) {
+        0 -> emptyList()
+        1 -> classContextMenu(classes.single())
+        else -> classes.map { it -> ContextMenuItem("Select ${it.name}") { select(it) } } +
+            classes.map { it -> ContextMenuItem("Retarget ${it.name}") { retarget(it) } }
+    }
+
+/**
+ * The views of [bmmClass], as tabs: its specification (own features); the features and
+ * properties of its flat form; its closure under its properties; its ancestors and descendants;
+ * its BMML source. An enumeration has no flat features, properties or closure (its values are
+ * in its specification). The view [selectedId] is selected if not null, else the specification. Class names in the views act through [actions]. The data of each
+ * view is only computed when it is first shown.
+ */
+fun classViewTabs(bmmClass: BmmClass, actions: ClassActions, selectedId: String? = null): TabsState {
+    val flatFeatures by lazy { flatFeatureRows(bmmClass) }
+    val flatProperties by lazy { flatPropertyRows(bmmClass) }
+    val flatInvariants by lazy { flatInvariantRows(bmmClass) }
+    val closure by lazy { TreeState(ClosureTreeSource(bmmClass)).also { it -> it.expand(it.roots.first()) } }
+    val closureSelection = mutableStateOf<String?>(null)
+    val source by lazy { classSource(bmmClass) }
+    val ancestors by lazy { TreeState(AncestorsTreeSource(bmmClass)).also { it -> it.expandAll() } }
+    val descendants by lazy { TreeState(DescendantsTreeSource(bmmClass)).also { it -> it.expandAll() } }
+
+    val featureTabs = when (bmmClass) {
+        is BmmEnumeration -> emptyList()
+        else -> listOf(
+            Tab(FLAT_TAB, "Flat") { FeatureTable(bmmClass, flatFeatures, "Feature", actions, flatInvariants) },
+            Tab(PROPERTIES_TAB, "Properties") { FeatureTable(bmmClass, flatProperties, "Property", actions) },
+            Tab(CLOSURE_TAB, "Closure") { ClosureTree(closure, closureSelection, actions) }
+        )
+    }
+
+    return TabsState().apply {
+        (listOf(Tab(SPEC_TAB, "Spec") { SpecView(bmmClass, actions) }) +
+            featureTabs +
+            listOf(
+                Tab(ANCESTORS_TAB, "Ancestors") { InheritanceTree(ancestors, actions) },
+                Tab(DESCENDANTS_TAB, "Descendants") { InheritanceTree(descendants, actions) },
+                Tab(SOURCE_TAB, "Source") { SourceView(source) }
+            )
+        ).forEach { it -> open(it) }
+        select(selectedId?.takeIf { id -> tabs.any { it -> it.id == id } } ?: SPEC_TAB)
+    }
+}
+
+// ---- Views ----
+
+/** The class as declared: its main attributes, then a table of its own features, or of its values if an enumeration. */
+@Composable
+private fun SpecView(bmmClass: BmmClass, actions: ClassActions) {
+    SelectionContainer {
+        LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            item { Attribute("Package", bmmClass.packagePath) }
+            item {
+                Row {
+                    AttributeName("Inherits")
+                    when {
+                        bmmClass.inheritanceParents.isEmpty() -> Text("-", style = MaterialTheme.typography.bodyMedium)
+                        else -> bmmClass.inheritanceParents.forEach { (typeName, type) ->
+                            ClassLink(typeName, type.definingClass, actions, Modifier.padding(end = 12.dp))
+                        }
+                    }
+                }
+            }
+            val description = displayText(bmmClass.documentation)
+            if (description.isNotEmpty())
+                item { Attribute("Description", description) }
+            when (bmmClass) {
+                is BmmEnumeration -> enumerationValueItems(enumerationValueRows(bmmClass))
+                else -> featureItems(bmmClass.features.values.sortedBy { it -> it.name }, actions)
+            }
+            invariantItems(ownInvariantRows(bmmClass), null, actions)
+        }
+    }
+}
+
+/** A row of the [titles] of columns, each with its share of the width. */
+private fun LazyListScope.columnTitles(titles: List<Pair<String, Float>>) {
+    item {
+        Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+            titles.forEach { (title, weight) ->
+                Text(title, modifier = Modifier.weight(weight), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+}
+
+/** A section of the specification, headed [title]. */
+private fun LazyListScope.sectionTitle(title: String) {
+    item {
+        Text(title, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp), style = MaterialTheme.typography.titleMedium)
+        HorizontalDivider()
+    }
+}
+
+/** The (own) [features] of a class: name with icon, type (with a class context menu), multiplicity, description. */
+private fun LazyListScope.featureItems(features: List<BmmFeature>, actions: ClassActions) {
+    sectionTitle("Features (${features.size})")
+    if (features.isNotEmpty())
+        columnTitles(listOf("Feature" to 0.24f, "Type" to 0.24f, "Multiplicity" to 0.12f, "Description" to 0.40f))
+    items(features, key = { it -> it.name }) { feature ->
+        Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+            Row(Modifier.weight(0.24f).padding(end = 8.dp)) {
+                BmmIcons.painter(feature)?.let { it -> IconImage(it, Modifier.padding(top = 2.dp, end = 6.dp)) }
+                Text(featureName(feature), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodyMedium)
+            }
+            Box(Modifier.weight(0.24f).padding(end = 8.dp)) {
+                DisableSelection {
+                    ContextMenuArea(items = { actions.classesContextMenu(typeClasses(feature.bmmType)) }) {
+                        Text(featureType(feature), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+            Text(featureMultiplicity(feature), modifier = Modifier.weight(0.12f).padding(end = 8.dp), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodyMedium)
+            Text(firstParagraph(displayText(feature.documentation)), modifier = Modifier.weight(0.40f), style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+/**
+ * A section of [rows] of invariants: name and expression, after the class each comes from if
+ * [currentClass] is set (blank for that class itself; a link for an ancestor).
+ */
+private fun LazyListScope.invariantItems(rows: List<InvariantRow>, currentClass: BmmClass?, actions: ClassActions) {
+    sectionTitle("Invariants (${rows.size})")
+    // in a table (with the class column), the cells are padded as those of the table
+    val cellPadding = if (currentClass != null) TABLE_CELL_PADDING.dp else 0.dp
+    items(rows, key = { it -> "${it.fromClass.classPath}.${it.invariant.name}" }) { row ->
+        Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+            if (currentClass != null)
+                Row(Modifier.weight(0.16f).padding(horizontal = cellPadding)) {
+                    if (row.fromClass !== currentClass) {
+                        BmmIcons.painter(row.fromClass)?.let { it -> IconImage(it, Modifier.padding(top = 2.dp, end = 4.dp)) }
+                        ClassLink(row.fromClass.name, row.fromClass, actions)
+                    }
+                }
+            Text(
+                row.invariant.name,
+                modifier = Modifier.weight(if (currentClass != null) 0.20f else 0.24f).padding(start = cellPadding, end = maxOf(cellPadding, 8.dp)),
+                fontFamily = FontFamily.Monospace,
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Text(
+                row.expressionText,
+                modifier = Modifier.weight(if (currentClass != null) 0.64f else 0.76f).padding(horizontal = cellPadding),
+                fontFamily = FontFamily.Monospace,
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
+    }
+}
+
+/** The values of an enumeration: symbolic name, value (quoted if a string), type of the value, description. */
+private fun LazyListScope.enumerationValueItems(rows: List<EnumerationValueRow>) {
+    sectionTitle("Values (${rows.size})")
+    if (rows.isNotEmpty())
+        columnTitles(listOf("Name" to 0.25f, "Value" to 0.20f, "Type" to 0.10f, "Description" to 0.45f))
+    items(rows, key = { it -> it.name }) { row ->
+        Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+            Text(row.name, modifier = Modifier.weight(0.25f).padding(end = 8.dp), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodyMedium)
+            Text(row.displayValue, modifier = Modifier.weight(0.20f).padding(end = 8.dp), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodyMedium)
+            Text(row.type, modifier = Modifier.weight(0.10f).padding(end = 8.dp), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodyMedium)
+            Text(firstParagraph(row.description), modifier = Modifier.weight(0.45f), style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+/**
+ * Table of features of the flat form of [bmmClass]: the class each comes from (a link; blank if
+ * [bmmClass] itself), its name (headed [nameTitle]), its type and multiplicity (none for a
+ * procedure), its description; then the [invariants], if set.
+ */
+@Composable
+private fun FeatureTable(bmmClass: BmmClass, rows: List<FlatFeatureRow>, nameTitle: String, actions: ClassActions, invariants: List<InvariantRow>? = null) {
+    TableView(
+        rows,
+        listOf(
+            TableColumn(
+                "From class",
+                0.16f,
+                onClick = { it -> actions.open(it.fromClass) },
+                contextMenu = { it -> if (it.fromClass === bmmClass) emptyList() else actions.classContextMenu(it.fromClass) },
+                icon = { it -> if (it.fromClass === bmmClass) null else BmmIcons.painter(it.fromClass) }
+            ) { it -> if (it.fromClass === bmmClass) "" else it.fromClass.name },
+            TableColumn(nameTitle, 0.20f, monospace = true, icon = { it -> BmmIcons.painter(it.feature) }) { it -> featureName(it.feature) },
+            TableColumn(
+                "Type",
+                0.20f,
+                monospace = true,
+                contextMenu = { it -> actions.classesContextMenu(typeClasses(it.feature.bmmType)) }
+            ) { it -> featureType(it.feature) },
+            TableColumn("Multiplicity", 0.12f, monospace = true) { it -> featureMultiplicity(it.feature) },
+            TableColumn("Description", 0.32f) { it -> firstParagraph(displayText(it.feature.documentation)) }
+        ),
+        Modifier.fillMaxSize().padding(8.dp),
+        footer = invariants?.let { rows -> { invariantItems(rows, bmmClass, actions) } }
+    )
+}
+
+/**
+ * The closure tree of a class (see [ClosureTreeSource]): a click selects a node; a double click
+ * on a class opens it, and on a property expands or collapses it; a right click on either shows
+ * the context menu of the classes of its type (that of the class, for the root).
+ */
+@Composable
+private fun ClosureTree(state: TreeState, selection: MutableState<String?>, actions: ClassActions) {
+    Box(Modifier.fillMaxSize().padding(8.dp)) {
+        TreeView(
+            state = state,
+            modifier = Modifier.fillMaxSize(),
+            selectedId = selection.value,
+            onSelect = { it -> selection.value = it.id },
+            onOpen = { it ->
+                when (val cls = (it.payload as? ClosureClass)?.bmmClass) {
+                    null -> false
+                    else -> {
+                        actions.open(cls)
+                        true
+                    }
+                }
+            },
+            contextMenu = { it ->
+                when (val node = it.payload) {
+                    is ClosureClass -> when {
+                        node.bmmType != null -> actions.classesContextMenu(typeClasses(node.bmmType))
+                        node.bmmClass != null -> actions.classContextMenu(node.bmmClass)
+                        else -> emptyList()
+                    }
+                    is ClosureProperty -> actions.classesContextMenu(typeClasses(node.property.bmmType))
+                    else -> emptyList()
+                }
+            },
+            icon = { it ->
+                when (val node = it.payload) {
+                    is ClosureClass -> node.bmmClass?.let { cls -> BmmIcons.painter(cls) }
+                    is ClosureProperty -> BmmIcons.painter(node.property)
+                    else -> null
+                }
+            }
+        )
+    }
+}
+
+/** Inheritance tree; a click on a class opens it, a right click shows its [classContextMenu]. */
+@Composable
+private fun InheritanceTree(state: TreeState, actions: ClassActions) {
+    Box(Modifier.fillMaxSize().padding(8.dp)) {
+        TreeView(
+            state = state,
+            modifier = Modifier.fillMaxSize(),
+            onSelect = { it -> (it.payload as? BmmClass)?.let { cls -> actions.open(cls) } },
+            contextMenu = { it -> (it.payload as? BmmClass)?.let { cls -> actions.classContextMenu(cls) } ?: emptyList() },
+            icon = { it -> it.payload?.let { element -> BmmIcons.painter(element) } }
+        )
+    }
+}
+
+/**
+ * The BMML [source] of a class, with line numbers, or a message saying why there is none.
+ * The text can be selected and copied.
+ */
+@Composable
+private fun SourceView(source: ClassSource) {
+    when (source) {
+        is ClassSource.Text -> {
+            val verticalScroll = rememberScrollState()
+            Box(Modifier.fillMaxSize().padding(8.dp)) {
+                Row(Modifier.fillMaxSize().padding(end = 12.dp).verticalScroll(verticalScroll)) {
+                    val lineCount = source.text.lines().size
+                    Text(
+                        (1..lineCount).joinToString("\n"),
+                        modifier = Modifier.padding(end = 12.dp),
+                        textAlign = TextAlign.End,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                        fontFamily = FontFamily.Monospace,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    SelectionContainer(Modifier.horizontalScroll(rememberScrollState())) {
+                        Text(source.text, fontFamily = FontFamily.Monospace, softWrap = false, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+                VerticalScrollbar(rememberScrollbarAdapter(verticalScroll), Modifier.align(Alignment.CenterEnd))
+            }
+        }
+        is ClassSource.None -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text(source.reason, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
+        }
+    }
+}
+
+// ---- Parts ----
+
+@Composable
+private fun Attribute(name: String, value: String) {
+    Row {
+        AttributeName(name)
+        Text(value, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+@Composable
+private fun AttributeName(name: String) {
+    Text("$name:", modifier = Modifier.padding(end = 8.dp), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+}
+
+/** [text] naming [bmmClass], as a link opening it, with its [classContextMenu]. */
+@Composable
+private fun ClassLink(text: String, bmmClass: BmmClass, actions: ClassActions, modifier: Modifier = Modifier) {
+    DisableSelection {
+        ContextMenuArea(items = { actions.classContextMenu(bmmClass) }) {
+            Text(
+                text,
+                modifier = modifier.clickable { actions.open(bmmClass) },
+                color = MaterialTheme.colorScheme.primary,
+                textDecoration = TextDecoration.Underline,
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
+    }
+}
+
+private const val SPEC_TAB: String = "spec"
+private const val TABLE_CELL_PADDING: Int = 6
+private const val FLAT_TAB: String = "flat"
+private const val PROPERTIES_TAB: String = "properties"
+private const val CLOSURE_TAB: String = "closure"
+private const val ANCESTORS_TAB: String = "ancestors"
+private const val DESCENDANTS_TAB: String = "descendants"
+private const val SOURCE_TAB: String = "source"

@@ -2,6 +2,7 @@ package org.splashform.bmmModel.metaModel.feature
 
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaModel.metaClass.BmmEntity.Companion.ENTITY_CATEGORY_AXIS_DELIMITER
 import org.splashform.bmmModel.metaModel.type.BmmContainerType
 import org.splashform.bmmModel.metaModel.type.BmmPropertySignature
 import org.splashform.bmmModel.metaModel.type.BmmType
@@ -60,15 +61,6 @@ abstract class BmmProperty(name: String, documentation: String, aBmmType: BmmTyp
      */
     override val objectMultiplicity: MultiplicityInterval
         get() = existence
-
-    /**
-     * String name of pixmap for attribute
-     */
-    val multiplicityKeyString: String
-        get() = buildString {
-            append("property")
-            append(".${objectMultiplicity.asQuantifierText()}")
-        }
 
     /**
      * Signature of this feature.

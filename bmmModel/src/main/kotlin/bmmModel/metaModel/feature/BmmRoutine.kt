@@ -1,6 +1,7 @@
 package org.splashform.bmmModel.metaModel.feature
 
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaModel.metaClass.BmmEntity.Companion.ENTITY_CATEGORY_AXIS_DELIMITER
 import org.splashform.bmmModel.metaModel.statement.BmmRoutineSpecification
 import org.splashform.bmmModel.metaModel.type.BmmType
 
@@ -82,6 +83,11 @@ abstract class BmmRoutine(name: String, documentation: String, aBmmType: BmmType
      * Specifies the routine, using a concrete descendant of BmmRoutineSpecification.
      */
     val specification: BmmRoutineSpecification? = null
+
+    /**
+     * String name of pixmap for attribute
+     */
+    override val entityCategory: String = this::class.simpleName!!
 
     // ------------ Status ------------
 

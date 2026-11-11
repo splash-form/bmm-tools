@@ -1,5 +1,6 @@
 package org.splashform.bmmModel.metaModel.feature
 
+import org.splashform.bmmModel.metaModel.metaClass.BmmEntity.Companion.ENTITY_CATEGORY_AXIS_DELIMITER
 import org.splashform.bmmModel.metaModel.model.BmmFormalElement
 import org.splashform.bmmModel.metaModel.type.BmmType
 
@@ -10,6 +11,13 @@ abstract class BmmFeature(name: String, documentation: String, aBmmType: BmmType
     BmmFormalElement(name, documentation, aBmmType)
 {
     // var scope: BmmClass? = null
+
+    // ------------ Access ------------
+
+    /**
+     * String name of pixmap for attribute
+     */
+    abstract val entityCategory: String
 
     // ------------ Status Report ------------
 

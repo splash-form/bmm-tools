@@ -1,0 +1,168 @@
+package org.splashform.workbenchUi
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+
+/**
+ * A tab of a [TabbedPane]: [id] is unique among the tabs; [icon], if set, gives the icon shown
+ * before the [title]; [content] draws its page; [payload] is any state of its owner's to keep
+ * with it.
+ */
+class Tab(
+    id: String,
+    title: String,
+    payload: Any? = null,
+    icon: (@Composable () -> Painter?)? = null,
+    content: @Composable () -> Unit
+) {
+
+    val id: String = id
+
+    val title: String = title
+
+    val payload: Any? = payload
+
+    val icon: (@Composable () -> Painter?)? = icon
+
+    val content: @Composable () -> Unit = content
+}
+
+/** The tabs of a [TabbedPane], and which one is selected. */
+class TabsState {
+
+    val tabs: MutableList<Tab> = mutableStateListOf()
+
+    var selectedId: String? by mutableStateOf(null)
+        private set
+
+    val selected: Tab?
+        get() = tabs.firstOrNull { it -> it.id == selectedId }
+
+    /** Open [tab], or the tab with the same id if there is one already, and select it. */
+    fun open(tab: Tab) {
+        if (tabs.none { it -> it.id == tab.id })
+            tabs.add(tab)
+        selectedId = tab.id
+    }
+
+    /**
+     * Replace the tab with [id] by [tab], in the same place, and select it; any other tab with
+     * the id of [tab] is closed. If there is no tab with [id], just [open] [tab].
+     */
+    fun replace(id: String, tab: Tab) {
+        val index = tabs.indexOfFirst { it -> it.id == id }
+        when {
+            index < 0 -> open(tab)
+            else -> {
+                tabs[index] = tab
+                tabs.removeAll { it -> it.id == tab.id && it !== tab }
+                selectedId = tab.id
+            }
+        }
+    }
+
+    fun select(id: String) {
+        selectedId = id
+    }
+
+    /** Close the tab with [id]; if it was selected, select its neighbour. */
+    fun close(id: String) {
+        val index = tabs.indexOfFirst { it -> it.id == id }
+        if (index >= 0) {
+            tabs.removeAt(index)
+            if (selectedId == id)
+                selectedId = tabs.getOrNull(minOf(index, tabs.size - 1))?.id
+        }
+    }
+
+    fun closeAll() {
+        tabs.clear()
+        selectedId = null
+    }
+}
+
+/**
+ * A strip of tabs over the page of the selected one, each with a close button if [closable];
+ * [placeholder] is drawn if there are no tabs.
+ */
+@Composable
+fun TabbedPane(
+    state: TabsState,
+    modifier: Modifier = Modifier,
+    closable: Boolean = true,
+    placeholder: @Composable () -> Unit = {}
+) {
+    Column(modifier) {
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
+            state.tabs.forEach { tab ->
+                val isSelected = tab.id == state.selectedId
+                val textColour = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                Column(
+                    Modifier
+                        .width(IntrinsicSize.Max)
+                        .background(if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant)
+                        .clickable { state.select(tab.id) }
+                ) {
+                    Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        tab.icon?.invoke()?.let { it -> IconImage(it, Modifier.padding(end = 6.dp)) }
+                        Text(
+                            tab.title,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            color = textColour,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                        if (closable)
+                            Text(
+                                CLOSE_SYMBOL,
+                                modifier = Modifier.padding(start = 8.dp).clickable { state.close(tab.id) },
+                                color = textColour,
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                    }
+                    // indicator under the selected tab
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(SELECTED_INDICATOR_HEIGHT.dp)
+                            .background(if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
+                    )
+                }
+                Box(Modifier.width(1.dp).height(1.dp))
+            }
+        }
+        HorizontalDivider()
+        Box(Modifier.fillMaxSize()) {
+            state.selected?.content?.invoke() ?: placeholder()
+        }
+    }
+}
+
+private const val CLOSE_SYMBOL: String = "✕"
+private const val SELECTED_INDICATOR_HEIGHT: Int = 3

@@ -1,0 +1,305 @@
+package org.splashform.bmmWorkbench
+
+import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
+import org.splashform.bmmModel.metaModel.feature.BmmFeature
+import org.splashform.bmmModel.metaModel.feature.BmmProcedure
+import org.splashform.bmmModel.metaModel.feature.BmmProperty
+import org.splashform.bmmModel.metaModel.feature.BmmRoutine
+import org.splashform.bmmModel.metaModel.feature.BmmTaggedExpression
+import org.splashform.bmmModel.metaModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaModel.metaClass.BmmEnumeration
+import org.splashform.bmmModel.metaModel.type.BmmModelType
+import org.splashform.bmmModel.metaModel.type.BmmType
+import org.splashform.workbenchUi.TreeItem
+import org.splashform.workbenchUi.TreeSource
+import java.io.File
+import java.io.IOException
+
+/**
+ * The data shown in the views of a class (see [ClassPage]), independent of the UI: the features
+ * of its flat form with the class each comes from, its closure under its properties, and its
+ * ancestor and descendant trees.
+ */
+
+// ---- Flat features and properties ----
+
+/** A feature of the flat form of a class, and the class (itself or an ancestor) it is declared in. */
+data class FlatFeatureRow(val fromClass: BmmClass, val feature: BmmFeature)
+
+/** The features of the flat form of [bmmClass], in the order of the flat form, with the class each is declared in. */
+fun flatFeatureRows(bmmClass: BmmClass): List<FlatFeatureRow> =
+    withDeclaringClasses(bmmClass, bmmClass.asFlat().features.values)
+
+/** The properties of the flat form of [bmmClass], with the class each is declared in. */
+fun flatPropertyRows(bmmClass: BmmClass): List<FlatFeatureRow> =
+    withDeclaringClasses(bmmClass, bmmClass.asFlatProperties().features.values.filterIsInstance<BmmProperty>())
+
+/**
+ * [features] (of the flat form of [bmmClass]), each with the class declaring it: the flat form
+ * holds the very feature objects of the classes declaring them, so that class is the one among
+ * [bmmClass] and its ancestors whose own features include the object; [bmmClass] if none does.
+ */
+private fun withDeclaringClasses(bmmClass: BmmClass, features: Collection<BmmFeature>): List<FlatFeatureRow> {
+    val candidates = listOf(bmmClass) + bmmClass.ancestorsGraph().allAncestors
+    val ownFeatures = candidates.associateWith { it -> it.features.values.toList() }
+    return features.map { feature ->
+        val declaring = candidates.firstOrNull { it -> ownFeatures.getValue(it).any { own -> own === feature } } ?: bmmClass
+        FlatFeatureRow(declaring, feature)
+    }
+}
+
+// ---- Invariants ----
+
+/** An [invariant] of a class, and the class (itself or an ancestor) it is declared in. */
+data class InvariantRow(val fromClass: BmmClass, val invariant: BmmTaggedExpression) {
+
+    /** The expression of [invariant] as written (on one line), else as built. */
+    val expressionText: String
+        get() = invariant.sourceText.ifEmpty { invariant.expression.toString() }.split(WHITESPACE).joinToString(" ")
+}
+
+/** The invariants declared in [bmmClass]. */
+fun ownInvariantRows(bmmClass: BmmClass): List<InvariantRow> =
+    bmmClass.invariants.values.map { it -> InvariantRow(bmmClass, it) }
+
+/**
+ * The invariants of the flat form of [bmmClass]: its own, then those of its ancestors, nearest
+ * first. An invariant redeclared (with the same name) in a descendant appears once, from the
+ * descendant.
+ */
+fun flatInvariantRows(bmmClass: BmmClass): List<InvariantRow> =
+    (listOf(bmmClass) + bmmClass.ancestorsGraph().allAncestors)
+        .flatMap { it -> ownInvariantRows(it) }
+        .distinctBy { it -> it.invariant.name }
+
+private val WHITESPACE: Regex = Regex("\\s+")
+
+// ---- Enumeration values ----
+
+/**
+ * An item of an enumeration: its symbolic [name], its [value] (literal form), the [type] of the
+ * value, and its [description].
+ */
+data class EnumerationValueRow(val name: String, val value: String, val type: String, val description: String) {
+
+    /** [value] as shown: quoted if a string. */
+    val displayValue: String
+        get() = if (type == STRING_TYPE_NAME) "\"$value\"" else value
+}
+
+/** The items of [enumeration], in declaration order. */
+fun enumerationValueRows(enumeration: BmmEnumeration): List<EnumerationValueRow> =
+    enumeration.itemNames.zip(enumeration.itemValues).mapIndexed { index, (name, value) ->
+        EnumerationValueRow(name, value.valueLiteral, value.bmmType.typeName, displayText(enumeration.itemDocs.getOrElse(index) { _ -> "" }))
+    }
+
+private const val STRING_TYPE_NAME: String = "String"
+
+// ---- Feature signatures ----
+
+/** The name of [feature], with its parameters if a routine with any: 'name' or 'name(p: T, ...)'. */
+fun featureName(feature: BmmFeature): String =
+    when {
+        feature is BmmRoutine && feature.parameters.isNotEmpty() ->
+            "${feature.name}(${feature.parameters.values.joinToString(", ") { it -> it.signatureString }})"
+        else -> feature.name
+    }
+
+/** The type of [feature], e.g. 'List<ITEM>'; empty for a procedure. */
+fun featureType(feature: BmmFeature): String =
+    when (feature) {
+        is BmmProcedure -> ""
+        else -> feature.bmmType.typeSignature
+    }
+
+/** The object multiplicity of [feature], e.g. '0..*'; empty for a procedure. */
+fun featureMultiplicity(feature: BmmFeature): String =
+    when (feature) {
+        is BmmProcedure -> ""
+        else -> feature.objectMultiplicity.toString()
+    }
+
+/**
+ * The classes named in [bmmType], in the order they appear, without duplicates: e.g. List and
+ * DV_TEXT for List<DV_TEXT>. Formal generic parameters and built-in types name none.
+ */
+fun typeClasses(bmmType: BmmType): List<BmmClass> {
+    val result = mutableListOf<BmmClass>()
+    bmmType.typeSignatureAssociatedClass { it ->
+        result.add(it)
+        it.name
+    }
+    return result.distinctBy { it -> it.classPath }
+}
+
+// ---- Closure ----
+
+/**
+ * A node of the closure tree of a class (see [ClosureTreeSource]). [branch] is the classes from
+ * the root down to the node, and [depth] the number of properties on the way.
+ */
+sealed class ClosureNode {
+    abstract val branch: List<BmmClass>
+    abstract val depth: Int
+}
+
+/**
+ * A class of the closure: the root class, or the class of the type [bmmType] of the property
+ * above, i.e. the class of its effective type (e.g. ITEM for List<ITEM>); null if that type has
+ * no class (e.g. a formal generic parameter). [isRepeat] is true if [bmmClass] is already above
+ * it on its branch, which is then not followed further.
+ */
+data class ClosureClass(
+    val bmmClass: BmmClass?,
+    val bmmType: BmmType?,
+    val isRepeat: Boolean,
+    override val branch: List<BmmClass>,
+    override val depth: Int
+) : ClosureNode()
+
+/** A property of the flat form of the class above. */
+data class ClosureProperty(
+    val property: BmmProperty,
+    override val branch: List<BmmClass>,
+    override val depth: Int
+) : ClosureNode()
+
+/**
+ * The closure of a class under its properties, as a tree: the class at the root; under each
+ * class, the properties of its flat form; under each property, its type (as the class of its
+ * effective type); and so on, down to [maxDepth] properties. A branch ends at a class already
+ * on it (e.g. ITEM_TREE.items -> ITEM -> ... -> CLUSTER.items -> ITEM), shown as a repeat.
+ * The tree can be very large, so is only built as it is expanded.
+ */
+class ClosureTreeSource(bmmClass: BmmClass, maxDepth: Int = MAX_CLOSURE_DEPTH) : TreeSource {
+
+    val bmmClass: BmmClass = bmmClass
+
+    val maxDepth: Int = maxDepth
+
+    override fun roots(): List<TreeItem> =
+        listOf(classItem("", ClosureClass(bmmClass, null, false, listOf(bmmClass), 0)))
+
+    override fun children(item: TreeItem): List<TreeItem> =
+        when (val node = item.payload) {
+            is ClosureClass -> node.bmmClass?.let { it -> properties(it) }.orEmpty().map { it ->
+                propertyItem(item.id, ClosureProperty(it, node.branch, node.depth + 1))
+            }
+            is ClosureProperty -> {
+                val cls = (node.property.bmmType.effectiveType as? BmmModelType)?.definingClass
+                val isRepeat = cls != null && node.branch.any { it -> it.classPath == cls.classPath }
+                val branch = if (cls == null || isRepeat) node.branch else node.branch + cls
+                listOf(classItem(item.id, ClosureClass(cls, node.property.bmmType, isRepeat, branch, node.depth)))
+            }
+            else -> emptyList()
+        }
+
+    // ---- Implementation ----
+
+    private fun properties(cls: BmmClass): List<BmmProperty> =
+        cls.asFlatProperties().features.values.filterIsInstance<BmmProperty>()
+
+    private fun classItem(parentId: String, node: ClosureClass): TreeItem {
+        val cls = node.bmmClass
+        val label = (node.bmmType?.typeSignature ?: cls?.name.orEmpty()) + if (node.isRepeat) REPEAT_MARK else ""
+        val hasChildren = cls != null && !node.isRepeat && node.depth < maxDepth && properties(cls).isNotEmpty()
+        return TreeItem("$parentId$ID_SEPARATOR${CLASS_ID_PREFIX}${cls?.name ?: label}", label, cls?.let { it -> classKind(it) }.orEmpty(), hasChildren, node)
+    }
+
+    private fun propertyItem(parentId: String, node: ClosureProperty): TreeItem =
+        TreeItem("$parentId$ID_SEPARATOR${node.property.name}", node.property.name, "", true, node)
+
+    companion object {
+        const val MAX_CLOSURE_DEPTH: Int = 5
+        private const val ID_SEPARATOR: String = "/"
+        private const val CLASS_ID_PREFIX: String = ":"
+        /** Appended to the label of a class already on its branch. */
+        const val REPEAT_MARK: String = "  \u21BA"
+    }
+}
+
+// ---- Inheritance ----
+
+/**
+ * Tree of the ancestors of a class: the class at the root, and the parents of each class as its
+ * children, up to Any. A class inherited by more than one route appears under each.
+ */
+class AncestorsTreeSource(bmmClass: BmmClass) : TreeSource {
+
+    val bmmClass: BmmClass = bmmClass
+
+    override fun roots(): List<TreeItem> = listOf(classItem("", bmmClass.name, bmmClass))
+
+    override fun children(item: TreeItem): List<TreeItem> =
+        when (val payload = item.payload) {
+            is BmmClass -> payload.inheritanceParents.entries.sortedBy { it -> it.key }.map { (typeName, type) ->
+                classItem(item.id, typeName, type.definingClass)
+            }
+            else -> emptyList()
+        }
+
+    private fun classItem(parentId: String, label: String, cls: BmmClass): TreeItem =
+        TreeItem("$parentId/$label", label, classKind(cls), cls.inheritanceParents.isNotEmpty(), cls)
+}
+
+/**
+ * Tree of the descendants of a class: the class at the root, and the immediate descendants of
+ * each class as its children. A class inheriting by more than one route appears under each.
+ */
+class DescendantsTreeSource(bmmClass: BmmClass) : TreeSource {
+
+    val bmmClass: BmmClass = bmmClass
+
+    override fun roots(): List<TreeItem> = listOf(classItem("", bmmClass))
+
+    override fun children(item: TreeItem): List<TreeItem> =
+        when (val payload = item.payload) {
+            is BmmClass -> payload.immediateDescendants.sortedBy { it -> it.name }.map { it -> classItem(item.id, it) }
+            else -> emptyList()
+        }
+
+    private fun classItem(parentId: String, cls: BmmClass): TreeItem =
+        TreeItem("$parentId/${cls.name}", cls.name, classKind(cls), cls.immediateDescendants.isNotEmpty(), cls)
+}
+
+/** Kind of [bmmClass] shown in trees: "abstract", or its meta-type (e.g. "class", "enumeration"). */
+fun classKind(bmmClass: BmmClass): String =
+    when {
+        bmmClass.isAbstract -> BmmSyntaxDefinitions.SYM_ABSTRACT
+        else -> bmmClass.metaTypeName
+    }
+
+/**
+ * [documentation] as text to display: without the block comment markers the BMML parser puts in
+ * (see [BmmSyntaxDefinitions.BLOCK_COMMENT_MARKER]), and without leading and trailing blank lines.
+ */
+fun displayText(documentation: String): String =
+    documentation.replace(BmmSyntaxDefinitions.BLOCK_COMMENT_MARKER, "").trim()
+
+/** The first paragraph of [text], i.e. up to the first blank line, as one line. */
+fun firstParagraph(text: String): String =
+    text.lineSequence().takeWhile { it -> it.isNotBlank() }.joinToString(" ") { it -> it.trim() }
+
+// ---- Source ----
+
+/** The BMML source of a class: its text, or why there is none. */
+sealed class ClassSource {
+
+    data class Text(val path: String, val text: String) : ClassSource()
+
+    data class None(val reason: String) : ClassSource()
+}
+
+/** The BMML source of [bmmClass]: the text of the file it was read from (whole, as a file declares one class). */
+fun classSource(bmmClass: BmmClass): ClassSource {
+    val file = File(bmmClass.sourceDescriptor.filePath)
+    return when {
+        bmmClass.isBuiltin -> ClassSource.None("${bmmClass.name} is built in: it has no BMML source")
+        !file.isFile -> ClassSource.None("Source file not found: ${file.path}")
+        else -> try {
+            ClassSource.Text(file.path, file.readText())
+        } catch (e: IOException) {
+            ClassSource.None("Cannot read ${file.path}: ${e.message}")
+        }
+    }
+}

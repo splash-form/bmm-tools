@@ -8,6 +8,9 @@ dependencyResolutionManagement {
     @Suppress("UnstableApiUsage")
     repositories {
         mavenCentral()
+        // Compose Multiplatform depends on some AndroidX libraries (e.g. androidx.collection),
+        // published only to Google's repository
+        google()
     }
 }
 
@@ -32,3 +35,4 @@ include(":bmmParser")
 include(":bmmModel")
 include(":elParser")
 include(":grammarTest")
+include(":bmmWorkbench")

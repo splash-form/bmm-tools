@@ -1,0 +1,38 @@
+import org.gradle.internal.extensions.core.extra
+import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+
+plugins {
+    kotlin("jvm")
+    id("convention.build-convention")
+
+    // Compose compiler plugin: its version must be that of the Kotlin plugin (from buildSrc)
+    id("org.jetbrains.kotlin.plugin.compose") version "2.2.0"
+    // Compose Multiplatform (desktop)
+    id("org.jetbrains.compose") version "1.8.2"
+}
+
+val grammarToolsVersion = extra["grammarToolsVersion"]
+
+dependencies {
+    implementation(compose.desktop.currentOs)
+    implementation(compose.material3)
+
+    implementation(project(":bmmParser"))
+    implementation(project(":bmmModel"))
+    implementation("org.splashform:grammarUtils:$grammarToolsVersion")
+
+    testImplementation(kotlin("test"))
+}
+
+compose.desktop {
+    application {
+        // BmmWorkbench.kt declares `@file:JvmName("BmmWorkbench")`
+        mainClass = "org.splashform.bmmWorkbench.BmmWorkbench"
+
+        nativeDistributions {
+            targetFormats(TargetFormat.Deb, TargetFormat.Dmg, TargetFormat.Msi)
+            packageName = "bmm-workbench"
+            packageVersion = "1.0.0"
+        }
+    }
+}

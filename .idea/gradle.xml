@@ -37,6 +37,7 @@
             <option value="$PROJECT_DIR$/bmmModel" />
             <option value="$PROJECT_DIR$/bmmParser" />
             <option value="$PROJECT_DIR$/bmmPublish" />
+            <option value="$PROJECT_DIR$/bmmWorkbench" />
             <option value="$PROJECT_DIR$/buildSrc" />
             <option value="$PROJECT_DIR$/elParser" />
             <option value="$PROJECT_DIR$/grammarTest" />

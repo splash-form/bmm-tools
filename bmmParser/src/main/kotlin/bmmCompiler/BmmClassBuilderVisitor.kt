@@ -5,6 +5,7 @@ import elModel.metaModel.reference.ElForAll
 import elModel.metaModel.reference.ElThereExists
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
 import org.antlr.v4.kotlinruntime.ParserRuleContext
+import org.antlr.v4.kotlinruntime.misc.Interval
 import org.antlr.v4.kotlinruntime.tree.TerminalNode
 import org.splashform.bmmModel.definitions.BasicDefinitions
 import org.splashform.bmmModel.definitions.BmmBuiltins
@@ -598,7 +599,10 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
      */
     override fun visitBmmRoutineAssertion(ctx: BmmlParser.BmmRoutineAssertionContext) {
         // create a bmmRoutineTaggedExpression object to represent the assertion function
-        bmmRoutineTaggedExpr = BmmTaggedExpression(ctx.LC_ID().text)
+        bmmRoutineTaggedExpr = BmmTaggedExpression(ctx.LC_ID().text).apply {
+            sourceText = sourceText(ctx.elExpression())
+            sourceLine = sourceLine(ctx)
+        }
 
         visitChildren(ctx)
 
@@ -618,7 +622,10 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
         // create a bmmInvariantTaggedExpression object to represent the assertion function
         Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitBmmClassAssertion: ENTER ${ctx.text}" }
 
-        bmmInvariantTaggedExpression = BmmTaggedExpression(ctx.LC_ID().text)
+        bmmInvariantTaggedExpression = BmmTaggedExpression(ctx.LC_ID().text).apply {
+            sourceText = sourceText(ctx.elExpression())
+            sourceLine = sourceLine(ctx)
+        }
 
         visitChildren(ctx)
 
@@ -2010,6 +2017,20 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
      * Source line on which [ctx] starts, or 0 if unknown.
      */
     private fun sourceLine(ctx: ParserRuleContext): Int = ctx.start?.line ?: 0
+
+    /**
+     * The text of [ctx] as written in the source (with its original spacing and line breaks,
+     * which ctx.text drops); ctx.text if not available.
+     */
+    private fun sourceText(ctx: ParserRuleContext): String {
+        val start = ctx.start
+        val stop = ctx.stop
+        val input = start?.inputStream
+        return when {
+            start == null || stop == null || input == null || stop.stopIndex < start.startIndex -> ctx.text
+            else -> input.getText(Interval.of(start.startIndex, stop.stopIndex))
+        }
+    }
 
     fun reportError (ctx: ParserRuleContext, msg: String) {
         val line: Int = if (ctx.start != null) ctx.start!!.line else -1

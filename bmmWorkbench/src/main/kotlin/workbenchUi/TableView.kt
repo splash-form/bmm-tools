@@ -1,0 +1,148 @@
+package org.splashform.workbenchUi
+
+import androidx.compose.foundation.ContextMenuArea
+import androidx.compose.foundation.ContextMenuItem
+import androidx.compose.foundation.VerticalScrollbar
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollbarAdapter
+import androidx.compose.foundation.text.selection.DisableSelection
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.dp
+
+/**
+ * A column of a [TableView] of rows of type [T]: [title] heads it; [weight] is its share of the
+ * width; [text] is the text of its cell in a row; if [onClick] is set, the cells are links
+ * calling it with their row; [contextMenu], if set, gives the menu shown on a right click on a
+ * cell (if not empty); [icon], if set, gives the icon shown before the text of a cell (if not
+ * null); [monospace] shows the cells in a monospace font.
+ */
+class TableColumn<T>(
+    title: String,
+    weight: Float,
+    monospace: Boolean = false,
+    onClick: ((T) -> Unit)? = null,
+    contextMenu: ((T) -> List<ContextMenuItem>)? = null,
+    icon: (@Composable (T) -> Painter?)? = null,
+    text: (T) -> String
+) {
+    val title: String = title
+
+    val weight: Float = weight
+
+    val monospace: Boolean = monospace
+
+    val onClick: ((T) -> Unit)? = onClick
+
+    val contextMenu: ((T) -> List<ContextMenuItem>)? = contextMenu
+
+    val icon: (@Composable (T) -> Painter?)? = icon
+
+    val text: (T) -> String = text
+}
+
+/**
+ * A virtualised table of [rows] in [columns], with a fixed header. The text of the cells can be
+ * selected and copied, except in cells with a context menu. [footer], if set, adds items after
+ * the rows, scrolled with them (e.g. a section related to the table).
+ */
+@Composable
+fun <T> TableView(rows: List<T>, columns: List<TableColumn<T>>, modifier: Modifier = Modifier, footer: (LazyListScope.() -> Unit)? = null) {
+    val listState = rememberLazyListState()
+    Column(modifier) {
+        Row(Modifier.fillMaxWidth().padding(end = SCROLLBAR_SPACE.dp, bottom = 4.dp)) {
+            columns.forEach { it ->
+                Text(
+                    it.title,
+                    modifier = Modifier.weight(it.weight).padding(horizontal = CELL_PADDING.dp),
+                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
+        }
+        HorizontalDivider()
+        Box(Modifier.fillMaxSize()) {
+            SelectionContainer {
+                LazyColumn(Modifier.fillMaxSize().padding(end = SCROLLBAR_SPACE.dp), state = listState) {
+                    itemsIndexed(rows) { _, row ->
+                        Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.Top) {
+                            columns.forEach { column -> Cell(row, column, Modifier.weight(column.weight)) }
+                        }
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+                    }
+                    footer?.invoke(this)
+                }
+            }
+            VerticalScrollbar(adapter = rememberScrollbarAdapter(listState), modifier = Modifier.align(Alignment.CenterEnd))
+        }
+    }
+}
+
+@Composable
+private fun <T> Cell(row: T, column: TableColumn<T>, modifier: Modifier) {
+    val onClick = column.onClick
+    val contextMenu = column.contextMenu
+    when (contextMenu) {
+        null -> CellText(row, column, onClick, modifier)
+        // the cell's width comes from [modifier], so it goes on a box around the menu area; the
+        // text is not selectable, as selection would take the clicks on the menu
+        else -> Box(modifier) {
+            DisableSelection {
+                ContextMenuArea(items = { contextMenu(row) }) {
+                    CellText(row, column, onClick, Modifier)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun <T> CellText(row: T, column: TableColumn<T>, onClick: ((T) -> Unit)?, modifier: Modifier) {
+    when (val painter = column.icon?.invoke(row)) {
+        null -> CellLabel(row, column, onClick, modifier)
+        else -> Row(modifier, verticalAlignment = Alignment.Top) {
+            IconImage(painter, Modifier.padding(start = CELL_PADDING.dp, top = 2.dp))
+            CellLabel(row, column, onClick, Modifier.padding(start = 0.dp))
+        }
+    }
+}
+
+@Composable
+private fun <T> CellLabel(row: T, column: TableColumn<T>, onClick: ((T) -> Unit)?, modifier: Modifier) {
+    Text(
+        column.text(row),
+        modifier = when (onClick) {
+            null -> modifier
+            else -> modifier.clickable { onClick(row) }
+        }.padding(horizontal = CELL_PADDING.dp),
+        color = when (onClick) {
+            null -> MaterialTheme.colorScheme.onSurface
+            else -> MaterialTheme.colorScheme.primary
+        },
+        textDecoration = if (onClick != null) TextDecoration.Underline else null,
+        fontFamily = if (column.monospace) FontFamily.Monospace else null,
+        style = MaterialTheme.typography.bodyMedium
+    )
+}
+
+private const val CELL_PADDING: Int = 6
+private const val SCROLLBAR_SPACE: Int = 12
