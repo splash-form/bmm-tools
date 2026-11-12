@@ -1,6 +1,6 @@
 package org.splashform.app.publisher
 
-object AntoraPublishSettings {
+object BmmPublisherSettings {
     // location of BMM sources
     var source: String = "."
 

@@ -12,7 +12,7 @@ import org.splashform.grammarUtils.Logger
 import org.splashform.publisher.plantuml.UmlDiagClassWriterPlantuml
 import org.splashform.publisher.plantuml.UmlDiagPackageWriter
 import org.splashform.app.publisher.AntoraDefinitions
-import org.splashform.app.publisher.AntoraPublishSettings
+import org.splashform.app.publisher.BmmPublisherSettings
 import java.io.File
 import java.nio.file.Files
 import kotlin.collections.component1
@@ -36,7 +36,7 @@ object AntoraPublisher {
         // this is the location for generated class and UML files, which for an Antora
         // site, go under /modules/ROOT/examples; in our case, we add /bmm to the end,
         // since /ROOT/examples can contain anything
-        absTargGenDir = "${AntoraPublishSettings.output}${AntoraDefinitions.antoraRelativeGenDir}"
+        absTargGenDir = "${BmmPublisherSettings.output}${AntoraDefinitions.antoraRelativeGenDir}"
         val absTargetGenDirFile = File(absTargGenDir)
         if (!absTargetGenDirFile.exists() || !absTargetGenDirFile.isDirectory) {
             absTargetGenDirFile.mkdirs()
@@ -44,11 +44,11 @@ object AntoraPublisher {
 
         // this is the location for the Antora site itself, which is under /modules
         // This publisher generates default site files.
-        absTargSiteDir = "${AntoraPublishSettings.output}${AntoraDefinitions.antoraRelativeSiteDir}"
-        val targetSiteRootPath = Path(AntoraPublishSettings.output)
+        absTargSiteDir = "${BmmPublisherSettings.output}${AntoraDefinitions.antoraRelativeSiteDir}"
+        val targetSiteRootPath = Path(BmmPublisherSettings.output)
 
         // create a site relative doc root path like /splash-doc/latest
-        AntoraPublishSettings.relDocRoot = "${File.separator}${targetSiteRootPath.name}"
+        BmmPublisherSettings.relDocRoot = "${File.separator}${targetSiteRootPath.name}"
 
 
         // Wipe out current contents of publishing area under ROOT/examples
@@ -71,7 +71,7 @@ object AntoraPublisher {
         }
 
         // publish bmml native format
-        if (AntoraPublishSettings.bmmlGen)
+        if (BmmPublisherSettings.bmmlGen)
             publishClasses(BmmClassWriterBmml(), absTargGenDir, BmmDefinitions.BMM4_MODEL_FILE_EXTENSION, false)
 
         // publish adoc format
@@ -81,7 +81,7 @@ object AntoraPublisher {
         publishDiagrams(UmlDiagClassWriterPlantuml(), absTargGenDir, BmmDefinitions.ADOC_MODEL_FILE_EXTENSION)
 
         // publish navigation files
-        if (AntoraPublishSettings.navGen)
+        if (BmmPublisherSettings.navGen)
             publishNavigation()
     }
 
@@ -131,7 +131,7 @@ object AntoraPublisher {
                         tabTpl.makeClassSectionTabbed(
                             cl.metaTypeName,
                             name,
-                            AntoraPublishSettings.bmmlGen
+                            BmmPublisherSettings.bmmlGen
                         )
                     )
                 }

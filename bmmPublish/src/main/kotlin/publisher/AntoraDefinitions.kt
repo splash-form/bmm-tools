@@ -47,7 +47,7 @@ object AntoraDefinitions {
     // modify file names with this if the site specifications and navigation are generated
     val generatedFileModifier = "-gen"
     fun genMod(): String {
-        return if (AntoraPublishSettings.navGen) generatedFileModifier else ""
+        return if (BmmPublisherSettings.navGen) generatedFileModifier else ""
     }
 
 }

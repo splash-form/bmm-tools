@@ -119,7 +119,7 @@ class BmmModelBuilder(srcRootDir: File, publisherModelDir: File, topLevelModelDi
             reader.read(CharStreams.fromFileName(childFile.path, Charsets.UTF_8),
                 BmmDefinitions.BMM4_MODEL_FILE_EXTENSION, 0, listener)
 
-            // report results
+            // report results - these are Parser level results.
             if (reader.errors.hasErrors()) {
                 Logger.error{"ERRORS:  ------------- ${childFile.shortPath(4)} ------------"}
                 reader.errors.errors().forEach { it ->

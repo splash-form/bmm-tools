@@ -10,10 +10,11 @@ import kotlinx.cli.ArgParser
 import kotlinx.cli.ArgType
 import kotlinx.cli.default
 import kotlinx.cli.required
-import org.splashform.app.publisher.AntoraPublishSettings
+import org.splashform.app.publisher.BmmPublisherSettings
 import org.splashform.bmmCompiler.BmmCompiler
 import org.splashform.grammarUtils.logger.CompilerOptions
 import org.splashform.publisher.AntoraPublisher
+import org.splashform.publisher.IkmPublisher
 
 private const val PROGRAM_NAME = "BmmPublisher"
 
@@ -69,11 +70,11 @@ fun parseArgs(args: Array<String>) {
     parser.parse(args)
 
     // set options objects
-    AntoraPublishSettings.source = source
-    AntoraPublishSettings.output = output
-    AntoraPublishSettings.navGen = navGen
-    AntoraPublishSettings.bmmlGen = bmmlGen
-    AntoraPublishSettings.logging = logging
+    BmmPublisherSettings.source = source
+    BmmPublisherSettings.output = output
+    BmmPublisherSettings.navGen = navGen
+    BmmPublisherSettings.bmmlGen = bmmlGen
+    BmmPublisherSettings.logging = logging
 
     CompilerOptions.reportingLevel = LogLevel.entries.firstOrNull { it ->
         it.name.equals(compilerReporting, ignoreCase = true)
@@ -103,19 +104,21 @@ fun main(args: Array<String>) {
     // (the IntelliJ BMML plugin routes this to its tool-window console)
     if (Logger.sink == null)
         LoggerConfig.autoDetect(LogLevel.entries.firstOrNull { it ->
-            it.name.equals(AntoraPublishSettings.logging, ignoreCase = true)
+            it.name.equals(BmmPublisherSettings.logging, ignoreCase = true)
         } ?: LogLevel.WARN)
 
     // check if source directory actually valid
-    val absSrcDir = AntoraPublishSettings.source
+    val absSrcDir = BmmPublisherSettings.source
     val absSrcDirFile = File(absSrcDir)
     if (!absSrcDirFile.exists() || !absSrcDirFile.isDirectory)
         throw IllegalArgumentException("Error: '$absSrcDir' is not a valid directory")
 
     // Build the BMM library; it will be in BmmModelAccess.bmmModels
     BmmCompiler.loadRepository(absSrcDir)
-    if (!BmmCompiler.phaseFailed)
+    if (!BmmCompiler.phaseFailed) {
         AntoraPublisher.publishBmmModels()
+        IkmPublisher.publishBmmModels()
+    }
 }
 
 

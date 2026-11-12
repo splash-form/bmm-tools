@@ -35,6 +35,8 @@ object BmmDefinitions {
 
     const val BMM4_MODEL_FILE_EXTENSION: String = "bmml"
 
+    const val OWL_MODEL_FILE_EXTENSION: String = "owl"
+
     const val ADOC_MODEL_FILE_EXTENSION: String = "adoc"
 
     // location of BMM files within a BMM repository, which also

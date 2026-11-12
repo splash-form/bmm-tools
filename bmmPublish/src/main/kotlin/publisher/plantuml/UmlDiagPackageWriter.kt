@@ -7,7 +7,7 @@ import org.splashform.bmmModel.visitor.BmmClassIterator
 import org.splashform.grammarUtils.Logger
 import org.splashform.publisher.BmmClassWriter
 import org.splashform.app.publisher.AntoraDefinitions
-import org.splashform.app.publisher.AntoraPublishSettings
+import org.splashform.app.publisher.BmmPublisherSettings
 import java.io.File
 import kotlin.collections.component1
 import kotlin.collections.component2
@@ -65,7 +65,7 @@ class UmlDiagPackageWriter {
                 cl.isAbstract,
                 cl.metaTypeName,
                 cl.type.typeSignature,
-                AntoraDefinitions.htmlLinkForClass(cl, AntoraPublishSettings.relDocRoot)))
+                AntoraDefinitions.htmlLinkForClass(cl, BmmPublisherSettings.relDocRoot)))
         }
 
         // add missing inheritance paths between these extra classes
@@ -113,7 +113,7 @@ class UmlDiagPackageWriter {
                 cl.isAbstract,
                 cl.metaTypeName,
                 cl.type.typeSignature,
-                AntoraDefinitions.htmlLinkForClass(cl, AntoraPublishSettings.relDocRoot))
+                AntoraDefinitions.htmlLinkForClass(cl, BmmPublisherSettings.relDocRoot))
             )
         }
         candInhLinks.forEach { (inhClass, inhTarget) ->
