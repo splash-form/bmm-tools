@@ -34,7 +34,8 @@ import androidx.compose.ui.unit.dp
  * width; [text] is the text of its cell in a row; if [onClick] is set, the cells are links
  * calling it with their row; [contextMenu], if set, gives the menu shown on a right click on a
  * cell (if not empty); [icon], if set, gives the icon shown before the text of a cell (if not
- * null); [monospace] shows the cells in a monospace font.
+ * null); [monospace] shows the cells in a monospace font; [markdown] renders their text as
+ * Markdown (see [MarkdownText]).
  */
 class TableColumn<T>(
     title: String,
@@ -43,6 +44,7 @@ class TableColumn<T>(
     onClick: ((T) -> Unit)? = null,
     contextMenu: ((T) -> List<ContextMenuItem>)? = null,
     icon: (@Composable (T) -> Painter?)? = null,
+    markdown: Boolean = false,
     text: (T) -> String
 ) {
     val title: String = title
@@ -56,6 +58,8 @@ class TableColumn<T>(
     val contextMenu: ((T) -> List<ContextMenuItem>)? = contextMenu
 
     val icon: (@Composable (T) -> Painter?)? = icon
+
+    val markdown: Boolean = markdown
 
     val text: (T) -> String = text
 }
@@ -128,20 +132,23 @@ private fun <T> CellText(row: T, column: TableColumn<T>, onClick: ((T) -> Unit)?
 
 @Composable
 private fun <T> CellLabel(row: T, column: TableColumn<T>, onClick: ((T) -> Unit)?, modifier: Modifier) {
-    Text(
-        column.text(row),
-        modifier = when (onClick) {
-            null -> modifier
-            else -> modifier.clickable { onClick(row) }
-        }.padding(horizontal = CELL_PADDING.dp),
-        color = when (onClick) {
-            null -> MaterialTheme.colorScheme.onSurface
-            else -> MaterialTheme.colorScheme.primary
-        },
-        textDecoration = if (onClick != null) TextDecoration.Underline else null,
-        fontFamily = if (column.monospace) FontFamily.Monospace else null,
-        style = MaterialTheme.typography.bodyMedium
-    )
+    when {
+        column.markdown -> MarkdownText(column.text(row), modifier.padding(horizontal = CELL_PADDING.dp))
+        else -> Text(
+            column.text(row),
+            modifier = when (onClick) {
+                null -> modifier
+                else -> modifier.clickable { onClick(row) }
+            }.padding(horizontal = CELL_PADDING.dp),
+            color = when (onClick) {
+                null -> MaterialTheme.colorScheme.onSurface
+                else -> MaterialTheme.colorScheme.primary
+            },
+            textDecoration = if (onClick != null) TextDecoration.Underline else null,
+            fontFamily = if (column.monospace) FontFamily.Monospace else null,
+            style = MaterialTheme.typography.bodyMedium
+        )
+    }
 }
 
 private const val CELL_PADDING: Int = 6

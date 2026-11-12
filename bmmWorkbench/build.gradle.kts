@@ -16,6 +16,8 @@ val grammarToolsVersion = extra["grammarToolsVersion"]
 dependencies {
     implementation(compose.desktop.currentOs)
     implementation(compose.material3)
+    // Markdown parser (of documentation), rendered by workbenchUi/Markdown.kt
+    implementation("org.jetbrains:markdown:0.7.3")
 
     implementation(project(":bmmParser"))
     implementation(project(":bmmModel"))

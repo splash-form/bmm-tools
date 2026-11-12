@@ -276,9 +276,9 @@ fun classKind(bmmClass: BmmClass): String =
 fun displayText(documentation: String): String =
     documentation.replace(BmmSyntaxDefinitions.BLOCK_COMMENT_MARKER, "").trim()
 
-/** The first paragraph of [text], i.e. up to the first blank line, as one line. */
+/** The first paragraph of [text] (Markdown), i.e. up to the first blank line. */
 fun firstParagraph(text: String): String =
-    text.lineSequence().takeWhile { it -> it.isNotBlank() }.joinToString(" ") { it -> it.trim() }
+    text.lineSequence().takeWhile { it -> it.isNotBlank() }.joinToString("\n") { it -> it.trim() }
 
 // ---- Source ----
 

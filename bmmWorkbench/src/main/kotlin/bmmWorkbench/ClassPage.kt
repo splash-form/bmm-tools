@@ -37,6 +37,7 @@ import org.splashform.bmmModel.metaModel.feature.BmmFeature
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.metaClass.BmmEnumeration
 import org.splashform.workbenchUi.IconImage
+import org.splashform.workbenchUi.MarkdownText
 import org.splashform.workbenchUi.Tab
 import org.splashform.workbenchUi.TabbedPane
 import org.splashform.workbenchUi.TableColumn
@@ -156,7 +157,12 @@ private fun SpecView(bmmClass: BmmClass, actions: ClassActions) {
             }
             val description = displayText(bmmClass.documentation)
             if (description.isNotEmpty())
-                item { Attribute("Description", description) }
+                item {
+                    Row {
+                        AttributeName("Description")
+                        MarkdownText(description)
+                    }
+                }
             when (bmmClass) {
                 is BmmEnumeration -> enumerationValueItems(enumerationValueRows(bmmClass))
                 else -> featureItems(bmmClass.features.values.sortedBy { it -> it.name }, actions)
@@ -204,7 +210,7 @@ private fun LazyListScope.featureItems(features: List<BmmFeature>, actions: Clas
                 }
             }
             Text(featureMultiplicity(feature), modifier = Modifier.weight(0.12f).padding(end = 8.dp), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodyMedium)
-            Text(firstParagraph(displayText(feature.documentation)), modifier = Modifier.weight(0.40f), style = MaterialTheme.typography.bodySmall)
+            MarkdownText(firstParagraph(displayText(feature.documentation)), Modifier.weight(0.40f), MaterialTheme.typography.bodySmall)
         }
     }
 }
@@ -252,7 +258,7 @@ private fun LazyListScope.enumerationValueItems(rows: List<EnumerationValueRow>)
             Text(row.name, modifier = Modifier.weight(0.25f).padding(end = 8.dp), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodyMedium)
             Text(row.displayValue, modifier = Modifier.weight(0.20f).padding(end = 8.dp), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodyMedium)
             Text(row.type, modifier = Modifier.weight(0.10f).padding(end = 8.dp), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodyMedium)
-            Text(firstParagraph(row.description), modifier = Modifier.weight(0.45f), style = MaterialTheme.typography.bodySmall)
+            MarkdownText(firstParagraph(row.description), Modifier.weight(0.45f), MaterialTheme.typography.bodySmall)
         }
     }
 }
@@ -282,7 +288,7 @@ private fun FeatureTable(bmmClass: BmmClass, rows: List<FlatFeatureRow>, nameTit
                 contextMenu = { it -> actions.classesContextMenu(typeClasses(it.feature.bmmType)) }
             ) { it -> featureType(it.feature) },
             TableColumn("Multiplicity", 0.12f, monospace = true) { it -> featureMultiplicity(it.feature) },
-            TableColumn("Description", 0.32f) { it -> firstParagraph(displayText(it.feature.documentation)) }
+            TableColumn("Description", 0.32f, markdown = true) { it -> firstParagraph(displayText(it.feature.documentation)) }
         ),
         Modifier.fillMaxSize().padding(8.dp),
         footer = invariants?.let { rows -> { invariantItems(rows, bmmClass, actions) } }
