@@ -1,28 +1,15 @@
 package org.splashform.publisher
 
-import org.splashform.publisher.adoc.AdocPackageNavWriter
-import org.splashform.publisher.adoc.AdocTabbedClassTemplate
-import org.splashform.publisher.adoc.BmmClassWriterAdoc
 import org.splashform.bmmModel.definitions.BmmDefinitions
-import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.modelAccess.BmmModelAccess
 import org.splashform.bmmModel.visitor.BmmClassIterator
-import org.splashform.publisher.bmml.BmmClassWriterBmml
 import org.splashform.grammarUtils.Logger
-import org.splashform.publisher.plantuml.UmlDiagClassWriterPlantuml
-import org.splashform.publisher.plantuml.UmlDiagPackageWriter
-import org.splashform.app.publisher.AntoraDefinitions
 import org.splashform.app.publisher.BmmPublisherSettings
 import org.splashform.app.publisher.ikm.BmmClassWriterIkm
 import java.io.File
-import java.nio.file.Files
 import kotlin.collections.component1
 import kotlin.collections.component2
-import kotlin.io.path.Path
-import kotlin.io.path.deleteIfExists
-import kotlin.io.path.isRegularFile
-import kotlin.io.path.name
-import kotlin.text.replaceFirstChar
+
 
 object IkmPublisher {
 
@@ -44,8 +31,10 @@ object IkmPublisher {
         BmmModelAccess.bmmModels.forEach { (name, model) ->
             Logger.trace {"============== Generating BmmModel $name ${fileExt} ontology ==============="}
 
+            val safeName = name.replace(':', '-')
+
             // FIXME: need to add version info to BMM repositories
-            val bmmVisitor = BmmClassWriterIkm(name, "1.1.0")
+            val bmmVisitor = BmmClassWriterIkm(safeName, "1.1.0")
             val outputSb = StringBuilder()
             model.classDefinitions.forEach { (name, cl) ->
                 // Write source class (differential) to Class.adoc
@@ -54,7 +43,7 @@ object IkmPublisher {
                 outputSb.append(bmmVisitor.textDoc)
             }
 
-            val outFile = File ("$absTargDir${File.separator}ikm-$name.$fileExt")
+            val outFile = File ("$absTargDir${File.separator}ikm-$safeName.$fileExt")
             outFile.parentFile.mkdirs()
             outFile.writeText(outputSb.toString())
         }

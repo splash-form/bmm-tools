@@ -60,12 +60,24 @@ open class IkmClassTemplate {
      * ------------------ Inheritance row; conditional ------------------
      */
     private val classInheritanceTpl: String = """
-
+    <ehr:rmtype.op.inherits rdf:resource="{{ikmOpenehrRmTypeUri}}/{{modelId}}/{{modelVersion}}/{{parentClassName}}"/>
 """
 
-    fun makeClassInheritanceBlock(classes: List<String>): String {
-        val str = classes.joinToString(",")
-        return classInheritanceTpl.replace("{{moduleInheritanceItems}}", str)
+    fun makeClassInheritanceBlock(
+        modelId: String,
+        modelVersion: String,
+        classes: List<String>
+    ): String {
+        val resultSb = StringBuilder()
+        classes.forEach { cl ->
+            resultSb.append(classInheritanceTpl
+                .replace("{{modelId}}", modelId)
+                .replace("{{modelVersion}}", modelVersion)
+                .replace("{{parentClassName}}", cl)
+                .replace("{{ikmOpenehrRmTypeUri}}", IkmBmmModelMetadata.ikmOpenehrRmTypeUri)
+            )
+        }
+        return resultSb.toString()
     }
 
     /**
@@ -92,18 +104,21 @@ open class IkmClassTemplate {
     <ehr:modelelement.op.owner rdf:resource="{{ikmOpenehrRmUri}}/{{modelId}}/{{modelVersion}}"/>
     <ehr:rmattribute.dp.name rdf:datatype="http://www.w3.org/2001/XMLSchema#string">{{propName}}</ehr:rmattribute.dp.name>
     <ehr:modelelement.op.parent rdf:resource="{{ikmOpenehrRmTypeUri}}/{{modelId}}/{{modelVersion}}/{{className}}"/>
+    <ehr:rmattribute.op.valuetype rdf:resource="{{ikmOpenehrRmTypeUri}}/{{modelId}}/{{modelVersion}}/{{typeName}}"/>
   </owl:NamedIndividual>
 """
 
     fun makeProperty(modelId: String,
                         modelVersion: String,
                         className: String,
-                        propName: String
+                        propName: String,
+                     typeName: String
     ): String {
         return propertyTpl
             .replace("{{modelId}}", modelId)
             .replace("{{modelVersion}}", modelVersion)
             .replace("{{className}}", className)
+            .replace("{{typeName}}", typeName)
             .replace("{{propName}}", propName)
             .replace("{{ikmOpenehrRmTypeUri}}", IkmBmmModelMetadata.ikmOpenehrRmTypeUri)
             .replace("{{ikmOpenehrOntRmTypeUri}}", IkmBmmModelMetadata.ikmOpenehrOntRmTypeUri)
