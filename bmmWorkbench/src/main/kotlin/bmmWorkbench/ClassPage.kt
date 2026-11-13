@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import org.splashform.bmmModel.metaModel.feature.BmmFeature
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.metaClass.BmmEnumeration
+import org.splashform.grammarUtils.logger.CompileStatus
 import org.splashform.workbenchUi.IconImage
 import org.splashform.workbenchUi.MarkdownText
 import org.splashform.workbenchUi.Tab
@@ -100,7 +101,7 @@ fun ClassActions.classesContextMenu(classes: List<BmmClass>): List<ContextMenuIt
 /**
  * The views of [bmmClass], as tabs: its specification (own features); the features and
  * properties of its flat form; its closure under its properties; its ancestors and descendants;
- * its BMML source. An enumeration has no flat features, properties or closure (its values are
+ * its BMML source; its validity (the errors and warnings of the compiler). An enumeration has no flat features, properties or closure (its values are
  * in its specification). The view [selectedId] is selected if not null, else the specification. Class names in the views act through [actions]. The data of each
  * view is only computed when it is first shown.
  */
@@ -111,6 +112,7 @@ fun classViewTabs(bmmClass: BmmClass, actions: ClassActions, selectedId: String?
     val closure by lazy { TreeState(ClosureTreeSource(bmmClass)).also { it -> it.expand(it.roots.first()) } }
     val closureSelection = mutableStateOf<String?>(null)
     val source by lazy { classSource(bmmClass) }
+    val statuses by lazy { classStatuses(bmmClass) }
     val ancestors by lazy { TreeState(AncestorsTreeSource(bmmClass)).also { it -> it.expandAll() } }
     val descendants by lazy { TreeState(DescendantsTreeSource(bmmClass)).also { it -> it.expandAll() } }
 
@@ -118,7 +120,7 @@ fun classViewTabs(bmmClass: BmmClass, actions: ClassActions, selectedId: String?
         is BmmEnumeration -> emptyList()
         else -> listOf(
             Tab(FLAT_TAB, "Flat") { FeatureTable(bmmClass, flatFeatures, "Feature", actions, flatInvariants) },
-            Tab(PROPERTIES_TAB, "Properties") { FeatureTable(bmmClass, flatProperties, "Property", actions) },
+            Tab(PROPERTIES_TAB, "Properties") { PropertyTable(bmmClass, flatProperties, actions) },
             Tab(CLOSURE_TAB, "Closure") { ClosureTree(closure, closureSelection, actions) }
         )
     }
@@ -129,7 +131,8 @@ fun classViewTabs(bmmClass: BmmClass, actions: ClassActions, selectedId: String?
             listOf(
                 Tab(ANCESTORS_TAB, "Ancestors") { InheritanceTree(ancestors, actions) },
                 Tab(DESCENDANTS_TAB, "Descendants") { InheritanceTree(descendants, actions) },
-                Tab(SOURCE_TAB, "Source") { SourceView(source) }
+                Tab(SOURCE_TAB, "Source") { SourceView(source) },
+                Tab(VALIDITY_TAB, "Validity") { ValidityView(bmmClass, statuses) }
             )
         ).forEach { it -> open(it) }
         select(selectedId?.takeIf { id -> tabs.any { it -> it.id == id } } ?: SPEC_TAB)
@@ -273,20 +276,9 @@ private fun FeatureTable(bmmClass: BmmClass, rows: List<FlatFeatureRow>, nameTit
     TableView(
         rows,
         listOf(
-            TableColumn(
-                "From class",
-                0.16f,
-                onClick = { it -> actions.open(it.fromClass) },
-                contextMenu = { it -> if (it.fromClass === bmmClass) emptyList() else actions.classContextMenu(it.fromClass) },
-                icon = { it -> if (it.fromClass === bmmClass) null else BmmIcons.painter(it.fromClass) }
-            ) { it -> if (it.fromClass === bmmClass) "" else it.fromClass.name },
+            fromClassColumn(bmmClass, actions, 0.16f),
             TableColumn(nameTitle, 0.20f, monospace = true, icon = { it -> BmmIcons.painter(it.feature) }) { it -> featureName(it.feature) },
-            TableColumn(
-                "Type",
-                0.20f,
-                monospace = true,
-                contextMenu = { it -> actions.classesContextMenu(typeClasses(it.feature.bmmType)) }
-            ) { it -> featureType(it.feature) },
+            typeColumn(actions, 0.20f),
             TableColumn("Multiplicity", 0.12f, monospace = true) { it -> featureMultiplicity(it.feature) },
             TableColumn("Description", 0.32f, markdown = true) { it -> firstParagraph(displayText(it.feature.documentation)) }
         ),
@@ -294,6 +286,49 @@ private fun FeatureTable(bmmClass: BmmClass, rows: List<FlatFeatureRow>, nameTit
         footer = invariants?.let { rows -> { invariantItems(rows, bmmClass, actions) } }
     )
 }
+
+/**
+ * Table of the flat properties of [bmmClass] ([rows]): as [FeatureTable], without the
+ * description, which is shown instead when hovering over a property (see [TableColumn.tooltip]).
+ */
+@Composable
+private fun PropertyTable(bmmClass: BmmClass, rows: List<FlatFeatureRow>, actions: ClassActions) {
+    TableView(
+        rows,
+        listOf(
+            fromClassColumn(bmmClass, actions, 0.24f),
+            TableColumn(
+                "Property",
+                0.28f,
+                monospace = true,
+                icon = { it -> BmmIcons.painter(it.feature) },
+                tooltip = { it -> displayText(it.feature.documentation) }
+            ) { it -> featureName(it.feature) },
+            typeColumn(actions, 0.32f),
+            TableColumn("Multiplicity", 0.16f, monospace = true) { it -> featureMultiplicity(it.feature) }
+        ),
+        Modifier.fillMaxSize().padding(8.dp)
+    )
+}
+
+/** Column of the class a feature is from, in a table of the flat features of [bmmClass]: empty if [bmmClass]. */
+private fun fromClassColumn(bmmClass: BmmClass, actions: ClassActions, weight: Float): TableColumn<FlatFeatureRow> =
+    TableColumn(
+        "From class",
+        weight,
+        onClick = { it -> actions.open(it.fromClass) },
+        contextMenu = { it -> if (it.fromClass === bmmClass) emptyList() else actions.classContextMenu(it.fromClass) },
+        icon = { it -> if (it.fromClass === bmmClass) null else BmmIcons.painter(it.fromClass) }
+    ) { it -> if (it.fromClass === bmmClass) "" else it.fromClass.name }
+
+/** Column of the type of a feature, with the context menu of the classes of the type. */
+private fun typeColumn(actions: ClassActions, weight: Float): TableColumn<FlatFeatureRow> =
+    TableColumn(
+        "Type",
+        weight,
+        monospace = true,
+        contextMenu = { it -> actions.classesContextMenu(typeClasses(it.feature.bmmType)) }
+    ) { it -> featureType(it.feature) }
 
 /**
  * The closure tree of a class (see [ClosureTreeSource]): a click selects a node; a double click
@@ -386,6 +421,29 @@ private fun SourceView(source: ClassSource) {
     }
 }
 
+/** The errors and warnings of the compiler for [bmmClass], one per line, as plain text. */
+@Composable
+private fun ValidityView(bmmClass: BmmClass, statuses: List<CompileStatus>) {
+    when {
+        statuses.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text("No errors or warnings for ${bmmClass.name}", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
+        }
+        else -> {
+            val verticalScroll = rememberScrollState()
+            Box(Modifier.fillMaxSize().padding(8.dp)) {
+                SelectionContainer(Modifier.fillMaxSize().padding(end = 12.dp).verticalScroll(verticalScroll)) {
+                    Text(
+                        statuses.joinToString("\n") { it -> "[${it.level.name}] $it" },
+                        fontFamily = FontFamily.Monospace,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+                VerticalScrollbar(rememberScrollbarAdapter(verticalScroll), Modifier.align(Alignment.CenterEnd))
+            }
+        }
+    }
+}
+
 // ---- Parts ----
 
 @Composable
@@ -425,3 +483,4 @@ private const val CLOSURE_TAB: String = "closure"
 private const val ANCESTORS_TAB: String = "ancestors"
 private const val DESCENDANTS_TAB: String = "descendants"
 private const val SOURCE_TAB: String = "source"
+private const val VALIDITY_TAB: String = "validity"

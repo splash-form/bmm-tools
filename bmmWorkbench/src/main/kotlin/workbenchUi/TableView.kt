@@ -1,7 +1,15 @@
 package org.splashform.workbenchUi
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ContextMenuArea
+import androidx.compose.foundation.TooltipArea
+import androidx.compose.foundation.TooltipPlacement
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.foundation.ContextMenuItem
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -35,7 +43,8 @@ import androidx.compose.ui.unit.dp
  * calling it with their row; [contextMenu], if set, gives the menu shown on a right click on a
  * cell (if not empty); [icon], if set, gives the icon shown before the text of a cell (if not
  * null); [monospace] shows the cells in a monospace font; [markdown] renders their text as
- * Markdown (see [MarkdownText]).
+ * Markdown (see [MarkdownText]); [tooltip], if set, gives a text (Markdown) shown when the
+ * cursor rests on a cell for [TOOLTIP_DELAY_MILLIS] (if not empty).
  */
 class TableColumn<T>(
     title: String,
@@ -45,6 +54,7 @@ class TableColumn<T>(
     contextMenu: ((T) -> List<ContextMenuItem>)? = null,
     icon: (@Composable (T) -> Painter?)? = null,
     markdown: Boolean = false,
+    tooltip: ((T) -> String)? = null,
     text: (T) -> String
 ) {
     val title: String = title
@@ -60,6 +70,8 @@ class TableColumn<T>(
     val icon: (@Composable (T) -> Painter?)? = icon
 
     val markdown: Boolean = markdown
+
+    val tooltip: ((T) -> String)? = tooltip
 
     val text: (T) -> String = text
 }
@@ -101,8 +113,39 @@ fun <T> TableView(rows: List<T>, columns: List<TableColumn<T>>, modifier: Modifi
     }
 }
 
+// TooltipArea is experimental in Compose Desktop (but long stable in use)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun <T> Cell(row: T, column: TableColumn<T>, modifier: Modifier) {
+    when (val tooltip = column.tooltip?.invoke(row)?.takeIf { it -> it.isNotBlank() }) {
+        null -> CellContent(row, column, modifier)
+        // the cell's width comes from [modifier], so it goes on the tooltip area
+        else -> TooltipArea(
+            tooltip = { CellTooltip(tooltip) },
+            modifier = modifier,
+            delayMillis = TOOLTIP_DELAY_MILLIS,
+            tooltipPlacement = TooltipPlacement.CursorPoint(offset = DpOffset(0.dp, 16.dp))
+        ) {
+            CellContent(row, column, Modifier)
+        }
+    }
+}
+
+@Composable
+private fun CellTooltip(text: String) {
+    Surface(
+        Modifier.widthIn(max = TOOLTIP_MAX_WIDTH.dp),
+        shape = RoundedCornerShape(6.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        shadowElevation = 6.dp
+    ) {
+        MarkdownText(text, Modifier.padding(horizontal = 10.dp, vertical = 8.dp))
+    }
+}
+
+@Composable
+private fun <T> CellContent(row: T, column: TableColumn<T>, modifier: Modifier) {
     val onClick = column.onClick
     val contextMenu = column.contextMenu
     when (contextMenu) {
@@ -152,4 +195,8 @@ private fun <T> CellLabel(row: T, column: TableColumn<T>, onClick: ((T) -> Unit)
 }
 
 private const val CELL_PADDING: Int = 6
+private const val TOOLTIP_MAX_WIDTH: Int = 480
+
+/** Time the cursor must rest on a cell for its tooltip to show. */
+const val TOOLTIP_DELAY_MILLIS: Int = 2000
 private const val SCROLLBAR_SPACE: Int = 12

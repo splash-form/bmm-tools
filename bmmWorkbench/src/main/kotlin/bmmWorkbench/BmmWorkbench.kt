@@ -37,6 +37,8 @@ import kotlinx.coroutines.launch
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.grammarUtils.LogLevel
 import org.splashform.grammarUtils.LoggerConfig
+import org.splashform.workbenchUi.ConsoleLog
+import org.splashform.workbenchUi.ConsolePane
 import org.splashform.workbenchUi.HorizontalSplitPane
 import org.splashform.workbenchUi.SearchField
 import org.splashform.workbenchUi.TabbedPane
@@ -50,9 +52,12 @@ import javax.swing.JFileChooser
  */
 fun main(args: Array<String>) {
     LoggerConfig.autoDetect(LogLevel.WARN)
+    // the log also goes to the console of the window, as well as where it is routed above
+    val console = ConsoleLog()
+    teeLoggerTo(console)
     val initialPath = args.firstOrNull()
     application {
-        val state = remember { WorkbenchState() }
+        val state = remember { WorkbenchState(console) }
         Window(
             onCloseRequest = ::exitApplication,
             title = WINDOW_TITLE,
@@ -86,6 +91,9 @@ private fun FrameWindowScope.WorkbenchMenuBar(state: WorkbenchState, scope: Coro
             Item("Close all tabs", enabled = state.tabs.tabs.isNotEmpty()) { state.tabs.closeAll() }
             Separator()
             Item("Exit") { onExit() }
+        }
+        Menu("View", mnemonic = 'V') {
+            CheckboxItem("Console", checked = state.isConsoleExpanded) { it -> state.isConsoleExpanded = it }
         }
     }
 }
@@ -134,6 +142,7 @@ private fun WorkbenchContent(state: WorkbenchState) {
                     }
                 }
             )
+            ConsolePane(state.console, state.isConsoleExpanded, onToggle = { state.isConsoleExpanded = !state.isConsoleExpanded })
             HorizontalDivider()
             StatusBar(state)
         }

@@ -1,5 +1,6 @@
 package org.splashform.bmmWorkbench
 
+import bmmCompiler.BmmModelRepository
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
 import org.splashform.bmmModel.metaModel.feature.BmmFeature
 import org.splashform.bmmModel.metaModel.feature.BmmProcedure
@@ -10,6 +11,7 @@ import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.metaClass.BmmEnumeration
 import org.splashform.bmmModel.metaModel.type.BmmModelType
 import org.splashform.bmmModel.metaModel.type.BmmType
+import org.splashform.grammarUtils.logger.CompileStatus
 import org.splashform.workbenchUi.TreeItem
 import org.splashform.workbenchUi.TreeSource
 import java.io.File
@@ -303,3 +305,17 @@ fun classSource(bmmClass: BmmClass): ClassSource {
         }
     }
 }
+
+// ---- Validity ----
+
+/**
+ * The errors and warnings reported by the compiler for [bmmClass], in the order reported: those
+ * recorded under its name by the error reporter of each model that has the class (a class
+ * imported into other models is also in their class definitions, so the same status may be found
+ * more than once).
+ */
+fun classStatuses(bmmClass: BmmClass): List<CompileStatus> =
+    BmmModelRepository.items.values
+        .filter { item -> item.model.classDefinitions.values.any { it -> it === bmmClass } }
+        .flatMap { item -> item.errorReporter.statusListForPath(bmmClass.name) }
+        .distinct()

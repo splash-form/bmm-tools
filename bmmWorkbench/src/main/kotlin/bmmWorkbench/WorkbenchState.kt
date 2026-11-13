@@ -8,6 +8,7 @@ import kotlinx.coroutines.withContext
 import org.splashform.bmmCompiler.BmmCompiler
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.modelAccess.BmmModelAccess
+import org.splashform.workbenchUi.ConsoleLog
 import org.splashform.workbenchUi.Tab
 import org.splashform.workbenchUi.TabsState
 import org.splashform.workbenchUi.TreeItem
@@ -17,10 +18,15 @@ import java.util.prefs.Preferences
 
 /**
  * UI state of the BMM workbench: the BMM repository loaded, the tree of its models, the node
- * selected, the tabs open, and a status message. It carries out the [ClassActions] on the class
- * names shown in any view.
+ * selected, the tabs open, a status message, and the [console] of the log. It carries out the
+ * [ClassActions] on the class names shown in any view.
  */
-class WorkbenchState : ClassActions {
+class WorkbenchState(console: ConsoleLog) : ClassActions {
+
+    /** Output of the log (see [teeLoggerTo]). */
+    val console: ConsoleLog = console
+
+    var isConsoleExpanded: Boolean by mutableStateOf(false)
 
     /** Root directory of the BMM repository loaded, if any. */
     var repositoryPath: String? by mutableStateOf(null)
@@ -71,10 +77,12 @@ class WorkbenchState : ClassActions {
         classes = allClasses(models)
         isLoading = false
         status = when {
-            BmmCompiler.phaseFailed -> "Failed to load $path (see the log)"
+            BmmCompiler.phaseFailed -> "Failed to load $path (see the console)"
             else -> "Loaded ${models.size} models from $path"
         }
         loadStatus = status
+        if (BmmCompiler.phaseFailed)
+            isConsoleExpanded = true
         runCatching { preferences.put(LAST_REPOSITORY_KEY, path) }
     }
 
@@ -114,11 +122,22 @@ class WorkbenchState : ClassActions {
             else -> false
         }
 
+    /**
+     * Open the tab of [bmmClass] as in [ClassActions.open], showing the same view as the class
+     * tab selected before, if the class has it (so that the view stays the same while moving
+     * from class to class).
+     */
     override fun open(bmmClass: BmmClass) {
         val tabId = classTabId(bmmClass)
-        when {
-            tabs.tabs.any { it -> it.id == tabId } -> tabs.select(tabId)
-            else -> tabs.open(classTab(bmmClass, null))
+        val viewId = (tabs.selected?.payload as? TabsState)?.selectedId
+        when (val existing = tabs.tabs.firstOrNull { it -> it.id == tabId }) {
+            null -> tabs.open(classTab(bmmClass, viewId))
+            else -> {
+                val views = existing.payload as? TabsState
+                if (viewId != null && views != null && views.tabs.any { it -> it.id == viewId })
+                    views.select(viewId)
+                tabs.select(tabId)
+            }
         }
     }
 
