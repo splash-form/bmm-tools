@@ -111,11 +111,10 @@ object BmmCompiler {
     }
 
     /**
-     * Scan a directory structure for BMM files. It must find the immediate children
-     * 'domain-xxx', 'foundation' and 'representation' directories.
+     * Scan a directory structure for BMM files. It must find the immediate children 'domain-xxx', 'foundation' and
+     * 'representation' directories.
      *
-     * Minimally parse all the files. Then merge all imported packages upwards into
-     * the models that import them.
+     * Minimally parse all the files. Then merge all imported packages upwards into the models that import them.
      *
      * The result is minimally created BmmClass objects populating each BmmModel, where
      * a BmmModel corresponds to one top-level directory in 'domain-xxx', or another
@@ -142,7 +141,6 @@ object BmmCompiler {
                         val builder = BmmModelBuilder(absBmmSrcDir, publisherDir,tld.name)
                         Logger.trace {"============== Pass 0 - parse ${publisherDir}:${tld.name} classes ==============="}
                         builder.loadModel()
-
                         BmmModelRepository.addModel(builder)
                     }
             }

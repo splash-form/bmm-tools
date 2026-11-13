@@ -121,16 +121,30 @@ class BmmModelBuilder(srcRootDir: File, publisherModelDir: File, topLevelModelDi
 
             // report results - these are Parser level results.
             if (reader.errors.hasErrors()) {
-                Logger.error{"ERRORS:  ------------- ${childFile.shortPath(4)} ------------"}
+                // Logger.error{"ERRORS:  ------------- ${childFile.shortPath(4)} ------------"}
                 reader.errors.errors().forEach { it ->
-                    Logger.error{"  *** ${listener.classBaseName}.${BmmDefinitions.BMM4_MODEL_FILE_EXTENSION}:${it.lineNumber}: ${it.qualifiedMessage()}"}
+                    // use the following line for direct logging
+                    // Logger.error{"  *** ${listener.classBaseName}.${BmmDefinitions.BMM4_MODEL_FILE_EXTENSION}:${it.lineNumber}: ${it.qualifiedMessage()}"}
+                    errorReporter.reportError(
+                        listener.artifactMetatype,
+                        listener.classBaseName,
+                        it.lineNumber,
+                        it.qualifiedMessage()
+                    )
                 }
-                throw BmmBuilderException("  Parse failed")
+                // throw BmmBuilderException("  Parse failed")
             } else {
                 if (reader.errors.hasWarnings()) {
-                    Logger.warn{"WARNINGS:  ------------- ${childFile.shortPath(4)} ------------"}
+                    // Logger.warn{"WARNINGS:  ------------- ${childFile.shortPath(4)} ------------"}
                     reader.errors.warnings().forEach { it ->
-                        Logger.warn{"  *** ${listener.classBaseName}.${BmmDefinitions.BMM4_MODEL_FILE_EXTENSION}:${it.lineNumber}: ${it.qualifiedMessage()}"}
+                        // use the following line for direct logging
+                        // Logger.warn{"  *** ${listener.classBaseName}.${BmmDefinitions.BMM4_MODEL_FILE_EXTENSION}:${it.lineNumber}: ${it.qualifiedMessage()}"}
+                        errorReporter.reportWarning(
+                            listener.artifactMetatype,
+                            listener.classBaseName,
+                            it.lineNumber,
+                            it.qualifiedMessage()
+                        )
                     }
                 }
                 val bmmClass = bmmModelBuildContext.bmmClass(listener.classBaseName)
@@ -191,31 +205,28 @@ class BmmModelBuilder(srcRootDir: File, publisherModelDir: File, topLevelModelDi
     fun populateModel () {
         require(compileState == CS_PARSED) {"buildModel() only callable in PARSED state"}
 
-        try {
-            // build all the class definitions
-            bmmModelBuildContext.bmmEnumAsts.values.forEach { ctx ->
-                val visitor = BmmClassBuilderVisitor(bmmModelBuildContext, errorReporter)
-                Logger.debug { "     Pass 1: BUILD enumeration for ${ctx.bmmEnumeration.name}" }
-                visitor.visitBmmEnumDecl(ctx.ctx)
-            }
-
-            bmmModelBuildContext.bmmClassAsts.values.forEach { ctx ->
-                val visitor = BmmClassBuilderVisitor(bmmModelBuildContext, errorReporter)
-                Logger.debug { "     Pass 1: BUILD class for ${ctx.bmmClass.name}" }
-                visitor.visitBmmClassDecl(ctx.ctx)
-            }
-
-            //
-            // Perform build steps that can only be done when all classes are fully built, e.g.
-            // adjust Any inheritance; re-order packages according to meta-data and so on.
-            //
-            bmmModel.finalise()
-
-            _compileState = CS_BUILT
-
-        } catch (e: BmmBuilderException) {
-            errorReporter.logAll(CompilerOptions.reportingLevel)
+        // build all the class definitions
+        bmmModelBuildContext.bmmEnumAsts.values.forEach { ctx ->
+            val visitor = BmmClassBuilderVisitor(bmmModelBuildContext, errorReporter)
+            Logger.debug { "     Pass 1: BUILD enumeration for ${ctx.bmmEnumeration.name}" }
+            visitor.visitBmmEnumDecl(ctx.ctx)
         }
+
+        bmmModelBuildContext.bmmClassAsts.values.forEach { ctx ->
+            val visitor = BmmClassBuilderVisitor(bmmModelBuildContext, errorReporter)
+            Logger.debug { "     Pass 1: BUILD class for ${ctx.bmmClass.name}" }
+            visitor.visitBmmClassDecl(ctx.ctx)
+        }
+
+        //
+        // Perform build steps that can only be done when all classes are fully built, e.g.
+        // adjust Any inheritance; re-order packages according to meta-data and so on.
+        //
+        bmmModel.finalise()
+
+        _compileState = CS_BUILT
+
+        errorReporter.logAll(CompilerOptions.reportingLevel)
     }
 
     /**
@@ -224,20 +235,16 @@ class BmmModelBuilder(srcRootDir: File, publisherModelDir: File, topLevelModelDi
     fun validateModel () {
         require(compileState == CS_BUILT) {"validateModel() only callable in BUILT state"}
 
-        try {
-            val validator = BmmModelValidator(bmmModel, errorReporter)
+        val validator = BmmModelValidator(bmmModel, errorReporter)
 
-            errorReporter.clear()
-            validator.validate()
+        validator.validate()
 
-            if (!errorReporter.hasStatuses(LogLevel.ERROR)) {
-                errorReporter.logAll(CompilerOptions.reportingLevel)
-                _compileState = CS_VALIDATED
-            }
-
-        } catch (e: BmmBuilderException) {
+        if (!errorReporter.hasStatuses(LogLevel.ERROR)) {
             errorReporter.logAll(CompilerOptions.reportingLevel)
+            _compileState = CS_VALIDATED
         }
+
+        errorReporter.logAll(CompilerOptions.reportingLevel)
     }
 
     fun reportError (bmmClass: BmmClass, msg: String) {

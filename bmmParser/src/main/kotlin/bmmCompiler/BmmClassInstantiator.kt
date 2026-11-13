@@ -19,6 +19,7 @@ class BmmClassInstantiator (bmmlFile: File, bmmModelBuildContext: BmmModelBuildC
     val bmmlFile = bmmlFile
     var bmmModelAstContext = bmmModelBuildContext
     var classBaseName: String = ""
+    var artifactMetatype: String = "class"
     var bmmSourceDescriptor: BmmSourceArtifact = BmmSourceArtifact("dummy")
 
     var featureDoc: MutableMap<String, String> = mutableMapOf()
@@ -33,11 +34,13 @@ class BmmClassInstantiator (bmmlFile: File, bmmModelBuildContext: BmmModelBuildC
     }
 
     override fun enterBmmClassDecl (ctx: BmmlParser.BmmClassDeclContext) {
+        artifactMetatype = ctx.SYM_CLASS().text
         classBaseName = ctx.classNameDecl().simpleTypeName().text
         Logger.debug {"            CREATE class & antlr AST -> $classBaseName"}
     }
 
     override fun enterBmmEnumDecl (ctx: BmmlParser.BmmEnumDeclContext) {
+        artifactMetatype = ctx.SYM_ENUMERATION().text
         classBaseName = ctx.classNameDecl().simpleTypeName().text
         Logger.debug {"            CREATE enumeration & antlr AST -> $classBaseName"}
     }
