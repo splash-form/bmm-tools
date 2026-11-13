@@ -26,6 +26,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyShortcut
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.FrameWindowScope
 import androidx.compose.ui.window.MenuBar
@@ -44,6 +47,7 @@ import org.splashform.workbenchUi.SearchField
 import org.splashform.workbenchUi.TabbedPane
 import org.splashform.workbenchUi.TreeView
 import javax.swing.JFileChooser
+import org.jetbrains.skia.Image as SkiaImage
 
 /**
  * BMM workbench: a desktop (Compose Multiplatform) browser of a BMM repository. Usage:
@@ -58,9 +62,11 @@ fun main(args: Array<String>) {
     val initialPath = args.firstOrNull()
     application {
         val state = remember { WorkbenchState(console) }
+        val icon = remember { appIcon() }
         Window(
             onCloseRequest = ::exitApplication,
             title = WINDOW_TITLE,
+            icon = icon,
             state = rememberWindowState(width = 1200.dp, height = 800.dp)
         ) {
             val scope = rememberCoroutineScope()
@@ -74,6 +80,10 @@ fun main(args: Array<String>) {
         }
     }
 }
+
+/** The icon of the application (the SPLASH logo), shown by the window manager. */
+private fun appIcon(): Painter =
+    BitmapPainter(SkiaImage.makeFromEncoded(WorkbenchState::class.java.getResourceAsStream(APP_ICON)!!.use { it -> it.readBytes() }).toComposeImageBitmap())
 
 // ---- Menus ----
 
@@ -188,4 +198,5 @@ private fun WorkbenchTheme(content: @Composable () -> Unit) {
 }
 
 private const val WINDOW_TITLE: String = "BMM Workbench"
+private const val APP_ICON: String = "/icons/app/splash-logo.png"
 private const val SEARCH_FIELD_WIDTH: Int = 320

@@ -35,6 +35,10 @@ compose.desktop {
             targetFormats(TargetFormat.Deb, TargetFormat.Dmg, TargetFormat.Msi)
             packageName = "bmm-workbench"
             packageVersion = "1.0.0"
+            linux {
+                // the SPLASH logo (splash-media images-src/logo/splash-logo3.png) on a white tile
+                iconFile.set(project.file("src/main/resources/icons/app/splash-logo.png"))
+            }
         }
     }
 }
