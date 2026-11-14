@@ -44,7 +44,8 @@ import androidx.compose.ui.unit.dp
  * cell (if not empty); [icon], if set, gives the icon shown before the text of a cell (if not
  * null); [monospace] shows the cells in a monospace font; [markdown] renders their text as
  * Markdown (see [MarkdownText]); [tooltip], if set, gives a text (Markdown) shown when the
- * cursor rests on a cell for [TOOLTIP_DELAY_MILLIS] (if not empty).
+ * cursor rests on a cell for [TOOLTIP_DELAY_MILLIS] (if not empty); [links], if set, gives the
+ * text of a cell in parts, some of which may be links (see [linkedText]), instead of [text].
  */
 class TableColumn<T>(
     title: String,
@@ -55,6 +56,7 @@ class TableColumn<T>(
     icon: (@Composable (T) -> Painter?)? = null,
     markdown: Boolean = false,
     tooltip: ((T) -> String)? = null,
+    links: ((T) -> List<TextPart>)? = null,
     text: (T) -> String
 ) {
     val title: String = title
@@ -72,6 +74,8 @@ class TableColumn<T>(
     val markdown: Boolean = markdown
 
     val tooltip: ((T) -> String)? = tooltip
+
+    val links: ((T) -> List<TextPart>)? = links
 
     val text: (T) -> String = text
 }
@@ -175,8 +179,16 @@ private fun <T> CellText(row: T, column: TableColumn<T>, onClick: ((T) -> Unit)?
 
 @Composable
 private fun <T> CellLabel(row: T, column: TableColumn<T>, onClick: ((T) -> Unit)?, modifier: Modifier) {
+    val links = column.links
     when {
         column.markdown -> MarkdownText(column.text(row), modifier.padding(horizontal = CELL_PADDING.dp))
+        links != null -> Text(
+            linkedText(links(row)),
+            modifier = modifier.padding(horizontal = CELL_PADDING.dp),
+            color = MaterialTheme.colorScheme.onSurface,
+            fontFamily = if (column.monospace) FontFamily.Monospace else null,
+            style = MaterialTheme.typography.bodyMedium
+        )
         else -> Text(
             column.text(row),
             modifier = when (onClick) {

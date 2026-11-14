@@ -1,4 +1,5 @@
 import org.splashform.bmmCompiler.BmmCompiler
+import org.splashform.bmmModel.metaModel.feature.BmmRoutine
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.metaClass.BmmEnumeration
 import org.splashform.bmmModel.metaModel.metaClass.BmmEnumerationInteger
@@ -19,6 +20,10 @@ import org.splashform.bmmWorkbench.matchingClasses
 import org.splashform.bmmWorkbench.featureName
 import org.splashform.bmmWorkbench.featureMultiplicity
 import org.splashform.bmmWorkbench.featureType
+import org.splashform.bmmWorkbench.featureNameParts
+import org.splashform.bmmWorkbench.featureTypeParts
+import org.splashform.bmmWorkbench.typeClasses
+import org.splashform.bmmWorkbench.typeParts
 import org.splashform.bmmWorkbench.flatFeatureRows
 import org.splashform.bmmWorkbench.flatPropertyRows
 import org.splashform.workbenchUi.TreeItem
@@ -64,6 +69,33 @@ class ClassViewsTest {
         val name = rows.getValue("name").feature
         assertEquals("DV_TEXT", featureType(name))
         assertEquals("1", featureMultiplicity(name))
+    }
+
+    @Test
+    fun featurePartsNameClasses() {
+        val classes = listOf("COMPOSITION", "CLUSTER", "DV_INTERVAL", "LOCATABLE", "OBSERVATION", "List").map { it -> healthcareClass(it) }
+        val features = classes.flatMap { it -> flatFeatureRows(it) }.map { it -> it.feature }
+        // the parts make up the same text as the plain forms
+        features.forEach { it ->
+            assertEquals(featureName(it), featureNameParts(it).joinToString("") { part -> part.text })
+            assertEquals(featureType(it), featureTypeParts(it).joinToString("") { part -> part.text })
+        }
+        val rows = flatFeatureRows(healthcareClass("COMPOSITION")).associateBy { it -> it.feature.name }
+        val content = featureTypeParts(rows.getValue("content").feature)
+        assertTrue(content.any { it -> it.bmmClass?.name == "List" } && content.any { it -> it.bmmClass?.name == "CONTENT_ITEM" }, content.toString())
+        assertTrue(content.filter { it -> it.bmmClass == null }.all { it -> it.text.none { ch -> ch.isLetter() } }, content.toString())
+        // the types of parameters of routines are linked, not their names
+        val routine = features.first { it -> it is BmmRoutine && it.parameters.isNotEmpty() } as BmmRoutine
+        val parameter = routine.parameters.values.first()
+        val parts = featureNameParts(routine)
+        assertTrue(parts.none { it -> it.bmmClass != null && it.text == parameter.name })
+        assertTrue(parts.single { it -> it.text == parameter.name }.isArgumentName, parts.toString())
+        assertEquals(typeClasses(parameter.bmmType).first(), parts.first { it -> it.bmmClass != null }.bmmClass, parts.toString())
+
+        // the classes of the argument types of lambdas are named too, e.g. for_all (test: (V) -> Boolean)
+        val forAll = flatFeatureRows(healthcareClass("List")).first { it -> it.feature.name == "for_all" }.feature
+        val forAllParts = featureNameParts(forAll)
+        assertTrue(forAllParts.any { it -> it.text == "Boolean" && it.bmmClass?.name == "Boolean" }, forAllParts.toString())
     }
 
     @Test
@@ -166,6 +198,15 @@ class ClassViewsTest {
         val ancestors = allItems(AncestorsTreeSource(observation)).map { it -> it.label }
         println("OBSERVATION ancestors: $ancestors")
         assertTrue("LOCATABLE" in ancestors && "ENTRY" in ancestors)
+
+        // each ancestor below the root has the type through which it is inherited
+        val source = AncestorsTreeSource(observation)
+        allItems(source).forEach { it ->
+            when (it.payload) {
+                observation -> assertEquals(null, source.type(it))
+                else -> assertEquals(it.label, source.type(it)?.let { type -> typeParts(type).joinToString("") { part -> part.text } })
+            }
+        }
 
         val descendants = allItems(DescendantsTreeSource(healthcareClass("ENTRY"))).map { it -> it.label }
         assertTrue("OBSERVATION" in descendants && "CARE_ENTRY" in descendants)

@@ -1,7 +1,12 @@
 import org.splashform.bmmCompiler.BmmCompiler
+import org.splashform.bmmModel.metaModel.model.BmmPackage
+import org.splashform.bmmModel.metaModel.model.BmmPackageContainer
 import org.splashform.bmmModel.modelAccess.BmmModelAccess
+import org.splashform.bmmWorkbench.classBadges
 import org.splashform.bmmWorkbench.classStatuses
+import org.splashform.bmmWorkbench.containerBadges
 import org.splashform.grammarUtils.LogLevel
+import org.splashform.workbenchUi.IconBadge
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.Test
@@ -33,6 +38,23 @@ class ClassStatusesTest {
 
             val section = BmmModelAccess.bmmModels.values.mapNotNull { it -> it.classDefinitions["SECTION"] }.first()
             assertEquals(emptyList(), classStatuses(section))
+
+            val badges = classBadges(listOf(composition, section))
+            assertEquals(mapOf(composition.classPath to IconBadge.ERROR), badges)
+
+            // every model and package on the way down to COMPOSITION carries its error, and
+            // nothing else carries a badge
+            val models = BmmModelAccess.bmmModels.values.toList()
+            val containers = containerBadges(models, badges)
+            fun pathTo(container: BmmPackageContainer): List<BmmPackageContainer>? =
+                when {
+                    container is BmmPackage && container.classes.any { it -> it.classPath == composition.classPath } -> listOf(container)
+                    else -> container.packages.values.firstNotNullOfOrNull { it -> pathTo(it) }?.let { it -> listOf(container) + it }
+                }
+            val paths = models.mapNotNull { it -> pathTo(it) }
+            assertTrue(paths.isNotEmpty())
+            assertEquals(paths.flatten().toSet(), containers.keys)
+            assertTrue(containers.values.all { it -> it == IconBadge.ERROR })
         } finally {
             copy.deleteRecursively()
         }

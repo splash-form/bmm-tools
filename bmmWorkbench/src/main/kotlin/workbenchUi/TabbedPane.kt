@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -108,13 +109,17 @@ class TabsState {
 
 /**
  * A strip of tabs over the page of the selected one, each with a close button if [closable];
- * [placeholder] is drawn if there are no tabs.
+ * [placeholder] is drawn if there are no tabs. A click on a tab selects it, then calls
+ * [onTabClick] with it (even if it was selected already). The page of a tab is composed afresh each time it
+ * is shown: whatever is to be kept while another tab is shown is to be kept in the tab's
+ * [Tab.payload] or [Tab.content].
  */
 @Composable
 fun TabbedPane(
     state: TabsState,
     modifier: Modifier = Modifier,
     closable: Boolean = true,
+    onTabClick: (Tab) -> Unit = { _ -> },
     placeholder: @Composable () -> Unit = {}
 ) {
     Column(modifier) {
@@ -126,7 +131,10 @@ fun TabbedPane(
                     Modifier
                         .width(IntrinsicSize.Max)
                         .background(if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant)
-                        .clickable { state.select(tab.id) }
+                        .clickable {
+                            state.select(tab.id)
+                            onTabClick(tab)
+                        }
                 ) {
                     Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         tab.icon?.invoke()?.let { it -> IconImage(it, Modifier.padding(end = 6.dp)) }
@@ -159,7 +167,12 @@ fun TabbedPane(
         }
         HorizontalDivider()
         Box(Modifier.fillMaxSize()) {
-            state.selected?.content?.invoke() ?: placeholder()
+            when (val selected = state.selected) {
+                null -> placeholder()
+                // each tab's page is composed afresh, so that what it remembers is its own, not
+                // that of the page shown before
+                else -> key(selected.id) { selected.content() }
+            }
         }
     }
 }

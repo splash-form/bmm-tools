@@ -9,9 +9,14 @@ import org.splashform.bmmModel.metaModel.feature.BmmRoutine
 import org.splashform.bmmModel.metaModel.feature.BmmTaggedExpression
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.metaClass.BmmEnumeration
+import org.splashform.bmmModel.metaModel.model.BmmModel
+import org.splashform.bmmModel.metaModel.model.BmmPackage
+import org.splashform.bmmModel.metaModel.model.BmmPackageContainer
 import org.splashform.bmmModel.metaModel.type.BmmModelType
 import org.splashform.bmmModel.metaModel.type.BmmType
+import org.splashform.grammarUtils.LogLevel
 import org.splashform.grammarUtils.logger.CompileStatus
+import org.splashform.workbenchUi.IconBadge
 import org.splashform.workbenchUi.TreeItem
 import org.splashform.workbenchUi.TreeSource
 import java.io.File
@@ -107,6 +112,27 @@ fun featureName(feature: BmmFeature): String =
         else -> feature.name
     }
 
+/**
+ * [featureName] in parts: the names of the parameters of a routine as argument names, their
+ * types in [classNameParts], the rest as plain parts.
+ */
+fun featureNameParts(feature: BmmFeature): List<ClassNamePart> =
+    when {
+        feature is BmmRoutine && feature.parameters.isNotEmpty() -> {
+            val parameters = feature.parameters.values.toList()
+            listOf(ClassNamePart("${feature.name}(")) +
+                parameters.flatMapIndexed { index, parameter ->
+                    val separator = if (index > 0) listOf(ClassNamePart(", ")) else emptyList()
+                    separator +
+                        ClassNamePart(parameter.name, isArgumentName = true) +
+                        ClassNamePart("${BmmSyntaxDefinitions.TYPE_DELIMITER} ") +
+                        typeParts(parameter.bmmType)
+                } +
+                ClassNamePart(")")
+        }
+        else -> listOf(ClassNamePart(feature.name))
+    }
+
 /** The type of [feature], e.g. 'List<ITEM>'; empty for a procedure. */
 fun featureType(feature: BmmFeature): String =
     when (feature) {
@@ -120,6 +146,45 @@ fun featureMultiplicity(feature: BmmFeature): String =
         is BmmProcedure -> ""
         else -> feature.objectMultiplicity.toString()
     }
+
+/** [featureType] in [classNameParts]; none for a procedure. */
+fun featureTypeParts(feature: BmmFeature): List<ClassNamePart> =
+    when (feature) {
+        is BmmProcedure -> emptyList()
+        else -> typeParts(feature.bmmType)
+    }
+
+/** The signature of [bmmType] (e.g. 'List<ITEM>') in [classNameParts]. */
+fun typeParts(bmmType: BmmType): List<ClassNamePart> =
+    classNameParts { format -> bmmType.typeSignatureAssociatedClass(format) }
+
+/**
+ * A part of a text naming classes: [text], which names [bmmClass] if it is set, or is the name
+ * of an argument of a routine if [isArgumentName].
+ */
+data class ClassNamePart(val text: String, val bmmClass: BmmClass? = null, val isArgumentName: Boolean = false)
+
+/**
+ * The text made by [signature] (e.g. [BmmType.typeSignatureAssociatedClass]), given the function
+ * formatting a class it names, as parts: each class named in it, and the plain text between.
+ */
+fun classNameParts(signature: ((BmmClass) -> String) -> String): List<ClassNamePart> {
+    val classes = mutableListOf<BmmClass>()
+    val text = signature { it ->
+        classes.add(it)
+        "$PART_MARK${classes.size - 1}$PART_MARK"
+    }
+    // the text between marks alternates: plain text, then the index of a class
+    return text.split(PART_MARK).mapIndexedNotNull { index, piece ->
+        when {
+            index % 2 == 1 -> classes[piece.toInt()].let { it -> ClassNamePart(it.name, it) }
+            piece.isEmpty() -> null
+            else -> ClassNamePart(piece)
+        }
+    }
+}
+
+private const val PART_MARK: Char = '\u0000'
 
 /**
  * The classes named in [bmmType], in the order they appear, without duplicates: e.g. List and
@@ -230,12 +295,18 @@ class AncestorsTreeSource(bmmClass: BmmClass) : TreeSource {
 
     val bmmClass: BmmClass = bmmClass
 
+    /** The type through which the class of each node below the root is inherited, by node id. */
+    private val types: MutableMap<String, BmmModelType> = mutableMapOf()
+
+    /** The type through which the class of [item] is inherited (e.g. 'CLUSTER<ITEM>'); null for the root. */
+    fun type(item: TreeItem): BmmModelType? = types[item.id]
+
     override fun roots(): List<TreeItem> = listOf(classItem("", bmmClass.name, bmmClass))
 
     override fun children(item: TreeItem): List<TreeItem> =
         when (val payload = item.payload) {
             is BmmClass -> payload.inheritanceParents.entries.sortedBy { it -> it.key }.map { (typeName, type) ->
-                classItem(item.id, typeName, type.definingClass)
+                classItem(item.id, typeName, type.definingClass).also { it -> types[it.id] = type }
             }
             else -> emptyList()
         }
@@ -306,6 +377,17 @@ fun classSource(bmmClass: BmmClass): ClassSource {
     }
 }
 
+/**
+ * The classes visible from [bmmClass]: those of the models that have it (their own classes, and
+ * those they import), sorted by name.
+ */
+fun visibleClasses(bmmClass: BmmClass): List<BmmClass> =
+    BmmModelRepository.items.values
+        .filter { item -> item.model.classDefinitions.values.any { it -> it === bmmClass } }
+        .flatMap { item -> item.model.classDefinitions.values }
+        .distinctBy { it -> it.name }
+        .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it -> it.name })
+
 // ---- Validity ----
 
 /**
@@ -319,3 +401,34 @@ fun classStatuses(bmmClass: BmmClass): List<CompileStatus> =
         .filter { item -> item.model.classDefinitions.values.any { it -> it === bmmClass } }
         .flatMap { item -> item.errorReporter.statusListForPath(bmmClass.name) }
         .distinct()
+
+/**
+ * The badge of the icon of each of [classes] that has errors or warnings (see [classStatuses]),
+ * by class path: [IconBadge.ERROR] if it has any error, else [IconBadge.WARNING].
+ */
+fun classBadges(classes: List<BmmClass>): Map<String, IconBadge> =
+    classes.mapNotNull { bmmClass ->
+        val levels = classStatuses(bmmClass).map { it -> it.level }
+        when {
+            LogLevel.ERROR in levels -> bmmClass.classPath to IconBadge.ERROR
+            LogLevel.WARN in levels -> bmmClass.classPath to IconBadge.WARNING
+            else -> null
+        }
+    }.toMap()
+
+/**
+ * The badge of each package of [models], and of each model, that contains (at any depth) a class
+ * with a badge in [classBadges]: the worst of the badges of those classes.
+ */
+fun containerBadges(models: List<BmmModel>, classBadges: Map<String, IconBadge>): Map<BmmPackageContainer, IconBadge> {
+    val result = mutableMapOf<BmmPackageContainer, IconBadge>()
+    fun badgeOf(container: BmmPackageContainer): IconBadge? {
+        val classes = (container as? BmmPackage)?.classes.orEmpty().mapNotNull { it -> classBadges[it.classPath] }
+        val packages = container.packages.values.mapNotNull { it -> badgeOf(it) }
+        val badge = (classes + packages).minOrNull()
+        badge?.let { it -> result[container] = it }
+        return badge
+    }
+    models.forEach { it -> badgeOf(it) }
+    return result
+}

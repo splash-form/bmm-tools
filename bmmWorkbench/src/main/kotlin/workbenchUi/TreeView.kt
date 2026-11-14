@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
@@ -57,8 +58,10 @@ interface TreeSource {
 /**
  * The state of a [TreeView] of [source]: the nodes expanded (with their children fetched), and
  * the scroll position. Held outside the view so that its owner can expand and reveal nodes.
+ * If [previous] (the state of an earlier tree of nodes with the same ids, e.g. before a reload),
+ * the nodes expanded in it that are still there are expanded, and the scroll position is kept.
  */
-class TreeState(source: TreeSource) {
+class TreeState(source: TreeSource, previous: TreeState? = null) {
 
     val source: TreeSource = source
 
@@ -67,10 +70,17 @@ class TreeState(source: TreeSource) {
     /** Children fetched so far, keyed by parent id; a node is expanded if its id is a key. */
     val expanded: MutableMap<String, List<TreeItem>> = mutableStateMapOf()
 
-    val listState: LazyListState = LazyListState()
+    val listState: LazyListState = LazyListState(
+        previous?.listState?.firstVisibleItemIndex ?: 0,
+        previous?.listState?.firstVisibleItemScrollOffset ?: 0
+    )
 
     /** Id of a node to scroll into view, once it is visible; null if none. */
     var scrollRequestId: String? by mutableStateOf(null)
+
+    init {
+        previous?.let { it -> expandIds(it.expanded.keys.toSet()) }
+    }
 
     fun isExpanded(item: TreeItem): Boolean = expanded.containsKey(item.id)
 
@@ -115,10 +125,22 @@ class TreeState(source: TreeSource) {
         return rootOrder(roots).firstNotNullOfOrNull { it -> search(it) }
     }
 
-    /** Expand the nodes of [path] (from a root) above its last one, and scroll that one into view. */
-    fun reveal(path: List<TreeItem>) {
+    /** Expand the nodes of [path] (from a root) above its last one, and, if [scroll], scroll that one into view. */
+    fun reveal(path: List<TreeItem>, scroll: Boolean = true) {
         path.dropLast(1).forEach { it -> expand(it) }
-        scrollRequestId = path.lastOrNull()?.id
+        if (scroll)
+            scrollRequestId = path.lastOrNull()?.id
+    }
+
+    /** Expand the nodes whose ids are in [ids], below expanded nodes (or roots) only. */
+    private fun expandIds(ids: Set<String>) {
+        fun expandSubtrees(items: List<TreeItem>) {
+            items.filter { it -> it.id in ids }.forEach { it ->
+                expand(it)
+                expanded[it.id]?.let { children -> expandSubtrees(children) }
+            }
+        }
+        expandSubtrees(roots)
     }
 
     /** The rows visible: the roots, and recursively the children of the expanded nodes. */
@@ -143,7 +165,8 @@ internal data class TreeRow(val item: TreeItem, val depth: Int)
  * expands or collapses it; a click on the node selects it ([onSelect]); a double click selects
  * and opens it ([onOpen], which returns true if it opened something), or else expands or collapses it;
  * a right click shows the [contextMenu] of the node, if not empty. A node is shown with its
- * [icon] if it has one, else with its kind (as text).
+ * [icon] if it has one, else with its kind (as text); its label is shown in the parts given by
+ * [labelParts], some of which may be links (see [linkedText]), if not null.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -154,7 +177,8 @@ fun TreeView(
     onSelect: (TreeItem) -> Unit = { _ -> },
     onOpen: (TreeItem) -> Boolean = { _ -> false },
     contextMenu: (TreeItem) -> List<ContextMenuItem> = { _ -> emptyList() },
-    icon: @Composable (TreeItem) -> Painter? = { _ -> null }
+    icon: @Composable (TreeItem) -> Painter? = { _ -> null },
+    labelParts: (TreeItem) -> List<TextPart>? = { _ -> null }
 ) {
     val rows = state.visibleRows()
 
@@ -207,7 +231,7 @@ fun TreeView(
                             )
                         }
                         Text(
-                            item.label,
+                            labelParts(item)?.let { it -> linkedText(it) } ?: AnnotatedString(item.label),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,

@@ -4,7 +4,6 @@ import androidx.compose.foundation.ContextMenuArea
 import androidx.compose.foundation.ContextMenuItem
 import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,7 +29,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import org.splashform.bmmModel.metaModel.feature.BmmFeature
@@ -44,8 +42,11 @@ import org.splashform.workbenchUi.TabbedPane
 import org.splashform.workbenchUi.TableColumn
 import org.splashform.workbenchUi.TableView
 import org.splashform.workbenchUi.TabsState
+import org.splashform.workbenchUi.TextPart
+import org.splashform.workbenchUi.TreeItem
 import org.splashform.workbenchUi.TreeState
 import org.splashform.workbenchUi.TreeView
+import org.splashform.workbenchUi.linkedText
 
 /**
  * Page of [bmmClass]: a header, over the [subTabs] of its views (see [classViewTabs]).
@@ -101,17 +102,20 @@ fun ClassActions.classesContextMenu(classes: List<BmmClass>): List<ContextMenuIt
 /**
  * The views of [bmmClass], as tabs: its specification (own features); the features and
  * properties of its flat form; its closure under its properties; its ancestors and descendants;
- * its BMML source; its validity (the errors and warnings of the compiler). An enumeration has no flat features, properties or closure (its values are
- * in its specification). The view [selectedId] is selected if not null, else the specification. Class names in the views act through [actions]. The data of each
- * view is only computed when it is first shown.
+ * its BMML source, which can be edited and saved through [sources]; its validity (the errors and
+ * warnings of the compiler). An enumeration has no flat features, properties or closure (its
+ * values are in its specification). The view [selectedId] is selected if not null, else the
+ * specification. Class names in the views act through [actions]. The data of each view is only
+ * computed when it is first shown.
  */
-fun classViewTabs(bmmClass: BmmClass, actions: ClassActions, selectedId: String? = null): TabsState {
+fun classViewTabs(bmmClass: BmmClass, actions: ClassActions, sources: SourceActions, selectedId: String? = null): TabsState {
     val flatFeatures by lazy { flatFeatureRows(bmmClass) }
     val flatProperties by lazy { flatPropertyRows(bmmClass) }
     val flatInvariants by lazy { flatInvariantRows(bmmClass) }
     val closure by lazy { TreeState(ClosureTreeSource(bmmClass)).also { it -> it.expand(it.roots.first()) } }
     val closureSelection = mutableStateOf<String?>(null)
     val source by lazy { classSource(bmmClass) }
+    val sourceEditor by lazy { (source as? ClassSource.Text)?.let { it -> SourceEditorState(it.path, it.text, sources) } }
     val statuses by lazy { classStatuses(bmmClass) }
     val ancestors by lazy { TreeState(AncestorsTreeSource(bmmClass)).also { it -> it.expandAll() } }
     val descendants by lazy { TreeState(DescendantsTreeSource(bmmClass)).also { it -> it.expandAll() } }
@@ -129,9 +133,20 @@ fun classViewTabs(bmmClass: BmmClass, actions: ClassActions, selectedId: String?
         (listOf(Tab(SPEC_TAB, "Spec") { SpecView(bmmClass, actions) }) +
             featureTabs +
             listOf(
-                Tab(ANCESTORS_TAB, "Ancestors") { InheritanceTree(ancestors, actions) },
-                Tab(DESCENDANTS_TAB, "Descendants") { InheritanceTree(descendants, actions) },
-                Tab(SOURCE_TAB, "Source") { SourceView(source) },
+                Tab(ANCESTORS_TAB, "Ancestors") {
+                    InheritanceTree(ancestors, actions) { it -> (ancestors.source as AncestorsTreeSource).type(it)?.let { type -> typeParts(type) } }
+                },
+                Tab(DESCENDANTS_TAB, "Descendants") {
+                    InheritanceTree(descendants, actions) { it ->
+                        (it.payload as? BmmClass)?.takeIf { cls -> cls !== bmmClass }?.let { cls -> listOf(ClassNamePart(cls.name, cls)) }
+                    }
+                },
+                Tab(SOURCE_TAB, "Source") {
+                    when (val editor = sourceEditor) {
+                        null -> NoSourceView((source as? ClassSource.None)?.reason ?: "")
+                        else -> SourceEditor(bmmClass, editor, statuses, actions)
+                    }
+                },
                 Tab(VALIDITY_TAB, "Validity") { ValidityView(bmmClass, statuses) }
             )
         ).forEach { it -> open(it) }
@@ -194,7 +209,11 @@ private fun LazyListScope.sectionTitle(title: String) {
     }
 }
 
-/** The (own) [features] of a class: name with icon, type (with a class context menu), multiplicity, description. */
+/**
+ * The (own) [features] of a class: name with icon, type (with a class context menu),
+ * multiplicity, description. The classes named in the types of the features and of the
+ * parameters of routines are links opening them.
+ */
 private fun LazyListScope.featureItems(features: List<BmmFeature>, actions: ClassActions) {
     sectionTitle("Features (${features.size})")
     if (features.isNotEmpty())
@@ -203,12 +222,14 @@ private fun LazyListScope.featureItems(features: List<BmmFeature>, actions: Clas
         Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
             Row(Modifier.weight(0.24f).padding(end = 8.dp)) {
                 BmmIcons.painter(feature)?.let { it -> IconImage(it, Modifier.padding(top = 2.dp, end = 6.dp)) }
-                Text(featureName(feature), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodyMedium)
+                DisableSelection {
+                    Text(linkedText(actions.links(featureNameParts(feature))), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodyMedium)
+                }
             }
             Box(Modifier.weight(0.24f).padding(end = 8.dp)) {
                 DisableSelection {
                     ContextMenuArea(items = { actions.classesContextMenu(typeClasses(feature.bmmType)) }) {
-                        Text(featureType(feature), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodyMedium)
+                        Text(linkedText(actions.links(featureTypeParts(feature))), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             }
@@ -277,7 +298,13 @@ private fun FeatureTable(bmmClass: BmmClass, rows: List<FlatFeatureRow>, nameTit
         rows,
         listOf(
             fromClassColumn(bmmClass, actions, 0.16f),
-            TableColumn(nameTitle, 0.20f, monospace = true, icon = { it -> BmmIcons.painter(it.feature) }) { it -> featureName(it.feature) },
+            TableColumn(
+                nameTitle,
+                0.20f,
+                monospace = true,
+                icon = { it -> BmmIcons.painter(it.feature) },
+                links = { it -> actions.links(featureNameParts(it.feature)) }
+            ) { it -> featureName(it.feature) },
             typeColumn(actions, 0.20f),
             TableColumn("Multiplicity", 0.12f, monospace = true) { it -> featureMultiplicity(it.feature) },
             TableColumn("Description", 0.32f, markdown = true) { it -> firstParagraph(displayText(it.feature.documentation)) }
@@ -302,7 +329,8 @@ private fun PropertyTable(bmmClass: BmmClass, rows: List<FlatFeatureRow>, action
                 0.28f,
                 monospace = true,
                 icon = { it -> BmmIcons.painter(it.feature) },
-                tooltip = { it -> displayText(it.feature.documentation) }
+                tooltip = { it -> displayText(it.feature.documentation) },
+                links = { it -> actions.links(featureNameParts(it.feature)) }
             ) { it -> featureName(it.feature) },
             typeColumn(actions, 0.32f),
             TableColumn("Multiplicity", 0.16f, monospace = true) { it -> featureMultiplicity(it.feature) }
@@ -321,13 +349,14 @@ private fun fromClassColumn(bmmClass: BmmClass, actions: ClassActions, weight: F
         icon = { it -> if (it.fromClass === bmmClass) null else BmmIcons.painter(it.fromClass) }
     ) { it -> if (it.fromClass === bmmClass) "" else it.fromClass.name }
 
-/** Column of the type of a feature, with the context menu of the classes of the type. */
+/** Column of the type of a feature, its classes links opening them, with the context menu of the classes of the type. */
 private fun typeColumn(actions: ClassActions, weight: Float): TableColumn<FlatFeatureRow> =
     TableColumn(
         "Type",
         weight,
         monospace = true,
-        contextMenu = { it -> actions.classesContextMenu(typeClasses(it.feature.bmmType)) }
+        contextMenu = { it -> actions.classesContextMenu(typeClasses(it.feature.bmmType)) },
+        links = { it -> actions.links(featureTypeParts(it.feature)) }
     ) { it -> featureType(it.feature) }
 
 /**
@@ -374,50 +403,21 @@ private fun ClosureTree(state: TreeState, selection: MutableState<String?>, acti
     }
 }
 
-/** Inheritance tree; a click on a class opens it, a right click shows its [classContextMenu]. */
+/**
+ * Inheritance tree; a click on a class opens it, a right click shows its [classContextMenu]. The
+ * label of a node is shown in its [labelParts] if not null, the classes named in them links.
+ */
 @Composable
-private fun InheritanceTree(state: TreeState, actions: ClassActions) {
+private fun InheritanceTree(state: TreeState, actions: ClassActions, labelParts: (TreeItem) -> List<ClassNamePart>?) {
     Box(Modifier.fillMaxSize().padding(8.dp)) {
         TreeView(
             state = state,
             modifier = Modifier.fillMaxSize(),
             onSelect = { it -> (it.payload as? BmmClass)?.let { cls -> actions.open(cls) } },
             contextMenu = { it -> (it.payload as? BmmClass)?.let { cls -> actions.classContextMenu(cls) } ?: emptyList() },
-            icon = { it -> it.payload?.let { element -> BmmIcons.painter(element) } }
+            icon = { it -> it.payload?.let { element -> BmmIcons.painter(element) } },
+            labelParts = { it -> labelParts(it)?.let { parts -> actions.links(parts) } }
         )
-    }
-}
-
-/**
- * The BMML [source] of a class, with line numbers, or a message saying why there is none.
- * The text can be selected and copied.
- */
-@Composable
-private fun SourceView(source: ClassSource) {
-    when (source) {
-        is ClassSource.Text -> {
-            val verticalScroll = rememberScrollState()
-            Box(Modifier.fillMaxSize().padding(8.dp)) {
-                Row(Modifier.fillMaxSize().padding(end = 12.dp).verticalScroll(verticalScroll)) {
-                    val lineCount = source.text.lines().size
-                    Text(
-                        (1..lineCount).joinToString("\n"),
-                        modifier = Modifier.padding(end = 12.dp),
-                        textAlign = TextAlign.End,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                        fontFamily = FontFamily.Monospace,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    SelectionContainer(Modifier.horizontalScroll(rememberScrollState())) {
-                        Text(source.text, fontFamily = FontFamily.Monospace, softWrap = false, style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
-                VerticalScrollbar(rememberScrollbarAdapter(verticalScroll), Modifier.align(Alignment.CenterEnd))
-            }
-        }
-        is ClassSource.None -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(source.reason, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
-        }
     }
 }
 
@@ -458,6 +458,10 @@ private fun Attribute(name: String, value: String) {
 private fun AttributeName(name: String) {
     Text("$name:", modifier = Modifier.padding(end = 8.dp), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
 }
+
+/** [parts] as parts of a text, those naming classes links opening them, argument names subdued (see [linkedText]). */
+private fun ClassActions.links(parts: List<ClassNamePart>): List<TextPart> =
+    parts.map { part -> TextPart(part.text, part.bmmClass?.let { cls -> { open(cls) } }, isSubdued = part.isArgumentName) }
 
 /** [text] naming [bmmClass], as a link opening it, with its [classContextMenu]. */
 @Composable

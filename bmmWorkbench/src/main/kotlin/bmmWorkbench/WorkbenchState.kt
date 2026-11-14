@@ -1,27 +1,36 @@
 package org.splashform.bmmWorkbench
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import java.io.File
+import java.io.IOException
+import java.util.prefs.Preferences
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.splashform.bmmCompiler.BmmCompiler
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaModel.model.BmmPackageContainer
 import org.splashform.bmmModel.modelAccess.BmmModelAccess
+import org.splashform.workbenchUi.CodeEditorPosition
 import org.splashform.workbenchUi.ConsoleLog
+import org.splashform.workbenchUi.IconBadge
 import org.splashform.workbenchUi.Tab
 import org.splashform.workbenchUi.TabsState
 import org.splashform.workbenchUi.TreeItem
 import org.splashform.workbenchUi.TreeState
-import java.io.File
-import java.util.prefs.Preferences
 
 /**
  * UI state of the BMM workbench: the BMM repository loaded, the tree of its models, the node
  * selected, the tabs open, a status message, and the [console] of the log. It carries out the
- * [ClassActions] on the class names shown in any view.
+ * [ClassActions] on the class names shown in any view, and the [SourceActions] on the sources
+ * edited. Work that outlives the views starting it (e.g. saving a file, then reloading) is done in
+ * [scope], that of the application.
  */
-class WorkbenchState(console: ConsoleLog) : ClassActions {
+class WorkbenchState(console: ConsoleLog, scope: CoroutineScope) : ClassActions, SourceActions {
 
     /** Output of the log (see [teeLoggerTo]). */
     val console: ConsoleLog = console
@@ -42,6 +51,20 @@ class WorkbenchState(console: ConsoleLog) : ClassActions {
     var classes: List<BmmClass> by mutableStateOf(emptyList())
         private set
 
+    /**
+     * The badges of the icons of the classes with errors or warnings in the last compilation,
+     * by class path (see [classBadges]).
+     */
+    var classBadges: Map<String, IconBadge> by mutableStateOf(emptyMap())
+        private set
+
+    /**
+     * The badges of the icons of the models and packages containing classes with badges, the
+     * worst of theirs (see [containerBadges]).
+     */
+    var containerBadges: Map<BmmPackageContainer, IconBadge> by mutableStateOf(emptyMap())
+        private set
+
     var isLoading: Boolean by mutableStateOf(false)
         private set
 
@@ -53,6 +76,18 @@ class WorkbenchState(console: ConsoleLog) : ClassActions {
 
     val tabs: TabsState = TabsState()
 
+    /** The edited texts of source files not yet saved, by path. */
+    private val unsavedSources: MutableMap<String, String> = mutableStateMapOf()
+
+    /** Where the editor of each source file saved was, by path. */
+    private val savedPositions: MutableMap<String, CodeEditorPosition> = mutableMapOf()
+
+    /** A question to the user, to be answered before going on; null if none. */
+    var confirmation: Confirmation? by mutableStateOf(null)
+        private set
+
+    private val scope: CoroutineScope = scope
+
     // ---- Repository ----
 
     /** The repository last loaded, from the user's preferences; null if none or no longer there. */
@@ -62,19 +97,33 @@ class WorkbenchState(console: ConsoleLog) : ClassActions {
     /**
      * Load the BMM repository at [path] (off the UI thread), and show its models. The BMM
      * compiler and model access are process-wide, so this replaces any repository loaded before.
+     * If [keepTabs] (e.g. when reloading the same repository), the class tabs open are opened
+     * again on the classes of the same paths, and the node selected in the tree is selected
+     * again; else edits not saved are dropped.
      */
-    suspend fun loadRepository(path: String) {
+    suspend fun loadRepository(path: String, keepTabs: Boolean = false) {
         isLoading = true
         status = "Loading $path ..."
+        val openTabs = tabs.tabs.map { it -> it.id to (it.payload as? TabsState)?.selectedId }
+        val selectedTabId = tabs.selectedId
+        val selectedItemId = selectedItem?.id
         tabs.closeAll()
         selectedItem = null
-        val models = withContext(Dispatchers.IO) {
+        if (!keepTabs) {
+            unsavedSources.clear()
+            savedPositions.clear()
+        }
+        val previousTree = treeState.takeIf { it -> keepTabs }
+        val (models, badges) = withContext(Dispatchers.IO) {
             BmmCompiler.loadRepository(path)
-            BmmModelAccess.bmmModels.values.toList()
+            val models = BmmModelAccess.bmmModels.values.toList()
+            models to classBadges(allClasses(models))
         }
         repositoryPath = path
-        treeState = TreeState(BmmTreeSource(models))
+        treeState = TreeState(BmmTreeSource(models), previousTree)
         classes = allClasses(models)
+        classBadges = badges
+        containerBadges = containerBadges(models, badges)
         isLoading = false
         status = when {
             BmmCompiler.phaseFailed -> "Failed to load $path (see the console)"
@@ -83,7 +132,105 @@ class WorkbenchState(console: ConsoleLog) : ClassActions {
         loadStatus = status
         if (BmmCompiler.phaseFailed)
             isConsoleExpanded = true
+        if (keepTabs)
+            reopenTabs(openTabs, selectedTabId, selectedItemId)
         runCatching { preferences.put(LAST_REPOSITORY_KEY, path) }
+    }
+
+    /** Load the repository loaded again (see [loadRepository]), keeping the tabs open. */
+    suspend fun reloadRepository() {
+        repositoryPath?.let { it -> loadRepository(it, keepTabs = true) }
+    }
+
+    /**
+     * Open again the class tabs [openTabs] (class path, and view selected), on the classes of
+     * the same paths if still there; select the tab [selectedTabId], and the node of the tree
+     * [selectedItemId] if still there.
+     */
+    private fun reopenTabs(openTabs: List<Pair<String, String?>>, selectedTabId: String?, selectedItemId: String?) {
+        val classesByPath = classes.associateBy { it -> it.classPath }
+        openTabs.forEach { (classPath, viewId) -> classesByPath[classPath]?.let { it -> tabs.open(classTab(it, viewId)) } }
+        if (selectedTabId != null && tabs.tabs.any { it -> it.id == selectedTabId })
+            tabs.select(selectedTabId)
+        val treeState = treeState
+        if (selectedItemId != null && treeState != null)
+            treeState.findPath { it -> it.id == selectedItemId }?.let { path ->
+                treeState.reveal(path, scroll = false)
+                selectedItem = path.last()
+            }
+    }
+
+    // ---- Sources ----
+
+    /** True if there are edits of sources not yet saved. */
+    val hasUnsavedSources: Boolean
+        get() = unsavedSources.isNotEmpty()
+
+    override fun unsavedSource(path: String): String? = unsavedSources[path]
+
+    override fun setUnsavedSource(path: String, text: String?) {
+        when (text) {
+            null -> unsavedSources.remove(path)
+            else -> unsavedSources[path] = text
+        }
+    }
+
+    /**
+     * Write [text] to the file [path] (off the UI thread), then reload the repository, keeping
+     * the tabs open, so that the classes shown are those compiled from it; its editor opens
+     * again at [position]. If the file cannot be
+     * written, the edits are kept, and the status says why.
+     */
+    override fun saveSource(path: String, text: String, position: CodeEditorPosition) {
+        if (isLoading)
+            return
+        savedPositions[path] = position
+        scope.launch {
+            val error = withContext(Dispatchers.IO) {
+                try {
+                    File(path).writeText(text)
+                    null
+                } catch (e: IOException) {
+                    e.message ?: e.toString()
+                }
+            }
+            when (error) {
+                null -> {
+                    unsavedSources.remove(path)
+                    reloadRepository()
+                    status = "Saved ${File(path).name}; " + status.replaceFirstChar { it -> it.lowercase() }
+                    loadStatus = status
+                }
+                else -> status = "Cannot save $path: $error"
+            }
+        }
+    }
+
+    override fun savedPosition(path: String): CodeEditorPosition? = savedPositions[path]
+
+    /**
+     * Do [action] (e.g. exit, or open another repository), which would drop the edits of sources
+     * not saved; if there are any, only once the user has confirmed (see [confirmation]).
+     */
+    fun confirmDiscardingEdits(actionName: String, action: () -> Unit) {
+        when {
+            unsavedSources.isEmpty() -> action()
+            else -> confirmation = Confirmation(
+                "${unsavedSources.size} edited source file(s) not saved:\n" +
+                    unsavedSources.keys.sorted().joinToString("\n") { it -> File(it).name } +
+                    "\n\n$actionName, and drop the edits?",
+                actionName,
+                action
+            )
+        }
+    }
+
+    /** Close the [confirmation], having confirmed it if [confirmed]. */
+    fun answerConfirmation(confirmed: Boolean) {
+        val current = confirmation
+        confirmation = null
+        if (confirmed)
+            current?.action?.invoke()
     }
 
     // ---- Class search ----
@@ -156,9 +303,14 @@ class WorkbenchState(console: ConsoleLog) : ClassActions {
         }
     }
 
+    /** Select the class of [tab] (a class tab) in the tree, expanding the nodes above it, and scroll it into view. */
+    fun revealTab(tab: Tab) {
+        classes.firstOrNull { it -> classTabId(it) == tab.id }?.let { it -> reveal(it) }
+    }
+
     /** Tab of [bmmClass], showing its view [subTabId] at first if not null, else its source. */
     private fun classTab(bmmClass: BmmClass, subTabId: String?): Tab {
-        val subTabs = classViewTabs(bmmClass, this, subTabId)
+        val subTabs = classViewTabs(bmmClass, this, this, subTabId)
         return Tab(classTabId(bmmClass), bmmClass.name, subTabs, icon = { BmmIcons.painter(bmmClass) }) { ClassPage(bmmClass, subTabs) }
     }
 
@@ -187,4 +339,14 @@ class WorkbenchState(console: ConsoleLog) : ClassActions {
 
         private val preferences: Preferences = Preferences.userNodeForPackage(WorkbenchState::class.java)
     }
+}
+
+/** A question to the user: [message], to which [confirmLabel] does [action]; or cancel. */
+class Confirmation(message: String, confirmLabel: String, action: () -> Unit) {
+
+    val message: String = message
+
+    val confirmLabel: String = confirmLabel
+
+    val action: () -> Unit = action
 }

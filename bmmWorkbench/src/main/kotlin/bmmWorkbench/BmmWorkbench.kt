@@ -2,6 +2,7 @@
 
 package org.splashform.bmmWorkbench
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,34 +11,38 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyShortcut
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.toComposeImageBitmap
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyShortcut
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.FrameWindowScope
 import androidx.compose.ui.window.MenuBar
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import javax.swing.JFileChooser
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import org.jetbrains.skia.Image as SkiaImage
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaModel.model.BmmPackageContainer
 import org.splashform.grammarUtils.LogLevel
 import org.splashform.grammarUtils.LoggerConfig
 import org.splashform.workbenchUi.ConsoleLog
@@ -46,8 +51,7 @@ import org.splashform.workbenchUi.HorizontalSplitPane
 import org.splashform.workbenchUi.SearchField
 import org.splashform.workbenchUi.TabbedPane
 import org.splashform.workbenchUi.TreeView
-import javax.swing.JFileChooser
-import org.jetbrains.skia.Image as SkiaImage
+import org.splashform.workbenchUi.badged
 
 /**
  * BMM workbench: a desktop (Compose Multiplatform) browser of a BMM repository. Usage:
@@ -61,10 +65,11 @@ fun main(args: Array<String>) {
     teeLoggerTo(console)
     val initialPath = args.firstOrNull()
     application {
-        val state = remember { WorkbenchState(console) }
+        val appScope = rememberCoroutineScope()
+        val state = remember { WorkbenchState(console, appScope) }
         val icon = remember { appIcon() }
         Window(
-            onCloseRequest = ::exitApplication,
+            onCloseRequest = { state.confirmDiscardingEdits("Exit") { exitApplication() } },
             title = WINDOW_TITLE,
             icon = icon,
             state = rememberWindowState(width = 1200.dp, height = 800.dp)
@@ -73,9 +78,10 @@ fun main(args: Array<String>) {
             LaunchedEffect(Unit) {
                 (initialPath ?: state.lastRepositoryPath)?.let { it -> state.loadRepository(it) }
             }
-            WorkbenchMenuBar(state, scope, onExit = ::exitApplication)
+            WorkbenchMenuBar(state, scope, onExit = { state.confirmDiscardingEdits("Exit") { exitApplication() } })
             WorkbenchTheme {
                 WorkbenchContent(state)
+                state.confirmation?.let { it -> ConfirmationDialog(it, onAnswer = { answer -> state.answerConfirmation(answer) }) }
             }
         }
     }
@@ -92,10 +98,13 @@ private fun FrameWindowScope.WorkbenchMenuBar(state: WorkbenchState, scope: Coro
     MenuBar {
         Menu("File", mnemonic = 'F') {
             Item("Open BMM repository...", shortcut = KeyShortcut(Key.O, ctrl = true)) {
-                chooseDirectory(state.repositoryPath)?.let { it -> scope.launch { state.loadRepository(it) } }
+                state.confirmDiscardingEdits("Open another repository") {
+                    chooseDirectory(state.repositoryPath)?.let { it -> scope.launch { state.loadRepository(it) } }
+                }
             }
-            Item("Reload", shortcut = KeyShortcut(Key.R, ctrl = true), enabled = state.repositoryPath != null) {
-                state.repositoryPath?.let { it -> scope.launch { state.loadRepository(it) } }
+            // edits not saved are kept, as are the tabs open
+            Item("Reload", shortcut = KeyShortcut(Key.R, ctrl = true), enabled = state.repositoryPath != null && !state.isLoading) {
+                scope.launch { state.reloadRepository() }
             }
             Separator()
             Item("Close all tabs", enabled = state.tabs.tabs.isNotEmpty()) { state.tabs.closeAll() }
@@ -142,12 +151,12 @@ private fun WorkbenchContent(state: WorkbenchState) {
                                 state.openItem(it)
                             },
                             contextMenu = { it -> (it.payload as? BmmClass)?.let { cls -> state.classContextMenu(cls) } ?: emptyList() },
-                            icon = { it -> it.payload?.let { element -> BmmIcons.painter(element) } }
+                            icon = { it -> it.payload?.let { element -> treeIcon(element, state) } }
                         )
                     }
                 },
                 second = {
-                    TabbedPane(state.tabs, Modifier.fillMaxSize()) {
+                    TabbedPane(state.tabs, Modifier.fillMaxSize(), onTabClick = { it -> state.revealTab(it) }) {
                         CentredText("Click a class to open it")
                     }
                 }
@@ -156,6 +165,17 @@ private fun WorkbenchContent(state: WorkbenchState) {
             HorizontalDivider()
             StatusBar(state)
         }
+    }
+}
+
+/** The icon of [element] in the tree of the models: that of a class is marked if it has errors or warnings. */
+@Composable
+private fun treeIcon(element: Any, state: WorkbenchState): Painter? {
+    val painter = BmmIcons.painter(element) ?: return null
+    return when (element) {
+        is BmmClass -> badged(painter, state.classBadges[element.classPath])
+        is BmmPackageContainer -> badged(painter, state.containerBadges[element])
+        else -> painter
     }
 }
 
@@ -183,6 +203,17 @@ private fun StatusBar(state: WorkbenchState) {
             CircularProgressIndicator(Modifier.size(14.dp).padding(end = 4.dp), strokeWidth = 2.dp)
         Text(state.status, style = MaterialTheme.typography.bodySmall)
     }
+}
+
+/** [confirmation] asked in a dialog: [onAnswer] is called with true if confirmed, false if cancelled. */
+@Composable
+private fun ConfirmationDialog(confirmation: Confirmation, onAnswer: (Boolean) -> Unit) {
+    AlertDialog(
+        onDismissRequest = { onAnswer(false) },
+        confirmButton = { TextButton(onClick = { onAnswer(true) }) { Text(confirmation.confirmLabel) } },
+        dismissButton = { TextButton(onClick = { onAnswer(false) }) { Text("Cancel") } },
+        text = { Text(confirmation.message) }
+    )
 }
 
 @Composable
