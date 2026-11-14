@@ -13,25 +13,26 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 
 /**
  * A small button of a tool bar: the tool icon [iconName] (see [toolIcons]), which calls [onClick];
- * [tooltip] is shown when the cursor rests on it.
+ * [tooltip] is shown when the cursor rests on it. If not [enabled], it is dimmed, and does nothing.
  */
 // TooltipArea is experimental in Compose Desktop (but long stable in use)
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun ToolButton(iconName: String, tooltip: String, onClick: () -> Unit) {
+fun ToolButton(iconName: String, tooltip: String, enabled: Boolean = true, onClick: () -> Unit) {
     TooltipArea(
         tooltip = { ToolTip(tooltip) },
         delayMillis = TOOL_TOOLTIP_DELAY_MILLIS,
         tooltipPlacement = TooltipPlacement.CursorPoint(offset = DpOffset(0.dp, 16.dp))
     ) {
-        Box(Modifier.clip(RoundedCornerShape(4.dp)).clickable { onClick() }.padding(4.dp)) {
-            toolIcons.painter(iconName)?.let { it -> IconImage(it) }
+        Box(Modifier.clip(RoundedCornerShape(4.dp)).clickable(enabled = enabled) { onClick() }.padding(4.dp)) {
+            toolIcons.painter(iconName)?.let { it -> IconImage(it, Modifier.alpha(if (enabled) 1f else DISABLED_ALPHA)) }
         }
     }
 }
@@ -50,3 +51,6 @@ private fun ToolTip(text: String) {
 
 /** Time the cursor must rest on a tool button for its tooltip to show. */
 private const val TOOL_TOOLTIP_DELAY_MILLIS: Int = 500
+
+/** Opacity of the icon of a tool button not enabled. */
+private const val DISABLED_ALPHA: Float = 0.38f

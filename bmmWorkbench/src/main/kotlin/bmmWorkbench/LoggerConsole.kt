@@ -25,6 +25,20 @@ fun teeLoggerTo(log: ConsoleLog): LoggerSink {
     return sink
 }
 
+/**
+ * Do [action], with the output of [Logger] copied to [log] as well meanwhile (see
+ * [teeLoggerTo]); then route it as before.
+ */
+fun <T> withLoggerTee(log: ConsoleLog, action: () -> T): T {
+    val previous = Logger.sink
+    teeLoggerTo(log)
+    return try {
+        action()
+    } finally {
+        Logger.sink = previous
+    }
+}
+
 private fun consoleLineKind(level: LogLevel): ConsoleLineKind =
     when (level) {
         LogLevel.ERROR -> ConsoleLineKind.ERROR

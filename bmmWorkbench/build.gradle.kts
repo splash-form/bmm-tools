@@ -21,6 +21,8 @@ dependencies {
 
     implementation(project(":bmmParser"))
     implementation(project(":bmmModel"))
+    // the publishers run as jobs of the Publish window
+    implementation(project(":bmmPublish"))
     implementation("org.splashform:grammarUtils:$grammarToolsVersion")
 
     testImplementation(kotlin("test"))

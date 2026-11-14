@@ -15,6 +15,7 @@ import org.splashform.bmmCompiler.BmmCompiler
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.model.BmmPackageContainer
 import org.splashform.bmmModel.modelAccess.BmmModelAccess
+import org.splashform.grammarUtils.Logger
 import org.splashform.workbenchUi.CodeEditorPosition
 import org.splashform.workbenchUi.ConsoleLog
 import org.splashform.workbenchUi.IconBadge
@@ -28,12 +29,15 @@ import org.splashform.workbenchUi.TreeState
  * selected, the tabs open, a status message, and the [console] of the log. It carries out the
  * [ClassActions] on the class names shown in any view, and the [SourceActions] on the sources
  * edited. Work that outlives the views starting it (e.g. saving a file, then reloading) is done in
- * [scope], that of the application.
+ * [scope], that of the application. The repositories that can be loaded, and the one loaded
+ * last, are kept in [config].
  */
-class WorkbenchState(console: ConsoleLog, scope: CoroutineScope) : ClassActions, SourceActions {
+class WorkbenchState(console: ConsoleLog, scope: CoroutineScope, config: WorkbenchConfig) : ClassActions, SourceActions {
 
     /** Output of the log (see [teeLoggerTo]). */
     val console: ConsoleLog = console
+
+    val config: WorkbenchConfig = config
 
     var isConsoleExpanded: Boolean by mutableStateOf(false)
 
@@ -68,6 +72,14 @@ class WorkbenchState(console: ConsoleLog, scope: CoroutineScope) : ClassActions,
     var isLoading: Boolean by mutableStateOf(false)
         private set
 
+    /** True while a publishing job runs (see [publish]); the repository cannot be loaded meanwhile. */
+    var isPublishing: Boolean by mutableStateOf(false)
+        private set
+
+    /** True while the BMM compiler is in use, by a load or a publishing job. */
+    val isBusy: Boolean
+        get() = isLoading || isPublishing
+
     var status: String by mutableStateOf("No BMM repository loaded")
         private set
 
@@ -90,18 +102,31 @@ class WorkbenchState(console: ConsoleLog, scope: CoroutineScope) : ClassActions,
 
     // ---- Repository ----
 
-    /** The repository last loaded, from the user's preferences; null if none or no longer there. */
-    val lastRepositoryPath: String?
-        get() = runCatching { preferences.get(LAST_REPOSITORY_KEY, null) }.getOrNull()?.takeIf { it -> File(it).isDirectory }
+    /**
+     * The repository to load at first: the current reference model of the [config]; else that
+     * last loaded by earlier versions of the workbench (kept in the user's preferences); null if
+     * none, or no longer there.
+     */
+    val initialRepositoryPath: String?
+        get() = (config.currentReferenceModelPath ?: runCatching { preferences.get(LAST_REPOSITORY_KEY, null) }.getOrNull())
+            ?.takeIf { it -> File(it).isDirectory }
+
+    /** Load the repository of the reference model [tag] of the [config] (see [loadRepository]). */
+    suspend fun loadReferenceModel(tag: String) {
+        config.referenceModels[tag]?.let { it -> loadRepository(it) }
+    }
 
     /**
      * Load the BMM repository at [path] (off the UI thread), and show its models. The BMM
      * compiler and model access are process-wide, so this replaces any repository loaded before.
      * If [keepTabs] (e.g. when reloading the same repository), the class tabs open are opened
      * again on the classes of the same paths, and the node selected in the tree is selected
-     * again; else edits not saved are dropped.
+     * again; else edits not saved are dropped. The repository becomes the current reference
+     * model of the [config] (added to it if new). Nothing is done while [isBusy].
      */
     suspend fun loadRepository(path: String, keepTabs: Boolean = false) {
+        if (isBusy)
+            return
         isLoading = true
         status = "Loading $path ..."
         val openTabs = tabs.tabs.map { it -> it.id to (it.payload as? TabsState)?.selectedId }
@@ -134,7 +159,77 @@ class WorkbenchState(console: ConsoleLog, scope: CoroutineScope) : ClassActions,
             isConsoleExpanded = true
         if (keepTabs)
             reopenTabs(openTabs, selectedTabId, selectedItemId)
-        runCatching { preferences.put(LAST_REPOSITORY_KEY, path) }
+        if (config.currentReferenceModelPath?.let { it -> File(it).absolutePath } != File(path).absolutePath) {
+            config.useReferenceModel(path)
+            saveConfig()
+        }
+    }
+
+    /**
+     * Open the config file in the editor of the platform (creating it first if there is none
+     * yet); if it cannot be, say why in the status and the log. The edits saved there are read
+     * again when a window of the workbench is next focused (see [reloadConfigIfChanged]).
+     */
+    fun editConfig() {
+        val file = config.file
+        if (!file.isFile)
+            saveConfig()
+        scope.launch {
+            val error = withContext(Dispatchers.IO) { openInEditor(file) }
+            error?.let { it ->
+                status = "Cannot open ${file.path}: $it"
+                Logger.warn { "Cannot open ${file.path}: $it" }
+            }
+        }
+    }
+
+    /**
+     * Read the config file again if changed by something else (e.g. edited by the user); true if
+     * so. If it cannot be read now, say why in the status and the log.
+     */
+    fun reloadConfigIfChanged(): Boolean {
+        if (!config.reloadIfChanged())
+            return false
+        when (val error = config.loadError) {
+            null -> status = "Read the config file ${config.file.path} again"
+            else -> {
+                status = "Cannot read the config file (see the console)"
+                Logger.error { "Cannot read the config file ${config.file.path}: $error" }
+            }
+        }
+        return true
+    }
+
+    /** Save the [config]; if it cannot be, say why in the status and the log. */
+    fun saveConfig() {
+        config.save()?.let { it ->
+            status = "Cannot save the config: $it"
+            Logger.warn { "Cannot save the config: $it" }
+        }
+    }
+
+    // ---- Publishing ----
+
+    /**
+     * Run the publishing [job] (off the UI thread), unless [isBusy]; then load again the
+     * repository loaded, if any, since the job replaced it in the BMM compiler. Returns what
+     * [job] does; false if it was not run.
+     */
+    suspend fun publish(job: () -> Boolean): Boolean {
+        if (isBusy)
+            return false
+        isPublishing = true
+        status = "Publishing ..."
+        val succeeded = try {
+            withContext(Dispatchers.IO) { job() }
+        } finally {
+            isPublishing = false
+        }
+        when (repositoryPath) {
+            null -> status = loadStatus
+            else -> reloadRepository()
+        }
+        return succeeded
     }
 
     /** Load the repository loaded again (see [loadRepository]), keeping the tabs open. */
@@ -182,7 +277,7 @@ class WorkbenchState(console: ConsoleLog, scope: CoroutineScope) : ClassActions,
      * written, the edits are kept, and the status says why.
      */
     override fun saveSource(path: String, text: String, position: CodeEditorPosition) {
-        if (isLoading)
+        if (isBusy)
             return
         savedPositions[path] = position
         scope.launch {
@@ -335,6 +430,7 @@ class WorkbenchState(console: ConsoleLog, scope: CoroutineScope) : ClassActions,
     }
 
     companion object {
+        /** Key of the repository last loaded in the user's preferences, by earlier versions (now in the [config]). */
         private const val LAST_REPOSITORY_KEY: String = "lastRepositoryPath"
 
         private val preferences: Preferences = Preferences.userNodeForPackage(WorkbenchState::class.java)
