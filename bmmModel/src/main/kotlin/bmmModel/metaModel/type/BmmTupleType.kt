@@ -1,6 +1,7 @@
 package org.splashform.bmmModel.metaModel.type
 
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
+import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 
 /**
  * Parent of type meta-types that correspond to defined types, rather than formal type parameters.
@@ -25,6 +26,17 @@ class BmmTupleType(aTypes: List<BmmType>) : BmmBuiltinType(), Iterable<BmmType> 
             append(typeBaseName)
             append(BmmSyntaxDefinitions.GENERIC_LEFT_DELIM)
             append(itemTypes.joinToString ( ", "){ bmmType -> bmmType.typeSignature })
+            append(BmmSyntaxDefinitions.GENERIC_RIGHT_DELIM)
+        }
+
+    /**
+     * As [typeName], calling [formatterFunc] on the classes of the item types.
+     */
+    override fun typeSignatureAssociatedClass (formatterFunc: (BmmClass) -> String): String =
+        buildString {
+            append(typeBaseName)
+            append(BmmSyntaxDefinitions.GENERIC_LEFT_DELIM)
+            append(itemTypes.joinToString(", ") { bmmType -> bmmType.typeSignatureAssociatedClass(formatterFunc) })
             append(BmmSyntaxDefinitions.GENERIC_RIGHT_DELIM)
         }
 

@@ -1,6 +1,7 @@
 package org.splashform.bmmModel.metaModel.type
 
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
+import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 
 
 /**
@@ -30,6 +31,18 @@ abstract class BmmRoutineType(resultType: BmmType): BmmSignature(resultType) {
             // Result part: always output something, because even Procedure has the Unit type
             append(BmmSyntaxDefinitions.LAMBDA_ARROW)
             append(resultType.typeName)
+        }
+
+    /**
+     * As [typeName], calling [formatterFunc] on the classes of the argument and result types.
+     */
+    override fun typeSignatureAssociatedClass (formatterFunc: (BmmClass) -> String): String =
+        buildString {
+            append(BmmSyntaxDefinitions.FUNCTION_LEFT_DELIM)
+            argumentTypes?.let { it -> append(it.itemTypes.joinToString(", ") { bmmType -> bmmType.typeSignatureAssociatedClass(formatterFunc) }) }
+            append(BmmSyntaxDefinitions.FUNCTION_RIGHT_DELIM)
+            append(BmmSyntaxDefinitions.LAMBDA_ARROW)
+            append(resultType.typeSignatureAssociatedClass(formatterFunc))
         }
 
     override val typeBaseName: String = "Routine"
