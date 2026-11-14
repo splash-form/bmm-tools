@@ -20,6 +20,48 @@ class TreeStateTest {
         assertEquals(setOf("a", "a/x", "b"), after.expanded.keys.toSet())
     }
 
+    @Test
+    fun expandAndCollapseByLevel() {
+        val state = TreeState(PathSource(setOf("a", "a/x", "a/x/1", "a/x/1/i", "a/y", "b", "b/z")))
+        assertEquals(listOf("a", "b"), shown(state))
+
+        state.expandLevel()
+        assertEquals(setOf("a", "b"), state.expanded.keys.toSet())
+        state.expandLevel()
+        assertEquals(setOf("a", "a/x", "b"), state.expanded.keys.toSet())
+
+        // the deepest expanded nodes are collapsed first
+        state.collapseLevel()
+        assertEquals(setOf("a", "b"), state.expanded.keys.toSet())
+        state.collapseLevel()
+        assertEquals(emptySet(), state.expanded.keys.toSet())
+    }
+
+    @Test
+    fun expandAndCollapseAll() {
+        val state = TreeState(PathSource(setOf("a", "a/x", "a/x/1", "a/x/1/i", "a/y", "b", "b/z")))
+        state.expandAll()
+        assertEquals(listOf("a", "a/x", "a/x/1", "a/x/1/i", "a/y", "b", "b/z"), shown(state))
+        state.collapseAll()
+        assertEquals(listOf("a", "b"), shown(state))
+
+        // a large tree is expanded only until it has more than the rows asked for
+        state.expandAll(maxRows = 3)
+        assertEquals(setOf("a"), state.expanded.keys.toSet())
+    }
+
+    private fun shown(state: TreeState): List<String> {
+        val result = mutableListOf<String>()
+        fun add(items: List<TreeItem>) {
+            items.forEach { it ->
+                result.add(it.id)
+                state.expanded[it.id]?.let { children -> add(children) }
+            }
+        }
+        add(state.roots)
+        return result
+    }
+
     // ---- Fakes ----
 
     /** Nodes named by paths ("a/x" is a child of "a"). */

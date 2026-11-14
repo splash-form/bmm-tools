@@ -7,6 +7,7 @@ import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollbarAdapter
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -97,15 +99,47 @@ class TreeState(source: TreeSource, previous: TreeState? = null) {
             expanded[item.id] = source.children(item)
     }
 
-    /** Expand all the nodes, fetching the whole tree (which should then be small enough). */
-    fun expandAll() {
-        fun expandSubtrees(items: List<TreeItem>) {
-            items.filter { it -> it.hasChildren }.forEach { it ->
+    /**
+     * Expand the nodes shown that are collapsed, i.e. open the tree by one more level; stop
+     * once there are more than [maxRows] rows shown. True if any node was expanded.
+     */
+    fun expandLevel(maxRows: Int = Int.MAX_VALUE): Boolean {
+        val rows = visibleRows()
+        var rowCount = rows.size
+        var hasExpanded = false
+        rows.map { it -> it.item }.filter { it -> it.hasChildren && !isExpanded(it) }.forEach { it ->
+            if (rowCount <= maxRows) {
                 expand(it)
-                expandSubtrees(expanded.getValue(it.id))
+                rowCount += expanded.getValue(it.id).size
+                hasExpanded = true
             }
         }
-        expandSubtrees(roots)
+        return hasExpanded
+    }
+
+    /**
+     * Collapse the nodes shown that are expanded at the deepest level of those expanded, i.e.
+     * close the tree by one level: the reverse of [expandLevel].
+     */
+    fun collapseLevel() {
+        val expandedRows = visibleRows().filter { it -> isExpanded(it.item) }
+        val deepest = expandedRows.maxOfOrNull { it -> it.depth } ?: return
+        expandedRows.filter { it -> it.depth == deepest }.forEach { it -> expanded.remove(it.item.id) }
+    }
+
+    /**
+     * Expand all the nodes, level by level, fetching the whole tree; stop once there are more
+     * than [maxRows] rows shown (some trees, e.g. of closures, can be very large).
+     */
+    fun expandAll(maxRows: Int = MAX_EXPANDED_ROWS) {
+        while (expandLevel(maxRows)) {
+            // expand the next level
+        }
+    }
+
+    /** Collapse all the nodes, leaving only the roots shown. */
+    fun collapseAll() {
+        expanded.clear()
     }
 
     /**
@@ -166,9 +200,9 @@ internal data class TreeRow(val item: TreeItem, val depth: Int)
  * and opens it ([onOpen], which returns true if it opened something), or else expands or collapses it;
  * a right click shows the [contextMenu] of the node, if not empty. A node is shown with its
  * [icon] if it has one, else with its kind (as text); its label is shown in the parts given by
- * [labelParts], some of which may be links (see [linkedText]), if not null.
+ * [labelParts], some of which may be links (see [linkedText]), if not null. A tool bar over the
+ * tree has buttons to expand or collapse it by a level, or entirely.
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TreeView(
     state: TreeState,
@@ -190,7 +224,38 @@ fun TreeView(
         state.scrollRequestId = null
     }
 
-    Box(modifier) {
+    Column(modifier) {
+        TreeToolBar(state)
+        TreeRows(state, rows, selectedId, onSelect, onOpen, contextMenu, icon, labelParts)
+    }
+}
+
+/** The buttons expanding and collapsing the tree of [state]. */
+@Composable
+private fun TreeToolBar(state: TreeState) {
+    Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        ToolButton("expand_level", "Expand 1") { state.expandLevel(MAX_EXPANDED_ROWS) }
+        ToolButton("collapse_level", "Collapse 1") { state.collapseLevel() }
+        ToolButton("expand_all", "Expand all") { state.expandAll() }
+        ToolButton("collapse_all", "Collapse all") { state.collapseAll() }
+    }
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+}
+
+/** The [rows] of the tree of [state] (see [TreeView]). */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun TreeRows(
+    state: TreeState,
+    rows: List<TreeRow>,
+    selectedId: String?,
+    onSelect: (TreeItem) -> Unit,
+    onOpen: (TreeItem) -> Boolean,
+    contextMenu: (TreeItem) -> List<ContextMenuItem>,
+    icon: @Composable (TreeItem) -> Painter?,
+    labelParts: (TreeItem) -> List<TextPart>?
+) {
+    Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize().padding(end = 12.dp), state = state.listState) {
             items(rows, key = { it -> it.item.id }) { row ->
                 val item = row.item
@@ -249,6 +314,9 @@ fun TreeView(
 }
 
 private const val INDENT_DP: Int = 16
+
+/** The most rows shown after expanding a tree by [TreeState.expandAll] or [TreeState.expandLevel] from the tool bar. */
+private const val MAX_EXPANDED_ROWS: Int = 5000
 private const val SCROLL_CONTEXT_ROWS: Int = 5
 private const val COLLAPSED_ARROW: String = "▸"
 private const val EXPANDED_ARROW: String = "▾"
