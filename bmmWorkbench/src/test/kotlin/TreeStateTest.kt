@@ -50,6 +50,19 @@ class TreeStateTest {
         assertEquals(setOf("a"), state.expanded.keys.toSet())
     }
 
+    @Test
+    fun expandAndCollapseASubtree() {
+        val state = TreeState(PathSource(setOf("a", "a/x", "a/x/1", "a/x/1/i", "a/y", "b", "b/z")))
+        state.expandSubtree(item("a"))
+        assertEquals(listOf("a", "a/x", "a/x/1", "a/x/1/i", "a/y", "b"), shown(state))
+
+        // the nodes below are collapsed too: expanding it again shows its children only
+        state.collapseSubtree(item("a"))
+        assertEquals(listOf("a", "b"), shown(state))
+        state.expand(item("a"))
+        assertEquals(listOf("a", "a/x", "a/y", "b"), shown(state))
+    }
+
     private fun shown(state: TreeState): List<String> {
         val result = mutableListOf<String>()
         fun add(items: List<TreeItem>) {

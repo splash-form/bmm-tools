@@ -33,8 +33,7 @@ enum class JobParameter(key: String, label: String, type: JobParameterType, defa
     OUTPUT("output", "Output directory", JobParameterType.DIRECTORY, JsonPrimitive("")),
     NAV_GEN("nav-gen", "Generate navigation files", JobParameterType.BOOLEAN, JsonPrimitive(false)),
     BMML_GEN("bmml-gen", "Generate BMML files", JobParameterType.BOOLEAN, JsonPrimitive(false)),
-    COMPILER_REPORTING_LEVEL("compiler-reporting-level", "Compiler reporting level", JobParameterType.CHOICE, JsonPrimitive("warn"), listOf("warn", "error")),
-    LOGGING_LEVEL("logging-level", "Logging level", JobParameterType.CHOICE, JsonPrimitive("warn"), listOf("error", "warn", "trace", "debug"));
+    COMPILER_REPORTING_LEVEL("compiler-reporting-level", "Compiler reporting level", JobParameterType.CHOICE, JsonPrimitive("warn"), listOf("warn", "error"));
 
     val key: String = key
 
@@ -77,11 +76,11 @@ enum class JobParameter(key: String, label: String, type: JobParameterType, defa
 enum class PublisherKind(key: String, title: String, parameters: List<JobParameter>) {
     ANTORA(
         "antora_publisher", "Antora",
-        listOf(JobParameter.SOURCE, JobParameter.OUTPUT, JobParameter.NAV_GEN, JobParameter.BMML_GEN, JobParameter.COMPILER_REPORTING_LEVEL, JobParameter.LOGGING_LEVEL)
+        listOf(JobParameter.SOURCE, JobParameter.OUTPUT, JobParameter.NAV_GEN, JobParameter.BMML_GEN, JobParameter.COMPILER_REPORTING_LEVEL)
     ),
     IKM(
         "ikm_publisher", "IKM",
-        listOf(JobParameter.SOURCE, JobParameter.OUTPUT, JobParameter.COMPILER_REPORTING_LEVEL, JobParameter.LOGGING_LEVEL)
+        listOf(JobParameter.SOURCE, JobParameter.OUTPUT, JobParameter.COMPILER_REPORTING_LEVEL)
     );
 
     val key: String = key
@@ -106,17 +105,15 @@ enum class PublisherKind(key: String, title: String, parameters: List<JobParamet
  * of one of the [referenceModels], by tag the root directories of the BMM repositories) to its
  * output, reporting progress to [Logger]. Only a repository registered in the [BmmEnv] can be
  * published: it is published as compiled (e.g. as shown in the workbench); compiled first if
- * not yet, and then left compiled. The compiler reporting and logging levels of the job hold
- * while it runs. Returns true if the job succeeded.
+ * not yet, and then left compiled. The compiler reporting level of the job holds while it
+ * runs; the logging level is that of the workbench ([Logger.level]). Returns true if the job succeeded.
  */
 fun runPublishJob(kind: PublisherKind, settings: JobSettings, referenceModels: Map<String, String>): Boolean {
     val source = JobParameter.SOURCE.stringIn(settings).trim()
     val output = JobParameter.OUTPUT.stringIn(settings).trim()
     val savedReportingLevel = CompilerOptions.reportingLevel
-    val savedLoggingLevel = Logger.level
     return try {
         CompilerOptions.reportingLevel = logLevel(JobParameter.COMPILER_REPORTING_LEVEL.stringIn(settings))
-        Logger.level = logLevel(JobParameter.LOGGING_LEVEL.stringIn(settings))
         val path = referenceModels[source]
         val repository = path?.let { it -> BmmEnv.repositoryAt(it) }
         when {
@@ -139,7 +136,6 @@ fun runPublishJob(kind: PublisherKind, settings: JobSettings, referenceModels: M
         false
     } finally {
         CompilerOptions.reportingLevel = savedReportingLevel
-        Logger.level = savedLoggingLevel
     }
 }
 
@@ -150,7 +146,6 @@ private fun publish(kind: PublisherKind, settings: JobSettings, repository: BmmR
     BmmPublisherSettings.output = output
     BmmPublisherSettings.navGen = kind.parameters.contains(JobParameter.NAV_GEN) && JobParameter.NAV_GEN.booleanIn(settings)
     BmmPublisherSettings.bmmlGen = kind.parameters.contains(JobParameter.BMML_GEN) && JobParameter.BMML_GEN.booleanIn(settings)
-    BmmPublisherSettings.logging = JobParameter.LOGGING_LEVEL.stringIn(settings)
     if (repository.items.isEmpty())
         repository.bmmCompiler.loadRepository()
     if (repository.bmmCompiler.phaseFailed || repository.items.isEmpty()) {

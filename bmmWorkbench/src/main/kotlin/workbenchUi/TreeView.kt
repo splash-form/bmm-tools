@@ -137,6 +137,36 @@ class TreeState(source: TreeSource, previous: TreeState? = null) {
         }
     }
 
+    /**
+     * Expand [item] and all the nodes below it, level by level; stop once there are more than
+     * [maxRows] rows shown.
+     */
+    fun expandSubtree(item: TreeItem, maxRows: Int = MAX_EXPANDED_ROWS) {
+        var rowCount = visibleRows().size
+        var level = listOf(item)
+        while (level.isNotEmpty() && rowCount <= maxRows) {
+            val next = mutableListOf<TreeItem>()
+            level.filter { it -> it.hasChildren }.forEach { it ->
+                if (rowCount <= maxRows) {
+                    if (!isExpanded(it)) {
+                        expand(it)
+                        rowCount += expanded.getValue(it.id).size
+                    }
+                    next.addAll(expanded.getValue(it.id))
+                }
+            }
+            level = next
+        }
+    }
+
+    /** Collapse [item] and all the nodes below it, so that expanding it again shows its children only. */
+    fun collapseSubtree(item: TreeItem) {
+        fun collapse(id: String) {
+            expanded.remove(id)?.forEach { it -> collapse(it.id) }
+        }
+        collapse(item.id)
+    }
+
     /** Collapse all the nodes, leaving only the roots shown. */
     fun collapseAll() {
         expanded.clear()
@@ -198,7 +228,8 @@ internal data class TreeRow(val item: TreeItem, val depth: Int)
  * A lazily expanded, virtualised tree of the nodes of [state]. A click on a node's arrow
  * expands or collapses it; a click on the node selects it ([onSelect]); a double click selects
  * and opens it ([onOpen], which returns true if it opened something), or else expands or collapses it;
- * a right click shows the [contextMenu] of the node, if not empty. A node is shown with its
+ * a right click shows the [contextMenu] of the node, followed by items to expand all of it or
+ * collapse it (see [treeContextMenu]), if any. A node is shown with its
  * [icon] if it has one, else with its kind (as text); its label is shown in the parts given by
  * [labelParts], some of which may be links (see [linkedText]), if not null. A tool bar over the
  * tree has buttons to expand or collapse it by a level, or entirely.
@@ -260,7 +291,7 @@ private fun TreeRows(
             items(rows, key = { it -> it.item.id }) { row ->
                 val item = row.item
                 val isSelected = item.id == selectedId
-                ContextMenuArea(items = { contextMenu(item) }) {
+                ContextMenuArea(items = { contextMenu(item) + treeContextMenu(state, item) }) {
                     Row(
                         Modifier
                             .fillMaxWidth()
@@ -312,6 +343,16 @@ private fun TreeRows(
         )
     }
 }
+
+/**
+ * The items of the context menu of [item] of the tree of [state] that any tree has: to expand it
+ * and all the nodes below it, if it has children; to collapse it, if expanded.
+ */
+private fun treeContextMenu(state: TreeState, item: TreeItem): List<ContextMenuItem> =
+    listOfNotNull(
+        ContextMenuItem("Expand all") { state.expandSubtree(item) }.takeIf { _ -> item.hasChildren },
+        ContextMenuItem("Collapse") { state.collapseSubtree(item) }.takeIf { _ -> state.isExpanded(item) }
+    )
 
 private const val INDENT_DP: Int = 16
 

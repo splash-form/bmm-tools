@@ -75,7 +75,6 @@ class WorkbenchConfigTest {
         assertEquals("/a/oe-doc", JobParameter.OUTPUT.stringIn(openehrDoc))
         assertTrue(JobParameter.NAV_GEN.booleanIn(openehrDoc))
         assertFalse(JobParameter.BMML_GEN.booleanIn(openehrDoc))
-        assertEquals("warn", JobParameter.LOGGING_LEVEL.stringIn(openehrDoc))
 
         val karolinska = assertNotNull(config.jobSettings(JobId(PublisherKind.IKM, "karolinska")))
         assertEquals("error", JobParameter.COMPILER_REPORTING_LEVEL.stringIn(karolinska))
