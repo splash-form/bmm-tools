@@ -363,11 +363,13 @@ sealed class ClassSource {
     data class None(val reason: String) : ClassSource()
 }
 
-/** The BMML source of [bmmClass]: the text of the file it was read from (whole, as a file declares one class). */
+/**
+ * The BMML source of [bmmClass]: the text of the file it was read from (whole, as a file declares
+ * one class). Built-in classes (e.g. Boolean) are declared in BMML like any other.
+ */
 fun classSource(bmmClass: BmmClass): ClassSource {
     val file = File(bmmClass.sourceDescriptor.filePath)
     return when {
-        bmmClass.isBuiltin -> ClassSource.None("${bmmClass.name} is built in: it has no BMML source")
         !file.isFile -> ClassSource.None("Source file not found: ${file.path}")
         else -> try {
             ClassSource.Text(file.path, file.readText())

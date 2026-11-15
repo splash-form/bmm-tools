@@ -155,7 +155,9 @@ class ClassViewsTest {
         assertTrue(source.text.contains("CLUSTER"))
 
         val builtin = BmmModelAccess.bmmModels.values.flatMap { it -> it.classDefinitions.values }.first { it -> it.isBuiltin }
-        assertTrue(classSource(builtin) is ClassSource.None, "${builtin.name} has a source")
+        val builtinSource = classSource(builtin)
+        assertTrue(builtinSource is ClassSource.Text, "${builtin.name} has no source: $builtinSource")
+        assertTrue(builtinSource.text.contains(builtin.name))
     }
 
     @Test
