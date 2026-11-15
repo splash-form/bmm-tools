@@ -5,7 +5,7 @@ import org.splashform.publisher.adoc.AdocTabbedClassTemplate
 import org.splashform.publisher.adoc.BmmClassWriterAdoc
 import org.splashform.bmmModel.definitions.BmmDefinitions
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
-import org.splashform.bmmModel.modelAccess.BmmModelAccess
+import org.splashform.bmmModel.metaModel.model.BmmModel
 import org.splashform.bmmModel.visitor.BmmClassIterator
 import org.splashform.publisher.bmml.BmmClassWriterBmml
 import org.splashform.grammarUtils.Logger
@@ -31,7 +31,8 @@ object AntoraPublisher {
     val umlPackageWriter: UmlDiagPackageWriter = UmlDiagPackageWriter()
     val navPackageWriter: AdocPackageNavWriter = AdocPackageNavWriter()
 
-    fun publishBmmModels() {
+    /** Publish [bmmModels] (keyed by model id) as an Antora site, per the [BmmPublisherSettings]. */
+    fun publishBmmModels(bmmModels: Map<String, BmmModel>) {
 
         // this is the location for generated class and UML files, which for an Antora
         // site, go under /modules/ROOT/examples; in our case, we add /bmm to the end,
@@ -57,7 +58,7 @@ object AntoraPublisher {
         }
 
         // Wipe out previously generated navigation files (xxx-gen.adoc) under modules/xxx
-        BmmModelAccess.bmmModels.forEach { (name, model) ->
+        bmmModels.forEach { (name, model) ->
             model.packages.forEach { (pkgName, componentPkg) ->
                 val componentPkgName = pkgName.lowercase()
                 val targComponentDir = File("$absTargSiteDir${File.separator}${componentPkgName}")
@@ -72,21 +73,21 @@ object AntoraPublisher {
 
         // publish bmml native format
         if (BmmPublisherSettings.bmmlGen)
-            publishClasses(BmmClassWriterBmml(), absTargGenDir, BmmDefinitions.BMM4_MODEL_FILE_EXTENSION, false)
+            publishClasses(bmmModels, BmmClassWriterBmml(), absTargGenDir, BmmDefinitions.BMM4_MODEL_FILE_EXTENSION, false)
 
         // publish adoc format
-        publishClasses(BmmClassWriterAdoc(), absTargGenDir, BmmDefinitions.ADOC_MODEL_FILE_EXTENSION, true)
+        publishClasses(bmmModels, BmmClassWriterAdoc(), absTargGenDir, BmmDefinitions.ADOC_MODEL_FILE_EXTENSION, true)
 
         // publish adoc format diagrams
-        publishDiagrams(UmlDiagClassWriterPlantuml(), absTargGenDir, BmmDefinitions.ADOC_MODEL_FILE_EXTENSION)
+        publishDiagrams(bmmModels, UmlDiagClassWriterPlantuml(), absTargGenDir, BmmDefinitions.ADOC_MODEL_FILE_EXTENSION)
 
         // publish navigation files
         if (BmmPublisherSettings.navGen)
-            publishNavigation()
+            publishNavigation(bmmModels)
     }
 
-    fun publishClasses(bmmVisitor: BmmClassWriter, absTargDir: String, fileExt: String, includeViews: Boolean) {
-        BmmModelAccess.bmmModels.forEach { (name, model) ->
+    fun publishClasses(bmmModels: Map<String, BmmModel>, bmmVisitor: BmmClassWriter, absTargDir: String, fileExt: String, includeViews: Boolean) {
+        bmmModels.forEach { (name, model) ->
             Logger.trace {"============== Generating BmmModel $name ${fileExt} classes ==============="}
             model.classDefinitions.forEach { (name, cl) ->
                 // Write source class (differential) to Class.adoc
@@ -139,8 +140,8 @@ object AntoraPublisher {
         }
     }
 
-    fun publishDiagrams (bmmVisitor: BmmClassWriter, absTargDir: String, fileExt: String) {
-        BmmModelAccess.bmmModels.forEach { (name, model) ->
+    fun publishDiagrams (bmmModels: Map<String, BmmModel>, bmmVisitor: BmmClassWriter, absTargDir: String, fileExt: String) {
+        bmmModels.forEach { (name, model) ->
             Logger.trace { "============== Generating BmmModel ${name} diagrams ===============" }
             model.doRecursivePackages { pkg ->
                 if (!pkg.isEmpty)
@@ -158,8 +159,8 @@ object AntoraPublisher {
         classTargFile.writeText(bmmlVisitor.textDoc)
     }
 
-    private fun publishNavigation() {
-        BmmModelAccess.bmmModels.forEach { (name, model) ->
+    private fun publishNavigation(bmmModels: Map<String, BmmModel>) {
+        bmmModels.forEach { (name, model) ->
             Logger.trace { "============== Generating BmmModel ${name} navigation files ===============" }
             model.packages.forEach { (pkgName, componentPkg) ->
 

@@ -1,9 +1,9 @@
 package bmmParser
 
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
-import org.splashform.bmmModel.modelAccess.BmmModelAccess
 import org.junit.jupiter.api.Test
-import org.splashform.bmmCompiler.BmmCompiler
+import bmmCompiler.BmmEnv
+import bmmCompiler.BmmRepository
 import org.splashform.grammarUtils.LogLevel
 import org.splashform.grammarUtils.LoggerConfig
 import java.io.File
@@ -28,10 +28,12 @@ class BmmBuilderTest {
             ?: error("Resource not found")
         val rootPath: String = File(resourceUrl.toURI()).absolutePath
 
-        BmmCompiler.loadRepository(rootPath)
+        val repository = BmmRepository("openEHR", rootPath)
+        BmmEnv.addRepository(repository)
+        repository.bmmCompiler.loadRepository()
 
         // ----------- debug: output the file system package structure -----------
-        BmmModelAccess.bmmModels.forEach { name, model ->
+        repository.bmmModels.forEach { name, model ->
             println("============== ${model.documentation} PACKAGE STRUCTURE ===============")
             model.doRecursivePackages { pkg ->
                 println ("$pkg")
@@ -39,7 +41,7 @@ class BmmBuilderTest {
         }
 
         // ----------- Output the inheritance structure -------------
-        BmmModelAccess.bmmModels.forEach { name, model ->
+        repository.bmmModels.forEach { name, model ->
             println("============== ${model.documentation} INHERITANCE STRUCTURE ===============")
             model.doAllClasses(::outputClassLine)
         }

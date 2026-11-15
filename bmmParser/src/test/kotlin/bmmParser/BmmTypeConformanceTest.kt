@@ -7,11 +7,11 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
-import org.splashform.bmmCompiler.BmmCompiler
+import bmmCompiler.BmmEnv
+import bmmCompiler.BmmRepository
 import org.splashform.bmmCompiler.BmmModelValidator
 import org.splashform.bmmModel.metaModel.metaClass.BmmGenericClass
 import org.splashform.bmmModel.metaModel.model.BmmModel
-import org.splashform.bmmModel.modelAccess.BmmModelAccess
 import org.splashform.bmmModel.metaModel.type.BmmContainerType
 import org.splashform.bmmModel.metaModel.type.BmmFunctionType
 import org.splashform.bmmModel.metaModel.type.BmmGenericType
@@ -44,13 +44,15 @@ class BmmTypeConformanceTest {
 
             val resourceUrl = BmmTypeConformanceTest::class.java.classLoader.getResource("bmml/pass/openEHR")
                 ?: error("Resource not found")
-            BmmCompiler.loadRepository(File(resourceUrl.toURI()).absolutePath)
+            val repository = BmmRepository("openEHR", File(resourceUrl.toURI()).absolutePath)
+            BmmEnv.addRepository(repository)
+            repository.bmmCompiler.loadRepository()
 
             // use the model that contains the healthcare domain classes, and everything they depend on
-            bmmModel = BmmModelAccess.bmmModels.values.firstOrNull { model ->
+            bmmModel = repository.bmmModels.values.firstOrNull { model ->
                 listOf("COMPOSITION", "VERSIONED_COMPOSITION", "DV_INTERVAL", "String", "List", "Map")
                     .all { model.hasClassDefinition(it) }
-            } ?: error("No model containing the required classes found in ${BmmModelAccess.bmmModels.keys}")
+            } ?: error("No model containing the required classes found in ${repository.bmmModels.keys}")
 
             if (!bmmModel.isBuilt)
                 error("Model ${bmmModel.name} - building failed with fatal errors")

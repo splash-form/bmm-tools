@@ -1,5 +1,4 @@
-import org.splashform.bmmCompiler.BmmCompiler
-import org.splashform.bmmModel.modelAccess.BmmModelAccess
+import org.splashform.bmmModel.metaModel.model.BmmModel
 import org.splashform.bmmWorkbench.BmmIcons
 import org.splashform.bmmWorkbench.allClasses
 import java.io.File
@@ -11,13 +10,15 @@ import kotlin.test.assertTrue
 /** The icons of the classes and features of the `openehr-bmm` repository (a sibling checkout under `~/openEHR`). */
 class BmmIconsTest {
 
+    private lateinit var bmmModels: Map<String, BmmModel>
+
     @BeforeTest
     fun load() {
-        BmmCompiler.loadRepository(File(System.getProperty("user.home"), "openEHR/openehr-bmm").absolutePath)
+        bmmModels = compileRepository(File(System.getProperty("user.home"), "openEHR/openehr-bmm").absolutePath)
     }
 
     private val classes
-        get() = allClasses(BmmModelAccess.bmmModels.values)
+        get() = allClasses(bmmModels.values)
 
     private fun classNamed(name: String) = classes.first { it -> it.name == name }
 
@@ -27,7 +28,7 @@ class BmmIconsTest {
             .filter { it -> BmmIcons.iconName(it) == null }
             .map { it -> it.toString() }
         assertTrue(missing.isEmpty(), "no icon for $missing")
-        BmmModelAccess.bmmModels.values.forEach { it -> assertEquals("BmmModel", BmmIcons.iconName(it)) }
+        bmmModels.values.forEach { it -> assertEquals("BmmModel", BmmIcons.iconName(it)) }
     }
 
     @Test

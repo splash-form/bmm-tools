@@ -1,7 +1,7 @@
 package org.splashform.publisher
 
 import org.splashform.bmmModel.definitions.BmmDefinitions
-import org.splashform.bmmModel.modelAccess.BmmModelAccess
+import org.splashform.bmmModel.metaModel.model.BmmModel
 import org.splashform.bmmModel.visitor.BmmClassIterator
 import org.splashform.grammarUtils.Logger
 import org.splashform.app.publisher.BmmPublisherSettings
@@ -15,7 +15,8 @@ object IkmPublisher {
 
     var absTargGenDir: String = ""
 
-    fun publishBmmModels() {
+    /** Publish [bmmModels] (keyed by model id) as IKM ontology files, per the [BmmPublisherSettings]. */
+    fun publishBmmModels(bmmModels: Map<String, BmmModel>) {
         // This is the location for generated IKM ontology files.
         absTargGenDir = "${BmmPublisherSettings.output}"
         val absTargetGenDirFile = File(absTargGenDir)
@@ -24,11 +25,11 @@ object IkmPublisher {
         }
 
         // publish IKM native format
-        publishClasses(absTargGenDir, BmmDefinitions.OWL_MODEL_FILE_EXTENSION)
+        publishClasses(bmmModels, absTargGenDir, BmmDefinitions.OWL_MODEL_FILE_EXTENSION)
     }
 
-    fun publishClasses(absTargDir: String, fileExt: String) {
-        BmmModelAccess.bmmModels.forEach { (name, model) ->
+    fun publishClasses(bmmModels: Map<String, BmmModel>, absTargDir: String, fileExt: String) {
+        bmmModels.forEach { (name, model) ->
             Logger.trace {"============== Generating BmmModel $name ${fileExt} ontology ==============="}
 
             val safeName = name.replace(':', '-')

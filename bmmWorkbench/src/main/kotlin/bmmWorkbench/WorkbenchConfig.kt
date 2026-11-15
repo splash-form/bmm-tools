@@ -14,6 +14,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.splashform.grammarUtils.LogLevel
+import bmmCompiler.BmmEnv
 
 /** A publishing job of the config: the job [name] of [kind]. */
 data class JobId(val kind: PublisherKind, val name: String)
@@ -21,7 +22,8 @@ data class JobId(val kind: PublisherKind, val name: String)
 /**
  * The config of the workbench, kept over sessions in the JSON [file] (see [DEFAULT_FILE]):
  * the logging level; the BMM repositories ("reference models") that can be loaded, by tag, and
- * the one loaded last; and the publishing jobs, by kind and name. Other contents of the file
+ * the one loaded last; and the publishing jobs, by kind and name, each publishing one of those
+ * repositories, by tag (its `source`). Other contents of the file
  * (other keys, kinds of jobs not known) are kept as they are when it is saved.
  *
  * The file is read leniently (e.g. strings need not be quoted). If it cannot be read, [loadError]
@@ -176,9 +178,23 @@ class WorkbenchConfig(file: File) {
         otherMembers = root.filterKeys { it -> it !in KNOWN_MEMBERS }
     }
 
-    /** [settings] with their keys made those of the [JobParameter]s they stand for. */
-    private fun canonicalSettings(settings: JsonObject): JobSettings =
-        settings.entries.associate { it -> JobParameter.canonicalKey(it.key) to it.value }
+    /**
+     * [settings] with their keys made those of the [JobParameter]s they stand for, and their
+     * source a tag of the [referenceModels]: if the root directory of one (as in earlier
+     * versions of the file), its tag.
+     */
+    private fun canonicalSettings(settings: JsonObject): JobSettings {
+        val canonical = settings.entries.associate { it -> JobParameter.canonicalKey(it.key) to it.value }
+        val source = JobParameter.SOURCE.stringIn(canonical).trim()
+        val tag = when {
+            source.isEmpty() || source in referenceModels -> null
+            else -> referenceModels.entries.firstOrNull { it -> File(it.value).absoluteFile == File(source).absoluteFile }?.key
+        }
+        return when (tag) {
+            null -> canonical
+            else -> canonical + (JobParameter.SOURCE.key to JsonPrimitive(tag))
+        }
+    }
 
     private fun toJson(): JsonObject {
         val members = linkedMapOf<String, JsonElement>()
@@ -196,11 +212,11 @@ class WorkbenchConfig(file: File) {
     }
 
     companion object {
-        /** The config file of the workbench: `~/.config/splash/bmmwb.cfg.json`. */
-        val DEFAULT_FILE: File = File(System.getProperty("user.home"), ".config${File.separator}splash${File.separator}bmmwb.cfg.json")
+        /** The config file of the workbench: that of the BMM tools, `~/.config/splash/bmmwb.cfg.json`. */
+        val DEFAULT_FILE: File = BmmEnv.DEFAULT_CONFIG_FILE
 
         const val LOGGING_LEVEL: String = "logging-level"
-        const val REFERENCE_MODELS: String = "reference_models"
+        const val REFERENCE_MODELS: String = BmmEnv.REFERENCE_MODELS
         const val CURRENT_REFERENCE_MODEL: String = "current_reference_model"
         const val PUBLISHING_PROFILES: String = "publishing_profiles"
 

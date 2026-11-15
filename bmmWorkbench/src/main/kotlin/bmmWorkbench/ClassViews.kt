@@ -1,6 +1,7 @@
 package org.splashform.bmmWorkbench
 
-import bmmCompiler.BmmModelRepository
+import bmmCompiler.BmmEnv
+import bmmCompiler.BmmRepositoryModelDescriptor
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
 import org.splashform.bmmModel.metaModel.feature.BmmFeature
 import org.splashform.bmmModel.metaModel.feature.BmmProcedure
@@ -380,11 +381,18 @@ fun classSource(bmmClass: BmmClass): ClassSource {
 }
 
 /**
+ * The models of all the repositories of the [BmmEnv] (those compiled; a class is in those of its
+ * own repository only, so finding it there finds its repository).
+ */
+private fun repositoryModels(): List<BmmRepositoryModelDescriptor> =
+    BmmEnv.bmmRepositories.values.flatMap { it -> it.items.values }
+
+/**
  * The classes visible from [bmmClass]: those of the models that have it (their own classes, and
  * those they import), sorted by name.
  */
 fun visibleClasses(bmmClass: BmmClass): List<BmmClass> =
-    BmmModelRepository.items.values
+    repositoryModels()
         .filter { item -> item.model.classDefinitions.values.any { it -> it === bmmClass } }
         .flatMap { item -> item.model.classDefinitions.values }
         .distinctBy { it -> it.name }
@@ -399,7 +407,7 @@ fun visibleClasses(bmmClass: BmmClass): List<BmmClass> =
  * more than once).
  */
 fun classStatuses(bmmClass: BmmClass): List<CompileStatus> =
-    BmmModelRepository.items.values
+    repositoryModels()
         .filter { item -> item.model.classDefinitions.values.any { it -> it === bmmClass } }
         .flatMap { item -> item.errorReporter.statusListForPath(bmmClass.name) }
         .distinct()

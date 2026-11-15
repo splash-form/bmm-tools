@@ -11,10 +11,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.splashform.bmmCompiler.BmmCompiler
+import bmmCompiler.BmmEnv
+import bmmCompiler.BmmRepository
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaModel.model.BmmModel
 import org.splashform.bmmModel.metaModel.model.BmmPackageContainer
-import org.splashform.bmmModel.modelAccess.BmmModelAccess
 import org.splashform.grammarUtils.Logger
 import org.splashform.workbenchUi.CodeEditorPosition
 import org.splashform.workbenchUi.ConsoleLog
@@ -25,8 +26,11 @@ import org.splashform.workbenchUi.TreeItem
 import org.splashform.workbenchUi.TreeState
 
 /**
- * UI state of the BMM workbench: the BMM repository loaded, the tree of its models, the node
- * selected, the tabs open, a status message, and the [console] of the log. It carries out the
+ * UI state of the BMM workbench: the BMM repository shown, the tree of its models, the node
+ * selected, the tabs open, a status message, and the [console] of the log. Each repository of
+ * the [config] has a [BmmRepository] in the [BmmEnv] from the start, compiled only once shown
+ * (see [loadRepository]); what was shown of each one compiled is kept, to be shown again as it
+ * was when it is chosen again. It carries out the
  * [ClassActions] on the class names shown in any view, and the [SourceActions] on the sources
  * edited. Work that outlives the views starting it (e.g. saving a file, then reloading) is done in
  * [scope], that of the application. The repositories that can be loaded, and the one loaded
@@ -41,9 +45,13 @@ class WorkbenchState(console: ConsoleLog, scope: CoroutineScope, config: Workben
 
     var isConsoleExpanded: Boolean by mutableStateOf(false)
 
-    /** Root directory of the BMM repository loaded, if any. */
-    var repositoryPath: String? by mutableStateOf(null)
+    /** The BMM repository shown, if any. */
+    var repository: BmmRepository? by mutableStateOf(null)
         private set
+
+    /** Root directory of the [repository] shown, if any. */
+    val repositoryPath: String?
+        get() = repository?.absSrcRepoDir?.path
 
     /** State of the tree of the models loaded (a [BmmTreeSource]); null if none. */
     var treeState: TreeState? by mutableStateOf(null)
@@ -100,6 +108,13 @@ class WorkbenchState(console: ConsoleLog, scope: CoroutineScope, config: Workben
 
     private val scope: CoroutineScope = scope
 
+    /** What is shown of each repository compiled, the [repository] shown included. */
+    private val loadedRepositories: MutableMap<BmmRepository, LoadedRepository> = mutableMapOf()
+
+    init {
+        registerRepositories()
+    }
+
     // ---- Repository ----
 
     /**
@@ -111,58 +126,148 @@ class WorkbenchState(console: ConsoleLog, scope: CoroutineScope, config: Workben
         get() = (config.currentReferenceModelPath ?: runCatching { preferences.get(LAST_REPOSITORY_KEY, null) }.getOrNull())
             ?.takeIf { it -> File(it).isDirectory }
 
-    /** Load the repository of the reference model [tag] of the [config] (see [loadRepository]). */
+    /** Show the repository of the reference model [tag] of the [config] (see [loadRepository]). */
     suspend fun loadReferenceModel(tag: String) {
         config.referenceModels[tag]?.let { it -> loadRepository(it) }
     }
 
     /**
-     * Load the BMM repository at [path] (off the UI thread), and show its models. The BMM
-     * compiler and model access are process-wide, so this replaces any repository loaded before.
-     * If [keepTabs] (e.g. when reloading the same repository), the class tabs open are opened
-     * again on the classes of the same paths, and the node selected in the tree is selected
-     * again; else edits not saved are dropped. The repository becomes the current reference
-     * model of the [config] (added to it if new). Nothing is done while [isBusy].
+     * Show the BMM repository at [path], which becomes the current reference model of the
+     * [config] (added to it if new). If it was compiled before, it is shown as it was left
+     * (tabs, selection, and the results of that compilation); else it is compiled first (off
+     * the UI thread). Edits of sources not saved are dropped. Nothing is done while [isBusy], or
+     * if it is the [repository] shown already.
      */
-    suspend fun loadRepository(path: String, keepTabs: Boolean = false) {
+    suspend fun loadRepository(path: String) {
         if (isBusy)
             return
-        isLoading = true
-        status = "Loading $path ..."
-        val openTabs = tabs.tabs.map { it -> it.id to (it.payload as? TabsState)?.selectedId }
-        val selectedTabId = tabs.selectedId
-        val selectedItemId = selectedItem?.id
-        tabs.closeAll()
-        selectedItem = null
-        if (!keepTabs) {
-            unsavedSources.clear()
-            savedPositions.clear()
-        }
-        val previousTree = treeState.takeIf { it -> keepTabs }
-        val (models, badges) = withContext(Dispatchers.IO) {
-            BmmCompiler.loadRepository(path)
-            val models = BmmModelAccess.bmmModels.values.toList()
-            models to classBadges(allClasses(models))
-        }
-        repositoryPath = path
-        treeState = TreeState(BmmTreeSource(models), previousTree)
-        classes = allClasses(models)
-        classBadges = badges
-        containerBadges = containerBadges(models, badges)
-        isLoading = false
-        status = when {
-            BmmCompiler.phaseFailed -> "Failed to load $path (see the console)"
-            else -> "Loaded ${models.size} models from $path"
-        }
-        loadStatus = status
-        if (BmmCompiler.phaseFailed)
-            isConsoleExpanded = true
-        if (keepTabs)
-            reopenTabs(openTabs, selectedTabId, selectedItemId)
-        if (config.currentReferenceModelPath?.let { it -> File(it).absolutePath } != File(path).absolutePath) {
-            config.useReferenceModel(path)
+        val absolutePath = File(path).absolutePath
+        if (config.currentReferenceModelPath?.let { it -> File(it).absolutePath } != absolutePath) {
+            config.useReferenceModel(absolutePath)
             saveConfig()
         }
+        val target = registeredRepository(config.currentReferenceModel ?: File(absolutePath).name, absolutePath)
+        when {
+            target == null -> status = "Cannot load $path: not a directory"
+            target === repository -> {}
+            else -> {
+                keepView()
+                unsavedSources.clear()
+                savedPositions.clear()
+                // as shown last, unless compiled again since (e.g. by a publishing job)
+                when (val loaded = loadedRepositories[target]?.takeIf { it -> it.models == target.bmmModels.values.toList() }) {
+                    null -> compile(target, keepView = false, fromScratch = false)
+                    else -> show(loaded)
+                }
+            }
+        }
+    }
+
+    /**
+     * Compile the [repository] shown again (off the UI thread), and show the result, keeping the
+     * tabs open (on the classes of the same paths) and the node selected.
+     */
+    suspend fun reloadRepository() {
+        if (isBusy)
+            return
+        repository?.let { it -> compile(it, keepView = true) }
+    }
+
+    /**
+     * Compile [target] (off the UI thread), from scratch, and show it; if not [fromScratch], only
+     * if not compiled yet (e.g. by a publishing job). If [keepView] ([target] being the
+     * [repository] shown), the class tabs open are opened again on the classes of the same paths,
+     * and the node selected in the tree is selected again.
+     */
+    private suspend fun compile(target: BmmRepository, keepView: Boolean, fromScratch: Boolean = true) {
+        isLoading = true
+        val path = target.absSrcRepoDir.path
+        status = "Loading $path ..."
+        val view = currentView().takeIf { it -> keepView }
+        val previousTree = treeState.takeIf { it -> keepView }
+        tabs.closeAll()
+        selectedItem = null
+        val (models, classes, badges) = try {
+            withContext(Dispatchers.IO) {
+                if (fromScratch || target.items.isEmpty()) {
+                    target.clear()
+                    target.bmmCompiler.loadRepository()
+                }
+                val models = target.bmmModels.values.toList()
+                val classes = allClasses(models)
+                Triple(models, classes, classBadges(classes))
+            }
+        } finally {
+            isLoading = false
+        }
+        val failed = target.bmmCompiler.phaseFailed
+        val loaded = LoadedRepository(
+            target,
+            models,
+            classes,
+            badges,
+            containerBadges(models, badges),
+            when {
+                failed -> "Failed to load $path (see the console)"
+                else -> "Loaded ${models.size} models from $path"
+            },
+            TreeState(BmmTreeSource(models), previousTree)
+        )
+        view?.let { it -> loaded.view = it }
+        loadedRepositories[target] = loaded
+        show(loaded)
+        if (failed)
+            isConsoleExpanded = true
+    }
+
+    /** Show the repository [loaded], as it was left. */
+    private fun show(loaded: LoadedRepository) {
+        tabs.closeAll()
+        selectedItem = null
+        repository = loaded.repository
+        treeState = loaded.treeState
+        classes = loaded.classes
+        classBadges = loaded.classBadges
+        containerBadges = loaded.containerBadges
+        status = loaded.status
+        loadStatus = status
+        val view = loaded.view
+        reopenTabs(view.openTabs, view.selectedTabId, view.selectedItemId)
+    }
+
+    /** Keep what is shown of the [repository] shown, to show it again so later. */
+    private fun keepView() {
+        repository?.let { it -> loadedRepositories[it] }?.let { it ->
+            it.treeState = treeState ?: it.treeState
+            it.view = currentView()
+        }
+    }
+
+    /** The tabs open, the tab selected, and the node of the tree selected. */
+    private fun currentView(): RepositoryView =
+        RepositoryView(tabs.tabs.map { it -> it.id to (it.payload as? TabsState)?.selectedId }, tabs.selectedId, selectedItem?.id)
+
+    /**
+     * Add a [BmmRepository] (not compiled) to the [BmmEnv] for each reference model of the
+     * [config] whose directory has none yet.
+     */
+    private fun registerRepositories() {
+        config.referenceModels.forEach { (tag, path) -> registeredRepository(tag, path) }
+    }
+
+    /**
+     * The repository of the [BmmEnv] whose root directory is [path]; if none, one added to it
+     * as [tag] (replacing any of that tag at another path, e.g. after the config was edited, whose
+     * state is then dropped). Null if [path] is not a directory.
+     */
+    private fun registeredRepository(tag: String, path: String): BmmRepository? {
+        val replaced = BmmEnv.bmmRepositories[tag]
+        val repository = BmmEnv.registerRepository(tag, path)
+        when {
+            repository == null -> Logger.warn { "BMM repository $tag: $path is not a directory" }
+            replaced != null && replaced !== repository && BmmEnv.bmmRepositories[tag] === repository -> loadedRepositories.remove(replaced)
+        }
+        return repository
     }
 
     /**
@@ -191,7 +296,10 @@ class WorkbenchState(console: ConsoleLog, scope: CoroutineScope, config: Workben
         if (!config.reloadIfChanged())
             return false
         when (val error = config.loadError) {
-            null -> status = "Read the config file ${config.file.path} again"
+            null -> {
+                status = "Read the config file ${config.file.path} again"
+                registerRepositories()
+            }
             else -> {
                 status = "Cannot read the config file (see the console)"
                 Logger.error { "Cannot read the config file ${config.file.path}: $error" }
@@ -211,9 +319,8 @@ class WorkbenchState(console: ConsoleLog, scope: CoroutineScope, config: Workben
     // ---- Publishing ----
 
     /**
-     * Run the publishing [job] (off the UI thread), unless [isBusy]; then load again the
-     * repository loaded, if any, since the job replaced it in the BMM compiler. Returns what
-     * [job] does; false if it was not run.
+     * Run the publishing [job] (off the UI thread), unless [isBusy]. Returns what [job] does;
+     * false if it was not run.
      */
     suspend fun publish(job: () -> Boolean): Boolean {
         if (isBusy)
@@ -225,16 +332,8 @@ class WorkbenchState(console: ConsoleLog, scope: CoroutineScope, config: Workben
         } finally {
             isPublishing = false
         }
-        when (repositoryPath) {
-            null -> status = loadStatus
-            else -> reloadRepository()
-        }
+        status = loadStatus
         return succeeded
-    }
-
-    /** Load the repository loaded again (see [loadRepository]), keeping the tabs open. */
-    suspend fun reloadRepository() {
-        repositoryPath?.let { it -> loadRepository(it, keepTabs = true) }
     }
 
     /**
@@ -435,6 +534,46 @@ class WorkbenchState(console: ConsoleLog, scope: CoroutineScope, config: Workben
 
         private val preferences: Preferences = Preferences.userNodeForPackage(WorkbenchState::class.java)
     }
+}
+
+/**
+ * What the workbench shows of the compiled [repository]: its [models], their [classes], their
+ * badges, the status of the compilation, the tree of the models, and the [view] left.
+ */
+private class LoadedRepository(
+    repository: BmmRepository,
+    models: List<BmmModel>,
+    classes: List<BmmClass>,
+    classBadges: Map<String, IconBadge>,
+    containerBadges: Map<BmmPackageContainer, IconBadge>,
+    status: String,
+    treeState: TreeState
+) {
+    val repository: BmmRepository = repository
+
+    val models: List<BmmModel> = models
+
+    val classes: List<BmmClass> = classes
+
+    val classBadges: Map<String, IconBadge> = classBadges
+
+    val containerBadges: Map<BmmPackageContainer, IconBadge> = containerBadges
+
+    val status: String = status
+
+    var treeState: TreeState = treeState
+
+    var view: RepositoryView = RepositoryView(emptyList(), null, null)
+}
+
+/** The tabs open (class path, and view selected), the tab selected, and the node of the tree selected. */
+private class RepositoryView(openTabs: List<Pair<String, String?>>, selectedTabId: String?, selectedItemId: String?) {
+
+    val openTabs: List<Pair<String, String?>> = openTabs
+
+    val selectedTabId: String? = selectedTabId
+
+    val selectedItemId: String? = selectedItemId
 }
 
 /** A question to the user: [message], to which [confirmLabel] does [action]; or cancel. */

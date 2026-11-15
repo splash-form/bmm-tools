@@ -19,6 +19,9 @@ object BmmPublisherSettings {
     // set logging level
     var logging: String = "warn"
 
+    // config file of the BMM tools, read first (see BmmEnv.readConfig); empty for the default
+    var cfg: String = ""
+
     // HTML site relative doc root. Defaults to root, could be /docs or similar; will be
     // modified to something under root, below.
     var relDocRoot: String = "/"

@@ -40,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -52,7 +53,6 @@ import androidx.compose.ui.window.FrameWindowScope
 import androidx.compose.ui.window.MenuBar
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.rememberWindowState
-import java.io.File
 import kotlinx.serialization.json.JsonPrimitive
 import org.splashform.workbenchUi.ConsolePane
 import org.splashform.workbenchUi.HorizontalSplitPane
@@ -197,6 +197,18 @@ private fun JobButtons(state: PublishState) {
 @Composable
 private fun ParameterControl(state: PublishState, parameter: JobParameter) {
     when (parameter.type) {
+        JobParameterType.REPOSITORY -> {
+            val referenceModels = state.workbench.config.referenceModels
+            val value = parameter.stringIn(state.draft)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ChoiceControl(parameter, value, referenceModels.keys.toList(), isError = value !in referenceModels) { it -> state.edit(parameter, JsonPrimitive(it)) }
+                Text(
+                    referenceModels[value] ?: "not a reference model of the config",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (value in referenceModels) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error
+                )
+            }
+        }
         JobParameterType.DIRECTORY -> {
             val value = parameter.stringIn(state.draft)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -205,8 +217,6 @@ private fun ParameterControl(state: PublishState, parameter: JobParameter) {
                     onValueChange = { it -> state.edit(parameter, JsonPrimitive(it)) },
                     label = { Text(parameter.label) },
                     singleLine = true,
-                    // the output is created if need be
-                    isError = parameter == JobParameter.SOURCE && !File(value.trim()).isDirectory,
                     textStyle = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f)
                 )
@@ -226,20 +236,27 @@ private fun ParameterControl(state: PublishState, parameter: JobParameter) {
                 Text(parameter.label, style = MaterialTheme.typography.bodyMedium)
             }
         }
-        JobParameterType.CHOICE -> {
-            var isExpanded by remember(parameter) { mutableStateOf(false) }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(parameter.label, Modifier.width(CHOICE_LABEL_WIDTH.dp), style = MaterialTheme.typography.bodyMedium)
-                Box {
-                    OutlinedButton(onClick = { isExpanded = true }, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp), modifier = Modifier.height(32.dp)) { Text("${parameter.stringIn(state.draft)} $DROP_DOWN_ARROW") }
-                    DropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
-                        parameter.choices.forEach { it ->
-                            DropdownMenuItem(text = { Text(it) }, onClick = {
-                                state.edit(parameter, JsonPrimitive(it))
-                                isExpanded = false
-                            })
-                        }
-                    }
+        JobParameterType.CHOICE ->
+            ChoiceControl(parameter, parameter.stringIn(state.draft), parameter.choices, isError = false) { it -> state.edit(parameter, JsonPrimitive(it)) }
+    }
+}
+
+/** The label of [parameter], and a drop down button of its [value], to choose one of [choices]. */
+@Composable
+private fun ChoiceControl(parameter: JobParameter, value: String, choices: List<String>, isError: Boolean, onChoose: (String) -> Unit) {
+    var isExpanded by remember(parameter) { mutableStateOf(false) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(parameter.label, Modifier.width(CHOICE_LABEL_WIDTH.dp), style = MaterialTheme.typography.bodyMedium)
+        Box {
+            OutlinedButton(onClick = { isExpanded = true }, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp), modifier = Modifier.height(32.dp)) {
+                Text("${value.ifEmpty { NO_VALUE }} $DROP_DOWN_ARROW", color = if (isError) MaterialTheme.colorScheme.error else Color.Unspecified)
+            }
+            DropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
+                choices.forEach { it ->
+                    DropdownMenuItem(text = { Text(it) }, onClick = {
+                        onChoose(it)
+                        isExpanded = false
+                    })
                 }
             }
         }
@@ -282,5 +299,6 @@ private fun JobNameDialog(state: PublishState, kind: PublisherKind) {
 
 private const val PUBLISH_WINDOW_TITLE: String = "BMM Workbench - Publish"
 private const val CHOICE_LABEL_WIDTH: Int = 200
+private const val NO_VALUE: String = "(none)"
 private const val JOB_KIND_ICON: String = "settings"
 private const val JOB_ICON: String = "document"

@@ -1,3 +1,4 @@
+import bmmCompiler.BmmEnv
 import java.io.File
 import java.nio.file.Files
 import kotlinx.serialization.json.Json
@@ -40,7 +41,8 @@ class WorkbenchConfigTest {
     @Test
     fun readsTheFile() {
         file.parentFile.mkdirs()
-        // as in the task: strings not quoted, keys of the source and output with _dir
+        // as in the task: strings not quoted, keys of the source and output with _dir; sources
+        // given as directories (as in earlier versions) or as tags of the reference models
         file.writeText(
             """
             {
@@ -49,7 +51,7 @@ class WorkbenchConfigTest {
               "current_reference_model": "openehr",
               "publishing_profiles": {
                 "antora_publisher": {
-                  "splash-doc": { "source": "/a/splash-bmm", "output": "/a/doc", "bmml-gen": true, "compiler-reporting-level": warn },
+                  "splash-doc": { "source": splash, "output": "/a/doc", "bmml-gen": true, "compiler-reporting-level": warn },
                   "openehr-doc": { "source_dir": "/a/openehr-bmm", "output_dir": "/a/oe-doc", "nav-gen": true }
                 },
                 "ikm_publisher": {
@@ -67,7 +69,9 @@ class WorkbenchConfigTest {
         assertEquals(listOf("splash-doc", "openehr-doc"), config.jobs[PublisherKind.ANTORA]?.keys?.toList())
 
         val openehrDoc = assertNotNull(config.jobSettings(JobId(PublisherKind.ANTORA, "openehr-doc")))
-        assertEquals("/a/openehr-bmm", JobParameter.SOURCE.stringIn(openehrDoc))
+        // the directory of a reference model is its tag
+        assertEquals("openehr", JobParameter.SOURCE.stringIn(openehrDoc))
+        assertEquals("splash", JobParameter.SOURCE.stringIn(assertNotNull(config.jobSettings(JobId(PublisherKind.ANTORA, "splash-doc")))))
         assertEquals("/a/oe-doc", JobParameter.OUTPUT.stringIn(openehrDoc))
         assertTrue(JobParameter.NAV_GEN.booleanIn(openehrDoc))
         assertFalse(JobParameter.BMML_GEN.booleanIn(openehrDoc))
@@ -94,7 +98,7 @@ class WorkbenchConfigTest {
             """.trimIndent()
         )
         val config = WorkbenchConfig(file)
-        config.putJob(JobId(PublisherKind.IKM, "owl"), PublisherKind.IKM.newSettings("/a/splash-bmm"))
+        config.putJob(JobId(PublisherKind.IKM, "owl"), PublisherKind.IKM.newSettings("splash"))
         assertNull(config.save())
 
         val saved = Json.parseToJsonElement(file.readText()).jsonObject
@@ -196,19 +200,24 @@ class WorkbenchConfigTest {
     // ---- Jobs ----
 
     @Test
-    fun aJobWithoutASourceFails() {
-        val settings = PublisherKind.IKM.newSettings(File(directory, "none").path) + (JobParameter.OUTPUT.key to JsonPrimitive(File(directory, "out").path))
-        assertFalse(runPublishJob(PublisherKind.IKM, settings))
+    fun aJobWhoseSourceIsNotAReferenceModelFails() {
+        val output = JobParameter.OUTPUT.key to JsonPrimitive(File(directory, "out").path)
+        val none = File(directory, "none").path
+        // a directory, not a tag
+        assertFalse(runPublishJob(PublisherKind.IKM, PublisherKind.IKM.newSettings(none) + output, mapOf("none" to none)))
+        // a tag, but not of a repository registered
+        assertFalse(runPublishJob(PublisherKind.IKM, PublisherKind.IKM.newSettings("none") + output, mapOf("none" to none)))
     }
 
     @Test
     fun anIkmJobPublishes() {
         val source = File(System.getProperty("user.home"), "openEHR/openehr-bmm")
+        assertNotNull(BmmEnv.registerRepository("openehr", source.path))
         val output = File(directory, "owl")
-        val settings = PublisherKind.IKM.newSettings(source.path) +
+        val settings = PublisherKind.IKM.newSettings("openehr") +
             (JobParameter.OUTPUT.key to JsonPrimitive(output.path)) +
             (JobParameter.COMPILER_REPORTING_LEVEL.key to JsonPrimitive("error"))
-        assertTrue(runPublishJob(PublisherKind.IKM, settings))
+        assertTrue(runPublishJob(PublisherKind.IKM, settings, mapOf("openehr" to source.path)))
         assertTrue(output.listFiles().orEmpty().any { it -> it.name.startsWith("ikm-") }, output.listFiles().orEmpty().joinToString())
     }
 }

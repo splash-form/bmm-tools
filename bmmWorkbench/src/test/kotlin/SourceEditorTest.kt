@@ -1,6 +1,4 @@
-import org.splashform.bmmCompiler.BmmCompiler
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
-import org.splashform.bmmModel.modelAccess.BmmModelAccess
 import org.splashform.bmmWorkbench.BmmlCodeLanguage
 import org.splashform.bmmWorkbench.ClassActions
 import org.splashform.bmmWorkbench.SourceActions
@@ -26,8 +24,8 @@ class SourceEditorTest {
 
     @BeforeTest
     fun loadRepository() {
-        BmmCompiler.loadRepository(File(System.getProperty("user.home"), "openEHR/openehr-bmm").absolutePath)
-        composition = BmmModelAccess.bmmModels.values.mapNotNull { it -> it.classDefinitions["COMPOSITION"] }.first()
+        val bmmModels = compileRepository(File(System.getProperty("user.home"), "openEHR/openehr-bmm").absolutePath)
+        composition = bmmModels.values.mapNotNull { it -> it.classDefinitions["COMPOSITION"] }.first()
     }
 
     @Test

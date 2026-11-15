@@ -1,11 +1,11 @@
 package org.splashform.bmmWorkbench
 
-import java.io.File
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import org.splashform.app.publisher.BmmPublisherSettings
-import org.splashform.bmmCompiler.BmmCompiler
+import bmmCompiler.BmmEnv
+import bmmCompiler.BmmRepository
 import org.splashform.grammarUtils.LogLevel
 import org.splashform.grammarUtils.Logger
 import org.splashform.grammarUtils.logger.CompilerOptions
@@ -20,7 +20,8 @@ typealias JobSettings = Map<String, JsonElement>
 
 // ---- Parameters ----
 
-enum class JobParameterType { DIRECTORY, BOOLEAN, CHOICE }
+/** [REPOSITORY]: the tag of a reference model of the config (see [WorkbenchConfig.referenceModels]). */
+enum class JobParameterType { REPOSITORY, DIRECTORY, BOOLEAN, CHOICE }
 
 /**
  * A parameter of publishing jobs: [key] is its key in the config file (the same as the long
@@ -28,7 +29,7 @@ enum class JobParameterType { DIRECTORY, BOOLEAN, CHOICE }
  * when not set; [choices] the values it may have, if a [JobParameterType.CHOICE].
  */
 enum class JobParameter(key: String, label: String, type: JobParameterType, default: JsonPrimitive, choices: List<String> = emptyList()) {
-    SOURCE("source", "BMM source directory", JobParameterType.DIRECTORY, JsonPrimitive("")),
+    SOURCE("source", "BMM repository", JobParameterType.REPOSITORY, JsonPrimitive("")),
     OUTPUT("output", "Output directory", JobParameterType.DIRECTORY, JsonPrimitive("")),
     NAV_GEN("nav-gen", "Generate navigation files", JobParameterType.BOOLEAN, JsonPrimitive(false)),
     BMML_GEN("bmml-gen", "Generate BMML files", JobParameterType.BOOLEAN, JsonPrimitive(false)),
@@ -89,7 +90,7 @@ enum class PublisherKind(key: String, title: String, parameters: List<JobParamet
 
     val parameters: List<JobParameter> = parameters
 
-    /** The settings of a new job of this kind, publishing the repository at [source]. */
+    /** The settings of a new job of this kind, publishing the reference model [source] (its tag). */
     fun newSettings(source: String): JobSettings =
         parameters.associate { it -> it.key to (if (it == JobParameter.SOURCE) JsonPrimitive(source) else it.default) }
 
@@ -101,12 +102,14 @@ enum class PublisherKind(key: String, title: String, parameters: List<JobParamet
 // ---- Execution ----
 
 /**
- * Run a publishing job of [kind] with [settings]: compile the BMM repository of its source, then
- * publish it to its output, reporting progress to [Logger]. The compiler reporting and logging
- * levels of the job hold while it runs. The BMM compiler and model access are process-wide, so
- * this replaces any repository loaded before. Returns true if the job succeeded.
+ * Run a publishing job of [kind] with [settings]: publish the repository of its source (the tag
+ * of one of the [referenceModels], by tag the root directories of the BMM repositories) to its
+ * output, reporting progress to [Logger]. Only a repository registered in the [BmmEnv] can be
+ * published: it is published as compiled (e.g. as shown in the workbench); compiled first if
+ * not yet, and then left compiled. The compiler reporting and logging levels of the job hold
+ * while it runs. Returns true if the job succeeded.
  */
-fun runPublishJob(kind: PublisherKind, settings: JobSettings): Boolean {
+fun runPublishJob(kind: PublisherKind, settings: JobSettings, referenceModels: Map<String, String>): Boolean {
     val source = JobParameter.SOURCE.stringIn(settings).trim()
     val output = JobParameter.OUTPUT.stringIn(settings).trim()
     val savedReportingLevel = CompilerOptions.reportingLevel
@@ -114,16 +117,22 @@ fun runPublishJob(kind: PublisherKind, settings: JobSettings): Boolean {
     return try {
         CompilerOptions.reportingLevel = logLevel(JobParameter.COMPILER_REPORTING_LEVEL.stringIn(settings))
         Logger.level = logLevel(JobParameter.LOGGING_LEVEL.stringIn(settings))
+        val path = referenceModels[source]
+        val repository = path?.let { it -> BmmEnv.repositoryAt(it) }
         when {
-            source.isEmpty() || !File(source).isDirectory -> {
-                Logger.error { "'$source' is not a directory (${JobParameter.SOURCE.label})" }
+            path == null -> {
+                Logger.error { "'$source' is not a reference model of the config (${JobParameter.SOURCE.label})" }
+                false
+            }
+            repository == null -> {
+                Logger.error { "The reference model $source is not a BMM repository: $path is not a directory" }
                 false
             }
             output.isEmpty() -> {
                 Logger.error { "No ${JobParameter.OUTPUT.label.lowercase()}" }
                 false
             }
-            else -> publish(kind, settings, source, output)
+            else -> publish(kind, settings, repository, output)
         }
     } catch (e: Exception) {
         Logger.error { "${kind.title} publishing failed: ${e.message ?: e.toString()}" }
@@ -134,20 +143,23 @@ fun runPublishJob(kind: PublisherKind, settings: JobSettings): Boolean {
     }
 }
 
-private fun publish(kind: PublisherKind, settings: JobSettings, source: String, output: String): Boolean {
+/** Publish [repository] (compiled first if not yet) to [output]; false if it does not compile. */
+private fun publish(kind: PublisherKind, settings: JobSettings, repository: BmmRepository, output: String): Boolean {
+    val source = repository.absSrcRepoDir.path
     BmmPublisherSettings.source = source
     BmmPublisherSettings.output = output
     BmmPublisherSettings.navGen = kind.parameters.contains(JobParameter.NAV_GEN) && JobParameter.NAV_GEN.booleanIn(settings)
     BmmPublisherSettings.bmmlGen = kind.parameters.contains(JobParameter.BMML_GEN) && JobParameter.BMML_GEN.booleanIn(settings)
     BmmPublisherSettings.logging = JobParameter.LOGGING_LEVEL.stringIn(settings)
-    BmmCompiler.loadRepository(source)
-    if (BmmCompiler.phaseFailed) {
-        Logger.error { "Failed to compile the BMM repository $source" }
+    if (repository.items.isEmpty())
+        repository.bmmCompiler.loadRepository()
+    if (repository.bmmCompiler.phaseFailed || repository.items.isEmpty()) {
+        Logger.error { "The BMM repository $source does not compile" }
         return false
     }
     when (kind) {
-        PublisherKind.ANTORA -> AntoraPublisher.publishBmmModels()
-        PublisherKind.IKM -> IkmPublisher.publishBmmModels()
+        PublisherKind.ANTORA -> AntoraPublisher.publishBmmModels(repository.bmmModels)
+        PublisherKind.IKM -> IkmPublisher.publishBmmModels(repository.bmmModels)
     }
     return true
 }

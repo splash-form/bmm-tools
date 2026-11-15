@@ -143,7 +143,7 @@ class PublishState(workbench: WorkbenchState, scope: CoroutineScope) {
 
     /**
      * Answer the question of [namingKind] with [name] (null if cancelled): if valid, add a job
-     * [name], publishing the repository loaded in the workbench, and select it.
+     * [name], publishing the reference model loaded in the workbench, and select it.
      */
     fun answerName(name: String?) {
         val kind = namingKind ?: return
@@ -151,7 +151,7 @@ class PublishState(workbench: WorkbenchState, scope: CoroutineScope) {
         if (name == null || nameError(name) != null)
             return
         val job = JobId(kind, name.trim())
-        config.putJob(job, kind.newSettings(workbench.repositoryPath ?: ""))
+        config.putJob(job, kind.newSettings(config.currentReferenceModel ?: ""))
         rebuildTree()
         treeState.findPath { it -> it.payload == job }?.let { it ->
             treeState.reveal(it)
@@ -190,6 +190,7 @@ class PublishState(workbench: WorkbenchState, scope: CoroutineScope) {
         if (!canExecute)
             return
         val settings = draft
+        val referenceModels = config.referenceModels
         runningJob = job
         message = null
         isConsoleExpanded = true
@@ -197,7 +198,7 @@ class PublishState(workbench: WorkbenchState, scope: CoroutineScope) {
             console.append(ConsoleLineKind.INFO, "---- ${job.kind.title} job ${job.name}: ${JobParameter.SOURCE.stringIn(settings)} -> ${JobParameter.OUTPUT.stringIn(settings)} ----")
             val start = System.currentTimeMillis()
             val succeeded = try {
-                workbench.publish { withLoggerTee(console) { runPublishJob(job.kind, settings) } }
+                workbench.publish { withLoggerTee(console) { runPublishJob(job.kind, settings, referenceModels) } }
             } finally {
                 runningJob = null
             }

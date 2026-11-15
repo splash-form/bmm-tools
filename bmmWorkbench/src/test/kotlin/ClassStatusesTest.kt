@@ -1,7 +1,5 @@
-import org.splashform.bmmCompiler.BmmCompiler
 import org.splashform.bmmModel.metaModel.model.BmmPackage
 import org.splashform.bmmModel.metaModel.model.BmmPackageContainer
-import org.splashform.bmmModel.modelAccess.BmmModelAccess
 import org.splashform.bmmWorkbench.classBadges
 import org.splashform.bmmWorkbench.classStatuses
 import org.splashform.bmmWorkbench.containerBadges
@@ -27,16 +25,16 @@ class ClassStatusesTest {
             val file = File(copy, "bmm/foundation/org.openehr/subject_record/composition/COMPOSITION.bmml")
             // LOCATABLE.name is a DV_TEXT: an Integer does not conform to it
             file.writeText(file.readText().replace("feature_group (\"access\")\n", "feature_group (\"access\")\n\n    prop name : Integer ;\n"))
-            BmmCompiler.loadRepository(copy.absolutePath)
+            val bmmModels = compileRepository(copy.absolutePath)
 
-            val composition = BmmModelAccess.bmmModels.values.mapNotNull { it -> it.classDefinitions["COMPOSITION"] }.first()
+            val composition = bmmModels.values.mapNotNull { it -> it.classDefinitions["COMPOSITION"] }.first()
             val statuses = classStatuses(composition)
             println(statuses.joinToString("\n"))
             assertEquals(1, statuses.size)
             assertEquals(LogLevel.ERROR, statuses.single().level)
             assertTrue(statuses.single().message.contains("name"))
 
-            val section = BmmModelAccess.bmmModels.values.mapNotNull { it -> it.classDefinitions["SECTION"] }.first()
+            val section = bmmModels.values.mapNotNull { it -> it.classDefinitions["SECTION"] }.first()
             assertEquals(emptyList(), classStatuses(section))
 
             val badges = classBadges(listOf(composition, section))
@@ -44,7 +42,7 @@ class ClassStatusesTest {
 
             // every model and package on the way down to COMPOSITION carries its error, and
             // nothing else carries a badge
-            val models = BmmModelAccess.bmmModels.values.toList()
+            val models = bmmModels.values.toList()
             val containers = containerBadges(models, badges)
             fun pathTo(container: BmmPackageContainer): List<BmmPackageContainer>? =
                 when {

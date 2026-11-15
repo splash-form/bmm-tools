@@ -1,9 +1,9 @@
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
-import org.splashform.bmmCompiler.BmmCompiler
+import bmmCompiler.BmmRepository
 import org.splashform.publisher.bmml.BmmClassWriterBmml
-import org.splashform.bmmModel.modelAccess.BmmModelAccess
+import org.splashform.bmmModel.metaModel.model.BmmModel
 import org.splashform.bmmModel.visitor.BmmClassIterator
 import org.splashform.grammarUtils.LogLevel
 import org.splashform.grammarUtils.LoggerConfig
@@ -28,6 +28,7 @@ class BmmlRoundTripTest {
     companion object {
         private lateinit var libraryRoot: File
         private lateinit var bmmlFilesByClassName: Map<String, File>
+        private lateinit var bmmModels: Map<String, BmmModel>
 
         @BeforeAll
         @JvmStatic
@@ -45,8 +46,10 @@ class BmmlRoundTripTest {
             // Parse all BMML files, the same way the publisher does. BmmCompiler has no per-file
             // recovery - a syntax error anywhere aborts the whole scan - so a failure here is
             // reported but left for the test phase to deal with (it will simply find no classes).
-            BmmCompiler.loadRepository(libraryRoot.absolutePath)
-            if (BmmCompiler.phaseFailed)
+            val repository = BmmRepository(libraryRoot.name, libraryRoot.absolutePath)
+            repository.bmmCompiler.loadRepository()
+            bmmModels = repository.bmmModels
+            if (repository.bmmCompiler.phaseFailed)
                 println("SETUP: failed to parse BMM repository at $libraryRoot - see log above for the offending file")
         }
     }
@@ -58,7 +61,7 @@ class BmmlRoundTripTest {
         var skipCount = 0
         val alreadyChecked = mutableSetOf<String>()
 
-        BmmModelAccess.bmmModels.values.forEach { model ->
+        bmmModels.values.forEach { model ->
             model.classDefinitions.values.forEach { bmmClass ->
                 val sourceFile = bmmlFilesByClassName[bmmClass.name]
                 if (sourceFile == null) {

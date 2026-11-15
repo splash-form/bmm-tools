@@ -1,10 +1,9 @@
-import org.splashform.bmmCompiler.BmmCompiler
 import org.splashform.bmmModel.metaModel.feature.BmmRoutine
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.metaClass.BmmEnumeration
 import org.splashform.bmmModel.metaModel.metaClass.BmmEnumerationInteger
 import org.splashform.bmmModel.metaModel.metaClass.BmmEnumerationString
-import org.splashform.bmmModel.modelAccess.BmmModelAccess
+import org.splashform.bmmModel.metaModel.model.BmmModel
 import org.splashform.bmmWorkbench.AncestorsTreeSource
 import org.splashform.bmmWorkbench.ClassSource
 import org.splashform.bmmWorkbench.ClosureClass
@@ -37,17 +36,19 @@ import kotlin.test.assertTrue
 /** The views of classes of the `openehr-bmm` repository (a sibling checkout under `~/openEHR`). */
 class ClassViewsTest {
 
+    private lateinit var bmmModels: Map<String, BmmModel>
+
     @BeforeTest
     fun load() {
-        BmmCompiler.loadRepository(File(System.getProperty("user.home"), "openEHR/openehr-bmm").absolutePath)
+        bmmModels = compileRepository(File(System.getProperty("user.home"), "openEHR/openehr-bmm").absolutePath)
     }
 
     private fun healthcareClass(name: String): BmmClass =
-        BmmModelAccess.bmmModels.values.single { it -> it.modelId.endsWith("healthcare") }.classDefinition(name)
+        bmmModels.values.single { it -> it.modelId.endsWith("healthcare") }.classDefinition(name)
 
     @Test
     fun classSearch() {
-        val classes = allClasses(BmmModelAccess.bmmModels.values)
+        val classes = allClasses(bmmModels.values)
         assertEquals(classes.size, classes.distinctBy { it -> it.classPath }.size)
         val matches = matchingClasses(classes, "comp")
         assertEquals("COMPOSITION", matches.first().name)
@@ -154,7 +155,7 @@ class ClassViewsTest {
         assertTrue(source.path.endsWith("CLUSTER.bmml"))
         assertTrue(source.text.contains("CLUSTER"))
 
-        val builtin = BmmModelAccess.bmmModels.values.flatMap { it -> it.classDefinitions.values }.first { it -> it.isBuiltin }
+        val builtin = bmmModels.values.flatMap { it -> it.classDefinitions.values }.first { it -> it.isBuiltin }
         val builtinSource = classSource(builtin)
         assertTrue(builtinSource is ClassSource.Text, "${builtin.name} has no source: $builtinSource")
         assertTrue(builtinSource.text.contains(builtin.name))
@@ -162,7 +163,7 @@ class ClassViewsTest {
 
     @Test
     fun enumerationValues() {
-        val enumerations = BmmModelAccess.bmmModels.values.flatMap { it -> it.classDefinitions.values }.filterIsInstance<BmmEnumeration>()
+        val enumerations = bmmModels.values.flatMap { it -> it.classDefinitions.values }.filterIsInstance<BmmEnumeration>()
         val integerEnum = enumerations.first { it -> it is BmmEnumerationInteger }
         val stringEnum = enumerations.first { it -> it is BmmEnumerationString }
         listOf(integerEnum, stringEnum).forEach { it -> println("${it.name}: ${enumerationValueRows(it)}") }

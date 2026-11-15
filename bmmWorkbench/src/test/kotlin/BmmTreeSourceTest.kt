@@ -1,6 +1,4 @@
-import org.splashform.bmmCompiler.BmmCompiler
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
-import org.splashform.bmmModel.modelAccess.BmmModelAccess
 import org.splashform.bmmWorkbench.BmmTreeSource
 import org.splashform.workbenchUi.TreeItem
 import java.io.File
@@ -14,8 +12,8 @@ class BmmTreeSourceTest {
     @Test
     fun treeReachesClasses() {
         val repoPath = File(System.getProperty("user.home"), "openEHR/openehr-bmm")
-        BmmCompiler.loadRepository(repoPath.absolutePath)
-        val models = BmmModelAccess.bmmModels.values.toList()
+        val bmmModels = compileRepository(repoPath.absolutePath)
+        val models = bmmModels.values.toList()
         val source = BmmTreeSource(models)
 
         val roots = source.roots()

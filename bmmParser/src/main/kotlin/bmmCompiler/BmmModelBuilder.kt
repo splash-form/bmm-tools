@@ -2,7 +2,6 @@ package org.splashform.bmmCompiler
 
 import org.splashform.bmmModel.definitions.BmmDefinitions
 import org.splashform.bmmModel.metaModel.model.BmmModel
-import org.splashform.bmmModel.modelAccess.BmmModelAccess
 import org.splashform.bmmModel.metaModel.model.BmmPackage
 import org.splashform.bmmModel.metaModel.model.BmmPackageMetadata
 import org.splashform.bmmModel.metaModel.model.readBmmPackageMetadata
@@ -55,8 +54,6 @@ class BmmModelBuilder(srcRootDir: File, publisherModelDir: File, topLevelModelDi
      */
     fun loadModel () {
         require(compileState == CS_INITIAL) {"loadModel() only callable in INITIAL state"}
-
-        BmmModelAccess.addModel(bmmModel)
 
         // add the root package of the model: 'domain-xxxx'
         val topPkg = BmmPackage(modelName, "$modelName package")

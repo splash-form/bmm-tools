@@ -2,8 +2,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
-import org.splashform.bmmCompiler.BmmCompiler
-import org.splashform.bmmModel.modelAccess.BmmModelAccess
 import org.splashform.bmmWorkbench.displayText
 import org.splashform.workbenchUi.MarkdownBlock
 import org.splashform.workbenchUi.MarkdownColours
@@ -44,8 +42,8 @@ class MarkdownTest {
     /** All the documentation of the openEHR models parses, and no paragraph is taken as a code block by accident. */
     @Test
     fun repositoryDocumentation() {
-        BmmCompiler.loadRepository(File(System.getProperty("user.home"), "openEHR/openehr-bmm").absolutePath)
-        val classes = BmmModelAccess.bmmModels.values.flatMap { it -> it.classDefinitions.values }
+        val bmmModels = compileRepository(File(System.getProperty("user.home"), "openEHR/openehr-bmm").absolutePath)
+        val classes = bmmModels.values.flatMap { it -> it.classDefinitions.values }
         val docs = classes.map { it -> displayText(it.documentation) } +
             classes.flatMap { it -> it.features.values }.map { it -> displayText(it.documentation) }
         val blocks = docs.filter { it -> it.isNotEmpty() }.map { it -> parseMarkdown(it, colours) }

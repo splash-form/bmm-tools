@@ -11,7 +11,7 @@ import kotlinx.cli.ArgType
 import kotlinx.cli.default
 import kotlinx.cli.required
 import org.splashform.app.publisher.BmmPublisherSettings
-import org.splashform.bmmCompiler.BmmCompiler
+import bmmCompiler.BmmEnv
 import org.splashform.grammarUtils.logger.CompilerOptions
 import org.splashform.publisher.AntoraPublisher
 import org.splashform.publisher.IkmPublisher
@@ -29,7 +29,7 @@ fun parseArgs(args: Array<String>) {
         type = ArgType.String,
         fullName = "source",
         shortName = "s",
-        description = "source BMM directory (absolute)"
+        description = "source BMM repository: a reference model of the config file, or a directory (absolute)"
     ).required()
 
     val output by parser.option(
@@ -67,6 +67,12 @@ fun parseArgs(args: Array<String>) {
         description = "General logging level: debug | trace | info | warn | error"
     ).default("warn")
 
+    val cfg by parser.option(
+        type = ArgType.String,
+        fullName = "cfg",
+        description = "config file of the BMM tools (default: ${BmmEnv.DEFAULT_CONFIG_FILE})"
+    ).default("")
+
     parser.parse(args)
 
     // set options objects
@@ -75,6 +81,7 @@ fun parseArgs(args: Array<String>) {
     BmmPublisherSettings.navGen = navGen
     BmmPublisherSettings.bmmlGen = bmmlGen
     BmmPublisherSettings.logging = logging
+    BmmPublisherSettings.cfg = cfg
 
     CompilerOptions.reportingLevel = LogLevel.entries.firstOrNull { it ->
         it.name.equals(compilerReporting, ignoreCase = true)
@@ -85,8 +92,8 @@ fun parseOrFail(args: Array<String>) {
     try {
         parseArgs(args)
     } catch (e: Exception) {
-        val usage = "Usage:\n  $PROGRAM_NAME -s|--source <source-dir> -o|--output <output-dir> " +
-            "[--nav-gen] [--bmml-gen] [--logging <debug | trace | info | warn | error>]"
+        val usage = "Usage:\n  $PROGRAM_NAME -s|--source <reference-model | source-dir> -o|--output <output-dir> " +
+            "[--nav-gen] [--bmml-gen] [--logging <debug | trace | info | warn | error>] [--cfg <config-file>]"
         System.err.println("Error: ${e.message}")
         System.err.println()
         System.err.println(usage)
@@ -107,17 +114,22 @@ fun main(args: Array<String>) {
             it.name.equals(BmmPublisherSettings.logging, ignoreCase = true)
         } ?: LogLevel.WARN)
 
-    // check if source directory actually valid
-    val absSrcDir = BmmPublisherSettings.source
-    val absSrcDirFile = File(absSrcDir)
-    if (!absSrcDirFile.exists() || !absSrcDirFile.isDirectory)
-        throw IllegalArgumentException("Error: '$absSrcDir' is not a valid directory")
+    // read the config file: the BMM repositories it names become known (not compiled)
+    val cfgFile = BmmPublisherSettings.cfg.takeIf { it -> it.isNotEmpty() }?.let { it -> File(it) } ?: BmmEnv.DEFAULT_CONFIG_FILE
+    BmmEnv.readConfig(cfgFile)?.let { it -> Logger.warn { "Config file: $it" } }
 
-    // Build the BMM library; it will be in BmmModelAccess.bmmModels
-    BmmCompiler.loadRepository(absSrcDir)
-    if (!BmmCompiler.phaseFailed) {
-        AntoraPublisher.publishBmmModels()
-        IkmPublisher.publishBmmModels()
+    // the source: a reference model of the config file, by name; else a directory (that of a
+    // reference model of the config file, if any, else not in it, e.g. if there is no config
+    // file); its models will be in repository.bmmModels once compiled
+    val source = BmmPublisherSettings.source
+    val repository = BmmEnv.bmmRepositories[source]
+        ?: BmmEnv.registerRepository(File(source).absoluteFile.name, source)
+        ?: throw IllegalArgumentException("Error: '$source' is neither a reference model of ${cfgFile.path} nor a directory")
+    repository.clear()
+    repository.bmmCompiler.loadRepository()
+    if (!repository.bmmCompiler.phaseFailed) {
+        AntoraPublisher.publishBmmModels(repository.bmmModels)
+        IkmPublisher.publishBmmModels(repository.bmmModels)
     }
 }
 
