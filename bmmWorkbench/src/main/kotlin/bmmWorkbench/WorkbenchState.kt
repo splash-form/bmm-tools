@@ -6,7 +6,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import java.io.File
 import java.io.IOException
-import java.util.prefs.Preferences
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -26,25 +25,30 @@ import org.splashform.workbenchUi.TreeItem
 import org.splashform.workbenchUi.TreeState
 
 /**
- * UI state of the BMM workbench: the BMM repository shown, the tree of its models, the node
- * selected, the tabs open, a status message, and the [console] of the log. Each repository of
- * the [config] has a [BmmRepository] in the [BmmEnv] from the start, compiled only once shown
- * (see [loadRepository]); what was shown of each one compiled is kept, to be shown again as it
- * was when it is chosen again. It carries out the
- * [ClassActions] on the class names shown in any view, and the [SourceActions] on the sources
- * edited. Work that outlives the views starting it (e.g. saving a file, then reloading) is done in
- * [scope], that of the application. The repositories that can be loaded, and the one loaded
- * last, are kept in [config].
+ * UI state of a window of the BMM workbench [app]: the BMM repository shown (one not shown by
+ * another window), the tree of its models, the node selected, the tabs open, a status message,
+ * and the [console] of the window. A repository is compiled only once shown (see
+ * [loadRepository]); what was shown of each one compiled here is kept, to be shown again as it
+ * was when it is chosen again. It carries out the [ClassActions] on the class names shown in any
+ * view, and the [SourceActions] on the sources edited. Work that outlives the views starting it
+ * (e.g. saving a file, then reloading) is done in [scope], that of the application. The
+ * repositories that can be loaded, and the one loaded last, are kept in [config].
  */
-class WorkbenchState(console: ConsoleLog, scope: CoroutineScope, config: WorkbenchConfig) : ClassActions, SourceActions {
+class WorkbenchState(app: WorkbenchApp) : ClassActions, SourceActions {
 
-    /** Output of the log (see [teeLoggerTo]). */
-    val console: ConsoleLog = console
+    val app: WorkbenchApp = app
+
+    /**
+     * Output of the window: the compiler messages of the repositories compiled here, and the
+     * process-wide log (see [teeLoggerTo]).
+     */
+    val console: ConsoleLog = ConsoleLog()
 
     /** Where the compiler messages of the repositories compiled here go: the [console] only. */
     private val compilerLogger: Logger = consoleLogger(console)
 
-    val config: WorkbenchConfig = config
+    val config: WorkbenchConfig
+        get() = app.config
 
     var isConsoleExpanded: Boolean by mutableStateOf(false)
 
@@ -55,6 +59,10 @@ class WorkbenchState(console: ConsoleLog, scope: CoroutineScope, config: Workben
     /** Root directory of the [repository] shown, if any. */
     val repositoryPath: String?
         get() = repository?.absSrcRepoDir?.path
+
+    /** Tag of the reference model of the [config] shown, if any. */
+    val referenceModelTag: String?
+        get() = repositoryPath?.let { it -> config.tagOf(it) }
 
     /** State of the tree of the models loaded (a [BmmTreeSource]); null if none. */
     var treeState: TreeState? by mutableStateOf(null)
@@ -80,16 +88,13 @@ class WorkbenchState(console: ConsoleLog, scope: CoroutineScope, config: Workben
     var containerBadges: Map<BmmPackageContainer, IconBadge> by mutableStateOf(emptyMap())
         private set
 
+    /** True while a repository is loaded in this window (waiting for the compiler, or compiling). */
     var isLoading: Boolean by mutableStateOf(false)
         private set
 
-    /** True while a publishing job runs (see [publish]); the repository cannot be loaded meanwhile. */
-    var isPublishing: Boolean by mutableStateOf(false)
-        private set
-
-    /** True while the BMM compiler is in use, by a load or a publishing job. */
+    /** True while loading, or while the BMM compiler is in use by another window or a publishing job. */
     val isBusy: Boolean
-        get() = isLoading || isPublishing
+        get() = isLoading || app.isBusy
 
     var status: String by mutableStateOf("No BMM repository loaded")
         private set
@@ -109,25 +114,13 @@ class WorkbenchState(console: ConsoleLog, scope: CoroutineScope, config: Workben
     var confirmation: Confirmation? by mutableStateOf(null)
         private set
 
-    private val scope: CoroutineScope = scope
+    private val scope: CoroutineScope
+        get() = app.scope
 
     /** What is shown of each repository compiled, the [repository] shown included. */
     private val loadedRepositories: MutableMap<BmmRepository, LoadedRepository> = mutableMapOf()
 
-    init {
-        registerRepositories()
-    }
-
     // ---- Repository ----
-
-    /**
-     * The repository to load at first: the current reference model of the [config]; else that
-     * last loaded by earlier versions of the workbench (kept in the user's preferences); null if
-     * none, or no longer there.
-     */
-    val initialRepositoryPath: String?
-        get() = (config.currentReferenceModelPath ?: runCatching { preferences.get(LAST_REPOSITORY_KEY, null) }.getOrNull())
-            ?.takeIf { it -> File(it).isDirectory }
 
     /** Show the repository of the reference model [tag] of the [config] (see [loadRepository]). */
     suspend fun loadReferenceModel(tag: String) {
@@ -138,18 +131,25 @@ class WorkbenchState(console: ConsoleLog, scope: CoroutineScope, config: Workben
      * Show the BMM repository at [path], which becomes the current reference model of the
      * [config] (added to it if new). If it was compiled before, it is shown as it was left
      * (tabs, selection, and the results of that compilation); else it is compiled first (off
-     * the UI thread). Edits of sources not saved are dropped. Nothing is done while [isBusy], or
-     * if it is the [repository] shown already.
+     * the UI thread, once the compiler is free). Edits of sources not saved are dropped. Nothing
+     * is done while [isLoading], or if it is the [repository] shown already; if another window
+     * shows it, that window is brought to the front instead.
      */
     suspend fun loadRepository(path: String) {
-        if (isBusy)
+        if (isLoading)
             return
         val absolutePath = File(path).absolutePath
+        val other = BmmEnv.repositoryAt(absolutePath)?.let { it -> app.windowShowing(it, except = this) }
+        if (other != null) {
+            other.toFront()
+            status = "${other.state.referenceModelTag ?: absolutePath} is shown in another window"
+            return
+        }
         if (config.currentReferenceModelPath?.let { it -> File(it).absolutePath } != absolutePath) {
             config.useReferenceModel(absolutePath)
             saveConfig()
         }
-        val target = registeredRepository(config.currentReferenceModel ?: File(absolutePath).name, absolutePath)
+        val target = app.registeredRepository(config.currentReferenceModel ?: File(absolutePath).name, absolutePath)
         when {
             target == null -> status = "Cannot load $path: not a directory"
             target === repository -> {}
@@ -162,6 +162,7 @@ class WorkbenchState(console: ConsoleLog, scope: CoroutineScope, config: Workben
                     null -> compile(target, keepView = false, fromScratch = false)
                     else -> show(loaded)
                 }
+                app.saveWindows()
             }
         }
     }
@@ -171,7 +172,7 @@ class WorkbenchState(console: ConsoleLog, scope: CoroutineScope, config: Workben
      * tabs open (on the classes of the same paths) and the node selected.
      */
     suspend fun reloadRepository() {
-        if (isBusy)
+        if (isLoading)
             return
         repository?.let { it -> compile(it, keepView = true) }
     }
@@ -185,21 +186,24 @@ class WorkbenchState(console: ConsoleLog, scope: CoroutineScope, config: Workben
     private suspend fun compile(target: BmmRepository, keepView: Boolean, fromScratch: Boolean = true) {
         isLoading = true
         val path = target.absSrcRepoDir.path
-        status = "Loading $path ..."
+        status = if (app.isBusy) "Waiting for the compiler to load $path ..." else "Loading $path ..."
         val view = currentView().takeIf { it -> keepView }
         val previousTree = treeState.takeIf { it -> keepView }
         tabs.closeAll()
         selectedItem = null
         val (models, classes, badges) = try {
-            withContext(Dispatchers.IO) {
-                if (fromScratch || target.items.isEmpty()) {
-                    target.logger = compilerLogger
-                    target.clear()
-                    target.bmmCompiler.loadRepository()
+            app.useCompiler {
+                status = "Loading $path ..."
+                withContext(Dispatchers.IO) {
+                    if (fromScratch || target.items.isEmpty()) {
+                        target.logger = compilerLogger
+                        target.clear()
+                        target.bmmCompiler.loadRepository()
+                    }
+                    val models = target.bmmModels.values.toList()
+                    val classes = allClasses(models)
+                    Triple(models, classes, classBadges(classes))
                 }
-                val models = target.bmmModels.values.toList()
-                val classes = allClasses(models)
-                Triple(models, classes, classBadges(classes))
             }
         } finally {
             isLoading = false
@@ -252,32 +256,9 @@ class WorkbenchState(console: ConsoleLog, scope: CoroutineScope, config: Workben
         RepositoryView(tabs.tabs.map { it -> it.id to (it.payload as? TabsState)?.selectedId }, tabs.selectedId, selectedItem?.id)
 
     /**
-     * Add a [BmmRepository] (not compiled) to the [BmmEnv] for each reference model of the
-     * [config] whose directory has none yet.
-     */
-    private fun registerRepositories() {
-        config.referenceModels.forEach { (tag, path) -> registeredRepository(tag, path) }
-    }
-
-    /**
-     * The repository of the [BmmEnv] whose root directory is [path]; if none, one added to it
-     * as [tag] (replacing any of that tag at another path, e.g. after the config was edited, whose
-     * state is then dropped). Null if [path] is not a directory.
-     */
-    private fun registeredRepository(tag: String, path: String): BmmRepository? {
-        val replaced = BmmEnv.bmmRepositories[tag]
-        val repository = BmmEnv.registerRepository(tag, path)
-        when {
-            repository == null -> Logger.warn { "BMM repository $tag: $path is not a directory" }
-            replaced != null && replaced !== repository && BmmEnv.bmmRepositories[tag] === repository -> loadedRepositories.remove(replaced)
-        }
-        return repository
-    }
-
-    /**
      * Open the config file in the editor of the platform (creating it first if there is none
      * yet); if it cannot be, say why in the status and the log. The edits saved there are read
-     * again when a window of the workbench is next focused (see [reloadConfigIfChanged]).
+     * again when a window of the workbench is next focused (see [WorkbenchApp.reloadConfigIfChanged]).
      */
     fun editConfig() {
         val file = config.file
@@ -292,52 +273,22 @@ class WorkbenchState(console: ConsoleLog, scope: CoroutineScope, config: Workben
         }
     }
 
-    /**
-     * Read the config file again if changed by something else (e.g. edited by the user); true if
-     * so. If it cannot be read now, say why in the status and the log.
-     */
-    fun reloadConfigIfChanged(): Boolean {
-        if (!config.reloadIfChanged())
-            return false
-        when (val error = config.loadError) {
-            null -> {
-                status = "Read the config file ${config.file.path} again"
-                registerRepositories()
-            }
-            else -> {
-                status = "Cannot read the config file (see the console)"
-                Logger.error { "Cannot read the config file ${config.file.path}: $error" }
-            }
+    /** Drop what is kept of [repository] (e.g. replaced by another of its tag in the config). */
+    fun forget(repository: BmmRepository) {
+        loadedRepositories.remove(repository)
+    }
+
+    /** Say that the config file was read again; or why it could not be ([error]). */
+    fun configReloaded(error: String?) {
+        status = when (error) {
+            null -> "Read the config file ${config.file.path} again"
+            else -> "Cannot read the config file (see the console)"
         }
-        return true
     }
 
     /** Save the [config]; if it cannot be, say why in the status and the log. */
     fun saveConfig() {
-        config.save()?.let { it ->
-            status = "Cannot save the config: $it"
-            Logger.warn { "Cannot save the config: $it" }
-        }
-    }
-
-    // ---- Publishing ----
-
-    /**
-     * Run the publishing [job] (off the UI thread), unless [isBusy]. Returns what [job] does;
-     * false if it was not run.
-     */
-    suspend fun publish(job: () -> Boolean): Boolean {
-        if (isBusy)
-            return false
-        isPublishing = true
-        status = "Publishing ..."
-        val succeeded = try {
-            withContext(Dispatchers.IO) { job() }
-        } finally {
-            isPublishing = false
-        }
-        status = loadStatus
-        return succeeded
+        app.saveConfig()?.let { it -> status = "Cannot save the config: $it" }
     }
 
     /**
@@ -380,7 +331,7 @@ class WorkbenchState(console: ConsoleLog, scope: CoroutineScope, config: Workben
      * written, the edits are kept, and the status says why.
      */
     override fun saveSource(path: String, text: String, position: CodeEditorPosition) {
-        if (isBusy)
+        if (isLoading)
             return
         savedPositions[path] = position
         scope.launch {
@@ -421,6 +372,11 @@ class WorkbenchState(console: ConsoleLog, scope: CoroutineScope, config: Workben
                 action
             )
         }
+    }
+
+    /** Ask [confirmation] of the user, in this window. */
+    fun ask(confirmation: Confirmation) {
+        this.confirmation = confirmation
     }
 
     /** Close the [confirmation], having confirmed it if [confirmed]. */
@@ -530,13 +486,6 @@ class WorkbenchState(console: ConsoleLog, scope: CoroutineScope, config: Workben
             treeState.reveal(path)
             selectedItem = path.last()
         }
-    }
-
-    companion object {
-        /** Key of the repository last loaded in the user's preferences, by earlier versions (now in the [config]). */
-        private const val LAST_REPOSITORY_KEY: String = "lastRepositoryPath"
-
-        private val preferences: Preferences = Preferences.userNodeForPackage(WorkbenchState::class.java)
     }
 }
 

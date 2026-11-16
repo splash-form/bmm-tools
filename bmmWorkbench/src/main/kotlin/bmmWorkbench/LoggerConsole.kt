@@ -12,13 +12,19 @@ import org.splashform.workbenchUi.ConsoleLog
  * the console, or IntelliJ's log), which still gets every message as before; so it is to be
  * called after that routing is set up. Returns the sink installed.
  */
-fun teeLoggerTo(log: ConsoleLog): LoggerSink {
+fun teeLoggerTo(log: ConsoleLog): LoggerSink = teeLoggerTo { listOf(log) }
+
+/**
+ * Copy the output of [Logger] to the consoles [logs] (those of the moment of each message) as
+ * well, as for one by [teeLoggerTo]. Returns the sink installed.
+ */
+fun teeLoggerTo(logs: () -> List<ConsoleLog>): LoggerSink {
     val previous = Logger.sink
     val sink = LoggerSink { level, message ->
         // the message is built at most once, and only if needed
         val text by lazy(message)
         if (level != LogLevel.OFF && level.ordinal <= Logger.level.ordinal)
-            log.append(consoleLineKind(level), "[${level.name}] $text")
+            logs().forEach { it -> it.append(consoleLineKind(level), "[${level.name}] $text") }
         previous?.log(level) { text }
     }
     Logger.sink = sink

@@ -2,10 +2,12 @@ import bmmCompiler.BmmEnv
 import bmmCompiler.BmmRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
+import org.splashform.bmmWorkbench.WorkbenchApp
 import org.splashform.bmmWorkbench.WorkbenchConfig
 import org.splashform.bmmWorkbench.WorkbenchState
-import org.splashform.workbenchUi.ConsoleLog
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.AfterTest
@@ -17,8 +19,9 @@ import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 /**
- * The repositories of the workbench ([WorkbenchState]): one per reference model of the config,
- * compiled only once shown, and shown again as left when chosen again.
+ * The repositories of the workbench ([WorkbenchApp], and the [WorkbenchState] of its windows):
+ * one per reference model of the config, compiled only once shown, and shown again as left when
+ * chosen again; each shown by one window at most.
  */
 class WorkbenchStateTest {
 
@@ -28,6 +31,10 @@ class WorkbenchStateTest {
 
     private lateinit var copy: File
 
+    private lateinit var config: WorkbenchConfig
+
+    private lateinit var app: WorkbenchApp
+
     private lateinit var state: WorkbenchState
 
     @BeforeTest
@@ -36,11 +43,12 @@ class WorkbenchStateTest {
         openehr = File(System.getProperty("user.home"), "openEHR/openehr-bmm").absoluteFile
         copy = File(directory, "openehr-copy")
         File(openehr, "bmm").copyRecursively(File(copy, "bmm"))
-        val config = WorkbenchConfig(File(directory, "bmmwb.cfg.json"))
+        config = WorkbenchConfig(File(directory, "bmmwb.cfg.json"))
         config.useReferenceModel(copy.path)
         config.useReferenceModel(openehr.path)
         assertTrue(config.save() == null)
-        state = WorkbenchState(ConsoleLog(), CoroutineScope(Dispatchers.Default), config)
+        app = WorkbenchApp(config, CoroutineScope(Dispatchers.Default), onExit = {})
+        state = app.openWindow(null).state
     }
 
     @AfterTest
@@ -93,5 +101,52 @@ class WorkbenchStateTest {
         val after = state.classes.first { it -> it.name == "COMPOSITION" }
         assertTrue(before !== after, "not compiled again")
         assertEquals(before.classPath, after.classPath)
+    }
+
+    @Test
+    fun aRepositoryShownInAnotherWindowIsBroughtToTheFrontNotLoaded() = runBlocking {
+        state.loadRepository(openehr.path)
+        val other = app.openWindow(null)
+        other.state.loadRepository(openehr.path)
+        assertEquals(null, other.state.repository)
+        assertEquals(1, app.windows.first().frontRequests)
+
+        // another repository can be shown in it
+        other.state.loadRepository(copy.path)
+        assertSame(registered(copy), other.state.repository)
+        assertSame(registered(openehr), state.repository)
+    }
+
+    @Test
+    fun windowsLoadingAtOnceTakeTurnsWithTheCompiler() = runBlocking {
+        val other = app.openWindow(null)
+        listOf(async { state.loadRepository(openehr.path) }, async { other.state.loadRepository(copy.path) }).awaitAll()
+        assertTrue(registered(openehr).items.isNotEmpty())
+        assertTrue(registered(copy).items.isNotEmpty())
+        assertTrue(!app.isBusy)
+    }
+
+    @Test
+    fun theWindowsOpenAreOpenedAgainNextTime() = runBlocking {
+        state.loadRepository(openehr.path)
+        app.openWindow(null).state.loadRepository(copy.path)
+        // a window showing nothing is not kept
+        app.openWindow(null)
+        app.saveWindows()
+
+        val again = WorkbenchApp(WorkbenchConfig(config.file), CoroutineScope(Dispatchers.Default), onExit = {})
+        again.openInitialWindows(null)
+        assertEquals(listOf(openehr.path, copy.path), again.windows.map { it -> it.initialPath })
+
+        // a repository given (e.g. on the command line) is not shown twice
+        val given = WorkbenchApp(WorkbenchConfig(config.file), CoroutineScope(Dispatchers.Default), onExit = {})
+        given.openInitialWindows(copy.path)
+        assertEquals(listOf(openehr.path, copy.path), given.windows.map { it -> it.initialPath })
+
+        // nor is one not shown by them left out
+        File(directory, "other").let { it -> File(copy, "bmm").copyRecursively(File(it, "bmm")) }
+        val other = WorkbenchApp(WorkbenchConfig(config.file), CoroutineScope(Dispatchers.Default), onExit = {})
+        other.openInitialWindows(File(directory, "other").path)
+        assertEquals(listOf(openehr.path, copy.path, File(directory, "other").path), other.windows.map { it -> it.initialPath })
     }
 }

@@ -15,19 +15,19 @@ import org.splashform.workbenchUi.TreeState
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
- * UI state of the window of the publishing jobs of the [workbench]'s config: the tree of the
+ * UI state of the window of the publishing jobs of the config of the workbench [app]: the tree of the
  * jobs, the job selected, the settings of it being edited ([draft]), and the [console] of the
  * output of the jobs run. Jobs run in [scope] (that of the application), so that closing the
  * window does not stop them.
  */
-class PublishState(workbench: WorkbenchState, scope: CoroutineScope) {
+class PublishState(app: WorkbenchApp, scope: CoroutineScope) {
 
-    val workbench: WorkbenchState = workbench
+    val app: WorkbenchApp = app
 
     private val scope: CoroutineScope = scope
 
     private val config: WorkbenchConfig
-        get() = workbench.config
+        get() = app.config
 
     var isOpen: Boolean by mutableStateOf(false)
         private set
@@ -76,7 +76,7 @@ class PublishState(workbench: WorkbenchState, scope: CoroutineScope) {
 
     /** True if the [selectedJob] can be run now. */
     val canExecute: Boolean
-        get() = selectedJob != null && !workbench.isBusy
+        get() = selectedJob != null && !app.isBusy
 
     /** The kind of jobs of the node selected (a kind, or a job of it); null if none. */
     val selectedKind: PublisherKind?
@@ -143,7 +143,8 @@ class PublishState(workbench: WorkbenchState, scope: CoroutineScope) {
 
     /**
      * Answer the question of [namingKind] with [name] (null if cancelled): if valid, add a job
-     * [name], publishing the reference model loaded in the workbench, and select it.
+     * [name], publishing the reference model shown in the window of the workbench focused last
+     * (else the current reference model), and select it.
      */
     fun answerName(name: String?) {
         val kind = namingKind ?: return
@@ -151,7 +152,7 @@ class PublishState(workbench: WorkbenchState, scope: CoroutineScope) {
         if (name == null || nameError(name) != null)
             return
         val job = JobId(kind, name.trim())
-        config.putJob(job, kind.newSettings(config.currentReferenceModel ?: ""))
+        config.putJob(job, kind.newSettings(app.focusedWindow?.state?.referenceModelTag ?: config.currentReferenceModel ?: ""))
         rebuildTree()
         treeState.findPath { it -> it.payload == job }?.let { it ->
             treeState.reveal(it)
@@ -183,7 +184,7 @@ class PublishState(workbench: WorkbenchState, scope: CoroutineScope) {
 
     /**
      * Run the [selectedJob] with the settings of the [draft] (saved or not), showing its output
-     * in the [console] (see [WorkbenchState.publish]).
+     * in the [console] (see [WorkbenchApp.publish]).
      */
     fun execute() {
         val job = selectedJob ?: return
@@ -198,7 +199,7 @@ class PublishState(workbench: WorkbenchState, scope: CoroutineScope) {
             console.append(ConsoleLineKind.INFO, "---- ${job.kind.title} job ${job.name}: ${JobParameter.SOURCE.stringIn(settings)} -> ${JobParameter.OUTPUT.stringIn(settings)} ----")
             val start = System.currentTimeMillis()
             val succeeded = try {
-                workbench.publish { withLoggerTee(console) { runPublishJob(job.kind, settings, referenceModels, consoleLogger(console)) } }
+                app.publish { withLoggerTee(console) { runPublishJob(job.kind, settings, referenceModels, consoleLogger(console)) } }
             } finally {
                 runningJob = null
             }

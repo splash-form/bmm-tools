@@ -31,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -48,7 +49,6 @@ import androidx.compose.ui.window.FrameWindowScope
 import androidx.compose.ui.window.MenuBar
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
-import androidx.compose.ui.window.rememberWindowState
 import java.awt.Desktop
 import java.awt.event.WindowAdapter
 import java.awt.event.WindowEvent
@@ -61,7 +61,6 @@ import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.model.BmmPackageContainer
 import org.splashform.grammarUtils.Logger
 import org.splashform.grammarUtils.LoggerConfig
-import org.splashform.workbenchUi.ConsoleLog
 import org.splashform.workbenchUi.ConsolePane
 import org.splashform.workbenchUi.HorizontalSplitPane
 import org.splashform.workbenchUi.SearchField
@@ -70,46 +69,76 @@ import org.splashform.workbenchUi.TreeView
 import org.splashform.workbenchUi.badged
 
 /**
- * BMM workbench: a desktop (Compose Multiplatform) browser of a BMM repository. Usage:
- * `BmmWorkbench [--cfg <config file>] [<BMM repository root>]`; the config file is
- * [WorkbenchConfig.DEFAULT_FILE] if not given; without a repository, the current reference
- * model of the config is loaded, if there is one.
+ * BMM workbench: a desktop (Compose Multiplatform) browser of BMM repositories, each in a window
+ * of its own. Usage: `BmmWorkbench [--cfg <config file>] [<BMM repository root>]`; the config
+ * file is [WorkbenchConfig.DEFAULT_FILE] if not given. The windows open when the workbench last
+ * ended are opened again, and one showing the repository given, if not shown by one of those;
+ * if none, one showing the current reference model of the config, if there is one.
  */
 fun main(args: Array<String>) {
     val cfgIndex = args.indexOf(CFG_OPTION)
     val cfgPath = args.getOrNull(cfgIndex + 1)?.takeIf { it -> cfgIndex >= 0 }
     val config = WorkbenchConfig(cfgPath?.let { it -> File(it) } ?: WorkbenchConfig.DEFAULT_FILE)
     LoggerConfig.autoDetect(config.loggingLevel)
-    // the log also goes to the console of the window, as well as where it is routed above
-    val console = ConsoleLog()
-    teeLoggerTo(console)
-    config.loadError?.let { it -> Logger.error { "Cannot read the config file ${config.file.path}: $it" } }
     val initialPath = args.filterIndexed { i, _ -> cfgIndex < 0 || (i != cfgIndex && i != cfgIndex + 1) }.firstOrNull()
     application {
         val appScope = rememberCoroutineScope()
-        val state = remember { WorkbenchState(console, appScope, config) }
-        val publishState = remember { PublishState(state, appScope) }
-        val icon = remember { appIcon() }
-        Window(
-            onCloseRequest = { state.confirmDiscardingEdits("Exit") { exitApplication() } },
-            title = WINDOW_TITLE,
-            icon = icon,
-            state = rememberWindowState(width = 1200.dp, height = 800.dp)
-        ) {
-            val scope = rememberCoroutineScope()
-            ReloadConfigOnFocus(state, publishState)
-            LaunchedEffect(Unit) {
-                if (config.loadError != null)
-                    state.isConsoleExpanded = true
-                (initialPath ?: state.initialRepositoryPath)?.let { it -> state.loadRepository(it) }
-            }
-            WorkbenchMenuBar(state, publishState, scope, onExit = { state.confirmDiscardingEdits("Exit") { exitApplication() } })
-            WorkbenchTheme {
-                WorkbenchContent(state, scope)
-                state.confirmation?.let { it -> ConfirmationDialog(it, onAnswer = { answer -> state.answerConfirmation(answer) }) }
+        val app = remember {
+            WorkbenchApp(config, appScope, onExit = { exitApplication() }).also { it ->
+                // the log also goes to the consoles of the windows, as well as where it is routed above
+                teeLoggerTo { it.windows.map { window -> window.state.console } }
+                it.openInitialWindows(initialPath)
+                config.loadError?.let { error -> Logger.error { "Cannot read the config file ${config.file.path}: $error" } }
             }
         }
-        PublishWindow(publishState, icon)
+        val icon = remember { appIcon() }
+        app.windows.forEach { it -> key(it) { WorkbenchWindowView(app, it, icon) } }
+        PublishWindow(app.publishState, icon)
+    }
+}
+
+/** The window [workbenchWindow] of [app]. */
+@Composable
+private fun WorkbenchWindowView(app: WorkbenchApp, workbenchWindow: WorkbenchWindow, icon: Painter) {
+    val state = workbenchWindow.state
+    Window(
+        onCloseRequest = { closeWindow(app, workbenchWindow) },
+        title = state.referenceModelTag?.let { it -> "$WINDOW_TITLE - $it" } ?: WINDOW_TITLE,
+        icon = icon,
+        state = workbenchWindow.windowState
+    ) {
+        val scope = rememberCoroutineScope()
+        DisposableEffect(window) {
+            workbenchWindow.awtWindow = window
+            onDispose { workbenchWindow.awtWindow = null }
+        }
+        LaunchedEffect(window) { workbenchWindow.fitContent() }
+        LaunchedEffect(workbenchWindow.frontRequests) {
+            if (workbenchWindow.frontRequests > 0)
+                window.toFront()
+        }
+        ReloadConfigOnFocus(app, onFocus = { app.focusedWindow = workbenchWindow })
+        LaunchedEffect(Unit) {
+            if (app.config.loadError != null)
+                state.isConsoleExpanded = true
+            workbenchWindow.initialPath?.let { it -> state.loadRepository(it) }
+        }
+        WorkbenchMenuBar(app, workbenchWindow, scope)
+        WorkbenchTheme {
+            WorkbenchContent(state, scope)
+            state.confirmation?.let { it -> ConfirmationDialog(it, onAnswer = { answer -> state.answerConfirmation(answer) }) }
+        }
+    }
+}
+
+/**
+ * Close [workbenchWindow], once the user has confirmed if its edits are not saved; if it is the
+ * last one, end the application.
+ */
+private fun closeWindow(app: WorkbenchApp, workbenchWindow: WorkbenchWindow) {
+    when {
+        app.windows.size <= 1 -> app.requestExit(workbenchWindow)
+        else -> workbenchWindow.state.confirmDiscardingEdits("Close the window") { app.closeWindow(workbenchWindow) }
     }
 }
 
@@ -120,9 +149,12 @@ internal fun appIcon(): Painter =
 // ---- Menus ----
 
 @Composable
-private fun FrameWindowScope.WorkbenchMenuBar(state: WorkbenchState, publishState: PublishState, scope: CoroutineScope, onExit: () -> Unit) {
+private fun FrameWindowScope.WorkbenchMenuBar(app: WorkbenchApp, workbenchWindow: WorkbenchWindow, scope: CoroutineScope) {
+    val state = workbenchWindow.state
     MenuBar {
         Menu("File", mnemonic = 'F') {
+            Item("New window", shortcut = KeyShortcut(Key.N, ctrl = true)) { app.openWindow(null) }
+            Separator()
             Item("Open BMM repository...", shortcut = KeyShortcut(Key.O, ctrl = true), enabled = !state.isBusy) {
                 state.confirmDiscardingEdits("Open another repository") {
                     chooseDirectory(state.repositoryPath, "Open BMM repository")?.let { it -> scope.launch { state.loadRepository(it) } }
@@ -137,28 +169,29 @@ private fun FrameWindowScope.WorkbenchMenuBar(state: WorkbenchState, publishStat
             Separator()
             Item("Config...") { state.editConfig() }
             Separator()
-            Item("Exit") { onExit() }
+            Item("Close window") { closeWindow(app, workbenchWindow) }
+            Item("Exit") { app.requestExit(workbenchWindow) }
         }
         Menu("View", mnemonic = 'V') {
             CheckboxItem("Console", checked = state.isConsoleExpanded) { it -> state.isConsoleExpanded = it }
         }
         Menu("Tools", mnemonic = 'T') {
-            Item("Publish...") { publishState.open() }
+            Item("Publish...") { app.publishState.open() }
         }
     }
 }
 
 /**
- * Read the config file again whenever the window is focused, if it was changed meanwhile (e.g.
- * edited after File > Config...).
+ * Read the config file of [app] again whenever the window is focused, if it was changed meanwhile
+ * (e.g. edited after File > Config...); and do [onFocus] first.
  */
 @Composable
-internal fun FrameWindowScope.ReloadConfigOnFocus(state: WorkbenchState, publishState: PublishState) {
+internal fun FrameWindowScope.ReloadConfigOnFocus(app: WorkbenchApp, onFocus: () -> Unit = {}) {
     DisposableEffect(window) {
         val listener = object : WindowAdapter() {
             override fun windowGainedFocus(e: WindowEvent?) {
-                if (state.reloadConfigIfChanged())
-                    publishState.configReloaded()
+                onFocus()
+                app.reloadConfigIfChanged()
             }
         }
         window.addWindowFocusListener(listener)
@@ -275,8 +308,8 @@ private fun ToolBar(state: WorkbenchState, scope: CoroutineScope) {
 }
 
 /**
- * A drop down of the reference models of the config, by tag, showing the current one; choosing
- * one loads it.
+ * A drop down of the reference models of the config, by tag, showing the one shown in the window
+ * ([state]); choosing one loads it, or if another window shows it, brings that one to the front.
  */
 @Composable
 private fun ReferenceModelSelector(state: WorkbenchState, scope: CoroutineScope) {
@@ -289,22 +322,40 @@ private fun ReferenceModelSelector(state: WorkbenchState, scope: CoroutineScope)
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
             modifier = Modifier.height(SELECTOR_HEIGHT.dp)
         ) {
-            Text("${state.config.currentReferenceModel ?: "Reference model"} $DROP_DOWN_ARROW", style = MaterialTheme.typography.bodyMedium)
+            Text("${state.referenceModelTag ?: "Reference model"} $DROP_DOWN_ARROW", style = MaterialTheme.typography.bodyMedium)
         }
         DropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }, modifier = Modifier.widthIn(min = SELECTOR_MENU_MIN_WIDTH.dp, max = SELECTOR_MENU_MAX_WIDTH.dp)) {
             models.forEach { (tag, path) ->
+                val other = state.app.windows.firstOrNull { it -> it.state !== state && it.state.referenceModelTag == tag }
                 DropdownMenuItem(
                     text = {
                         Column {
-                            Text(tag, style = MaterialTheme.typography.bodyMedium)
-                            Text(path, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(if (other != null) "$tag (shown in another window)" else tag, style = MaterialTheme.typography.bodyMedium)
+                            Text(
+                                path,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     },
-                    leadingIcon = { Text(if (tag == state.config.currentReferenceModel) CHECK_MARK else "", Modifier.width(12.dp)) },
+                    leadingIcon = {
+                        Text(
+                            when {
+                                tag == state.referenceModelTag -> CHECK_MARK
+                                other != null -> OTHER_WINDOW_MARK
+                                else -> ""
+                            },
+                            Modifier.width(12.dp)
+                        )
+                    },
                     onClick = {
                         isExpanded = false
-                        if (tag != state.config.currentReferenceModel || state.repositoryPath == null)
-                            state.confirmDiscardingEdits("Open another repository") { scope.launch { state.loadReferenceModel(tag) } }
+                        when {
+                            other != null -> other.toFront()
+                            tag != state.referenceModelTag -> state.confirmDiscardingEdits("Open another repository") { scope.launch { state.loadReferenceModel(tag) } }
+                        }
                     }
                 )
             }
@@ -353,4 +404,5 @@ private const val SELECTOR_HEIGHT: Int = 32
 private const val SELECTOR_MENU_MIN_WIDTH: Int = 420
 private const val SELECTOR_MENU_MAX_WIDTH: Int = 640
 private const val CHECK_MARK: String = "\u2713"
+private const val OTHER_WINDOW_MARK: String = "\u2197"
 internal const val DROP_DOWN_ARROW: String = "\u25BE"

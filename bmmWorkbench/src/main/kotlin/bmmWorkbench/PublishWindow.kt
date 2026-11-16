@@ -77,7 +77,7 @@ fun PublishWindow(state: PublishState, icon: Painter) {
         state = rememberWindowState(width = 1000.dp, height = 700.dp)
     ) {
         LaunchedEffect(state.frontRequests) { window.toFront() }
-        ReloadConfigOnFocus(state.workbench, state)
+        ReloadConfigOnFocus(state.app)
         PublishMenuBar(state)
         WorkbenchTheme {
             PublishContent(state)
@@ -198,7 +198,7 @@ private fun JobButtons(state: PublishState) {
 private fun ParameterControl(state: PublishState, parameter: JobParameter) {
     when (parameter.type) {
         JobParameterType.REPOSITORY -> {
-            val referenceModels = state.workbench.config.referenceModels
+            val referenceModels = state.app.config.referenceModels
             val value = parameter.stringIn(state.draft)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ChoiceControl(parameter, value, referenceModels.keys.toList(), isError = value !in referenceModels) { it -> state.edit(parameter, JsonPrimitive(it)) }
