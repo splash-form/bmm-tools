@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 
@@ -26,13 +27,20 @@ import androidx.compose.ui.unit.dp
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ToolButton(iconName: String, tooltip: String, enabled: Boolean = true, onClick: () -> Unit) {
+    ToolButton(toolIcons.painter(iconName), tooltip, enabled, onClick)
+}
+
+/** A small button of a tool bar, as the one above, showing [icon] (none if null). */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun ToolButton(icon: Painter?, tooltip: String, enabled: Boolean = true, onClick: () -> Unit) {
     TooltipArea(
         tooltip = { ToolTip(tooltip) },
         delayMillis = TOOL_TOOLTIP_DELAY_MILLIS,
         tooltipPlacement = TooltipPlacement.CursorPoint(offset = DpOffset(0.dp, 16.dp))
     ) {
         Box(Modifier.clip(RoundedCornerShape(4.dp)).clickable(enabled = enabled) { onClick() }.padding(4.dp)) {
-            toolIcons.painter(iconName)?.let { it -> IconImage(it, Modifier.alpha(if (enabled) 1f else DISABLED_ALPHA)) }
+            icon?.let { it -> IconImage(it, Modifier.alpha(if (enabled) 1f else DISABLED_ALPHA)) }
         }
     }
 }

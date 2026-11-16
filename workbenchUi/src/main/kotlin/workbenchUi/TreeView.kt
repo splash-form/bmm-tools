@@ -9,6 +9,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -232,7 +233,7 @@ internal data class TreeRow(val item: TreeItem, val depth: Int)
  * collapse it (see [treeContextMenu]), if any. A node is shown with its
  * [icon] if it has one, else with its kind (as text); its label is shown in the parts given by
  * [labelParts], some of which may be links (see [linkedText]), if not null. A tool bar over the
- * tree has buttons to expand or collapse it by a level, or entirely.
+ * tree has buttons to expand or collapse it by a level, or entirely, and [toolBarEnd] at its right.
  */
 @Composable
 fun TreeView(
@@ -243,7 +244,8 @@ fun TreeView(
     onOpen: (TreeItem) -> Boolean = { _ -> false },
     contextMenu: (TreeItem) -> List<ContextMenuItem> = { _ -> emptyList() },
     icon: @Composable (TreeItem) -> Painter? = { _ -> null },
-    labelParts: (TreeItem) -> List<TextPart>? = { _ -> null }
+    labelParts: (TreeItem) -> List<TextPart>? = { _ -> null },
+    toolBarEnd: @Composable () -> Unit = {}
 ) {
     val rows = state.visibleRows()
 
@@ -256,19 +258,21 @@ fun TreeView(
     }
 
     Column(modifier) {
-        TreeToolBar(state)
+        TreeToolBar(state, toolBarEnd)
         TreeRows(state, rows, selectedId, onSelect, onOpen, contextMenu, icon, labelParts)
     }
 }
 
-/** The buttons expanding and collapsing the tree of [state]. */
+/** The buttons expanding and collapsing the tree of [state], and [end] at the right. */
 @Composable
-private fun TreeToolBar(state: TreeState) {
+private fun TreeToolBar(state: TreeState, end: @Composable () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         ToolButton("expand_level", "Expand 1") { state.expandLevel(MAX_EXPANDED_ROWS) }
         ToolButton("collapse_level", "Collapse 1") { state.collapseLevel() }
         ToolButton("expand_all", "Expand all") { state.expandAll() }
         ToolButton("collapse_all", "Collapse all") { state.collapseAll() }
+        Spacer(Modifier.weight(1f))
+        end()
     }
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
 }
