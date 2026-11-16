@@ -1,4 +1,4 @@
-import org.splashform.bmmWorkbench.teeLoggerTo
+import org.splashform.workbenchUi.teeLoggerTo
 import org.splashform.grammarUtils.LogLevel
 import org.splashform.grammarUtils.Logger
 import org.splashform.grammarUtils.LoggerSink

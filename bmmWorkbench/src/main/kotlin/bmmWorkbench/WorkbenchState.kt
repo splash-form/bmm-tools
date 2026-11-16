@@ -18,6 +18,8 @@ import org.splashform.bmmModel.metaModel.model.BmmPackageContainer
 import org.splashform.grammarUtils.Logger
 import org.splashform.workbenchUi.CodeEditorPosition
 import org.splashform.workbenchUi.ConsoleLog
+import org.splashform.workbenchUi.consoleLogger
+import org.splashform.workbenchUi.teeLoggerTo
 import org.splashform.workbenchUi.IconBadge
 import org.splashform.workbenchUi.Tab
 import org.splashform.workbenchUi.TabsState

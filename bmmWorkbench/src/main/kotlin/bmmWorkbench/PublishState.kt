@@ -10,6 +10,8 @@ import kotlinx.serialization.json.JsonPrimitive
 import org.splashform.workbenchUi.ConsoleLineKind
 import org.splashform.workbenchUi.ConsoleLog
 import org.splashform.workbenchUi.TreeItem
+import org.splashform.workbenchUi.consoleLogger
+import org.splashform.workbenchUi.withLoggerTee
 import org.splashform.workbenchUi.TreeSource
 import org.splashform.workbenchUi.TreeState
 import kotlin.time.Duration.Companion.milliseconds

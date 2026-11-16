@@ -62,6 +62,8 @@ import org.splashform.bmmModel.metaModel.model.BmmPackageContainer
 import org.splashform.grammarUtils.Logger
 import org.splashform.grammarUtils.LoggerConfig
 import org.splashform.workbenchUi.ConsolePane
+import org.splashform.workbenchUi.PlacedWindowEffects
+import org.splashform.workbenchUi.teeLoggerTo
 import org.splashform.workbenchUi.HorizontalSplitPane
 import org.splashform.workbenchUi.SearchField
 import org.splashform.workbenchUi.TabbedPane
@@ -108,15 +110,7 @@ private fun WorkbenchWindowView(app: WorkbenchApp, workbenchWindow: WorkbenchWin
         state = workbenchWindow.windowState
     ) {
         val scope = rememberCoroutineScope()
-        DisposableEffect(window) {
-            workbenchWindow.awtWindow = window
-            onDispose { workbenchWindow.awtWindow = null }
-        }
-        LaunchedEffect(window) { workbenchWindow.fitContent() }
-        LaunchedEffect(workbenchWindow.frontRequests) {
-            if (workbenchWindow.frontRequests > 0)
-                window.toFront()
-        }
+        PlacedWindowEffects(workbenchWindow)
         ReloadConfigOnFocus(app, onFocus = { app.focusedWindow = workbenchWindow })
         LaunchedEffect(Unit) {
             if (app.config.loadError != null)

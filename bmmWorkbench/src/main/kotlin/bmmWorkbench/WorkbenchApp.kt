@@ -1,26 +1,23 @@
 package org.splashform.bmmWorkbench
 
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.WindowPosition
-import androidx.compose.ui.window.WindowState
-import java.awt.Window
 import java.io.File
 import java.util.prefs.Preferences
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import bmmCompiler.BmmEnv
 import bmmCompiler.BmmRepository
 import org.splashform.grammarUtils.Logger
+import org.splashform.workbenchUi.PlacedWindow
+import org.splashform.workbenchUi.WindowPlacement
 
 /**
  * The BMM workbench application: its [config], its [windows], each showing a BMM repository
@@ -83,11 +80,7 @@ class WorkbenchApp(config: WorkbenchConfig, scope: CoroutineScope, onExit: () ->
      * [placement] if not null, else where the platform puts new windows.
      */
     fun openWindow(path: String?, placement: WindowConfig? = null): WorkbenchWindow {
-        val windowState = WindowState(
-            position = placement?.let { it -> if (it.x != null && it.y != null) WindowPosition(it.x.dp, it.y.dp) else null } ?: WindowPosition.PlatformDefault,
-            size = DpSize((placement?.width ?: DEFAULT_WIDTH).dp, (placement?.height ?: DEFAULT_HEIGHT).dp)
-        )
-        val window = WorkbenchWindow(WorkbenchState(this), windowState, path, placement?.let { it -> DpSize(it.width.dp, it.height.dp) })
+        val window = WorkbenchWindow(WorkbenchState(this), placement?.let { it -> WindowPlacement(it.x, it.y, it.width, it.height) }, path)
         windows.add(window)
         return window
     }
@@ -243,49 +236,15 @@ class WorkbenchApp(config: WorkbenchConfig, scope: CoroutineScope, onExit: () ->
 }
 
 /**
- * A window of the [WorkbenchApp]: its [state], and its [windowState] (place and size); it loads
- * the repository at [initialPath] once shown, if not null, and its content is then sized to
- * [initialContentSize], if not null (see [fitContent]).
+ * A window of the [WorkbenchApp]: its [state], placed and sized as [placement] if not null (see
+ * [PlacedWindow]); it loads the repository at [initialPath] once shown, if not null.
  */
-class WorkbenchWindow(state: WorkbenchState, windowState: WindowState, initialPath: String?, initialContentSize: DpSize?) {
+class WorkbenchWindow(state: WorkbenchState, placement: WindowPlacement?, initialPath: String?) :
+    PlacedWindow(placement, DpSize(WorkbenchApp.DEFAULT_WIDTH.dp, WorkbenchApp.DEFAULT_HEIGHT.dp)) {
 
     val state: WorkbenchState = state
 
-    val windowState: WindowState = windowState
-
     val initialPath: String? = initialPath
-
-    val initialContentSize: DpSize? = initialContentSize
-
-    /** The window of the platform, once shown. */
-    var awtWindow: Window? = null
-
-    /** Incremented to ask the window to come to the front. */
-    var frontRequests: Int by mutableIntStateOf(0)
-        private set
-
-    fun toFront() {
-        frontRequests++
-    }
-
-    /**
-     * Size the content of the window (inside its frame) to [initialContentSize], if any, once
-     * shown. The size of a window includes its frame, which on some platforms (e.g. Linux) is
-     * only known once the window manager has framed the window; so the content size, not the
-     * window size, is kept (see [config]), and the window sized from it once its frame is known
-     * (waiting for it a while).
-     */
-    suspend fun fitContent() {
-        val size = initialContentSize ?: return
-        val window = awtWindow ?: return
-        var waited = 0
-        while (!(window.isShowing && window.insets.top > 0) && waited < FRAME_WAIT_MS) {
-            delay(FRAME_POLL_MS)
-            waited += FRAME_POLL_MS.toInt()
-        }
-        val insets = window.insets
-        windowState.size = DpSize(size.width + (insets.left + insets.right).dp, size.height + (insets.top + insets.bottom).dp)
-    }
 
     /**
      * The config of this window: the reference model shown, the place of the window, and the size
@@ -293,20 +252,7 @@ class WorkbenchWindow(state: WorkbenchState, windowState: WindowState, initialPa
      */
     fun config(): WindowConfig? {
         val tag = state.referenceModelTag ?: return null
-        val position = windowState.position as? WindowPosition.Absolute
-        val window = awtWindow
-        val insets = window?.insets
-        return WindowConfig(
-            tag,
-            position?.x?.value?.toInt(),
-            position?.y?.value?.toInt(),
-            if (window != null && insets != null) window.width - insets.left - insets.right else windowState.size.width.value.toInt(),
-            if (window != null && insets != null) window.height - insets.top - insets.bottom else windowState.size.height.value.toInt()
-        )
-    }
-
-    companion object {
-        private const val FRAME_WAIT_MS: Int = 2000
-        private const val FRAME_POLL_MS: Long = 50
+        val placement = placement()
+        return WindowConfig(tag, placement.x, placement.y, placement.width, placement.height)
     }
 }

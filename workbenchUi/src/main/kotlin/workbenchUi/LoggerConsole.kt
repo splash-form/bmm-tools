@@ -1,10 +1,8 @@
-package org.splashform.bmmWorkbench
+package org.splashform.workbenchUi
 
 import org.splashform.grammarUtils.LogLevel
 import org.splashform.grammarUtils.Logger
 import org.splashform.grammarUtils.LoggerSink
-import org.splashform.workbenchUi.ConsoleLineKind
-import org.splashform.workbenchUi.ConsoleLog
 
 /**
  * Copy the output of [Logger] to [log] as well, at the levels enabled by [Logger.level]. This
