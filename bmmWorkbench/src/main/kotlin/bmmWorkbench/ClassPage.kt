@@ -34,6 +34,11 @@ import androidx.compose.ui.unit.dp
 import org.splashform.bmmModel.metaModel.feature.BmmFeature
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.metaClass.BmmEnumeration
+import org.splashform.bmmUi.BmmIcons
+import org.splashform.bmmUi.ClosureClass
+import org.splashform.bmmUi.ClosureProperty
+import org.splashform.bmmUi.ClosureTreeSource
+import org.splashform.bmmUi.classKind
 import org.splashform.grammarUtils.logger.CompileStatus
 import org.splashform.workbenchUi.IconImage
 import org.splashform.workbenchUi.MarkdownText
@@ -383,10 +388,14 @@ private fun ClosureTree(state: TreeState, selection: MutableState<String?>, acti
             },
             contextMenu = { it ->
                 when (val node = it.payload) {
-                    is ClosureClass -> when {
-                        node.bmmType != null -> actions.classesContextMenu(typeClasses(node.bmmType))
-                        node.bmmClass != null -> actions.classContextMenu(node.bmmClass)
-                        else -> emptyList()
+                    is ClosureClass -> {
+                        val bmmType = node.bmmType
+                        val bmmClass = node.bmmClass
+                        when {
+                            bmmType != null -> actions.classesContextMenu(typeClasses(bmmType))
+                            bmmClass != null -> actions.classContextMenu(bmmClass)
+                            else -> emptyList()
+                        }
                     }
                     is ClosureProperty -> actions.classesContextMenu(typeClasses(node.property.bmmType))
                     else -> emptyList()

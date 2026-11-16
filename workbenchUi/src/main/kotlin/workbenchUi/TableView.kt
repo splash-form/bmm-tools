@@ -120,7 +120,7 @@ fun <T> TableView(rows: List<T>, columns: List<TableColumn<T>>, modifier: Modifi
 // TooltipArea is experimental in Compose Desktop (but long stable in use)
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun <T> Cell(row: T, column: TableColumn<T>, modifier: Modifier) {
+internal fun <T> Cell(row: T, column: TableColumn<T>, modifier: Modifier) {
     when (val tooltip = column.tooltip?.invoke(row)?.takeIf { it -> it.isNotBlank() }) {
         null -> CellContent(row, column, modifier)
         // the cell's width comes from [modifier], so it goes on the tooltip area
@@ -206,9 +206,9 @@ private fun <T> CellLabel(row: T, column: TableColumn<T>, onClick: ((T) -> Unit)
     }
 }
 
-private const val CELL_PADDING: Int = 6
+internal const val CELL_PADDING: Int = 6
 private const val TOOLTIP_MAX_WIDTH: Int = 480
 
 /** Time the cursor must rest on a cell for its tooltip to show. */
 const val TOOLTIP_DELAY_MILLIS: Int = 2000
-private const val SCROLLBAR_SPACE: Int = 12
+internal const val SCROLLBAR_SPACE: Int = 12

@@ -1,5 +1,5 @@
 import org.splashform.bmmModel.metaModel.model.BmmModel
-import org.splashform.bmmWorkbench.BmmIcons
+import org.splashform.bmmUi.BmmIcons
 import org.splashform.bmmWorkbench.allClasses
 import java.io.File
 import kotlin.test.BeforeTest

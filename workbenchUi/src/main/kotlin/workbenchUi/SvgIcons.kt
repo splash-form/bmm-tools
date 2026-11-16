@@ -12,16 +12,24 @@ import androidx.compose.ui.res.loadSvgPainter
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import java.io.File
+import java.io.InputStream
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * A set of SVG icons, read from the class path resources `/<directory>/<name>.svg`. As in
- * IntelliJ, an icon may have a variant `<name>_dark.svg` for dark themes, used instead of it when
- * the theme is dark. The icons are read once, and kept.
+ * A set of SVG icons, read from the class path resources `/<directory>/<name>.svg`, or, if
+ * [fileDirectory] is set, from the files `<fileDirectory>/<name>.svg` (e.g. the icons published
+ * with a model). As in IntelliJ, an icon may have a variant `<name>_dark.svg` for dark themes,
+ * used instead of it when the theme is dark; in the files, it is in [darkFileDirectory] (by
+ * default [fileDirectory]). The icons are read once, and kept.
  */
-class SvgIcons(directory: String) {
+class SvgIcons(directory: String, fileDirectory: File? = null, darkFileDirectory: File? = fileDirectory) {
 
     val directory: String = directory.trim('/')
+
+    val fileDirectory: File? = fileDirectory
+
+    val darkFileDirectory: File? = darkFileDirectory
 
     private val exists: MutableMap<String, Boolean> = ConcurrentHashMap()
 
@@ -44,14 +52,31 @@ class SvgIcons(directory: String) {
         // turn the icon names into generated identifiers; it is kept for lookup by plain name
         @Suppress("DEPRECATION")
         return painters.getOrPut(path to density) {
-            SvgIcons::class.java.getResourceAsStream(path)!!.use { it -> loadSvgPainter(it, density) }
+            open(path).use { it -> loadSvgPainter(it, density) }
         }
     }
 
-    private fun resourcePath(name: String): String = "/$directory/$name.svg"
+    private fun resourcePath(name: String): String {
+        val files = if (name.endsWith(DARK_SUFFIX)) darkFileDirectory ?: fileDirectory else fileDirectory
+        return when (files) {
+            null -> "/$directory/$name.svg"
+            else -> File(files, "$name.svg").path
+        }
+    }
 
     private fun resourceExists(path: String): Boolean =
-        exists.getOrPut(path) { SvgIcons::class.java.getResource(path) != null }
+        exists.getOrPut(path) {
+            when (fileDirectory) {
+                null -> SvgIcons::class.java.getResource(path) != null
+                else -> File(path).isFile
+            }
+        }
+
+    private fun open(path: String): InputStream =
+        when (fileDirectory) {
+            null -> SvgIcons::class.java.getResourceAsStream(path)!!
+            else -> File(path).inputStream()
+        }
 
     companion object {
         const val DARK_SUFFIX: String = "_dark"

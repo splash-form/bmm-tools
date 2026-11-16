@@ -59,6 +59,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.skia.Image as SkiaImage
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.model.BmmPackageContainer
+import org.splashform.bmmUi.BmmIcons
 import org.splashform.grammarUtils.Logger
 import org.splashform.grammarUtils.LoggerConfig
 import org.splashform.workbenchUi.ConsolePane

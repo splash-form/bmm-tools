@@ -1,4 +1,4 @@
-package org.splashform.bmmWorkbench
+package org.splashform.bmmUi
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.painter.Painter
@@ -27,6 +27,14 @@ object BmmIcons {
     /** The icon of [element] (a model, package, class or feature); null if none. */
     @Composable
     fun painter(element: Any): Painter? = iconName(element)?.let { it -> icons.painter(it) }
+
+    /**
+     * The icon of a property that is single or [isMultiple], and [isMandatory] or optional (e.g. of
+     * a constraint on a property, in an archetype); null if none.
+     */
+    @Composable
+    fun propertyPainter(isMultiple: Boolean, isMandatory: Boolean): Painter? =
+        icons.painter("$PROPERTY_ICON-${if (isMultiple) "multiple" else "single"}_${if (isMandatory) "mandatory" else "optional"}")
 
     /** The name of the icon of [element]; null if it has none. */
     fun iconName(element: Any): String? =
@@ -62,5 +70,6 @@ object BmmIcons {
 
     private const val MODEL_ICON: String = "BmmModel"
     private const val PACKAGE_ICON: String = "BmmPackage"
+    private const val PROPERTY_ICON: String = "BmmProperty"
     private const val BMM_PREFIX: String = "Bmm"
 }

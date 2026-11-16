@@ -4,14 +4,14 @@ import org.splashform.bmmModel.metaModel.metaClass.BmmEnumeration
 import org.splashform.bmmModel.metaModel.metaClass.BmmEnumerationInteger
 import org.splashform.bmmModel.metaModel.metaClass.BmmEnumerationString
 import org.splashform.bmmModel.metaModel.model.BmmModel
+import org.splashform.bmmUi.ClosureClass
+import org.splashform.bmmUi.ClosureTreeSource
 import org.splashform.bmmWorkbench.AncestorsTreeSource
 import org.splashform.bmmWorkbench.ClassSource
-import org.splashform.bmmWorkbench.ClosureClass
 import org.splashform.bmmWorkbench.classSource
 import org.splashform.bmmWorkbench.flatInvariantRows
 import org.splashform.bmmWorkbench.ownInvariantRows
 import org.splashform.bmmWorkbench.enumerationValueRows
-import org.splashform.bmmWorkbench.ClosureTreeSource
 import org.splashform.bmmWorkbench.DescendantsTreeSource
 import org.splashform.bmmWorkbench.allClasses
 import org.splashform.bmmWorkbench.classNamed

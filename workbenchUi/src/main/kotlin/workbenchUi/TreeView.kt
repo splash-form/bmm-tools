@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
@@ -234,6 +235,9 @@ internal data class TreeRow(val item: TreeItem, val depth: Int)
  * [icon] if it has one, else with its kind (as text); its label is shown in the parts given by
  * [labelParts], some of which may be links (see [linkedText]), if not null. A tool bar over the
  * tree has buttons to expand or collapse it by a level, or entirely, and [toolBarEnd] at its right.
+ * If there are [columns], the tree is the first column of a table (a tree-table), headed by
+ * [treeColumnTitle], with [treeColumnWeight] as its share of the width, and the cells of each
+ * node in the [columns] follow it on its row.
  */
 @Composable
 fun TreeView(
@@ -245,7 +249,10 @@ fun TreeView(
     contextMenu: (TreeItem) -> List<ContextMenuItem> = { _ -> emptyList() },
     icon: @Composable (TreeItem) -> Painter? = { _ -> null },
     labelParts: (TreeItem) -> List<TextPart>? = { _ -> null },
-    toolBarEnd: @Composable () -> Unit = {}
+    toolBarEnd: @Composable () -> Unit = {},
+    columns: List<TableColumn<TreeItem>> = emptyList(),
+    treeColumnTitle: String = "",
+    treeColumnWeight: Float = 1f
 ) {
     val rows = state.visibleRows()
 
@@ -259,7 +266,7 @@ fun TreeView(
 
     Column(modifier) {
         TreeToolBar(state, toolBarEnd)
-        TreeRows(state, rows, selectedId, onSelect, onOpen, contextMenu, icon, labelParts)
+        TreeRows(state, rows, selectedId, onSelect, onOpen, contextMenu, icon, labelParts, TreeColumns(columns, treeColumnTitle, treeColumnWeight))
     }
 }
 
@@ -288,10 +295,13 @@ private fun TreeRows(
     onOpen: (TreeItem) -> Boolean,
     contextMenu: (TreeItem) -> List<ContextMenuItem>,
     icon: @Composable (TreeItem) -> Painter?,
-    labelParts: (TreeItem) -> List<TextPart>?
+    labelParts: (TreeItem) -> List<TextPart>?,
+    table: TreeColumns
 ) {
+    if (table.isTable)
+        TreeColumnsHeader(table)
     Box(Modifier.fillMaxSize()) {
-        LazyColumn(Modifier.fillMaxSize().padding(end = 12.dp), state = state.listState) {
+        LazyColumn(Modifier.fillMaxSize().padding(end = SCROLLBAR_SPACE.dp), state = state.listState) {
             items(rows, key = { it -> it.item.id }) { row ->
                 val item = row.item
                 val isSelected = item.id == selectedId
@@ -308,37 +318,15 @@ private fun TreeRows(
                                         state.toggle(item)
                                 }
                             )
-                            .padding(start = (row.depth * INDENT_DP).dp, top = 2.dp, bottom = 2.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                            .padding(top = 2.dp, bottom = 2.dp),
+                        verticalAlignment = if (table.isTable) Alignment.Top else Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = when {
-                                !item.hasChildren -> ""
-                                state.isExpanded(item) -> EXPANDED_ARROW
-                                else -> COLLAPSED_ARROW
-                            },
-                            modifier = Modifier.width(18.dp).combinedClickable(onClick = { state.toggle(item) }),
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                        val painter = icon(item)
-                        when {
-                            painter != null -> IconImage(painter, Modifier.padding(end = 6.dp))
-                            item.kind.isNotEmpty() -> Text(
-                                text = item.kind,
-                                modifier = Modifier.padding(end = 6.dp),
-                                color = MaterialTheme.colorScheme.primary,
-                                style = MaterialTheme.typography.labelSmall
-                            )
-                        }
-                        Text(
-                            labelParts(item)?.let { it -> linkedText(it) } ?: AnnotatedString(item.label),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                            style = MaterialTheme.typography.bodyMedium
-                        )
+                        TreeCell(state, row, isSelected, icon, labelParts, Modifier.weight(table.treeWeight))
+                        table.columns.forEach { column -> Cell(item, column, Modifier.weight(column.weight)) }
                     }
                 }
+                if (table.isTable)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
             }
         }
         VerticalScrollbar(
@@ -346,6 +334,76 @@ private fun TreeRows(
             modifier = Modifier.align(Alignment.CenterEnd)
         )
     }
+}
+
+/** The node of [row] of the tree of [state]: its arrow (if it has children), its icon (or kind), and its label. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun TreeCell(
+    state: TreeState,
+    row: TreeRow,
+    isSelected: Boolean,
+    icon: @Composable (TreeItem) -> Painter?,
+    labelParts: (TreeItem) -> List<TextPart>?,
+    modifier: Modifier
+) {
+    val item = row.item
+    Row(modifier.padding(start = (row.depth * INDENT_DP).dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = when {
+                !item.hasChildren -> ""
+                state.isExpanded(item) -> EXPANDED_ARROW
+                else -> COLLAPSED_ARROW
+            },
+            modifier = Modifier.width(18.dp).combinedClickable(onClick = { state.toggle(item) }),
+            style = MaterialTheme.typography.bodyMedium
+        )
+        val painter = icon(item)
+        when {
+            painter != null -> IconImage(painter, Modifier.padding(end = 6.dp))
+            item.kind.isNotEmpty() -> Text(
+                text = item.kind,
+                modifier = Modifier.padding(end = 6.dp),
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.labelSmall
+            )
+        }
+        Text(
+            labelParts(item)?.let { it -> linkedText(it) } ?: AnnotatedString(item.label),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.bodyMedium
+        )
+    }
+}
+
+/** The [columns] of a tree-table (see [TreeView]); not a table if none. */
+private data class TreeColumns(val columns: List<TableColumn<TreeItem>>, val treeTitle: String, val treeWeight: Float) {
+    val isTable: Boolean
+        get() = columns.isNotEmpty()
+}
+
+/** The header of the columns of a tree-table. */
+@Composable
+private fun TreeColumnsHeader(table: TreeColumns) {
+    Row(Modifier.fillMaxWidth().padding(end = SCROLLBAR_SPACE.dp, top = 2.dp, bottom = 4.dp)) {
+        Text(
+            table.treeTitle,
+            modifier = Modifier.weight(table.treeWeight).padding(start = 18.dp),
+            fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.labelLarge
+        )
+        table.columns.forEach { it ->
+            Text(
+                it.title,
+                modifier = Modifier.weight(it.weight).padding(horizontal = CELL_PADDING.dp),
+                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.labelLarge
+            )
+        }
+    }
+    HorizontalDivider()
 }
 
 /**

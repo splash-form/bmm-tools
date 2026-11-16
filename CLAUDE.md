@@ -32,8 +32,15 @@ The UI components not specific to BMM (lazy `TreeView`/`TreeSource`, `TabbedPane
 `HorizontalSplitPane`, `TableView`, `CodeEditor`, `ConsolePane`, Markdown, icons, the routing of
 `Logger` to consoles, and `PlacedWindow` for windows placed and sized as saved) are in the
 `workbenchUi` module (package `org.splashform.workbenchUi`), also used by amm-tools' archetype
-workbench (`awbGui`, by coordinate `org.splashform:workbenchUi`); `org.splashform.bmmWorkbench`
-holds the BMM-specific parts.
+workbench (`awbGui`, by coordinate `org.splashform:workbenchUi`). A `TreeView` with `columns` is a
+tree-table. The BMM views shared with `awbGui` (`BmmIcons` and the SVGs of BMM elements, and
+`ClosureTreeSource`, the closure of a class under its properties, and `RmIcons`, the icons of the
+classes of reference models, as published in their BMM repositories: SVGs named by class, in
+`<repository>/resources/icons/light`, and `dark` for `_dark` variants; there are no RM-specific
+icons in the tools; `bin/make_openehr_icons.py` redraws some of those of openEHR, and
+`bin/icon_sheet.py` renders a sheet of icons to check them) are in the `bmmUi` module
+(package `org.splashform.bmmUi`, coordinate `org.splashform:bmmUi`); `org.splashform.bmmWorkbench`
+holds the rest of the BMM-specific parts.
 Compose needs Google's Maven repository (AndroidX dependencies), declared in `settings.gradle.kts`.
 
 ## Build System

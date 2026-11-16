@@ -30,6 +30,7 @@ import org.splashform.bmmLanguage.BmmlTokenCategory
 import org.splashform.bmmLanguage.BmmlTokenizer
 import org.splashform.bmmModel.metaModel.feature.BmmFeature
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
+import org.splashform.bmmUi.BmmIcons
 import org.splashform.grammarUtils.LogLevel
 import org.splashform.grammarUtils.logger.CompileStatus
 import org.splashform.workbenchUi.CodeCompletion

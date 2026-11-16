@@ -15,6 +15,7 @@ import bmmCompiler.BmmRepository
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.model.BmmModel
 import org.splashform.bmmModel.metaModel.model.BmmPackageContainer
+import org.splashform.bmmUi.BmmIcons
 import org.splashform.grammarUtils.Logger
 import org.splashform.workbenchUi.CodeEditorPosition
 import org.splashform.workbenchUi.ConsoleLog

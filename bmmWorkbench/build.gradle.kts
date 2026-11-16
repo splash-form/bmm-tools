@@ -18,6 +18,8 @@ dependencies {
     implementation(compose.material3)
     // the generic UI components (trees, tables, tabs, console, Markdown, ...)
     implementation(project(":workbenchUi"))
+    // the BMM icons and the closure tree of a class
+    implementation(project(":bmmUi"))
 
     implementation(project(":bmmParser"))
     implementation(project(":bmmModel"))

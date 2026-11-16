@@ -1,44 +1,52 @@
 package org.splashform.workbenchUi
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.TooltipArea
+import androidx.compose.foundation.TooltipPlacement
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 
 /**
  * A tab of a [TabbedPane]: [id] is unique among the tabs; [icon], if set, gives the icon shown
- * before the [title]; [content] draws its page; [payload] is any state of its owner's to keep
- * with it.
+ * before the [title]; [tooltip], if set, is shown when the cursor rests on the tab; [content]
+ * draws its page; [payload] is any state of its owner's to keep with it.
  */
 class Tab(
     id: String,
     title: String,
     payload: Any? = null,
     icon: (@Composable () -> Painter?)? = null,
+    tooltip: String? = null,
     content: @Composable () -> Unit
 ) {
 
@@ -49,6 +57,8 @@ class Tab(
     val payload: Any? = payload
 
     val icon: (@Composable () -> Painter?)? = icon
+
+    val tooltip: String? = tooltip
 
     val content: @Composable () -> Unit = content
 }
@@ -127,40 +137,42 @@ fun TabbedPane(
             state.tabs.forEach { tab ->
                 val isSelected = tab.id == state.selectedId
                 val textColour = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
-                Column(
-                    Modifier
-                        .width(IntrinsicSize.Max)
-                        .background(if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant)
-                        .clickable {
-                            state.select(tab.id)
-                            onTabClick(tab)
-                        }
-                ) {
-                    Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        tab.icon?.invoke()?.let { it -> IconImage(it, Modifier.padding(end = 6.dp)) }
-                        Text(
-                            tab.title,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            color = textColour,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                            style = MaterialTheme.typography.labelLarge
-                        )
-                        if (closable)
+                WithTooltip(tab.tooltip) {
+                    Column(
+                        Modifier
+                            .width(IntrinsicSize.Max)
+                            .background(if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant)
+                            .clickable {
+                                state.select(tab.id)
+                                onTabClick(tab)
+                            }
+                    ) {
+                        Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            tab.icon?.invoke()?.let { it -> IconImage(it, Modifier.padding(end = 6.dp)) }
                             Text(
-                                CLOSE_SYMBOL,
-                                modifier = Modifier.padding(start = 8.dp).clickable { state.close(tab.id) },
+                                tab.title,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                                 color = textColour,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                                 style = MaterialTheme.typography.labelLarge
                             )
+                            if (closable)
+                                Text(
+                                    CLOSE_SYMBOL,
+                                    modifier = Modifier.padding(start = 8.dp).clickable { state.close(tab.id) },
+                                    color = textColour,
+                                    style = MaterialTheme.typography.labelLarge
+                                )
+                        }
+                        // indicator under the selected tab
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .height(SELECTED_INDICATOR_HEIGHT.dp)
+                                .background(if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
+                        )
                     }
-                    // indicator under the selected tab
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .height(SELECTED_INDICATOR_HEIGHT.dp)
-                            .background(if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
-                    )
                 }
                 Box(Modifier.width(1.dp).height(1.dp))
             }
@@ -177,5 +189,32 @@ fun TabbedPane(
     }
 }
 
+/** [content], with [tooltip] shown when the cursor rests on it, if not null. */
+// TooltipArea is experimental in Compose Desktop (but long stable in use)
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun WithTooltip(tooltip: String?, content: @Composable () -> Unit) {
+    when (tooltip) {
+        null -> content()
+        else -> TooltipArea(
+            tooltip = {
+                Surface(
+                    shape = RoundedCornerShape(4.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    shadowElevation = 4.dp
+                ) {
+                    Text(tooltip, Modifier.padding(horizontal = 8.dp, vertical = 4.dp), style = MaterialTheme.typography.bodySmall)
+                }
+            },
+            delayMillis = TAB_TOOLTIP_DELAY_MILLIS,
+            tooltipPlacement = TooltipPlacement.CursorPoint(offset = DpOffset(0.dp, 16.dp))
+        ) {
+            content()
+        }
+    }
+}
+
+private const val TAB_TOOLTIP_DELAY_MILLIS: Int = 600
 private const val CLOSE_SYMBOL: String = "✕"
 private const val SELECTED_INDICATOR_HEIGHT: Int = 3
