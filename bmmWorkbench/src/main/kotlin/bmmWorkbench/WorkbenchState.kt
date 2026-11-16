@@ -41,6 +41,9 @@ class WorkbenchState(console: ConsoleLog, scope: CoroutineScope, config: Workben
     /** Output of the log (see [teeLoggerTo]). */
     val console: ConsoleLog = console
 
+    /** Where the compiler messages of the repositories compiled here go: the [console] only. */
+    private val compilerLogger: Logger = consoleLogger(console)
+
     val config: WorkbenchConfig = config
 
     var isConsoleExpanded: Boolean by mutableStateOf(false)
@@ -190,6 +193,7 @@ class WorkbenchState(console: ConsoleLog, scope: CoroutineScope, config: Workben
         val (models, classes, badges) = try {
             withContext(Dispatchers.IO) {
                 if (fromScratch || target.items.isEmpty()) {
+                    target.logger = compilerLogger
                     target.clear()
                     target.bmmCompiler.loadRepository()
                 }

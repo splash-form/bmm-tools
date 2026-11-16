@@ -4,7 +4,10 @@ import org.splashform.bmmCompiler.BmmCompiler
 import org.splashform.bmmCompiler.BmmModelBuilder
 import org.splashform.bmmModel.definitions.BmmDefinitions
 import org.splashform.bmmModel.metaModel.model.BmmModel
+import org.splashform.grammarUtils.LogLevel
+import org.splashform.grammarUtils.Logger
 import org.splashform.grammarUtils.logger.CompileStatusReporter
+import org.splashform.grammarUtils.logger.CompilerOptions
 import java.io.File
 
 class BmmRepositoryModelDescriptor(builder: BmmModelBuilder) {
@@ -42,10 +45,20 @@ class BmmRepository(key: String, absPath: String) {
     val absBmmSrcDir = File(absSrcRepoDir, BmmDefinitions.BMM_FILES_LOCATION)
 
     /**
+     * Where the compiler messages of this repository go (the errors and warnings of its models, and
+     * whether its compilation failed): by default, the process-wide [Logger]; e.g. in a GUI, the
+     * console of the window showing this repository.
+     */
+    var logger: Logger = Logger
+
+    /** The level of the compiler messages of this repository reported to its [logger]. */
+    var reportingLevel: LogLevel = CompilerOptions.reportingLevel
+
+    /**
      * Add a new BMM model in the internal representation of this repository, and load it.
      */
     fun addModel(publisherModelDir: File, topLevelModelDirName: String) {
-        val builder = BmmModelBuilder(absBmmSrcDir, publisherModelDir,topLevelModelDirName)
+        val builder = BmmModelBuilder(absBmmSrcDir, publisherModelDir, topLevelModelDirName, logger, reportingLevel)
         items[builder.modelId] = BmmRepositoryModelDescriptor(builder)
         builder.loadModel()
     }

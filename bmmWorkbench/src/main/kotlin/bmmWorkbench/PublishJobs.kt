@@ -8,7 +8,7 @@ import bmmCompiler.BmmEnv
 import bmmCompiler.BmmRepository
 import org.splashform.grammarUtils.LogLevel
 import org.splashform.grammarUtils.Logger
-import org.splashform.grammarUtils.logger.CompilerOptions
+import org.splashform.grammarUtils.toClickableReport
 import org.splashform.publisher.AntoraPublisher
 import org.splashform.publisher.IkmPublisher
 
@@ -103,53 +103,54 @@ enum class PublisherKind(key: String, title: String, parameters: List<JobParamet
 /**
  * Run a publishing job of [kind] with [settings]: publish the repository of its source (the tag
  * of one of the [referenceModels], by tag the root directories of the BMM repositories) to its
- * output, reporting progress to [Logger]. Only a repository registered in the [BmmEnv] can be
- * published: it is published as compiled (e.g. as shown in the workbench); compiled first if
- * not yet, and then left compiled. The compiler reporting level of the job holds while it
- * runs; the logging level is that of the workbench ([Logger.level]). Returns true if the job succeeded.
+ * output. Only a repository registered in the [BmmEnv] can be published: it is published as
+ * compiled (e.g. as shown in the workbench); compiled first if not yet, and then left compiled,
+ * its compiler messages (of the compiler reporting level of the job) then going to [logger],
+ * as do the problems of the job. The publishers report their progress to the process-wide
+ * [Logger]. Returns true if the job succeeded.
  */
-fun runPublishJob(kind: PublisherKind, settings: JobSettings, referenceModels: Map<String, String>): Boolean {
+fun runPublishJob(kind: PublisherKind, settings: JobSettings, referenceModels: Map<String, String>, logger: Logger = Logger): Boolean {
     val source = JobParameter.SOURCE.stringIn(settings).trim()
     val output = JobParameter.OUTPUT.stringIn(settings).trim()
-    val savedReportingLevel = CompilerOptions.reportingLevel
+    val path = referenceModels[source]
+    val repository = path?.let { it -> BmmEnv.repositoryAt(it) }
     return try {
-        CompilerOptions.reportingLevel = logLevel(JobParameter.COMPILER_REPORTING_LEVEL.stringIn(settings))
-        val path = referenceModels[source]
-        val repository = path?.let { it -> BmmEnv.repositoryAt(it) }
         when {
             path == null -> {
-                Logger.error { "'$source' is not a reference model of the config (${JobParameter.SOURCE.label})" }
+                logger.error { "'$source' is not a reference model of the config (${JobParameter.SOURCE.label})" }
                 false
             }
             repository == null -> {
-                Logger.error { "The reference model $source is not a BMM repository: $path is not a directory" }
+                logger.error { "The reference model $source is not a BMM repository: $path is not a directory" }
                 false
             }
             output.isEmpty() -> {
-                Logger.error { "No ${JobParameter.OUTPUT.label.lowercase()}" }
+                logger.error { "No ${JobParameter.OUTPUT.label.lowercase()}" }
                 false
             }
-            else -> publish(kind, settings, repository, output)
+            else -> publish(kind, settings, repository, output, logger)
         }
     } catch (e: Exception) {
-        Logger.error { "${kind.title} publishing failed: ${e.message ?: e.toString()}" }
+        Logger.error { "${kind.title} publishing failed: ${e.toClickableReport()}" }
+        logger.error { "${kind.title} publishing failed: ${e.message ?: e.toString()}" }
         false
-    } finally {
-        CompilerOptions.reportingLevel = savedReportingLevel
     }
 }
 
-/** Publish [repository] (compiled first if not yet) to [output]; false if it does not compile. */
-private fun publish(kind: PublisherKind, settings: JobSettings, repository: BmmRepository, output: String): Boolean {
+/**
+ * Publish [repository] to [output]; if not compiled yet, compile it first, its compiler messages
+ * going to [logger]. False if it does not compile.
+ */
+private fun publish(kind: PublisherKind, settings: JobSettings, repository: BmmRepository, output: String, logger: Logger): Boolean {
     val source = repository.absSrcRepoDir.path
     BmmPublisherSettings.source = source
     BmmPublisherSettings.output = output
     BmmPublisherSettings.navGen = kind.parameters.contains(JobParameter.NAV_GEN) && JobParameter.NAV_GEN.booleanIn(settings)
     BmmPublisherSettings.bmmlGen = kind.parameters.contains(JobParameter.BMML_GEN) && JobParameter.BMML_GEN.booleanIn(settings)
     if (repository.items.isEmpty())
-        repository.bmmCompiler.loadRepository()
+        compile(repository, logger, logLevel(JobParameter.COMPILER_REPORTING_LEVEL.stringIn(settings)))
     if (repository.bmmCompiler.phaseFailed || repository.items.isEmpty()) {
-        Logger.error { "The BMM repository $source does not compile" }
+        logger.error { "The BMM repository $source does not compile" }
         return false
     }
     when (kind) {
@@ -157,6 +158,20 @@ private fun publish(kind: PublisherKind, settings: JobSettings, repository: BmmR
         PublisherKind.IKM -> IkmPublisher.publishBmmModels(repository.bmmModels)
     }
     return true
+}
+
+/** Compile [repository], its compiler messages of [reportingLevel] going to [logger] meanwhile. */
+private fun compile(repository: BmmRepository, logger: Logger, reportingLevel: LogLevel) {
+    val savedLogger = repository.logger
+    val savedReportingLevel = repository.reportingLevel
+    repository.logger = logger
+    repository.reportingLevel = reportingLevel
+    try {
+        repository.bmmCompiler.loadRepository()
+    } finally {
+        repository.logger = savedLogger
+        repository.reportingLevel = savedReportingLevel
+    }
 }
 
 /** The log level named [name] (ignoring case); [LogLevel.WARN] if none. */

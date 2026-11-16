@@ -73,15 +73,22 @@ class BmmCompiler(repo: BmmRepository) {
         phaseFailed = false
 
         try {
-            if (validRepository()) {
-                parseRepository()
-                buildModels()
-                loadAmmProfile()
-            } else
-                throw IllegalArgumentException ("Invalid BMM Library at ${bmmRepo.absSrcRepoDir}")
-
+            when {
+                validRepository() -> {
+                    parseRepository()
+                    buildModels()
+                    loadAmmProfile()
+                }
+                else -> {
+                    bmmRepo.logger.error { "Invalid BMM Library at ${bmmRepo.absSrcRepoDir}" }
+                    phaseFailed = true
+                }
+            }
         } catch (e: Exception) {
+            // a software error, so to the process-wide logger; and to that of the repository,
+            // that the compilation failed
             Logger.error { "Failed: ${e.toClickableReport()}" }
+            bmmRepo.logger.error { "Failed to compile ${bmmRepo.absSrcRepoDir}: ${e.message ?: e.toString()}" }
             phaseFailed = true
         }
     }
@@ -141,14 +148,14 @@ class BmmCompiler(repo: BmmRepository) {
                 repoItem.builder.populateModel()
             }
             else
-                Logger.error {"Pass 0 (parse) failed for $modelId"}
+                bmmRepo.logger.error {"Pass 0 (parse) failed for $modelId"}
 
             if (repoItem.builder.compileState == CS_BUILT) {
                 Logger.trace { "============== Pass 2 - validate classes for $modelId ===============" }
                 repoItem.builder.validateModel()
             }
             else
-                Logger.error {"Pass 1 (populate) failed for $modelId"}
+                bmmRepo.logger.error {"Pass 1 (populate) failed for $modelId"}
         }
     }
 

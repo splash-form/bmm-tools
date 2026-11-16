@@ -28,8 +28,9 @@ import java.io.File
  *      and is where we will look for BMML package structure and files
  * [topLevelModelDirName] is the domain-healthcare or languages part. If it follows the pattern domain-xxx,
  *      we strip off the "domain-" part here, which is only used to make the file system layout more comprehensible.
+ * [logger] is where the errors and warnings of the model go, those of [reportingLevel].
  */
-class BmmModelBuilder(srcRootDir: File, publisherModelDir: File, topLevelModelDirName: String) {
+class BmmModelBuilder(srcRootDir: File, publisherModelDir: File, topLevelModelDirName: String, logger: Logger = Logger, reportingLevel: LogLevel = CompilerOptions.reportingLevel) {
 
     val srcRootDir: File = srcRootDir
     val publisherModelDir: File = publisherModelDir
@@ -39,6 +40,10 @@ class BmmModelBuilder(srcRootDir: File, publisherModelDir: File, topLevelModelDi
     val modelId: String = bmmModel.modelId
 
     val errorReporter: CompileStatusReporter = CompileStatusReporter(modelId)
+
+    private val logger: Logger = logger
+
+    private val reportingLevel: LogLevel = reportingLevel
 
     private var _compileState: Int = CS_INITIAL
     val compileState: Int
@@ -179,7 +184,7 @@ class BmmModelBuilder(srcRootDir: File, publisherModelDir: File, topLevelModelDi
                     // there may already be a same-named component from a different namespace; we assume
                     // the intent is to merge the contents of all needed.
                     if (bmmModel.hasPackagePath(modelComponent)) {
-                        Logger.warn { "WARNING: component-level package $modelComponent already in model ${bmmModel.name}" }
+                        errorReporter.reportWarning("package", modelComponent, 0, "component-level package $modelComponent already in model ${bmmModel.name} (imported in file:///${it.first})")
                         topPkg = bmmModel.packageAtPath(modelComponent)!!
                     } else {
                         // add the root package of the component: 'representation', etc
@@ -223,7 +228,7 @@ class BmmModelBuilder(srcRootDir: File, publisherModelDir: File, topLevelModelDi
 
         _compileState = CS_BUILT
 
-        errorReporter.logAll(CompilerOptions.reportingLevel)
+        errorReporter.logAll(reportingLevel, logger = logger)
     }
 
     /**
@@ -237,11 +242,11 @@ class BmmModelBuilder(srcRootDir: File, publisherModelDir: File, topLevelModelDi
         validator.validate()
 
         if (!errorReporter.hasStatuses(LogLevel.ERROR)) {
-            errorReporter.logAll(CompilerOptions.reportingLevel)
+            errorReporter.logAll(reportingLevel, logger = logger)
             _compileState = CS_VALIDATED
         }
 
-        errorReporter.logAll(CompilerOptions.reportingLevel)
+        errorReporter.logAll(reportingLevel, logger = logger)
     }
 
     fun reportError (bmmClass: BmmClass, msg: String) {

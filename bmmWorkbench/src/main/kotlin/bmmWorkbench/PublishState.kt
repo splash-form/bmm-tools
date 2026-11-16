@@ -198,7 +198,7 @@ class PublishState(workbench: WorkbenchState, scope: CoroutineScope) {
             console.append(ConsoleLineKind.INFO, "---- ${job.kind.title} job ${job.name}: ${JobParameter.SOURCE.stringIn(settings)} -> ${JobParameter.OUTPUT.stringIn(settings)} ----")
             val start = System.currentTimeMillis()
             val succeeded = try {
-                workbench.publish { withLoggerTee(console) { runPublishJob(job.kind, settings, referenceModels) } }
+                workbench.publish { withLoggerTee(console) { runPublishJob(job.kind, settings, referenceModels, consoleLogger(console)) } }
             } finally {
                 runningJob = null
             }

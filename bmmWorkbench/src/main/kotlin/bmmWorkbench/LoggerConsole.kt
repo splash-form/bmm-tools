@@ -39,6 +39,16 @@ fun <T> withLoggerTee(log: ConsoleLog, action: () -> T): T {
     }
 }
 
+/**
+ * A logger whose messages go to [log] only (e.g. the compiler messages of a repository, to the
+ * console of the window showing it), not to the process-wide [Logger].
+ */
+fun consoleLogger(log: ConsoleLog): Logger =
+    Logger(LoggerSink { level, message ->
+        if (level != LogLevel.OFF)
+            log.append(consoleLineKind(level), "[${level.name}] ${message()}")
+    })
+
 private fun consoleLineKind(level: LogLevel): ConsoleLineKind =
     when (level) {
         LogLevel.ERROR -> ConsoleLineKind.ERROR
