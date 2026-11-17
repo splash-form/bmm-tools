@@ -57,7 +57,7 @@ To persist the relevant config info we need, the file would look as follows:
         "source": "/home/thomas/Splash/splashlang/splashlang-bmm",
         "output": "/home/thomas/Splash/splashlang/splashlang-doc",
         "bmml-gen": true,
-        "compiler-reporting-level": warn
+        "compiler-reporting-level": "warn"
       },
       "openehr-doc": {
         "source_dir": "/home/thomas/openEHR/openehr-bmm",
@@ -70,8 +70,7 @@ To persist the relevant config info we need, the file would look as follows:
       "karolinska-openehr": {
         "source": "/home/thomas/openEHR/openehr-bmm",
         "output": "/home/thomas/dev/karolinska/CDR-catalyst-internal-sandbox/03-Knowledge-and-Metadata/tirs-ikm-owl/openehr-owl",
-        "bmml-gen": true,
-        "compiler-reporting-level": error
+        "compiler-reporting-level": "error"
       }
     }
   }
