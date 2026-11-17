@@ -3,14 +3,14 @@ package org.splashform.bmmWorkbench
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
-import org.splashform.app.publisher.BmmPublisherSettings
-import bmmCompiler.BmmEnv
-import bmmCompiler.BmmRepository
+import org.splashform.publisher.writer.BmmPublisherSettings
+import org.splashform.bmmCompiler.BmmEnv
+import org.splashform.bmmRepository.BmmRepository
 import org.splashform.grammarUtils.LogLevel
 import org.splashform.grammarUtils.Logger
 import org.splashform.grammarUtils.toClickableReport
-import org.splashform.publisher.AntoraPublisher
-import org.splashform.publisher.IkmPublisher
+import org.splashform.publisher.writer.AntoraPublisher
+import org.splashform.publisher.writer.IkmPublisher
 
 /**
  * The settings of a publishing job, by key (that of a [JobParameter], or any other key found in
@@ -138,7 +138,7 @@ fun runPublishJob(kind: PublisherKind, settings: JobSettings, referenceModels: M
 }
 
 /**
- * Publish [repository] to [output]; if not compiled yet, compile it first, its compiler messages
+ * Publish [bmmRepository] to [output]; if not compiled yet, compile it first, its compiler messages
  * going to [logger]. False if it does not compile.
  */
 private fun publish(kind: PublisherKind, settings: JobSettings, repository: BmmRepository, output: String, logger: Logger): Boolean {
@@ -160,7 +160,7 @@ private fun publish(kind: PublisherKind, settings: JobSettings, repository: BmmR
     return true
 }
 
-/** Compile [repository], its compiler messages of [reportingLevel] going to [logger] meanwhile. */
+/** Compile [bmmRepository], its compiler messages of [reportingLevel] going to [logger] meanwhile. */
 private fun compile(repository: BmmRepository, logger: Logger, reportingLevel: LogLevel) {
     val savedLogger = repository.logger
     val savedReportingLevel = repository.reportingLevel

@@ -1,7 +1,7 @@
 package org.splashform.bmmWorkbench
 
-import bmmCompiler.BmmEnv
-import bmmCompiler.BmmRepositoryModelDescriptor
+import org.splashform.bmmCompiler.BmmEnv
+import org.splashform.bmmRepository.BmmRepositoryModelDescriptor
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
 import org.splashform.bmmModel.metaModel.feature.BmmFeature
 import org.splashform.bmmModel.metaModel.feature.BmmProcedure
@@ -110,7 +110,7 @@ private const val STRING_TYPE_NAME: String = "String"
 fun featureName(feature: BmmFeature): String =
     when {
         feature is BmmRoutine && feature.parameters.isNotEmpty() ->
-            "${feature.name}(${feature.parameters.values.joinToString(", ") { it -> it.signatureString }})"
+            "${feature.name}(${feature.parameters.values.joinToString(", ") { it -> "${it.name}${BmmSyntaxDefinitions.TYPE_DELIMITER} ${typeText(it.bmmType)}" }})"
         else -> feature.name
     }
 
@@ -135,11 +135,11 @@ fun featureNameParts(feature: BmmFeature): List<ClassNamePart> =
         else -> listOf(ClassNamePart(feature.name))
     }
 
-/** The type of [feature], e.g. 'List<ITEM>'; empty for a procedure. */
+/** The type of [feature] (see [typeText]), e.g. 'List<ITEM>' or 'T'; empty for a procedure. */
 fun featureType(feature: BmmFeature): String =
     when (feature) {
         is BmmProcedure -> ""
-        else -> feature.bmmType.typeSignature
+        else -> typeText(feature.bmmType)
     }
 
 /** The object multiplicity of [feature], e.g. '0..*'; empty for a procedure. */
@@ -155,6 +155,13 @@ fun featureTypeParts(feature: BmmFeature): List<ClassNamePart> =
         is BmmProcedure -> emptyList()
         else -> typeParts(feature.bmmType)
     }
+
+/**
+ * The signature of [bmmType] as declared, e.g. 'List<ITEM>': a generic parameter by its name only,
+ * e.g. 'T', not 'T:Ordered' (its constraint is part of the class declaration). The same text as
+ * [typeParts].
+ */
+fun typeText(bmmType: BmmType): String = bmmType.typeSignatureAssociatedClass { it -> it.name }
 
 /** The signature of [bmmType] (e.g. 'List<ITEM>') in [classNameParts]. */
 fun typeParts(bmmType: BmmType): List<ClassNamePart> =

@@ -13,8 +13,6 @@ class AdocPackageNavWriter {
     var pkgSectionsSb: StringBuilder = StringBuilder()
     var classLinksSb: StringBuilder = StringBuilder()
 
-    private val navPackageTemplate: AdocPackageNavTemplate = AdocPackageNavTemplate()
-
     fun buildSpecification(component: String, specPkg: BmmPackage) {
         pkgSectionsSb.clear()
 
@@ -25,7 +23,7 @@ class AdocPackageNavWriter {
         specPkg.doRecursivePackages { pkg ->
             buildNavPackage(component, specPkg.name, pkg.relativePath(specPkg), pkg.classes)
         }
-        specDoc = navPackageTemplate.makeNavSpec(component,specPkg.name, pkgSectionsSb.toString())
+        specDoc = AdocPackageNavTemplate.makeNavSpec(component,specPkg.name, pkgSectionsSb.toString())
     }
 
     private fun buildNavPackage(component: String, specPkg: String, pkgName: String, classes: MutableSet<BmmClass>) {
@@ -36,13 +34,13 @@ class AdocPackageNavWriter {
 
         // do the class links first
         classes.forEach { cl ->
-            classLinksSb.append(navPackageTemplate.makeClassRef(component, specPkg, pkgName, cl.name))
+            classLinksSb.append(AdocPackageNavTemplate.makeClassRef(component, specPkg, pkgName, cl.name))
             classLinksSb.append("\n")
         }
 
         // now create the doc sections for the package
         pkgSectionsSb.append(
-            navPackageTemplate.makePackage(
+            AdocPackageNavTemplate.makePackage(
                 component,
                 specPkg,
                 pkgName,

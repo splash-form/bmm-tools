@@ -16,7 +16,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.intOrNull
 import org.splashform.grammarUtils.LogLevel
-import bmmCompiler.BmmEnv
+import org.splashform.bmmCompiler.BmmEnv
 
 /** A publishing job of the config: the job [name] of [kind]. */
 data class JobId(val kind: PublisherKind, val name: String)

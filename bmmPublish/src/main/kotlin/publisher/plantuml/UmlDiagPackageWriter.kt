@@ -5,9 +5,9 @@ import org.splashform.bmmModel.metaModel.model.BmmPackage
 import org.splashform.bmmModel.util.BmmInheritanceGraph
 import org.splashform.bmmModel.visitor.BmmClassIterator
 import org.splashform.grammarUtils.Logger
-import org.splashform.publisher.BmmClassWriter
-import org.splashform.app.publisher.AntoraDefinitions
-import org.splashform.app.publisher.BmmPublisherSettings
+import org.splashform.publisher.writer.BmmClassWriter
+import org.splashform.publisher.writer.AntoraDefinitions
+import org.splashform.publisher.writer.BmmPublisherSettings
 import java.io.File
 import kotlin.collections.component1
 import kotlin.collections.component2

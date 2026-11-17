@@ -1,14 +1,12 @@
 package org.splashform.bmmCompiler
 
-import bmmCompiler.BmmRepository
+import org.splashform.bmmRepository.BmmRepository
 import org.splashform.bmmCompiler.BmmModelBuilder.Companion.CS_BUILT
 import org.splashform.bmmCompiler.BmmModelBuilder.Companion.CS_PARSED
-import org.splashform.bmmModel.definitions.BmmDefinitions
 import org.splashform.bmmModel.modelAccess.AmmProfile
 import org.splashform.grammarUtils.Logger
 import org.splashform.grammarUtils.toClickableReport
 import org.splashform.splash.SplashComponentType
-import java.io.File
 
 /**
  * Instantiate BMM models from a directory structure of the following form:
@@ -129,14 +127,14 @@ class BmmCompiler(repo: BmmRepository) {
             ?.forEach { tld ->
                 // iterate across publishers
                 tld.listFiles()
-                    ?.filter { publisher -> publisher.isDirectory }
-                    ?.forEach { publisherDir ->
+                    ?.filter { issuer -> issuer.isDirectory }
+                    ?.forEach { issuerDir ->
                         // Create a BmmModel builder for each top-level domain directory formed by
                         //  domain-<domain>, <publisher>
                         //  languages, <publisher>
                         // and so on.
-                        Logger.trace {"============== Pass 0 - parse ${publisherDir}:${tld.name} classes ==============="}
-                        bmmRepo.addModel(publisherDir,tld.name)
+                        Logger.trace {"============== Pass 0 - parse ${issuerDir}:${tld.name} classes ==============="}
+                        bmmRepo.addModel(issuerDir,tld.name)
                     }
             }
     }

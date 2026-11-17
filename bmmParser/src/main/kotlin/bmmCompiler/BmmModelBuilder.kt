@@ -30,13 +30,20 @@ import java.io.File
  *      we strip off the "domain-" part here, which is only used to make the file system layout more comprehensible.
  * [logger] is where the errors and warnings of the model go, those of [reportingLevel].
  */
-class BmmModelBuilder(srcRootDir: File, publisherModelDir: File, topLevelModelDirName: String, logger: Logger = Logger, reportingLevel: LogLevel = CompilerOptions.reportingLevel) {
+class BmmModelBuilder(
+    srcRootDir: File,
+    publisherModelDir: File,
+    topLevelModelDirName: String,
+    modelRelease: String,
+    logger: Logger = Logger,
+    reportingLevel: LogLevel = CompilerOptions.reportingLevel
+) {
 
     val srcRootDir: File = srcRootDir
     val publisherModelDir: File = publisherModelDir
     val modelName: String = SplashComponentType.logicalModelName(topLevelModelDirName)
 
-    var bmmModel: BmmModel = BmmModel(publisherModelDir.name, modelName, "");
+    var bmmModel: BmmModel = BmmModel(publisherModelDir.name, modelName, modelRelease, "");
     val modelId: String = bmmModel.modelId
 
     val errorReporter: CompileStatusReporter = CompileStatusReporter(modelId)

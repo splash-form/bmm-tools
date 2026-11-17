@@ -10,8 +10,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import bmmCompiler.BmmEnv
-import bmmCompiler.BmmRepository
+import org.splashform.bmmCompiler.BmmEnv
+import org.splashform.bmmRepository.BmmRepository
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.model.BmmModel
 import org.splashform.bmmModel.metaModel.model.BmmPackageContainer
@@ -59,7 +59,7 @@ class WorkbenchState(app: WorkbenchApp) : ClassActions, SourceActions {
     var repository: BmmRepository? by mutableStateOf(null)
         private set
 
-    /** Root directory of the [repository] shown, if any. */
+    /** Root directory of the [bmmRepository] shown, if any. */
     val repositoryPath: String?
         get() = repository?.absSrcRepoDir?.path
 
@@ -120,7 +120,7 @@ class WorkbenchState(app: WorkbenchApp) : ClassActions, SourceActions {
     private val scope: CoroutineScope
         get() = app.scope
 
-    /** What is shown of each repository compiled, the [repository] shown included. */
+    /** What is shown of each repository compiled, the [bmmRepository] shown included. */
     private val loadedRepositories: MutableMap<BmmRepository, LoadedRepository> = mutableMapOf()
 
     // ---- Repository ----
@@ -135,7 +135,7 @@ class WorkbenchState(app: WorkbenchApp) : ClassActions, SourceActions {
      * [config] (added to it if new). If it was compiled before, it is shown as it was left
      * (tabs, selection, and the results of that compilation); else it is compiled first (off
      * the UI thread, once the compiler is free). Edits of sources not saved are dropped. Nothing
-     * is done while [isLoading], or if it is the [repository] shown already; if another window
+     * is done while [isLoading], or if it is the [bmmRepository] shown already; if another window
      * shows it, that window is brought to the front instead.
      */
     suspend fun loadRepository(path: String) {
@@ -171,7 +171,7 @@ class WorkbenchState(app: WorkbenchApp) : ClassActions, SourceActions {
     }
 
     /**
-     * Compile the [repository] shown again (off the UI thread), and show the result, keeping the
+     * Compile the [bmmRepository] shown again (off the UI thread), and show the result, keeping the
      * tabs open (on the classes of the same paths) and the node selected.
      */
     suspend fun reloadRepository() {
@@ -183,7 +183,7 @@ class WorkbenchState(app: WorkbenchApp) : ClassActions, SourceActions {
     /**
      * Compile [target] (off the UI thread), from scratch, and show it; if not [fromScratch], only
      * if not compiled yet (e.g. by a publishing job). If [keepView] ([target] being the
-     * [repository] shown), the class tabs open are opened again on the classes of the same paths,
+     * [bmmRepository] shown), the class tabs open are opened again on the classes of the same paths,
      * and the node selected in the tree is selected again.
      */
     private suspend fun compile(target: BmmRepository, keepView: Boolean, fromScratch: Boolean = true) {
@@ -246,7 +246,7 @@ class WorkbenchState(app: WorkbenchApp) : ClassActions, SourceActions {
         reopenTabs(view.openTabs, view.selectedTabId, view.selectedItemId)
     }
 
-    /** Keep what is shown of the [repository] shown, to show it again so later. */
+    /** Keep what is shown of the [bmmRepository] shown, to show it again so later. */
     private fun keepView() {
         repository?.let { it -> loadedRepositories[it] }?.let { it ->
             it.treeState = treeState ?: it.treeState
@@ -276,7 +276,7 @@ class WorkbenchState(app: WorkbenchApp) : ClassActions, SourceActions {
         }
     }
 
-    /** Drop what is kept of [repository] (e.g. replaced by another of its tag in the config). */
+    /** Drop what is kept of [bmmRepository] (e.g. replaced by another of its tag in the config). */
     fun forget(repository: BmmRepository) {
         loadedRepositories.remove(repository)
     }
@@ -493,7 +493,7 @@ class WorkbenchState(app: WorkbenchApp) : ClassActions, SourceActions {
 }
 
 /**
- * What the workbench shows of the compiled [repository]: its [models], their [classes], their
+ * What the workbench shows of the compiled [bmmRepository]: its [models], their [classes], their
  * badges, the status of the compilation, the tree of the models, and the [view] left.
  */
 private class LoadedRepository(

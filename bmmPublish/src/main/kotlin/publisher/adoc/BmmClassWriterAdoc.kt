@@ -14,15 +14,13 @@ import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.metaClass.BmmEnumeration
 import org.splashform.bmmModel.metaModel.metaClass.BmmFeatureGroup
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
-import org.splashform.publisher.BmmClassWriter
-import org.splashform.app.publisher.AntoraDefinitions
+import org.splashform.publisher.writer.BmmClassWriter
+import org.splashform.publisher.writer.AntoraDefinitions
 
 /**
  * Write out Asciidoc syntax, including in flat form
  */
 class BmmClassWriterAdoc() : BmmClassWriter() {
-
-    val classTpl: AdocClassTemplate = AdocClassTemplate()
 
     // Will be performed on all meta-class types
     override fun enterBmmClass(element: BmmClass) {
@@ -32,10 +30,10 @@ class BmmClassWriterAdoc() : BmmClassWriter() {
         val classDocSb: StringBuilder = StringBuilder()
 
         // Fixed start of table
-        classDocSb.append(classTpl.makeClassPreamble())
+        classDocSb.append(AdocClassTemplate.makeClassPreamble())
 
         // Class header section
-        classDocSb.append(classTpl.makeClassStart(
+        classDocSb.append(AdocClassTemplate.makeClassStart(
             if (element.isBuiltin) "${BmmSyntaxDefinitions.SYM_BUILTIN} " else "",
             if (element.isAbstract) "${BmmSyntaxDefinitions.SYM_ABSTRACT} " else "",
             element.type.typeSignature,
@@ -48,7 +46,7 @@ class BmmClassWriterAdoc() : BmmClassWriter() {
 
         // class inheritance row
         if (!propertiesView && element.hasAncestors()) {
-            inheritanceDoc = classTpl.makeClassInheritanceBlock(element.inheritanceParents
+            inheritanceDoc = AdocClassTemplate.makeClassInheritanceBlock(element.inheritanceParents
                 .map { it -> AntoraDefinitions.adocLinkForClass(it.value.definingClass) }
                 .toList())
         }
@@ -59,11 +57,11 @@ class BmmClassWriterAdoc() : BmmClassWriter() {
     // Called after enterBmmClass, before enterBmmFeatureGroup
     override fun enterBmmEnumeration(element: BmmEnumeration) {
         val enumDocSb: StringBuilder = StringBuilder()
-        enumDocSb.append(classTpl.makeFeatureGroup("values"))
+        enumDocSb.append(AdocClassTemplate.makeFeatureGroup("values"))
         element.itemNames.forEachIndexed { index, name ->
             val itemDoc = element.itemDocs[index].replace(BmmSyntaxDefinitions.BLOCK_COMMENT_MARKER, "")
 
-            enumDocSb.append(classTpl.makeEnumValue(name,
+            enumDocSb.append(AdocClassTemplate.makeEnumValue(name,
                 element.itemValues[index].valueLiteral,
                 itemDoc))
         }
@@ -81,9 +79,9 @@ class BmmClassWriterAdoc() : BmmClassWriter() {
         }
 
         if (invariantsDoc.isNotEmpty())
-            sb.append(classTpl.makeInvariantSection(invariantsDoc))
+            sb.append(AdocClassTemplate.makeInvariantSection(invariantsDoc))
 
-        sb.append(classTpl.makeClassEnd())
+        sb.append(AdocClassTemplate.makeClassEnd())
 
         textDoc = sb.toString()
     }
@@ -93,7 +91,7 @@ class BmmClassWriterAdoc() : BmmClassWriter() {
 
     override fun enterBmmFeatureGroup(element: BmmFeatureGroup) {
         currentFgName = element.name
-        featureGroupsDoc[currentFgName] = classTpl.makeFeatureGroup(currentFgName)
+        featureGroupsDoc[currentFgName] = AdocClassTemplate.makeFeatureGroup(currentFgName)
     }
 
     override fun enterBmmFeature(element: BmmFeature) {
@@ -131,7 +129,7 @@ class BmmClassWriterAdoc() : BmmClassWriter() {
     override fun exitBmmConstant(element: BmmConstant) {
         // we do an adjustment on the element.generator, which might contain newlines; to make
         // it work in adoc, we need to inject asciidoc line continue markers (space+plus)
-        featureDoc.append(classTpl.makeConstRow(
+        featureDoc.append(AdocClassTemplate.makeConstRow(
             BmmSyntaxDefinitions.syntaxFeatureMetaType(element),
             element.name,
             element.bmmType.typeSignatureAssociatedClass(AntoraDefinitions::adocLinkForClass),
@@ -147,7 +145,7 @@ class BmmClassWriterAdoc() : BmmClassWriter() {
 
     override fun exitBmmFunction(element: BmmFunction) {
         // for functions and procedures, output pre- and post-conditions
-        featureDoc.append(classTpl.makeFunctionRow(
+        featureDoc.append(AdocClassTemplate.makeFunctionRow(
             element.override != null && !flatView,
             element.isAbstract,
             BmmSyntaxDefinitions.syntaxFeatureMetaType(element),
@@ -163,7 +161,7 @@ class BmmClassWriterAdoc() : BmmClassWriter() {
 
     override fun exitBmmProcedure(element: BmmProcedure) {
         // for functions and procedures, output pre- and post-conditions
-        featureDoc.append(classTpl.makeProcedureRow(
+        featureDoc.append(AdocClassTemplate.makeProcedureRow(
             element.override != null && !flatView,
             element.isAbstract,
             BmmSyntaxDefinitions.syntaxFeatureMetaType(element),
@@ -176,7 +174,7 @@ class BmmClassWriterAdoc() : BmmClassWriter() {
     }
 
     private fun exitInstantiableFeature(element:BmmFeature) {
-        featureDoc.append(classTpl.makePropertyRow(
+        featureDoc.append(AdocClassTemplate.makePropertyRow(
             element.override != null && !propertiesView && !flatView,
             if (!propertiesView) BmmSyntaxDefinitions.syntaxFeatureMetaType(element) else "",
             element.name,
@@ -193,7 +191,7 @@ class BmmClassWriterAdoc() : BmmClassWriter() {
 
     override fun enterInvariant(inv: BmmTaggedExpression) {
         if (!propertiesView)
-            invariantsDoc.add(classTpl.makeInvariant( inv.toString()))
+            invariantsDoc.add(AdocClassTemplate.makeInvariant( inv.toString()))
     }
 
 }

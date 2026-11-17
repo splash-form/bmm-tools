@@ -1,4 +1,4 @@
-package bmmCompiler
+package org.splashform.bmmCompiler
 
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerializationException
@@ -6,6 +6,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.splashform.bmmModel.metaModel.model.BmmModel
+import org.splashform.bmmRepository.BmmRepository
 import java.io.File
 import java.io.IOException
 

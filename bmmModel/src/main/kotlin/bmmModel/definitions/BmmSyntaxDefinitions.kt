@@ -15,6 +15,10 @@ object BmmSyntaxDefinitions {
 
     /** Delimiter between parts of model_id */
     const val MODEL_ID_DELIMITER: Char = ':'
+
+    /** Delimiter for when ':' is not allowed */
+    const val SAFE_MODEL_ID_DELIMITER: Char = '_'
+
     const val MODEL_DOMAIN_DELIMITER: Char = '-'
     const val MODEL_NAME_DELIMITER: String = "::"
 
@@ -26,6 +30,7 @@ object BmmSyntaxDefinitions {
      *      org.splashform:healthcare
      */
     fun modelId(publisher: String, modelName: String): String = "$publisher${MODEL_ID_DELIMITER}$modelName"
+    fun modelSafeId(publisher: String, modelName: String): String = "$publisher${SAFE_MODEL_ID_DELIMITER}$modelName"
 
     // ------------ comments -------------
 

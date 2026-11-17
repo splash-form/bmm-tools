@@ -1,4 +1,4 @@
-package org.splashform.app.publisher
+package org.splashform.publisher.writer
 
 object BmmPublisherSettings {
     // location of BMM sources

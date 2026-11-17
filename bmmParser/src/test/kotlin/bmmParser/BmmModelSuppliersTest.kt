@@ -4,9 +4,9 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
-import bmmCompiler.BmmEnv
-import bmmCompiler.BmmRepository
+import org.splashform.bmmCompiler.BmmEnv
 import org.splashform.bmmModel.metaModel.model.BmmModel
+import org.splashform.bmmRepository.BmmRepository
 import org.splashform.grammarUtils.LogLevel
 import org.splashform.grammarUtils.LoggerConfig
 import java.io.File

@@ -6,7 +6,7 @@ import java.io.File
 /**
  * A simple Asciidoc template for a navigation file.
  */
-open class AdocPackageNavTemplate {
+object AdocPackageNavTemplate {
 
     /**
      * ----------------------- Specification level navigation ------------------------------

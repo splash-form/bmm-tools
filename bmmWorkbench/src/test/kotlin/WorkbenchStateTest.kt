@@ -1,5 +1,5 @@
-import bmmCompiler.BmmEnv
-import bmmCompiler.BmmRepository
+import org.splashform.bmmCompiler.BmmEnv
+import org.splashform.bmmRepository.BmmRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -43,6 +43,7 @@ class WorkbenchStateTest {
         openehr = File(System.getProperty("user.home"), "openEHR/openehr-bmm").absoluteFile
         copy = File(directory, "openehr-copy")
         File(openehr, "bmm").copyRecursively(File(copy, "bmm"))
+        File(openehr, "_repo.json").copyTo(File(copy, "_repo.json"))
         config = WorkbenchConfig(File(directory, "bmmwb.cfg.json"))
         config.useReferenceModel(copy.path)
         config.useReferenceModel(openehr.path)
@@ -144,7 +145,7 @@ class WorkbenchStateTest {
         assertEquals(listOf(openehr.path, copy.path), given.windows.map { it -> it.initialPath })
 
         // nor is one not shown by them left out
-        File(directory, "other").let { it -> File(copy, "bmm").copyRecursively(File(it, "bmm")) }
+        File(directory, "other").let { it -> File(copy, "bmm").copyRecursively(File(it, "bmm")); File(copy, "_repo.json").copyTo(File(it, "_repo.json")) }
         val other = WorkbenchApp(WorkbenchConfig(config.file), CoroutineScope(Dispatchers.Default), onExit = {})
         other.openInitialWindows(File(directory, "other").path)
         assertEquals(listOf(openehr.path, copy.path, File(directory, "other").path), other.windows.map { it -> it.initialPath })

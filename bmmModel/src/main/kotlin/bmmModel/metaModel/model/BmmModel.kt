@@ -31,16 +31,19 @@ import kotlin.collections.component2
  *  in org.openEHR:healthcare.
  *
  */
-class BmmModel(publisher: String, modelName: String, documentation: String) :
-    BmmModelElement(BmmSyntaxDefinitions.modelId(publisher, modelName), documentation), BmmPackageContainer {
+class BmmModel(issuer: String, modelName: String, release: String, documentation: String) :
+    BmmModelElement(BmmSyntaxDefinitions.modelId(issuer, modelName), documentation), BmmPackageContainer {
 
     // ------------------- Access --------------------
-    val publisher: String = publisher
+    val issuer: String = issuer
     val modelName: String = modelName
+    val release: String = release
 
-    // derived combination of publisher:modelName
+    // derived combination of issuer:modelName
     val modelId: String
         get() = name
+
+    val safeModelId: String = BmmSyntaxDefinitions.modelSafeId(issuer, modelName)
 
     /**
      * Set of rules, mappings, and other meta-info useful for certain users of a BmmModel.

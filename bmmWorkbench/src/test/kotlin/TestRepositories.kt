@@ -1,5 +1,5 @@
-import bmmCompiler.BmmEnv
-import bmmCompiler.BmmRepository
+import org.splashform.bmmCompiler.BmmEnv
+import org.splashform.bmmRepository.BmmRepository
 import org.splashform.bmmModel.metaModel.model.BmmModel
 import java.io.File
 

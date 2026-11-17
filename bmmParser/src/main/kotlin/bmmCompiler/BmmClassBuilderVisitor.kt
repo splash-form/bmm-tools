@@ -674,12 +674,38 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
                 }
             }
         } else {
-            val newType = BmmParameterType(simpleTypeName)
-            pushBmmType(newType, "visitSimpleTypeId(2): PUSH  ${newType.typeName}")
+            // this has to be a generic parameter of the current class, e.g. 'T' in 'class C<T>':
+            // its own parameter type (with its constraint), from the class's genericParameters
+            val bmmClass: BmmClass = bmmClassBuildCtx.bmmClass
+            val paramType = (bmmClass as? BmmGenericClass)?.genericParameters?.get(simpleTypeName)
+            when {
+                (bmmClass !is BmmGenericClass) ->
+                    reportUnknownParameterType(ctx, simpleTypeName, "type ${simpleTypeName} is not a class, and class ${bmmClass.name} is not generic")
+
+                (paramType == null) ->
+                    reportUnknownParameterType(ctx, simpleTypeName, "type ${simpleTypeName} is not a generic parameter of class ${bmmClass.name}")
+
+                else ->
+                    pushBmmType(paramType, "visitSimpleTypeId(2): PUSH  ${paramType.typeName}")
+            }
         }
 
         // process any constraint
         visitChildren(ctx)
+    }
+
+    /**
+     * Report [errorText] for [typeName] at [ctx], a type id that should be a generic parameter of
+     * the current class but is not; then push a placeholder parameter type of that name
+     * (unconstrained, not one of the class). The placeholder is needed because the enclosing
+     * visitors (e.g. of a generic type such as 'List<T>', or of a property or routine) pop the type
+     * of each type id they visit: with nothing pushed, they would fail on an empty stack, and the
+     * whole repository would fail to compile instead of this error being reported for this class.
+     */
+    private fun reportUnknownParameterType(ctx: BmmlParser.SimpleTypeIdContext, typeName: String, errorText: String) {
+        reportError (ctx, errorText)
+        val placeholder = BmmParameterType(typeName)
+        pushBmmType(placeholder, "visitSimpleTypeId(3): PUSH placeholder ${placeholder.typeName}")
     }
 
     /**

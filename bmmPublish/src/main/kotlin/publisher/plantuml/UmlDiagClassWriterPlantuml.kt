@@ -10,10 +10,10 @@ import org.splashform.bmmModel.metaModel.type.BmmContainerType
 import org.splashform.bmmModel.metaModel.type.BmmModelType
 import org.splashform.bmmModel.metaModel.type.BmmParameterType
 import org.splashform.bmmModel.metaModel.type.BmmType
-import org.splashform.publisher.BmmClassWriter
+import org.splashform.publisher.writer.BmmClassWriter
 import org.splashform.splash.SplashComponentType
-import org.splashform.app.publisher.AntoraDefinitions
-import org.splashform.app.publisher.BmmPublisherSettings
+import org.splashform.publisher.writer.AntoraDefinitions
+import org.splashform.publisher.writer.BmmPublisherSettings
 
 class UmlDiagClassWriterPlantuml: BmmClassWriter() {
 

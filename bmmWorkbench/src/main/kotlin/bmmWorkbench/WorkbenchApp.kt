@@ -13,8 +13,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import bmmCompiler.BmmEnv
-import bmmCompiler.BmmRepository
+import org.splashform.bmmCompiler.BmmEnv
+import org.splashform.bmmRepository.BmmRepository
 import org.splashform.grammarUtils.Logger
 import org.splashform.workbenchUi.PlacedWindow
 import org.splashform.workbenchUi.WindowPlacement
@@ -123,7 +123,7 @@ class WorkbenchApp(config: WorkbenchConfig, scope: CoroutineScope, onExit: () ->
         onExit()
     }
 
-    /** The window showing [repository], other than [except]; null if none. */
+    /** The window showing [bmmRepository], other than [except]; null if none. */
     fun windowShowing(repository: BmmRepository, except: WorkbenchState? = null): WorkbenchWindow? =
         windows.firstOrNull { it -> it.state !== except && it.state.repository === repository }
 

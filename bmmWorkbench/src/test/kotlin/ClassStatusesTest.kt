@@ -22,6 +22,7 @@ class ClassStatusesTest {
         val copy = Files.createTempDirectory("bmm-validity").toFile()
         try {
             File(System.getProperty("user.home"), "openEHR/openehr-bmm/bmm").copyRecursively(File(copy, "bmm"))
+            File(System.getProperty("user.home"), "openEHR/openehr-bmm/_repo.json").copyTo(File(copy, "_repo.json"))
             val file = File(copy, "bmm/foundation/org.openehr/subject_record/composition/COMPOSITION.bmml")
             // LOCATABLE.name is a DV_TEXT: an Integer does not conform to it
             file.writeText(file.readText().replace("feature_group (\"access\")\n", "feature_group (\"access\")\n\n    prop name : Integer ;\n"))

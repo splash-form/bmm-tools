@@ -1,6 +1,6 @@
 package org.splashform.app.publisher.ikm
 
-object IkmBmmModelMetadata {
+object IkmBmmOntologyMetadata {
 
     var modelId: String = ""
 
@@ -16,6 +16,12 @@ object IkmBmmModelMetadata {
     const val ikmOpenehrOntUriRoot = "${ikmUriRoot}/ont/ikmopenehr"
     const val ikmOpenehrOntRmTypeUri = "${ikmOpenehrOntUriRoot}:rmtype"
     const val ikmOpenehrOntRmAttributeUri = "${ikmOpenehrOntUriRoot}:rmattribute"
+
+    /** Prefix of the name of the ontology of a model. */
+    const val ONTOLOGY_NAME_PREFIX: String = "ikm-"
+
+    /** Name of the ontology of the model with [safeModelId] (its file name and the last segment of its IRI), e.g. `ikm-org.openehr_healthcare`. */
+    fun ontologyName(safeModelId: String): String = "$ONTOLOGY_NAME_PREFIX$safeModelId"
 
 
 }

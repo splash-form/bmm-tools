@@ -1,9 +1,9 @@
-package org.splashform.publisher
+package org.splashform.publisher.writer
 
+import elModel.visitor.ElExpressionVisitor
 import org.splashform.bmmModel.definitions.BmmBuiltins
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.visitor.BmmClassVisitor
-import elModel.visitor.ElExpressionVisitor
 
 /**
  * A BmmCLass visitor to write out one BMM class, in a syntax determined by descendants

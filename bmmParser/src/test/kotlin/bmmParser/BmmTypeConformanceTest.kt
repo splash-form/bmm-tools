@@ -7,8 +7,7 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
-import bmmCompiler.BmmEnv
-import bmmCompiler.BmmRepository
+import org.splashform.bmmCompiler.BmmEnv
 import org.splashform.bmmCompiler.BmmModelValidator
 import org.splashform.bmmModel.metaModel.metaClass.BmmGenericClass
 import org.splashform.bmmModel.metaModel.model.BmmModel
@@ -21,6 +20,7 @@ import org.splashform.bmmModel.metaModel.type.BmmSimpleType
 import org.splashform.bmmModel.metaModel.type.BmmTupleType
 import org.splashform.bmmModel.metaModel.type.BmmType
 import org.splashform.bmmModel.metaModel.type.BmmUnitaryType
+import org.splashform.bmmRepository.BmmRepository
 import org.splashform.util.BmmBuilderException
 import org.splashform.grammarUtils.LogLevel
 import org.splashform.grammarUtils.LoggerConfig

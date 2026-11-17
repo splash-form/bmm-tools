@@ -4,7 +4,7 @@ package org.splashform.publisher.adoc
  * A simple Asciidoc template for a tabbed block containing multiple views
  * of a class, enumeration or other.
  */
-open class AdocTabbedClassTemplate {
+object AdocTabbedClassTemplate {
 
     /**
      * ----------------------- Heading ------------------------------

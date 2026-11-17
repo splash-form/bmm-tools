@@ -1,27 +1,22 @@
-package org.splashform.publisher
+package org.splashform.publisher.writer
 
-import org.splashform.publisher.adoc.AdocPackageNavWriter
-import org.splashform.publisher.adoc.AdocTabbedClassTemplate
-import org.splashform.publisher.adoc.BmmClassWriterAdoc
 import org.splashform.bmmModel.definitions.BmmDefinitions
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.model.BmmModel
 import org.splashform.bmmModel.visitor.BmmClassIterator
-import org.splashform.publisher.bmml.BmmClassWriterBmml
 import org.splashform.grammarUtils.Logger
+import org.splashform.publisher.adoc.AdocPackageNavWriter
+import org.splashform.publisher.adoc.AdocTabbedClassTemplate
+import org.splashform.publisher.adoc.BmmClassWriterAdoc
+import org.splashform.publisher.bmml.BmmClassWriterBmml
 import org.splashform.publisher.plantuml.UmlDiagClassWriterPlantuml
 import org.splashform.publisher.plantuml.UmlDiagPackageWriter
-import org.splashform.app.publisher.AntoraDefinitions
-import org.splashform.app.publisher.BmmPublisherSettings
 import java.io.File
 import java.nio.file.Files
-import kotlin.collections.component1
-import kotlin.collections.component2
 import kotlin.io.path.Path
 import kotlin.io.path.deleteIfExists
 import kotlin.io.path.isRegularFile
 import kotlin.io.path.name
-import kotlin.text.replaceFirstChar
 
 object AntoraPublisher {
 
@@ -73,7 +68,8 @@ object AntoraPublisher {
 
         // publish bmml native format
         if (BmmPublisherSettings.bmmlGen)
-            publishClasses(bmmModels, BmmClassWriterBmml(), absTargGenDir, BmmDefinitions.BMM4_MODEL_FILE_EXTENSION, false)
+            publishClasses(bmmModels,
+                BmmClassWriterBmml(), absTargGenDir, BmmDefinitions.BMM4_MODEL_FILE_EXTENSION, false)
 
         // publish adoc format
         publishClasses(bmmModels, BmmClassWriterAdoc(), absTargGenDir, BmmDefinitions.ADOC_MODEL_FILE_EXTENSION, true)
@@ -88,7 +84,7 @@ object AntoraPublisher {
 
     fun publishClasses(bmmModels: Map<String, BmmModel>, bmmVisitor: BmmClassWriter, absTargDir: String, fileExt: String, includeViews: Boolean) {
         bmmModels.forEach { (name, model) ->
-            Logger.trace {"============== Generating BmmModel $name ${fileExt} classes ==============="}
+            Logger.Companion.trace {"============== Generating BmmModel $name ${fileExt} classes ==============="}
             model.classDefinitions.forEach { (name, cl) ->
                 // Write source class (differential) to Class.adoc
                 bmmVisitor.propertiesView = false
@@ -127,9 +123,8 @@ object AntoraPublisher {
                     val sectionClassTargFile =
                         File("$absTargDir${File.separator}${cl.classRelFilePathCustom("section", fileExt)}")
                     sectionClassTargFile.parentFile.mkdirs()
-                    val tabTpl = AdocTabbedClassTemplate()
                     sectionClassTargFile.writeText(
-                        tabTpl.makeClassSectionTabbed(
+                        AdocTabbedClassTemplate.makeClassSectionTabbed(
                             cl.metaTypeName,
                             name,
                             BmmPublisherSettings.bmmlGen
@@ -142,7 +137,7 @@ object AntoraPublisher {
 
     fun publishDiagrams (bmmModels: Map<String, BmmModel>, bmmVisitor: BmmClassWriter, absTargDir: String, fileExt: String) {
         bmmModels.forEach { (name, model) ->
-            Logger.trace { "============== Generating BmmModel ${name} diagrams ===============" }
+            Logger.Companion.trace { "============== Generating BmmModel ${name} diagrams ===============" }
             model.doRecursivePackages { pkg ->
                 if (!pkg.isEmpty)
                     umlPackageWriter.publishPackageDiagram(pkg, bmmVisitor, absTargDir, fileExt)
@@ -154,21 +149,21 @@ object AntoraPublisher {
         val classIt = BmmClassIterator(bmmlVisitor)
         classIt.iterate(cl)
 
-        val classTargFile = File (filePath)
+        val classTargFile = File(filePath)
         classTargFile.parentFile.mkdirs()
         classTargFile.writeText(bmmlVisitor.textDoc)
     }
 
     private fun publishNavigation(bmmModels: Map<String, BmmModel>) {
         bmmModels.forEach { (name, model) ->
-            Logger.trace { "============== Generating BmmModel ${name} navigation files ===============" }
+            Logger.Companion.trace { "============== Generating BmmModel ${name} navigation files ===============" }
             model.packages.forEach { (pkgName, componentPkg) ->
 
                 val componentPkgName = pkgName.lowercase()
                 val displayComponentName = componentPkgName.replaceFirstChar { it.uppercase() }
 
                 // Publish a component level part of the RM, e.g. 'domain', 'foundation', 'representation' etc.
-                Logger.trace { "   ---- Generating Nav pages for component $displayComponentName ----" }
+                Logger.Companion.trace { "   ---- Generating Nav pages for component $displayComponentName ----" }
                 componentPkg.packages.forEach { (specPkgName, specPkg) ->
                     navPackageWriter.buildSpecification(componentPkgName, specPkg)
                     writeSpecFile(navPackageWriter.specDoc, componentPkgName, specPkgName)
@@ -183,7 +178,8 @@ object AntoraPublisher {
                         componentNavFileSb.append("* xref:${componentPkgName}:${file.name}[]")
                         componentNavFileSb.append("\n")
                     }
-                val componentNavFile = File("$absTargSiteDir${File.separator}${componentPkgName}${File.separator}nav${AntoraDefinitions.generatedFileModifier}.adoc")
+                val componentNavFile =
+                    File("$absTargSiteDir${File.separator}${componentPkgName}${File.separator}nav${AntoraDefinitions.generatedFileModifier}.adoc")
                 componentNavFile.parentFile.mkdirs()
                 componentNavFile.writeText(componentNavFileSb.toString())
             }
@@ -196,9 +192,9 @@ object AntoraPublisher {
     //
     private fun writeSpecFile(specDocSb: String, component: String, specPkg: String) {
         val path = "$absTargSiteDir${File.separator}${component}${File.separator}pages${File.separator}${specPkg}${AntoraDefinitions.generatedFileModifier}.adoc"
-        Logger.trace { "   -- Writing $path --" }
+        Logger.Companion.trace { "   -- Writing $path --" }
 
-        val specTargFile = File (path)
+        val specTargFile = File(path)
         specTargFile.parentFile.mkdirs()
         specTargFile.writeText(specDocSb)
     }

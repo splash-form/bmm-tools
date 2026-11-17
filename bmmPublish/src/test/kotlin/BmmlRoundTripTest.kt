@@ -1,7 +1,7 @@
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
-import bmmCompiler.BmmRepository
+import org.splashform.bmmRepository.BmmRepository
 import org.splashform.publisher.bmml.BmmClassWriterBmml
 import org.splashform.bmmModel.metaModel.model.BmmModel
 import org.splashform.bmmModel.visitor.BmmClassIterator

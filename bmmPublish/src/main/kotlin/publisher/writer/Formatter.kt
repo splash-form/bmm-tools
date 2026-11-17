@@ -1,4 +1,4 @@
-package org.splashform.publisher
+package org.splashform.publisher.writer
 
 interface Formatter {
 

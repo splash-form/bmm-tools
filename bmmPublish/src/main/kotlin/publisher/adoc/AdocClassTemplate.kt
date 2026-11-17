@@ -5,7 +5,7 @@ import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
 /**
  * A simple Asciidoc template for a single class or enumeration.
  */
-open class AdocClassTemplate {
+object AdocClassTemplate {
 
     /**
      * ----------------------- Class preamble -----------------------
@@ -317,9 +317,7 @@ h|
         return classEndTpl
     }
 
-    companion object {
-        const val ADOC_TABLE_SEP = "|"
-        const val ADOC_TABLE_SEP_QUOTED = "\\|"
-    }
+    const val ADOC_TABLE_SEP = "|"
+    const val ADOC_TABLE_SEP_QUOTED = "\\|"
 
 }

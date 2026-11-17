@@ -9,7 +9,7 @@ import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.metaClass.BmmEnumeration
 import org.splashform.bmmModel.metaModel.metaClass.BmmFeatureGroup
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
-import org.splashform.publisher.BmmClassWriter
+import org.splashform.publisher.writer.BmmClassWriter
 
 /**
  * Write out native Bmml syntax, including in flat form. This is written in a naive

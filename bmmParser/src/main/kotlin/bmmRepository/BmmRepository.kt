@@ -1,7 +1,7 @@
-package bmmCompiler
+package org.splashform.bmmRepository
 
-import org.splashform.bmmCompiler.BmmCompiler
 import org.splashform.bmmCompiler.BmmModelBuilder
+import org.splashform.bmmCompiler.BmmCompiler
 import org.splashform.bmmModel.definitions.BmmDefinitions
 import org.splashform.bmmModel.metaModel.model.BmmModel
 import org.splashform.grammarUtils.LogLevel
@@ -44,6 +44,21 @@ class BmmRepository(key: String, absPath: String) {
     // location of the BMM source files in the source repository; should be at /bmm
     val absBmmSrcDir = File(absSrcRepoDir, BmmDefinitions.BMM_FILES_LOCATION)
 
+    /** This will always be <rootDir>/_repo.json */
+    val definitionFile: File = definitionFile(absPath)
+
+    /** True if this repository has no [definitionFile]: its [definition] is then a default one. */
+    val isDefinitionMissing: Boolean
+        get() = !definitionFile.isFile
+
+    /**
+     * The definition of this repository, read from its [definitionFile]; if it has none (or it
+     * cannot be read), an error is logged to [logger], and a default definition used: named after
+     * the repository directory, with no issuer or release.
+     */
+    val definition: BmmRepositoryDefinition
+        get() = definitionCache ?: readDefinition().also { it -> definitionCache = it }
+
     /**
      * Where the compiler messages of this repository go (the errors and warnings of its models, and
      * whether its compilation failed): by default, the process-wide [Logger]; e.g. in a GUI, the
@@ -57,8 +72,8 @@ class BmmRepository(key: String, absPath: String) {
     /**
      * Add a new BMM model in the internal representation of this repository, and load it.
      */
-    fun addModel(publisherModelDir: File, topLevelModelDirName: String) {
-        val builder = BmmModelBuilder(absBmmSrcDir, publisherModelDir, topLevelModelDirName, logger, reportingLevel)
+    fun addModel(issuerModelDir: File, topLevelModelDirName: String) {
+        val builder = BmmModelBuilder(absBmmSrcDir, issuerModelDir, topLevelModelDirName, definition.release, logger, reportingLevel)
         items[builder.modelId] = BmmRepositoryModelDescriptor(builder)
         builder.loadModel()
     }
@@ -97,4 +112,26 @@ class BmmRepository(key: String, absPath: String) {
      */
     val bmmModels: Map<String, BmmModel>
         get() = items.mapValues { it -> it.value.model }
+
+    private var definitionCache: BmmRepositoryDefinition? = null
+
+    private fun readDefinition(): BmmRepositoryDefinition =
+        when {
+            isDefinitionMissing -> {
+                logger.error { "BMM repository $absSrcRepoDir has no $DEFINITION_FILE_NAME: using defaults (name '${absSrcRepoDir.name}', no issuer, no release)" }
+                defaultDefinition()
+            }
+            else -> runCatching { BmmRepositoryDefinition.readFrom(definitionFile) }.getOrElse { it ->
+                logger.error { "cannot read $definitionFile: ${it.message}; using defaults (name '${absSrcRepoDir.name}', no issuer, no release)" }
+                defaultDefinition()
+            }
+        }
+
+    private fun defaultDefinition(): BmmRepositoryDefinition = BmmRepositoryDefinition(name = absSrcRepoDir.name)
+
+    companion object {
+        const val DEFINITION_FILE_NAME: String = "_repo.json"
+        fun definitionFile(path: String): File = File(File(path).canonicalPath, DEFINITION_FILE_NAME)
+    }
+
 }

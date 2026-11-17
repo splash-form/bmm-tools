@@ -10,11 +10,11 @@ import kotlinx.cli.ArgParser
 import kotlinx.cli.ArgType
 import kotlinx.cli.default
 import kotlinx.cli.required
-import org.splashform.app.publisher.BmmPublisherSettings
-import bmmCompiler.BmmEnv
+import org.splashform.publisher.writer.BmmPublisherSettings
+import org.splashform.bmmCompiler.BmmEnv
 import org.splashform.grammarUtils.logger.CompilerOptions
-import org.splashform.publisher.AntoraPublisher
-import org.splashform.publisher.IkmPublisher
+import org.splashform.publisher.writer.AntoraPublisher
+import org.splashform.publisher.writer.IkmPublisher
 
 private const val PROGRAM_NAME = "BmmPublisher"
 
