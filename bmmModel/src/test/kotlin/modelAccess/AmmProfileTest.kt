@@ -53,5 +53,16 @@ class AmmProfileTest {
 
         assertTrue(profile.hasTypeSubstitution("INTEGER", "Double"))
         assertEquals("in_development", profile.aomLifecycleMapping("Draft"))
+        assertEquals("OBS", profile.rmShortName("OBSERVATION"))
+    }
+
+    @Test
+    fun shortNamesOfRmClassesAreFromTheProfileElseTheStartOfTheirNames() {
+        val profile = AmmProfile(rmShortNames = mapOf("OBSERVATION" to "OBS"))
+        assertEquals("OBS", profile.rmShortName("OBSERVATION"))
+        assertEquals("OBS", profile.rmShortName("Observation"))
+        assertEquals("CLUS", profile.rmShortName("CLUSTER"))
+        assertEquals("ITEM", profile.rmShortName("ITEM"))
+        assertEquals("EHR", profile.rmShortName("EHR"))
     }
 }

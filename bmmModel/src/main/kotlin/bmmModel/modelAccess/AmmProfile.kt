@@ -77,8 +77,20 @@ data class AmmProfile(
     @SerialName("aom_rm_type_substitutions") val aomRmTypeSubstitutions: Map<String, String> = emptyMap(),
 
     /** AOM lifecycle state names keyed by the source (RM) lifecycle state name they're mapped from. */
-    @SerialName("aom_lifecycle_mappings") val aomLifecycleMappings: Map<String, String> = emptyMap()
+    @SerialName("aom_lifecycle_mappings") val aomLifecycleMappings: Map<String, String> = emptyMap(),
+
+    /** Short names of RM classes, keyed by class name, e.g. "OBSERVATION" -> "OBS", e.g. for the titles of archetypes in tools. */
+    @SerialName("rm_short_names") val rmShortNames: Map<String, String> = emptyMap()
 ) {
+    /**
+     * The short name of the RM class [className]: that in [rmShortNames] (whatever the case of
+     * [className]), else its first [DEFAULT_SHORT_NAME_LENGTH] characters.
+     */
+    fun rmShortName(className: String): String =
+        rmShortNames[className]
+            ?: rmShortNames.entries.firstOrNull { it -> it.key.equals(className, ignoreCase = true) }?.value
+            ?: defaultRmShortName(className)
+
     /** True if [anAomType] can be substituted for [anRmType], directly or by chasing [aomRmTypeSubstitutions]. */
     fun hasTypeSubstitution(anAomType: String, anRmType: String): Boolean {
         var key = anAomType
@@ -101,6 +113,12 @@ data class AmmProfile(
     }
 
     companion object {
+        /** Length of the short name of an RM class that has none in [rmShortNames]. */
+        const val DEFAULT_SHORT_NAME_LENGTH: Int = 4
+
+        /** The short name of the RM class [className] by default: its first [DEFAULT_SHORT_NAME_LENGTH] characters. */
+        fun defaultRmShortName(className: String): String = className.take(DEFAULT_SHORT_NAME_LENGTH)
+
         private val json = Json { ignoreUnknownKeys = true }
         private val prettyJson = Json { ignoreUnknownKeys = true; prettyPrint = true }
 
