@@ -125,6 +125,7 @@ fun main(args: Array<String>) {
     val repository = BmmEnv.bmmRepositories[source]
         ?: BmmEnv.registerRepository(File(source).absoluteFile.name, source)
         ?: throw IllegalArgumentException("Error: '$source' is neither a reference model of ${cfgFile.path} nor a directory")
+    repository.publishingProblem?.let { it -> throw IllegalStateException("Error: $it") }
     repository.clear()
     repository.bmmCompiler.loadRepository()
     if (!repository.bmmCompiler.phaseFailed) {

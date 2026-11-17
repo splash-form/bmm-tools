@@ -8,6 +8,7 @@ import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -26,6 +27,7 @@ class BmmRepositoryDefinitionTest {
         assertFalse(repository.isDefinitionMissing)
         assertEquals("openEHR", repository.definition.issuer)
         assertEquals("1.1.0", repository.definition.release)
+        assertNull(repository.publishingProblem)
     }
 
     @Test
@@ -41,6 +43,9 @@ class BmmRepositoryDefinitionTest {
             assertEquals(copy.name, repository.definition.name)
             assertEquals("", repository.definition.release)
             assertTrue(errors.any { it -> it.contains(BmmRepository.DEFINITION_FILE_NAME) }, errors.toString())
+
+            // it cannot be published
+            assertTrue(repository.publishingProblem.orEmpty().contains(BmmRepository.DEFINITION_FILE_NAME), repository.publishingProblem)
 
             // the repository still compiles
             repository.bmmCompiler.loadRepository()

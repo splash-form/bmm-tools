@@ -57,6 +57,8 @@ Compose needs Google's Maven repository (AndroidX dependencies), declared in `se
 
 ```
 bmmPublish  (application entry point)
+├── bmmOntology     (IRI scheme of the IKM ontologies of BMM models)
+│   └── bmmModel
 ├── bmmParser
 │   ├── elParser        (base ANTLR parser framework, error handling — native module, see below)
 │   └── bmmModel
@@ -76,6 +78,16 @@ from `grammar-tools` to simplify the BMM/EL metamodel interdependencies) — it 
 do. See "ANTLR Grammar Sharing" below.
 
 ## Architecture
+
+### bmmOntology — IKM IRI scheme
+Package: `org.splashform.bmmOntology` (coordinate `org.splashform:bmmOntology`)
+
+The IRIs of the IKM (Informatics Knowledge Models) ontologies: `IkmIriScheme` (the URI root, the
+namespaces of the IKM terms and of the openEHR catalogue `ikmopenehr`, and the IRIs of individuals,
+ontologies and modules, with percent-encoded path segments), and `RmOntologyIris` (the IRIs of the
+ontology of a BMM model: ontology, reference model, RM types, RM attributes under their declaring
+class). Used by the IKM publisher (`bmmPublish`, package `org.splashform.app.publisher.ikm`), and
+by amm-tools for the IKM ontologies of archetype libraries, so that both mint the RM IRIs alike.
 
 ### bmmModel — Core Data Model
 Package: `bmmModel.*`

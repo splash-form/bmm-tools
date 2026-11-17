@@ -219,4 +219,16 @@ class WorkbenchConfigTest {
         assertTrue(runPublishJob(PublisherKind.IKM, settings, mapOf("openehr" to source.path)))
         assertTrue(output.listFiles().orEmpty().any { it -> it.name.startsWith("ikm-") }, output.listFiles().orEmpty().joinToString())
     }
+
+    @Test
+    fun aRepositoryWithoutARepoFileIsNotPublished() {
+        // a copy of the openEHR BMM repository without its _repo.json
+        val source = File(directory, "openehr-no-repo-file")
+        File(System.getProperty("user.home"), "openEHR/openehr-bmm/bmm").copyRecursively(File(source, "bmm"))
+        assertNotNull(BmmEnv.registerRepository("openehr-no-repo-file", source.path))
+        val output = File(directory, "owl-none")
+        val settings = PublisherKind.IKM.newSettings("openehr-no-repo-file") + (JobParameter.OUTPUT.key to JsonPrimitive(output.path))
+        assertFalse(runPublishJob(PublisherKind.IKM, settings, mapOf("openehr-no-repo-file" to source.path)))
+        assertTrue(output.listFiles().orEmpty().isEmpty(), output.listFiles().orEmpty().joinToString())
+    }
 }

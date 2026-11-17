@@ -5,17 +5,17 @@ import org.splashform.bmmModel.metaModel.metaClass.BmmEnumeration
 import org.splashform.bmmModel.metaModel.metaClass.BmmGenericClass
 import org.splashform.bmmModel.metaModel.type.BmmParameterType
 import org.splashform.bmmModel.metaModel.type.BmmUnitaryType
+import org.splashform.bmmOntology.RmOntologyIris
 import org.splashform.publisher.writer.BmmClassWriter
 import kotlin.String
 import kotlin.collections.set
 
 /**
- * Write out IKM RDF XML.
+ * Write out IKM RDF XML, with the IRIs [iris] of the ontology of the model.
  */
-class BmmClassWriterIkm(modelName: String, modelRelease: String) : BmmClassWriter() {
+class BmmClassWriterIkm(iris: RmOntologyIris) : BmmClassWriter() {
 
-    val modelName: String = modelName
-    val modelRelease: String = modelRelease
+    val iris: RmOntologyIris = iris
 
     // Will be performed on all meta-class types
     override fun enterBmmClass(element: BmmClass) {
@@ -23,15 +23,15 @@ class BmmClassWriterIkm(modelName: String, modelRelease: String) : BmmClassWrite
         val featureDocSb = StringBuilder()
 
         // Output the main part of the class individual
-        classDocSb.append(IkmClassTemplate.makeClassStart(modelName, modelRelease, element.name))
+        classDocSb.append(IkmClassTemplate.makeClassStart(iris, element.name))
 
         element.properties().forEach { (name, prop) ->
             // Then add the property reference to the class individual,
-            classDocSb.append(IkmClassTemplate.makeclassAttrRef(modelName, modelRelease, element.name, name))
+            classDocSb.append(IkmClassTemplate.makeclassAttrRef(iris, element.name, name))
 
             // plus create the property individual; its value type is the class of its (unitary)
             // type, or for a generic parameter, of the type it conforms to (Any if unconstrained)
-            featureDocSb.append(IkmClassTemplate.makeProperty(modelName, modelRelease, element.name, name, valueTypeName(element, prop.bmmType.unitaryType)))
+            featureDocSb.append(IkmClassTemplate.makeProperty(iris, element.name, name, valueTypeName(element, prop.bmmType.unitaryType)))
         }
 
         if (element is BmmEnumeration) {
@@ -39,7 +39,7 @@ class BmmClassWriterIkm(modelName: String, modelRelease: String) : BmmClassWrite
         } else {
             if (element.hasAncestors())
                 // output inheritance relations, to the classes of the parent types (e.g. VERSIONED_OBJECT, not VERSIONED_OBJECT<COMPOSITION>)
-                classDocSb.append(IkmClassTemplate.makeClassInheritanceBlock(modelName, modelRelease,
+                classDocSb.append(IkmClassTemplate.makeClassInheritanceBlock(iris,
                     element.inheritanceParents.values.map { it -> it.typeBaseName }.distinct()))
         }
 

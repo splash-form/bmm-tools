@@ -2,6 +2,7 @@ package org.splashform.app.publisher.ikm
 
 import org.splashform.bmmModel.metaModel.model.BmmModel
 import org.splashform.bmmModel.visitor.BmmClassIterator
+import org.splashform.bmmOntology.RmOntologyIris
 import org.splashform.publisher.ikm.IkmOntologyTemplate
 import kotlin.collections.component1
 import kotlin.collections.component2
@@ -21,14 +22,15 @@ object IkmOntologyWriter {
         val classesSb = StringBuilder()
         val ontologyClassRefsSb = StringBuilder()
 
-        val bmmVisitor = BmmClassWriterIkm(bmmModel.safeModelId, bmmModel.release)
+        val iris = RmOntologyIris(bmmModel)
+        val bmmVisitor = BmmClassWriterIkm(iris)
         bmmModel.classDefinitions.forEach { (name, cl) ->
             // Write source class (differential) to Class.adoc
             val classIt = BmmClassIterator(bmmVisitor)
             classIt.iterate(cl)
             classesSb.append(bmmVisitor.textDoc)
 
-            ontologyClassRefsSb.append(IkmOntologyTemplate.makeOntologyTopTypeRef(bmmModel.safeModelId, bmmModel.release, cl.name))
+            ontologyClassRefsSb.append(IkmOntologyTemplate.makeOntologyTopTypeRef(iris, cl.name))
         }
 
         //
@@ -36,7 +38,7 @@ object IkmOntologyWriter {
         //
 
         // Build the ontology wrapper; within the wrapper are refs to all types in the model
-        resultSb.append(IkmOntologyTemplate.makeOntologyStartTop(bmmModel.safeModelId, bmmModel.release, bmmModel.issuer))
+        resultSb.append(IkmOntologyTemplate.makeOntologyStartTop(iris))
         resultSb.append(ontologyClassRefsSb.toString())
         resultSb.append(IkmOntologyTemplate.makeOntologyStartBottom())
 

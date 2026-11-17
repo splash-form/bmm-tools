@@ -60,6 +60,18 @@ class BmmRepository(key: String, absPath: String) {
         get() = definitionCache ?: readDefinition().also { it -> definitionCache = it }
 
     /**
+     * Why this repository cannot be published (e.g. as documentation or ontologies), or null if
+     * it can: it must have a [definitionFile], giving at least its release (which is part of the
+     * identifiers of what is published).
+     */
+    val publishingProblem: String?
+        get() = when {
+            isDefinitionMissing -> "BMM repository $absSrcRepoDir has no $DEFINITION_FILE_NAME: it cannot be published"
+            definition.release.isEmpty() -> "BMM repository $absSrcRepoDir: $DEFINITION_FILE_NAME gives no release: it cannot be published"
+            else -> null
+        }
+
+    /**
      * Where the compiler messages of this repository go (the errors and warnings of its models, and
      * whether its compilation failed): by default, the process-wide [Logger]; e.g. in a GUI, the
      * console of the window showing this repository.

@@ -3,8 +3,8 @@ package org.splashform.publisher.writer
 import org.splashform.bmmModel.definitions.BmmDefinitions
 import org.splashform.bmmModel.metaModel.model.BmmModel
 import org.splashform.grammarUtils.Logger
-import org.splashform.app.publisher.ikm.IkmBmmOntologyMetadata
 import org.splashform.app.publisher.ikm.IkmOntologyWriter
+import org.splashform.bmmOntology.RmOntologyIris
 import java.io.File
 import kotlin.collections.component1
 import kotlin.collections.component2
@@ -29,7 +29,7 @@ object IkmPublisher {
 
             IkmOntologyWriter.buildOntology(model)
 
-            val outFile = File("$absTargGenDir${File.separator}${IkmBmmOntologyMetadata.ontologyName(model.safeModelId)}.${BmmDefinitions.OWL_MODEL_FILE_EXTENSION}")
+            val outFile = File("$absTargGenDir${File.separator}${RmOntologyIris.ontologyName(model.safeModelId)}.${BmmDefinitions.OWL_MODEL_FILE_EXTENSION}")
             outFile.parentFile.mkdirs()
             outFile.writeText(IkmOntologyWriter.result)
 

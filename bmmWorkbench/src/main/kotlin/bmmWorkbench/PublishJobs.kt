@@ -139,9 +139,14 @@ fun runPublishJob(kind: PublisherKind, settings: JobSettings, referenceModels: M
 
 /**
  * Publish [bmmRepository] to [output]; if not compiled yet, compile it first, its compiler messages
- * going to [logger]. False if it does not compile.
+ * going to [logger]. False if it cannot be published (see [BmmRepository.publishingProblem]), or
+ * does not compile.
  */
 private fun publish(kind: PublisherKind, settings: JobSettings, repository: BmmRepository, output: String, logger: Logger): Boolean {
+    repository.publishingProblem?.let { it ->
+        logger.error { it }
+        return false
+    }
     val source = repository.absSrcRepoDir.path
     BmmPublisherSettings.source = source
     BmmPublisherSettings.output = output
