@@ -15,7 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -41,6 +40,7 @@ import org.splashform.workbenchUi.CodeEditorState
 import org.splashform.workbenchUi.CodeLanguage
 import org.splashform.workbenchUi.LineMark
 import org.splashform.workbenchUi.StyledSpan
+import org.splashform.workbenchUi.codePalette
 import org.splashform.workbenchUi.isDarkTheme
 
 // ---- Source files ----
@@ -255,13 +255,13 @@ class BmmlCodeLanguage(bmmClass: BmmClass, actions: ClassActions, styles: Map<Bm
  * used by the BMML plugin.
  */
 fun bmmlStyles(dark: Boolean): Map<BmmlTokenCategory, SpanStyle> {
-    val palette = if (dark) DARK_PALETTE else LIGHT_PALETTE
+    val palette = codePalette(dark)
     val type = SpanStyle(color = palette.type)
     return mapOf(
         BmmlTokenCategory.KEYWORD to SpanStyle(color = palette.keyword, fontWeight = FontWeight.Bold),
         BmmlTokenCategory.TYPE to type,
         BmmlTokenCategory.CLASS_NAME_DECL to type.copy(fontWeight = FontWeight.Bold),
-        BmmlTokenCategory.FEATURE_NAME_DECL to SpanStyle(color = palette.featureDecl, fontWeight = FontWeight.Bold),
+        BmmlTokenCategory.FEATURE_NAME_DECL to SpanStyle(color = palette.declaration, fontWeight = FontWeight.Bold),
         BmmlTokenCategory.STRING to SpanStyle(color = palette.string),
         BmmlTokenCategory.NUMBER to SpanStyle(color = palette.number),
         BmmlTokenCategory.FEATURE_GROUP_NAME to SpanStyle(color = palette.string, fontWeight = FontWeight.Bold, fontStyle = FontStyle.Italic),
@@ -272,49 +272,3 @@ fun bmmlStyles(dark: Boolean): Map<BmmlTokenCategory, SpanStyle> {
         BmmlTokenCategory.BAD_CHARACTER to SpanStyle(color = palette.bad, textDecoration = TextDecoration.Underline)
     )
 }
-
-private class BmmlPalette(
-    keyword: Color,
-    type: Color,
-    featureDecl: Color,
-    string: Color,
-    number: Color,
-    comment: Color,
-    notice: Color,
-    operator: Color,
-    bad: Color
-) {
-    val keyword: Color = keyword
-    val type: Color = type
-    val featureDecl: Color = featureDecl
-    val string: Color = string
-    val number: Color = number
-    val comment: Color = comment
-    val notice: Color = notice
-    val operator: Color = operator
-    val bad: Color = bad
-}
-
-private val LIGHT_PALETTE: BmmlPalette = BmmlPalette(
-    keyword = Color(0xFF0033B3),
-    type = Color(0xFF871094),
-    featureDecl = Color(0xFF00627A),
-    string = Color(0xFF067D17),
-    number = Color(0xFF1750EB),
-    comment = Color(0xFF8C8C8C),
-    notice = Color(0xFF8C8C8C),
-    operator = Color(0xFF0033B3),
-    bad = Color(0xFFF50000)
-)
-
-private val DARK_PALETTE: BmmlPalette = BmmlPalette(
-    keyword = Color(0xFFCC7832),
-    type = Color(0xFF9876AA),
-    featureDecl = Color(0xFFFFC66D),
-    string = Color(0xFF6A8759),
-    number = Color(0xFF6897BB),
-    comment = Color(0xFF629755),
-    notice = Color(0xFF808080),
-    operator = Color(0xFFCC7832),
-    bad = Color(0xFFFF6B68)
-)
