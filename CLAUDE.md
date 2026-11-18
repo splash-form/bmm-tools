@@ -28,8 +28,8 @@ BmmPublisher <BMM absolute source root> <absolute publish root> <extension>
 ```
 ./gradlew :bmmWorkbench:run --args="<BMM repository root>"   # no argument: reload the last repository
 ```
-The UI components not specific to BMM (lazy `TreeView`/`TreeSource`, `TabbedPane`,
-`HorizontalSplitPane`, `TableView`, `CodeEditor`, `ConsolePane`, Markdown, icons, the routing of
+The UI components not specific to BMM (lazy `TreeView`/`TreeSource`, `TabbedPane`, `MiniTabs`,
+`HorizontalSplitPane`, `TableView`, `CodeEditor`, `ConsolePane` (and `ConsoleFrame`, a console that can be pinned under the panes or lie over them), Markdown, icons, the routing of
 `Logger` to consoles, and `PlacedWindow` for windows placed and sized as saved) are in the
 `workbenchUi` module (package `org.splashform.workbenchUi`), also used by amm-tools' archetype
 workbench (`awbGui`, by coordinate `org.splashform:workbenchUi`). A `TreeView` with `columns` is a

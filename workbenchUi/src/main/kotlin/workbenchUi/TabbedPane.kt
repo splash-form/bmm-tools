@@ -30,6 +30,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -218,3 +219,40 @@ private fun WithTooltip(tooltip: String?, content: @Composable () -> Unit) {
 private const val TAB_TOOLTIP_DELAY_MILLIS: Int = 600
 private const val CLOSE_SYMBOL: String = "✕"
 private const val SELECTED_INDICATOR_HEIGHT: Int = 3
+
+// ---- Mini tabs ----
+
+/**
+ * A strip of small tabs, of [titles], with the one at [selectedIndex] marked as selected; a click
+ * on a tab calls [onSelect] with its index. For a choice between a few views of the same pane
+ * (e.g. the trees of a [TreeView], in its header), unlike [TabbedPane], which has the pages of its tabs.
+ */
+@Composable
+fun MiniTabs(titles: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.Bottom) {
+            titles.forEachIndexed { index, title ->
+                val isSelected = index == selectedIndex
+                Column(Modifier.width(IntrinsicSize.Max).clickable { onSelect(index) }) {
+                    Text(
+                        title,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                        maxLines = 1,
+                        color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(MINI_TAB_INDICATOR_HEIGHT.dp)
+                            .background(if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent)
+                    )
+                }
+            }
+        }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+    }
+}
+
+private const val MINI_TAB_INDICATOR_HEIGHT: Int = 2

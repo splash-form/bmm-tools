@@ -27,10 +27,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
@@ -38,7 +40,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.drop
@@ -92,9 +96,76 @@ class ConsoleLog(capacity: Int = DEFAULT_CAPACITY) {
  */
 @Composable
 fun ConsolePane(log: ConsoleLog, expanded: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier, title: String = "Console") {
+    var height by remember { mutableStateOf(INITIAL_HEIGHT) }
+    ConsoleBody(log, title, expanded, onToggle, pin = null, height = height, onHeightChange = { it -> height = it }, modifier = modifier)
+}
+
+/**
+ * The [content] of a window with a console under it (see [ConsolePane]), which can be pinned: if
+ * [pinned], the console takes the bottom of the frame and the [content] shrinks to its top
+ * edge; if not, the console, when [expanded], lies over the bottom of the [content]. Its title
+ * bar has a pin button, which [onPinToggle]s it. Expanded, it first shows about [initialLines]
+ * lines.
+ */
+@Composable
+fun ConsoleFrame(
+    log: ConsoleLog,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    pinned: Boolean,
+    onPinToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+    title: String = "Console",
+    initialLines: Int = DEFAULT_VISIBLE_LINES,
+    content: @Composable () -> Unit
+) {
+    val initialHeight = linesHeight(initialLines)
+    var height by remember { mutableStateOf<Dp?>(null) }
+    val shownHeight = height ?: initialHeight
+    val pin = ConsolePin(pinned, onPinToggle)
+    val isOver = !pinned && expanded
+
+    // the content stays where it is in the composition when the console is pinned or not, so as to keep its state
+    Column(modifier.fillMaxSize()) {
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            content()
+            if (isOver)
+                ConsoleBody(log, title, expanded, onToggle, pin, shownHeight, onHeightChange = { it -> height = it },
+                    modifier = Modifier.align(Alignment.BottomStart).shadow(OVERLAY_ELEVATION))
+        }
+        if (!isOver)
+            ConsoleBody(log, title, expanded, onToggle, pin, shownHeight, onHeightChange = { it -> height = it }, modifier = Modifier)
+    }
+}
+
+/** The pin button of a console: [pinned] or not, toggled by [onToggle]. */
+private class ConsolePin(pinned: Boolean, onToggle: () -> Unit) {
+    val pinned: Boolean = pinned
+    val onToggle: () -> Unit = onToggle
+}
+
+/** The height of [count] lines of a console. */
+@Composable
+private fun linesHeight(count: Int): Dp {
+    val lineHeight = MaterialTheme.typography.bodySmall.lineHeight.takeIf { it -> it.isSp } ?: DEFAULT_LINE_HEIGHT
+    return with(LocalDensity.current) { (lineHeight * count).toDp() }
+}
+
+/** The console of [ConsolePane] and [ConsoleFrame], with the [pin] button if not null, its lines [height] high. */
+@Composable
+private fun ConsoleBody(
+    log: ConsoleLog,
+    title: String,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    pin: ConsolePin?,
+    height: Dp,
+    onHeightChange: (Dp) -> Unit,
+    modifier: Modifier
+) {
     val lines by log.lines.collectAsState()
     val density = LocalDensity.current
-    var height by remember { mutableStateOf(INITIAL_HEIGHT) }
+    val currentHeight by rememberUpdatedState(height)
 
     Column(modifier.fillMaxWidth()) {
         if (expanded)
@@ -107,18 +178,18 @@ fun ConsolePane(log: ConsoleLog, expanded: Boolean, onToggle: () -> Unit, modifi
                     .draggable(
                         orientation = Orientation.Vertical,
                         state = rememberDraggableState { delta ->
-                            height = maxOf(MIN_HEIGHT, height - with(density) { delta.toDp() })
+                            onHeightChange(maxOf(MIN_HEIGHT, currentHeight - with(density) { delta.toDp() }))
                         }
                     )
             )
-        ConsoleTitleBar(title, lines, expanded, onToggle, onClear = { log.clear() })
+        ConsoleTitleBar(title, lines, expanded, onToggle, onClear = { log.clear() }, pin = pin)
         if (expanded)
             ConsoleLines(lines, Modifier.fillMaxWidth().height(height))
     }
 }
 
 @Composable
-private fun ConsoleTitleBar(title: String, lines: List<ConsoleLine>, expanded: Boolean, onToggle: () -> Unit, onClear: () -> Unit) {
+private fun ConsoleTitleBar(title: String, lines: List<ConsoleLine>, expanded: Boolean, onToggle: () -> Unit, onClear: () -> Unit, pin: ConsolePin?) {
     val errors = lines.count { it -> it.kind == ConsoleLineKind.ERROR }
     val warnings = lines.count { it -> it.kind == ConsoleLineKind.WARNING }
     Row(
@@ -126,7 +197,7 @@ private fun ConsoleTitleBar(title: String, lines: List<ConsoleLine>, expanded: B
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .clickable(onClick = onToggle)
-            .padding(horizontal = 8.dp, vertical = 3.dp),
+            .padding(horizontal = 8.dp, vertical = if (pin == null) 3.dp else 0.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(if (expanded) EXPANDED_MARK else COLLAPSED_MARK, modifier = Modifier.padding(end = 6.dp), style = MaterialTheme.typography.bodySmall)
@@ -147,6 +218,12 @@ private fun ConsoleTitleBar(title: String, lines: List<ConsoleLine>, expanded: B
                 color = MaterialTheme.colorScheme.primary,
                 style = MaterialTheme.typography.bodySmall
             )
+        pin?.let { it ->
+            when (it.pinned) {
+                true -> ToolButton(PINNED_ICON, "Pinned: the panes above end at the console (click to let it lie over them)", onClick = it.onToggle)
+                false -> ToolButton(UNPINNED_ICON, "Not pinned: the console lies over the panes above (click to pin it under them)", onClick = it.onToggle)
+            }
+        }
     }
 }
 
@@ -193,6 +270,13 @@ private fun lineColour(kind: ConsoleLineKind): Color =
     }
 
 private val INITIAL_HEIGHT: Dp = 200.dp
+private val DEFAULT_LINE_HEIGHT: TextUnit = 16.sp
+private val OVERLAY_ELEVATION: Dp = 8.dp
+private const val PINNED_ICON: String = "pinned"
+private const val UNPINNED_ICON: String = "unpinned"
+
+/** The number of lines a [ConsoleFrame] first shows. */
+const val DEFAULT_VISIBLE_LINES: Int = 10
 private val MIN_HEIGHT: Dp = 60.dp
 private val DIVIDER_HEIGHT: Dp = 4.dp
 private const val EXPANDED_MARK: String = "▾"

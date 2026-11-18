@@ -234,7 +234,8 @@ internal data class TreeRow(val item: TreeItem, val depth: Int)
  * collapse it (see [treeContextMenu]), if any. A node is shown with its
  * [icon] if it has one, else with its kind (as text); its label is shown in the parts given by
  * [labelParts], some of which may be links (see [linkedText]), if not null. A tool bar over the
- * tree has buttons to expand or collapse it by a level, or entirely, and [toolBarEnd] at its right.
+ * tree has buttons to expand or collapse it by a level, or entirely, and [toolBarEnd] at its right;
+ * [header] is shown under it, over the nodes (e.g. [MiniTabs] choosing the tree shown).
  * If there are [columns], the tree is the first column of a table (a tree-table), headed by
  * [treeColumnTitle], with [treeColumnWeight] as its share of the width, and the cells of each
  * node in the [columns] follow it on its row.
@@ -250,6 +251,7 @@ fun TreeView(
     icon: @Composable (TreeItem) -> Painter? = { _ -> null },
     labelParts: (TreeItem) -> List<TextPart>? = { _ -> null },
     toolBarEnd: @Composable () -> Unit = {},
+    header: @Composable () -> Unit = {},
     columns: List<TableColumn<TreeItem>> = emptyList(),
     treeColumnTitle: String = "",
     treeColumnWeight: Float = 1f
@@ -266,6 +268,7 @@ fun TreeView(
 
     Column(modifier) {
         TreeToolBar(state, toolBarEnd)
+        header()
         TreeRows(state, rows, selectedId, onSelect, onOpen, contextMenu, icon, labelParts, TreeColumns(columns, treeColumnTitle, treeColumnWeight))
     }
 }
