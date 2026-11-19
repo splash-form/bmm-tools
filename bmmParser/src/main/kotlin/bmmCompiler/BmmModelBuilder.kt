@@ -233,6 +233,14 @@ class BmmModelBuilder(
         //
         bmmModel.finalise()
 
+        // build the expressions and statements of the classes, now that all their classes,
+        // features and types are built
+        bmmModelBuildContext.bmmClassAsts.values.forEach { ctx ->
+            val visitor = BmmExpressionBuilderVisitor(bmmModelBuildContext, errorReporter)
+            Logger.debug { "     Pass 2: BUILD expressions for ${ctx.bmmClass.name}" }
+            visitor.visitBmmClassDecl(ctx.ctx)
+        }
+
         _compileState = CS_BUILT
 
         errorReporter.logAll(reportingLevel, logger = logger)

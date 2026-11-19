@@ -9,6 +9,7 @@ import org.splashform.bmmModel.metaModel.feature.BmmRoutine
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.metaClass.BmmGenericClass
 import org.splashform.bmmModel.metaModel.model.BmmModel
+import org.splashform.bmmModel.metaModel.statement.BmmAssertion
 import org.splashform.bmmModel.metaModel.type.BmmContainerType
 import org.splashform.bmmModel.metaModel.type.BmmFunctionType
 import org.splashform.bmmModel.metaModel.type.BmmGenericType
@@ -22,6 +23,7 @@ import org.splashform.bmmModel.metaModel.type.BmmTupleType
 import org.splashform.bmmModel.metaModel.type.BmmType
 import org.splashform.bmmModel.metaModel.type.BmmUnitaryType
 import org.splashform.bmmModel.metaModel.type.BmmUnitType
+import org.splashform.elModel.expression.ElExpression
 import org.splashform.grammarUtils.logger.CompileStatusReporter
 import org.splashform.util.BmmBuilderException
 import kotlin.collections.component1
@@ -39,6 +41,8 @@ class BmmModelValidator (bmmModel: BmmModel, errorReporter: CompileStatusReporte
                     validateGenericClass(cl)
 
                 validateConformance(cl)
+
+                validateAssertions(cl)
             }
         } catch (e: BmmBuilderException) {
             // the statuses reported are logged by the builder of the model, once validated
@@ -313,6 +317,33 @@ class BmmModelValidator (bmmModel: BmmModel, errorReporter: CompileStatusReporte
 
             else -> bmmType
         }
+
+    /**
+     * Validate the assertions of a class.
+     */
+    fun validateAssertions(cl: BmmClass) {
+        // pre- and post conditions
+        cl.features.values.forEach { feature ->
+            if (feature is BmmRoutine) {
+                feature.preConditions.forEach { cond ->
+                    validateExpression (cond.expression)
+                }
+                feature.postConditions.forEach { cond ->
+                    validateExpression (cond.expression)
+                }
+            }
+        }
+        cl.invariants.values.forEach { inv ->
+            validateExpression (inv.expression)
+        }
+    }
+
+    /**
+     * Validate all feature mentions exist; that operators are correctly used; that typing is consistent.
+     */
+    fun validateExpression(expr: ElExpression) {
+        
+    }
 
     private fun reportError (bmmClass: BmmClass, sourceLine: Int, msg: String) {
         errorReporter.reportError(bmmClass.metaTypeName, bmmClass.name, sourceLine, msg)

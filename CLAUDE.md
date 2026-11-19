@@ -102,15 +102,20 @@ The in-memory representation of BMM. Key subpackages:
 - `definitions/` — `BmmDefinitions`, `BmmBuiltins`, `BmmTypeName`
 
 ### bmmParser — BMML Parser and Model Builder
-Packages: `bmmParser`, `bmmBuilder`
+Packages: `bmmParser`, `bmmCompiler`, `bmmRepository`
 
 Parses BMML source files and constructs `BmmModel` instances:
 - `bmmParser/BmmlReader` — ANTLR lexer/parser setup using `BmmlLexer.g4` and `BmmlParser.g4`
-- `bmmBuilder/BmmScanner` — Filesystem scanner that finds BMM source files
-- `bmmBuilder/BmmBuilderManager` — Orchestrates multi-phase model building
-- `bmmBuilder/BmmModelBuilderPhase1` — Processes enumerations and classes from AST
-- `bmmBuilder/BmmModelAstContext`, `BmmClassAstContext`, `BmmEnumAstContext` — AST context wrappers
-- `bmmBuilder/BmmClassGenerator` — Generates BmmClass instances from parsed AST
+- `bmmCompiler/BmmCompiler` — compiles a repository (`BmmRepository`), one `BmmModelBuilder` per model
+- `bmmCompiler/BmmModelBuilder` — builds a model from the parse trees of its files, kept in its
+  `BmmModelBuildContext` (`BmmClassBuildContext`, `BmmEnumerationBuildContext`):
+  - `BmmClassInstantiator` creates the (empty) classes;
+  - pass 1, `BmmClassBuilderVisitor`, builds their structure (features, types, and the holders of
+    the assertions), then the model is finalised;
+  - pass 2, `BmmExpressionBuilderVisitor`, builds the expressions and statements, with all the
+    classes, features and types available (Task 6: to resolve names and types as they are built);
+  - both build types from type ids (`BmmTypeBuilderVisitor`, their common base);
+  - `BmmModelValidator` then validates the model.
 
 ANTLR grammars: `bmmParser/src/main/antlr/BmmlLexer.g4`, `BmmlParser.g4`
 Generated sources go to: `build/generatedSrc/org/splashform/bmmParser/generated/`
