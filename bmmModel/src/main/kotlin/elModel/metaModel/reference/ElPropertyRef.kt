@@ -1,6 +1,6 @@
 package org.splashform.elModel
 
-import org.splashform.bmmModel.metaModel.feature.BmmProperty
+import org.splashform.bmmModel.metaModel.feature.BmmFeature
 import org.splashform.bmmModel.metaModel.type.BmmType
 
 /**
@@ -9,14 +9,19 @@ import org.splashform.bmmModel.metaModel.type.BmmType
 class ElPropertyRef(name: String): ElFeatureRef(name) {
 
     /**
-     * The BMM property definition this expression refers to.
+     * The BMM property definition this expression refers to: a `BmmProperty`, or a
+     * `BmmAbstractProperty` (a property signature, effected in descendants by a property or by a
+     * function of no arguments).
      */
-    lateinit var definition: BmmProperty
+    lateinit var definition: BmmFeature
 
     // ------------ Status Report ------------
 
     override val isWritable: Boolean
         get() = true
+
+    override val isResolved: Boolean
+        get() = ::definition.isInitialized
 
     // ------------ Access ------------
 

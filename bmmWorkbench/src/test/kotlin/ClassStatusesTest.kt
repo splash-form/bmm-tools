@@ -31,9 +31,11 @@ class ClassStatusesTest {
             val composition = bmmModels.values.mapNotNull { it -> it.classDefinitions["COMPOSITION"] }.first()
             val statuses = classStatuses(composition)
             println(statuses.joinToString("\n"))
-            assertEquals(1, statuses.size)
-            assertEquals(LogLevel.ERROR, statuses.single().level)
-            assertTrue(statuses.single().message.contains("name"))
+            // its one error; its warnings are of names not resolved in its invariants
+            val errors = statuses.filter { it -> it.level == LogLevel.ERROR }
+            assertEquals(1, errors.size)
+            assertTrue(errors.single().message.contains("name"))
+            assertTrue(statuses.all { it -> it.level == LogLevel.ERROR || it.level == LogLevel.WARN })
 
             val section = bmmModels.values.mapNotNull { it -> it.classDefinitions["SECTION"] }.first()
             assertEquals(emptyList(), classStatuses(section))

@@ -222,12 +222,20 @@ elInstantiableRef:
 
 
 //
-// Scoped feature references. Has to have at least one scoping element, either a
-// class name and then any number of bareRefs. Will map to any ElValueGenerator (scoped)
+// Scoped feature references, e.g. a.b.c().d, recursive (left-associative): each feature
+// reference is scoped by the reference to its left, down to the head of the chain, which is
+// a bare reference or a type name. Will map to any ElValueGenerator (scoped).
 //
-elScopedFeatureRef: elScoper elBareRef ;
+elScopedFeatureRef:
+      elScopedFeatureRef '.' elBareRef
+    | elScoper '.' elBareRef
+    ;
 
-elScoper: ( typeId '.' )?  ( elBareRef '.' )+ ;
+//
+// The head of a chain of feature references. A simple type name has the same form as a
+// constant id (UC_ID), and parses as one: which it is, is decided by name resolution.
+//
+elScoper: elBareRef | typeId ;
 
 //
 // A variable bound to a data source, lexical form '$xxxx'

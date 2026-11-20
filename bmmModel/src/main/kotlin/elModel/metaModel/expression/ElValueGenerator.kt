@@ -21,6 +21,13 @@ abstract class ElValueGenerator(name: String) : ElSimple() {
      */
     abstract val isWritable: Boolean
 
+    /**
+     * True if the referent of this value generator has been found, i.e. its definition is set;
+     * a reference is built unresolved if the name could not be resolved.
+     */
+    open val isResolved: Boolean
+        get() = true
+
     // ------------ Access ------------
 
     /**

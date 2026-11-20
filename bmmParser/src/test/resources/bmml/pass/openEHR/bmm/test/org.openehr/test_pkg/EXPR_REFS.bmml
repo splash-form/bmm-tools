@@ -1,0 +1,52 @@
++---------------------------------------------------------------------------------
+|    description:: EXPR_REFS class definition — resolution of names in expressions test example
+|    keywords::    openEHR BMM test schema
+|    author::      Thomas Beale <thomas.beale@ArsSemantica.com>
+|    support::     https://openehr.atlassian.net/issues/
+|    copyright::   Copyright (c) 2026- openEHR Foundation <http://www.openEHR.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++---------------------------------------------------------------------------------
+
+
+import org.openehr:representation;
+
+|
+| Test class for the resolution of the names in expressions (BmmExpressionResolutionTest):
+| one invariant per rule, the last three with names that do not resolve.
+|
+class EXPR_REFS
+
+feature_group ("access")
+
+    prop car : CAR ;
+
+    prop cars : List<CAR> ;
+
+    prop parent : GENERIC_PARENT<SUPPLIER_A, SUPPLIER_B> ;
+
+    const Max_cars: Integer = 4 ;
+
+    func car_count : Integer ;
+
+    func has_car (c: CAR) : Boolean
+        pre_cond
+            car_given: ∃c;
+        post_cond
+            result_valid: Result = cars.has (c);
+        ;
+
+invariant
+    unscoped_property: ∃car;
+    uniform_access: car_count = 0;
+    chain: car.body.model = "x";
+    container_function: ¬cars.is_empty();
+    for_all_variable: ∀c:cars ¦ ∃c.body;
+    generic_substitution: parent.property_a.units = "kg";
+    constant_ref: car_count < Max_cars;
+    self_ref: ∃self.car;
+    function_args: has_car (car);
+    unknown_name: ∃truck;
+    unknown_in_chain: car.trunk.size = 0;
+    wrong_arg_count: has_car (car, car);
+
+end

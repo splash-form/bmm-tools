@@ -5,7 +5,19 @@ import elModel.metaModel.reference.ElThereExists
 import org.antlr.v4.kotlinruntime.ParserRuleContext
 import org.antlr.v4.kotlinruntime.tree.TerminalNode
 import org.splashform.bmmModel.definitions.BmmBuiltins
+import org.splashform.bmmModel.metaModel.feature.BmmAbstractProperty
 import org.splashform.bmmModel.metaModel.feature.BmmConstant
+import org.splashform.bmmModel.metaModel.feature.BmmFeature
+import org.splashform.bmmModel.metaModel.feature.BmmFunction
+import org.splashform.bmmModel.metaModel.feature.BmmLocal
+import org.splashform.bmmModel.metaModel.feature.BmmProperty
+import org.splashform.bmmModel.metaModel.feature.BmmSelf
+import org.splashform.bmmModel.metaModel.feature.BmmStatic
+import org.splashform.bmmModel.metaModel.feature.BmmVariable
+import org.splashform.bmmModel.metaModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaModel.type.BmmContainerType
+import org.splashform.bmmModel.metaModel.type.BmmGenericType
+import org.splashform.bmmModel.metaModel.type.BmmIndexedContainerType
 import org.splashform.bmmModel.metaModel.feature.BmmOperator
 import org.splashform.bmmModel.metaModel.feature.BmmRoutine
 import org.splashform.bmmModel.metaModel.feature.BmmTaggedExpression
@@ -66,6 +78,7 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
      */
     override fun visitBmmClassDecl(ctx: BmmlParser.BmmClassDeclContext) {
         bmmClassBuildCtx = bmmModelBuildContext.bmmClassAstContext(ctx.classNameDecl().simpleTypeName().text)!!
+        classFeatures = bmmClassBuildCtx.bmmClass.asFlat().features
         ctx.bmmFeatureGroup().forEach { it -> visitBmmFeatureGroup(it) }
         ctx.bmmInvariantDecl()?.let { it -> visitBmmInvariantDecl(it) }
     }
@@ -138,6 +151,15 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
     }
 
     // ---- Assertions ----
+
+    /**
+     * bmmPrecondBlock: SYM_PRECOND bmmRoutineAssertion+ ; `Result` is not valid in a pre-condition.
+     */
+    override fun visitBmmPrecondBlock(ctx: BmmlParser.BmmPrecondBlockContext) {
+        inPrecondition = true
+        visitChildren(ctx)
+        inPrecondition = false
+    }
 
     /**
      * bmmRoutineAssertion: LC_ID ':' elExpression ';' ; the expression of the pre- or post-condition
@@ -353,74 +375,56 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
     /**
      * Parsed form:
      *
-     *     SYM_FOR_ALL elVariableId ':' elValueGenerator '¦' elExpr
+     *     SYM_FOR_ALL elVariableId ':' elValueGenerator '¦' elExpression
      *
-     * We convert this to a BMM structure for:
-     *
-     *     elValueGenerator.for_all (agent elExpr)
+     * built as `elValueGenerator.for_all (agent elExpression)`.
      */
     override fun visitElExprForAll(ctx: BmmlParser.ElExprForAllContext) {
-        // first, create the function call object
         val funcCall = ElForAll(ElFunctionAgent(ElDefinitions.SYM_FOR_ALL_TEXT))
-
-        // visit the valueGenerator, this will leave an ElExpression on the stack, which we take
-        visitChildren (ctx.elValueGenerator())
-        check (elExpression.peek() is ElValueGenerator)
-        funcCall.scoper = (elExpression.peek() as ElValueGenerator)
-        popElExpression("visitElExprForAll(1): POP scoper")
-
-        // Set the function call argument - the call agent - up, with the elExpr.
-        // To do that, we visit the elExpr first, and take it off the stack
-        visitChildren (ctx.elExpression())
-        val argsTupleList =  mutableListOf<ElTupleItem>()
-        argsTupleList.add(0, ElTupleItem(elExpression.peek()))
-        funcCall.agent.closedArgs = ElTuple(argsTupleList)
-        funcCall.agent.openArgs.add(ctx.elVariableId().text)
-
-        popElExpression("visitElExprForAll(2): POP for_all expr arg")
-
-        // Now we put the for_all function call (scoped by the elValueGenerator, and with its argument)
-        // on the stack - it is the final object
-        pushElExpression(funcCall, "visitElExprForAll(3): PUSH for_all func call for ${funcCall.name}")
-
-        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElExprForAll(4): EXIT - built ${elExpression.peek()}" }
+        buildQuantifier(funcCall, ctx.elVariableId(), ctx.elValueGenerator(), ctx.elExpression())
+        pushElExpression(funcCall, "visitElExprForAll: PUSH ${funcCall.name}")
     }
 
     /**
      * Parsed form:
      *
-     *     SYM_THERE_EXISTS elVariableId ':' elValueGenerator '¦' elExpr
+     *     SYM_THERE_EXISTS elVariableId ':' elValueGenerator '¦' elExpression
      *
-     * We convert this to a BMM structure for:
-     *
-     *     elValueGenerator.there_exists (agent elExpr)
+     * built as `elValueGenerator.there_exists (agent elExpression)`.
      */
     override fun visitElExprThereExists(ctx: BmmlParser.ElExprThereExistsContext) {
-        // first, create the function call object
         val funcCall = ElThereExists(ElFunctionAgent(ElDefinitions.SYM_THERE_EXISTS_TEXT))
+        buildQuantifier(funcCall, ctx.elVariableId(), ctx.elValueGenerator(), ctx.elExpression())
+        pushElExpression(funcCall, "visitElExprThereExists: PUSH ${funcCall.name}")
+    }
 
-        // visit the valueGenerator, this will leave an ElExpression on the stack, which we take
-        visitChildren (ctx.elValueGenerator())
-        check (elExpression.peek() is ElValueGenerator)
-        funcCall.scoper = (elExpression.peek() as ElValueGenerator)
+    /**
+     * Builds the `∀`/`∃` [funcCall]: first its scoper, the container ([containerCtx]), then its
+     * body ([bodyCtx]), in which the variable ([varCtx]) is in scope, bound to the item type of the
+     * container. Its agent is bound to the container's function of the same name (`for_all`,
+     * `there_exists`), if it has one.
+     */
+    private fun buildQuantifier(funcCall: ElFunctionCall, varCtx: BmmlParser.ElVariableIdContext,
+                                containerCtx: BmmlParser.ElValueGeneratorContext, bodyCtx: BmmlParser.ElExpressionContext) {
+        val container = buildValueGenerator(containerCtx)
+        funcCall.scoper = container
 
-        popElExpression("visitElExprThereExists(1): POP scoper")
+        val containerType = typeOf(container)
+        val itemType = containerType?.let { it -> itemTypeOf(it) }
+        if (containerType != null) {
+            if (itemType == null)
+                reportWarning(containerCtx, "${funcCall.name} over '${container.reference()}', of type ${containerType.typeName}, not a container")
+            (featuresOf(containerType)[funcCall.name] as? BmmFunction)?.let { it -> funcCall.agent.definition = it }
+        }
 
-        // Set the function call argument - the call agent - up, with the elExpr.
-        // To do that, we visit the elExpr first, and take it off the stack
-        visitChildren (ctx.elExpression())
-        val argsTupleList =  mutableListOf<ElTupleItem>()
-        argsTupleList.add(0, ElTupleItem(elExpression.peek()))
-        funcCall.agent.closedArgs = ElTuple(argsTupleList)
-        funcCall.agent.openArgs.add(ctx.elVariableId().text)
+        val varName = varCtx.text
+        boundVariables.addLast(Pair(varName, itemType?.let { it -> BmmLocal(varName, it) }))
+        visitElExpression(bodyCtx)
+        boundVariables.removeLast()
 
-        popElExpression("visitElExprThereExists(2): POP there_exists expr arg")
-
-        // Now we put the there_exists function call (scoped by the elValueGenerator, and with its argument)
-        // on the stack - it is the final object
-        pushElExpression(funcCall, "visitElExprThereExists(3): PUSH there_exists func call for ${funcCall.name}" )
-
-        Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElExprThereExists(4): EXIT - built ${elExpression.peek()}" }
+        funcCall.agent.closedArgs = ElTuple(listOf(ElTupleItem(elExpression.peek())))
+        funcCall.agent.openArgs.add(varName)
+        popElExpression("buildQuantifier: POP ${funcCall.name} body")
     }
 
     override fun visitElComparisonBinop(ctx: BmmlParser.ElComparisonBinopContext) { }
@@ -446,152 +450,307 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
         visitChildren(ctx)
     }
 
+    // ---- References: built resolved, in the scope of the expression ----
+
     /**
-     * This will leave a new ElExpression on the elExpression stack.
+     * elValueGenerator: SYM_SELF | elBareRef | elScopedFeatureRef ; leaves the reference built on
+     * the elExpression stack.
      */
     override fun visitElValueGenerator(ctx: BmmlParser.ElValueGeneratorContext) {
-        if (ctx.SYM_SELF() != null) {
-            pushElExpression(ElReadonlyVariableRef(SYM_SELF), "visitElValueGenerator: PUSH Self")
-        }
-        else
-            visitChildren(ctx)
+        val ref = buildValueGenerator(ctx)
+        pushElExpression(ref, "visitElValueGenerator: PUSH $ref")
     }
 
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
     override fun visitElBareRef(ctx: BmmlParser.ElBareRefContext) {
-        visitChildren(ctx)
+        val ref = buildBareRef(ctx, null)
+        pushElExpression(ref, "visitElBareRef: PUSH $ref")
     }
 
     /**
-     * This will leave a new ElExpression on the elExpression stack.
+     * Also reached directly from a local declaration (bmmVariableDecl).
      */
     override fun visitElInstantiableRef(ctx: BmmlParser.ElInstantiableRefContext) {
-        //
-        // Here we have to work out what kind of reference we have. If we are in a class invariant,
-        // there are no variables like Result or local variables only class properties or func calls;
-        // If we are in a pre- or post-condition or statement, it can be any of
-        //   Result -> ElWritableVariableRef
-        //   Self -> ElReadonlyVariableRef (taken care of already in visitElValueGenerator)
-        //   Param -> ElReadonlyVariableRef - check by looking up param list of routine
-        //   Property -> ElPropertyRef - check by looking up property list in class
-        //   Local var -> ElWritableVariableRef - if nothing else matches
-        //
-        var newExpr: ElExpression = ElLiteral(BmmIntegerValue("0"))
-        if (bmmInvariantTaggedExpression != null) {
-            newExpr = ElPropertyRef(ctx.elVariableId()!!.text)
-        } else {
-            check (bmmRoutine != null)
-            when {
-                ctx.SYM_RESULT() != null-> newExpr = ElWritableVariableRef(SYM_RESULT)
-                ctx.elBoundVariableId() != null-> newExpr = ElWritableVariableRef(ctx.elBoundVariableId()!!.text)
-                ctx.elVariableId() != null-> when {
-                    bmmRoutine!!.parameters.containsKey(ctx.elVariableId()!!.text) -> newExpr = ElReadonlyVariableRef(ctx.elVariableId()!!.text)
-                    bmmRoutine!!.locals.containsKey(ctx.elVariableId()!!.text) -> newExpr = ElWritableVariableRef(ctx.elVariableId()!!.text)
-                    else -> newExpr = ElPropertyRef(ctx.elVariableId()!!.text)
-                }
-            }
-        }
-        pushElExpression (newExpr, "visitElInstantiableRef: PUSH $newExpr")
+        val ref = buildInstantiableRef(ctx, null)
+        pushElExpression(ref, "visitElInstantiableRef: PUSH $ref")
     }
 
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
     override fun visitElScopedFeatureRef(ctx: BmmlParser.ElScopedFeatureRefContext) {
-        // after visiting children here, we should have any scopers on the ElExpression stack, and
-        // potentially a BmmType, if that was present - these will all be under the root BareRef!
-        visitChildren(ctx)
+        val ref = buildScopedRef(ctx)
+        pushElExpression(ref, "visitElScopedFeatureRef: PUSH $ref")
+    }
 
-        // so first we take off the root bareRef
-        check (elExpression.peek() is ElFeatureRef)
-        val rootBareRef: ElFeatureRef = elExpression.peek() as ElFeatureRef
-        popElExpression("visitElScopedFeatureRef: POP root bareRef")
-
-        // then scoop up the scopers, then we put the scoped expr back on the stack
-        val scoperList = mutableListOf<ElValueGenerator>()
-        for (i in 1..ctx.elScoper().elBareRef().size) {
-            val elExpr = elExpression.peek()
-            check (elExpr is ElValueGenerator)
-            scoperList.add(elExpr)
-            popElExpression("visitElScopedFeatureRef: POP scoper")
-        }
-
-        // Now add this scoper chain to the root Expr
-        var csr: ElValueGenerator = rootBareRef
-        scoperList.forEach { it ->
-            check (csr is ElFeatureRef)
-                csr.scoper = it
-            csr = it
-        }
-
-        // there could be a leading class name, e.g. a ref like StatisticalCalc.stdDev()
-        if (ctx.elScoper().typeId() != null) {
-            check (csr is ElFeatureRef)
-            csr.scoper = ElTypeRef(bmmType.peek().typeName, bmmType.peek())
-            
-            popBmmType("visitElScopedFeatureRef(2): POP BmmType ${bmmType.peek()}")
-        }
-
-        // Now we put the scoped expr back on the stack
-        pushElExpression (rootBareRef,
-            "visitElInstantiableRef: PUSH scoped expr back $rootBareRef")
+    private fun buildValueGenerator(ctx: BmmlParser.ElValueGeneratorContext): ElValueGenerator = when {
+        ctx.SYM_SELF() != null -> selfRef()
+        ctx.elScopedFeatureRef() != null -> buildScopedRef(ctx.elScopedFeatureRef()!!)
+        else -> buildBareRef(ctx.elBareRef()!!, null)
     }
 
     /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     * elScopedFeatureRef: elScopedFeatureRef '.' elBareRef | elScoper '.' elBareRef ;
+     * recursively: the reference to the left, the scoper, is built first, then the name on the
+     * right is looked up in the features of the scoper's type.
      */
-    override fun visitElScoper(ctx: BmmlParser.ElScoperContext) {
-        visitChildren(ctx)
+    private fun buildScopedRef(ctx: BmmlParser.ElScopedFeatureRefContext): ElValueGenerator {
+        val scoper = ctx.elScopedFeatureRef()?.let { it -> buildScopedRef(it) } ?: buildScoper(ctx.elScoper()!!)
+        return buildBareRef(ctx.elBareRef(), scoper)
     }
 
     /**
-     * TODO
+     * elScoper: elBareRef | typeId ; the head of a chain: a reference in the scope of the
+     * expression, or a type (a simple type name parses as a constant id, `BMM_DEFINITIONS.x`).
      */
-    override fun visitElBoundVariableId(ctx: BmmlParser.ElBoundVariableIdContext) {
-        visitChildren(ctx)
+    private fun buildScoper(ctx: BmmlParser.ElScoperContext): ElValueGenerator = when {
+        ctx.typeId() != null -> buildTypeRef(ctx.typeId()!!)
+        else -> buildBareRef(ctx.elBareRef()!!, null, true)
     }
 
     /**
-     * TODO
+     * A type as the head of a chain; if not a type (reported by [visitTypeId]), an unresolved
+     * reference.
      */
-    override fun visitElVariableId(ctx: BmmlParser.ElVariableIdContext) {
-        visitChildren(ctx)
-    }
-
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
-    override fun visitElConstantId(ctx: BmmlParser.ElConstantIdContext) {
-            pushElExpression(ElStaticRef(ctx.UC_ID().text),
-                "visitElValueGenerator: PUSH ${ctx.UC_ID().text}")
-    }
-
-    /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
-     */
-    override fun visitElFunctionCall(ctx: BmmlParser.ElFunctionCallContext) {
-        val funcCall = ElFunctionCall(ctx.elLcId().text, ElFunctionAgent(ctx.elLcId().text))
-        pushElExpression(funcCall,
-            "visitElFunctionCall: PUSH blank func call for ${ctx.text}")
-
-        // after visiting the children, all the arguments expressions will be on the stack, in reverse order
-        visitChildren(ctx)
-
-        // gather the arguments into the call object
-        val argsListCtx = ctx.elArgsList()
-        if (argsListCtx != null) {
-            val argsTupleList =  mutableListOf<ElTupleItem>()
-            argsListCtx.elExpression().forEach { exp ->
-                Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitElFunctionCall: ARG expr :${exp.text}:" }
-
-                argsTupleList.add(0, ElTupleItem(elExpression.peek()))
-                popElExpression("visitElFunctionCall: POP arg")
+    private fun buildTypeRef(ctx: BmmlParser.TypeIdContext): ElValueGenerator {
+        val depth = bmmType.size
+        visitTypeId(ctx)
+        return when {
+            bmmType.size > depth -> {
+                val type = bmmType.peek()
+                popBmmType("buildTypeRef: POP ${type.typeName}")
+                ElTypeRef(type.typeName, type)
             }
-            funcCall.agent.closedArgs = ElTuple(argsTupleList)
+            else -> ElStaticRef(ctx.text)
         }
     }
+
+    /**
+     * elBareRef: elInstantiableRef | elFunctionCall | elConstantId ; [scoper] is the reference to
+     * its left in a chain, null if unscoped; [isChainHead] if it is the head of a chain, which may
+     * be a class name.
+     */
+    private fun buildBareRef(ctx: BmmlParser.ElBareRefContext, scoper: ElValueGenerator?, isChainHead: Boolean = false): ElValueGenerator = when {
+        ctx.elFunctionCall() != null -> buildFunctionCall(ctx.elFunctionCall()!!, scoper)
+        ctx.elConstantId() != null -> buildNameRef(ctx, ctx.elConstantId()!!.text, scoper, true, isChainHead)
+        else -> buildInstantiableRef(ctx.elInstantiableRef()!!, scoper)
+    }
+
+    /**
+     * elInstantiableRef: SYM_RESULT | elBoundVariableId | elVariableId ;
+     */
+    private fun buildInstantiableRef(ctx: BmmlParser.ElInstantiableRefContext, scoper: ElValueGenerator?): ElValueGenerator = when {
+        ctx.SYM_RESULT() != null -> resultRef(ctx, scoper)
+        // a variable bound to a data source ($xxx): not resolved yet
+        ctx.elBoundVariableId() != null -> ElWritableVariableRef(ctx.elBoundVariableId()!!.text)
+        else -> buildNameRef(ctx, ctx.elVariableId()!!.text, scoper, false, false)
+    }
+
+    /**
+     * A name without arguments. Unscoped: a `∀`/`∃` variable, a parameter or local of the routine,
+     * or a feature of the flat class; scoped: a feature of the scoper's type. Built as the kind
+     * of reference the name resolves to, with its definition: a function of no arguments written
+     * without brackets is a call (uniform access); a lower-case constant is a static reference.
+     * The head of a chain ([isChainHead]) that is not a feature may be a class name, the scoper
+     * of a feature of that class; `self`, not a feature, is taken as `Self`, with a warning. A name not resolved is warned (unless its scoper is itself not
+     * resolved), and built unresolved: a static reference for a [isConstantId], else a property
+     * reference.
+     */
+    private fun buildNameRef(ctx: ParserRuleContext, name: String, scoper: ElValueGenerator?, isConstantId: Boolean, isChainHead: Boolean): ElValueGenerator {
+        if (scoper == null)
+            variableRef(name)?.let { it -> return it }
+
+        val scope = lookupScope(scoper) ?: return unresolvedRef(name, scoper, isConstantId)
+        val feature = scope.features[name]
+        val headClass = if (feature == null && isChainHead) bmmModelBuildContext.bmmClass(name) else null
+        return when {
+            feature != null -> featureRef(ctx, name, feature, scoper, scope)
+            headClass != null -> ElTypeRef(headClass.type.typeName, headClass.type)
+            scoper == null && name == SELF_LOWER_CASE -> {
+                reportWarning(ctx, "'$SELF_LOWER_CASE' is not a feature of ${scope.description}; did you mean '$SYM_SELF'?")
+                selfRef()
+            }
+            else -> {
+                reportWarning(ctx, "no feature '$name' in ${scope.description}")
+                unresolvedRef(name, scoper, isConstantId)
+            }
+        }
+    }
+
+    /**
+     * The reference to [feature], found for [name] in [scope] (scoped by [scoper]): a property, a
+     * constant or singleton, or a call of a function of no arguments.
+     */
+    private fun featureRef(ctx: ParserRuleContext, name: String, feature: BmmFeature, scoper: ElValueGenerator?, scope: FeatureScope): ElValueGenerator {
+        val ref: ElFeatureRef = when (feature) {
+            is BmmProperty, is BmmAbstractProperty -> ElPropertyRef(name).also { it -> it.definition = feature }
+            is BmmStatic -> ElStaticRef(name).also { it -> it.definition = feature }
+            is BmmFunction -> functionCall(ctx, name, feature, ElTuple(listOf()), scope)
+            else -> {
+                reportWarning(ctx, "'$name' in ${scope.description} is a procedure, not valid in an expression")
+                ElPropertyRef(name)
+            }
+        }
+        ref.scoper = scoper
+        return ref
+    }
+
+    /**
+     * elFunctionCall: elLcId '(' elArgsList? ')' ; the arguments are built in the scope of the
+     * expression (not in that of [scoper]), then the function is looked up in the features of
+     * the scope. In a function, `super (…)`, not a feature, is a call of its precursor, the
+     * inherited version of the function, bound here to the function itself (of the same
+     * signature).
+     */
+    private fun buildFunctionCall(ctx: BmmlParser.ElFunctionCallContext, scoper: ElValueGenerator?): ElValueGenerator {
+        val name = ctx.elLcId().text
+        val args = buildArgs(ctx.elArgsList())
+        val scope = lookupScope(scoper)
+        val feature = scope?.features?.get(name)
+        val precursor = bmmRoutine as? BmmFunction
+        val funcCall = when {
+            scope == null -> unresolvedCall(name, args)
+            feature == null && scoper == null && name == SUPER_CALL && precursor != null ->
+                functionCall(ctx, name, precursor, args, scope)
+            feature == null -> {
+                reportWarning(ctx, "no function '$name' in ${scope.description}")
+                unresolvedCall(name, args)
+            }
+            feature !is BmmFunction -> {
+                reportWarning(ctx, "'$name' in ${scope.description} is not a function")
+                unresolvedCall(name, args)
+            }
+            else -> functionCall(ctx, name, feature, args, scope)
+        }
+        funcCall.scoper = scoper
+        return funcCall
+    }
+
+    /**
+     * A call of [function], with [args], warned if their number is not that of its parameters.
+     */
+    private fun functionCall(ctx: ParserRuleContext, name: String, function: BmmFunction, args: ElTuple, scope: FeatureScope): ElFunctionCall {
+        if (function.parameters.size != args.items.size)
+            reportWarning(ctx, "function '$name' in ${scope.description} takes ${function.parameters.size} argument(s), not ${args.items.size}")
+        val funcCall = unresolvedCall(name, args)
+        funcCall.agent.definition = function
+        return funcCall
+    }
+
+    private fun unresolvedCall(name: String, args: ElTuple): ElFunctionCall {
+        val funcCall = ElFunctionCall(name, ElFunctionAgent(name))
+        funcCall.agent.closedArgs = args
+        return funcCall
+    }
+
+    private fun unresolvedRef(name: String, scoper: ElValueGenerator?, isConstantId: Boolean): ElFeatureRef {
+        val ref: ElFeatureRef = if (isConstantId) ElStaticRef(name) else ElPropertyRef(name)
+        ref.scoper = scoper
+        return ref
+    }
+
+    private fun buildArgs(ctx: BmmlParser.ElArgsListContext?): ElTuple {
+        val items = (ctx?.elExpression() ?: emptyList()).map { it ->
+            visitElExpression(it)
+            val item = ElTupleItem(elExpression.peek())
+            popElExpression("buildArgs: POP arg")
+            item
+        }
+        return ElTuple(items)
+    }
+
+    /**
+     * `Result`: valid in a function, but not in its pre-conditions.
+     */
+    private fun resultRef(ctx: ParserRuleContext, scoper: ElValueGenerator?): ElValueGenerator {
+        val ref = ElWritableVariableRef(SYM_RESULT)
+        val function = bmmRoutine as? BmmFunction
+        when {
+            scoper != null ->
+                reportWarning(ctx, "'$SYM_RESULT' cannot be scoped")
+            function == null || inPrecondition ->
+                reportWarning(ctx, "'$SYM_RESULT' is only valid in a function, outside its pre-conditions")
+            else ->
+                ref.definition = function.result
+        }
+        return ref
+    }
+
+    private fun selfRef(): ElValueGenerator {
+        val ref = ElReadonlyVariableRef(SYM_SELF)
+        ref.definition = BmmSelf(bmmClassBuildCtx.bmmClass.type)
+        return ref
+    }
+
+    /**
+     * The reference to a `∀`/`∃` variable (innermost first), or to a parameter or local of the
+     * routine, named [name]; null if none. A `∀`/`∃` variable over a container whose type is not
+     * known is built unresolved.
+     */
+    private fun variableRef(name: String): ElValueGenerator? {
+        val bound = boundVariables.lastOrNull { it -> it.first == name }
+        val routine = bmmRoutine
+        return when {
+            bound != null -> ElReadonlyVariableRef(name).also { it -> bound.second?.let { variable -> it.definition = variable } }
+            routine == null -> null
+            routine.parameters.containsKey(name) -> ElReadonlyVariableRef(name).also { it -> it.definition = routine.parameters[name]!! }
+            routine.locals.containsKey(name) -> ElWritableVariableRef(name).also { it -> it.definition = routine.locals[name]!! }
+            else -> null
+        }
+    }
+
+    // ---- Name resolution: scopes and types ----
+
+    companion object {
+        /** The lower-case form of `Self`, used in models, but not a token of the lexer. */
+        private const val SELF_LOWER_CASE = "self"
+
+        /** The call of the precursor of a routine, i.e. its inherited version. */
+        private const val SUPER_CALL = "super"
+    }
+
+    /**
+     * The features in which a name is looked up, and how to describe them in a warning.
+     */
+    private data class FeatureScope(val features: Map<String, BmmFeature>, val description: String)
+
+    /**
+     * The scope of a name: the flat class if unscoped; else the features of the type of
+     * [scoper], or null if that is not known (the scoper is not resolved).
+     */
+    private fun lookupScope(scoper: ElValueGenerator?): FeatureScope? = when (scoper) {
+        null -> FeatureScope(classFeatures, "class ${bmmClassBuildCtx.bmmClass.name}")
+        else -> typeOf(scoper)?.let { it -> FeatureScope(featuresOf(it), "type ${it.typeName}") }
+    }
+
+    private fun typeOf(ref: ElValueGenerator): BmmType? = if (ref.isResolved) ref.evalType() else null
+
+    /**
+     * The features of [type], for a reference: for a container type, those of its container class,
+     * with its generic parameters bound (`contacts.is_empty()`), not those of its item type, which
+     * [BmmType.flatFeatures] gives (for property paths).
+     */
+    private fun featuresOf(type: BmmType): Map<String, BmmFeature> = when (type) {
+        is BmmContainerType -> containerGenericType(type).flatFeatures
+        else -> type.flatFeatures
+    }
+
+    private fun containerGenericType(type: BmmContainerType): BmmGenericType {
+        val result = BmmGenericType(type.containerClass)
+        if (type is BmmIndexedContainerType && type.containerClass.genericParameters.size > 1)
+            result.genericParameters.add(type.indexType)
+        result.genericParameters.add(type.itemType)
+        return result
+    }
+
+    /**
+     * The item type of a container [type], for a `∀`/`∃` variable; null if not a container.
+     */
+    private fun itemTypeOf(type: BmmType): BmmType? = when {
+        type is BmmContainerType -> type.itemType
+        type is BmmGenericType && isContainerClass(type.definingClass) -> type.genericParameters.lastOrNull()
+        else -> null
+    }
+
+    private fun isContainerClass(bmmClass: BmmClass): Boolean =
+        bmmClass.name in BmmBuiltins.builtinContainerTypes || bmmClass.name == BmmBuiltins.BUILTIN_CONTAINER_TYPE_NAME ||
+            bmmClass.hasAncestor(BmmBuiltins.BUILTIN_CONTAINER_TYPE_NAME)
 
     /**
      * The default implementation returns the result of calling [visitChildren] on [ctx].
@@ -1274,6 +1433,14 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
 
     /** The invariant whose expression is being built; null in a routine. */
     private var bmmInvariantTaggedExpression: BmmTaggedExpression? = null
+
+    /** The flat features of the class, the scope of unscoped names. */
+    private var classFeatures: Map<String, BmmFeature> = emptyMap()
+
+    /** The variables of the enclosing `∀`/`∃`, innermost last; untyped if their container's type is not known. */
+    private val boundVariables: ArrayDeque<Pair<String, BmmVariable?>> = ArrayDeque()
+
+    private var inPrecondition: Boolean = false
 
     private var primitiveValues: MutableList<BmmPrimitiveValue> = mutableListOf()
 

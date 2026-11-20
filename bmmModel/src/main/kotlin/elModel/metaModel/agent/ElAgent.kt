@@ -36,6 +36,9 @@ abstract class ElAgent(name: String) : ElFeatureRef(name) {
     override val isWritable: Boolean
         get() = false
 
+    override val isResolved: Boolean
+        get() = ::definition.isInitialized
+
     // ------------ Access ------------
 
     /**

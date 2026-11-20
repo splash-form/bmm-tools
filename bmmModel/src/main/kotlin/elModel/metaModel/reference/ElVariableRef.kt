@@ -12,7 +12,12 @@ abstract class ElVariableRef (name: String) : ElValueGenerator(name) {
     /**
      * The BMM variable definition this expression refers to.
      */
-    open lateinit var definition: BmmVariable
+    lateinit var definition: BmmVariable
+
+    // ------------ Status Report ------------
+
+    override val isResolved: Boolean
+        get() = ::definition.isInitialized
 
     // ------------ Access ------------
 

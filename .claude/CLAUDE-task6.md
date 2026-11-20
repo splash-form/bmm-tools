@@ -117,6 +117,26 @@ once a sweep over openehr-bmm and splashlang-bmm is clean.
    their BMML or Antora output) are the same.
 2. Resolution of names while building: the right node kinds, definitions set, container lookups,
    warnings for names not resolved; a sweep test over both model sets.
+   Done as follows:
+   * The EL grammar's chains are recursive: `elScopedFeatureRef: elScopedFeatureRef '.' elBareRef
+     | elScoper '.' elBareRef ; elScoper: elBareRef | typeId ;` (rule names kept, so amm-tools'
+     pass-through visitors still compile). Pass 2 builds a chain recursively: the scoper first,
+     then the name in the features of the scoper's type.
+   * A simple type name heading a chain parses as a constant id: resolved as a constant, else as
+     a class (`ElTypeRef`).
+   * `self` (lower case, not a token) is taken as `Self`, with a warning ("did you mean 'Self'?"); `super (…)` in a function is a call of its
+     precursor, bound to the function itself; an abstract property is an `ElPropertyRef`
+     (`ElPropertyRef.definition` is now a `BmmFeature`).
+   * Definitions of features found through a generic type are the substituted copies, so that
+     `evalType()` gives the substituted type.
+   * `ElValueGenerator.isResolved` tells whether the definition is set. An unresolved name is
+     warned once; the rest of its chain is built unresolved, silently.
+   * Not resolved yet: `$` data-source variables, `∀`/`∃` over a container class without
+     `for_all`/`there_exists`, locals (pass 1 builds none), operators.
+   * Sweep (`BmmAssertionSweepTest`): 257 warnings in openehr-bmm, 107 in splashlang-bmm, all
+     names missing from the models as far as checked (e.g. `String.is_equal`, `List.i_th`,
+     `terminology()`/`code_set()`, `Iso8601_date_time` using `Iso8601_time`'s functions).
+     Unit tests: `BmmExpressionResolutionTest`, on the test class `EXPR_REFS`.
 3. Operators bound to their aliased functions, with the built-in fallbacks.
 4. Type checks.
 

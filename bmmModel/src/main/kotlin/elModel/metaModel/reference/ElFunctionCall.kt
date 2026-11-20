@@ -24,6 +24,9 @@ open class ElFunctionCall(name: String, agent: ElFunctionAgent): ElFeatureRef(na
     override val isWritable: Boolean
         get() = false
 
+    override val isResolved: Boolean
+        get() = agent.isResolved
+
     // ------------ Access ------------
 
     /**
