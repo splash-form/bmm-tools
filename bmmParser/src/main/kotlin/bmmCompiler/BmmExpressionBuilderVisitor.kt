@@ -792,14 +792,11 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
     }
 
     /**
-     * The type of [expr], if known: if it is resolved (a reference or an operator) or a literal.
+     * The type of [expr], if known ([knownType]); a predicate is of the model's `Boolean`.
      */
     private fun typeOf(expr: ElExpression): BmmType? = when (expr) {
-        is ElValueGenerator -> if (expr.isResolved) expr.evalType() else null
-        is ElOperator -> if (expr.isResolved) expr.evalType() else null
-        is ElLiteral -> expr.evalType()
         is ElPredicate -> bmmModelBuildContext.builtinOperators.booleanType
-        else -> null
+        else -> expr.knownType()
     }
 
     /**

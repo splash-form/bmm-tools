@@ -166,6 +166,28 @@ once a sweep over openehr-bmm and splashlang-bmm is clean.
    * Not yet: `ElMatches.evalType()` and `ElPredicate` still give the placeholder `Boolean`;
      unary `-` has no syntax in expressions; the ternary `?:` is not built.
 4. Type checks.
+   Done as follows, in `BmmModelValidator.validateAssertions`/`validateExpression`, on the
+   expressions as built (names and operators resolved), as warnings:
+   * Each assertion is a `Boolean`, and so is the body of each `∀`/`∃`.
+   * The arguments of each call, and the right operand of each infix operator, conform to the
+     parameters of the function, with the generic parameters of the type of the target
+     substituted: those of its class and of its ancestors (`has (v: V)`, of `Container<V>`, on a
+     `List<CAR>` takes a `CAR`). Parameters of function type (agents: `for_all`) are not checked.
+   * The operands of `=`/`≠` conform one way or the other.
+   * Besides `typeConforms`: `Integer` promotes to `Integer64`, `Real`, `Double`, `Decimal`, and
+     `Real` to `Double`; an enumeration conforms to its underlying type, and back.
+   * Only what is resolved, of known type, is checked (`knownType()`, shared with the builder).
+   * Fixed: character literals were typed `String` (`BmmCharacterValue`).
+   * Sweep (with the openehr-bmm models as edited on 2026-11-21): openehr-bmm 8 type warnings,
+     all real: `String.is_equal` declared as returning `String` (4), `PARTY_REF` compared with
+     `PARTY`, `languages_available.has (original_language)` (a `Terminology_code` in a
+     `List<String>`), `cardinality_conforms_to`/`existence_conforms_to` called with an
+     `ARCHETYPE_CONSTRAINT`, not a `C_ATTRIBUTE`; splashlang-bmm 2 (the latter two). Unit tests:
+     `BmmExpressionTypeTest`, on the test class `EXPR_TYPES`.
+   * Not yet: formal generic parameters of an unscoped call in a generic class are checked only
+     against their constraints; operands of prefix operators are not checked (`¬` of a
+     non-`Boolean` binds no function, so is warned as unbound); the warnings are not yet raised
+     to errors (see Reporting).
 
 # Testing
 

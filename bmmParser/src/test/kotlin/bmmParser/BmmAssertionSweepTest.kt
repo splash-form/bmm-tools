@@ -13,7 +13,7 @@ import java.io.File
 import kotlin.test.Test
 
 /**
- * A sweep of the warnings of name resolution and operator binding in the expressions (the
+ * A sweep of the warnings of name resolution, operator binding and typing in the expressions (the
  * assertions) of the BMM models of the sibling checkouts `~/openEHR/openehr-bmm` and
  * `~/Splash/splashlang/splashlang-bmm` (each skipped if absent): prints the counts of the warnings
  * by kind, and the warnings themselves, as a picture of what is not resolved, and the numbers of
@@ -38,7 +38,7 @@ class BmmAssertionSweepTest {
                 .map { it -> "${it.sourceArtefactPath}:${it.sourceLine} ${it.message}" }
         }.distinct().sorted()
 
-        println("==== ${File(path).name}: ${warnings.size} name resolution warnings")
+        println("==== ${File(path).name}: ${warnings.size} expression warnings")
         warnings.groupingBy { it -> kindOf(it) }.eachCount().toList().sortedByDescending { it -> it.second }
             .forEach { (kind, count) -> println("%5d  %s".format(count, kind)) }
         warnings.forEach { it -> println("  $it") }
@@ -70,12 +70,15 @@ class BmmAssertionSweepTest {
             .replace(Regex("'[^']*'"), "'…'")
             .replace(Regex("(class|type) \\S+"), "$1 …")
             .replace(Regex("\\d+ argument\\(s\\), not \\d+"), "n argument(s), not m")
+            .replace(Regex("^argument \\d+"), "argument n")
+            .replace(Regex("(of types?|conform to|over) \\S+( and \\S+)?"), "$1 …")
 
     companion object {
         private val RESOLUTION_PATTERNS = listOf(
             Regex("^no (feature|function) '"), Regex("is not a function$"), Regex("is a procedure"),
             Regex("argument\\(s\\), not"), Regex("^'Result'"), Regex("not a container$"), Regex("did you mean"),
-            Regex("^no (infix|prefix) operator '")
+            Regex("^no (infix|prefix) operator '"), Regex("^assertion '.*', not Boolean$"), Regex("^argument \\d+ of .* does not conform to"),
+            Regex("neither conforming to the other$"), Regex("^body of '.*', not Boolean$")
         )
     }
 }

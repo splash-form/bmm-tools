@@ -1,6 +1,18 @@
 package org.splashform.bmmCompiler
 
 import org.splashform.bmmModel.definitions.BasicDefinitions
+import elModel.ElDefinitions
+import elModel.metaModel.reference.ElForAll
+import elModel.metaModel.reference.ElThereExists
+import org.splashform.bmmModel.definitions.BmmBuiltins
+import org.splashform.bmmModel.metaModel.feature.BmmTaggedExpression
+import org.splashform.bmmModel.metaModel.metaClass.BmmEnumeration
+import org.splashform.elModel.ElFeatureRef
+import org.splashform.elModel.ElFunctionCall
+import org.splashform.elModel.expression.ElBinaryOperator
+import org.splashform.elModel.expression.ElPredicate
+import org.splashform.elModel.expression.ElTuple
+import org.splashform.elModel.expression.ElUnaryOperator
 import org.splashform.bmmModel.metaModel.feature.BmmAbstractProperty
 import org.splashform.bmmModel.metaModel.feature.BmmFeature
 import org.splashform.bmmModel.metaModel.feature.BmmFunction
@@ -318,31 +330,165 @@ class BmmModelValidator (bmmModel: BmmModel, errorReporter: CompileStatusReporte
             else -> bmmType
         }
 
+    // ------------ Assertions ------------
+
     /**
-     * Validate the assertions of a class.
+     * Validate the types of the assertions of a class (invariants, pre- and post-conditions),
+     * whose names and operators were resolved when built ([BmmExpressionBuilderVisitor]): each
+     * is a `Boolean`, and consistently typed ([validateExpression]). Mismatches are warnings.
      */
     fun validateAssertions(cl: BmmClass) {
-        // pre- and post conditions
-        cl.features.values.forEach { feature ->
-            if (feature is BmmRoutine) {
-                feature.preConditions.forEach { cond ->
-                    validateExpression (cond.expression)
-                }
-                feature.postConditions.forEach { cond ->
-                    validateExpression (cond.expression)
+        cl.features.values.filterIsInstance<BmmRoutine>().forEach { routine ->
+            (routine.preConditions + routine.postConditions).forEach { it -> validateAssertion(cl, it) }
+        }
+        cl.invariants.values.forEach { it -> validateAssertion(cl, it) }
+    }
+
+    private fun validateAssertion(cl: BmmClass, assertion: BmmTaggedExpression) {
+        val expr = assertion.expression
+        val type = expr.knownType()
+        if (type != null && !conforms(type, booleanType))
+            reportWarning(cl, assertion.sourceLine, "assertion '${assertion.name}' is of type ${type.typeName}, not $BOOLEAN")
+        validateExpression(cl, expr, assertion.sourceLine)
+    }
+
+    /**
+     * Validate that the typing of [expr] (in an assertion of [cl], at [sourceLine]) is consistent,
+     * down its operands, scopers and arguments: the arguments of each call conform to its
+     * parameters, with the generic parameters of the type of its target substituted (`has (v: V)`
+     * on `List<CAR>` takes a `CAR`); the operands of `=` and `≠` conform one way or the other; the
+     * body of a `∀`/`∃` is a `Boolean`. Only what is resolved, of known type, is checked.
+     */
+    fun validateExpression(cl: BmmClass, expr: ElExpression, sourceLine: Int) {
+        val validate: (ElExpression) -> Unit = { it -> validateExpression(cl, it, sourceLine) }
+        when (expr) {
+            is ElBinaryOperator -> {
+                validate(expr.leftOperand)
+                validate(expr.rightOperand)
+                if (expr.isResolved)
+                    validateOperator(cl, sourceLine, expr)
+            }
+            is ElUnaryOperator -> validate(expr.operand)
+            is ElForAll, is ElThereExists -> {
+                expr.scoper?.let { it -> validate(it) }
+                val body = expr.agent.closedArgs.items.singleOrNull()?.item
+                body?.let { it -> validate(it) }
+                val bodyType = body?.knownType()
+                if (bodyType != null && !conforms(bodyType, booleanType))
+                    reportWarning(cl, sourceLine, "body of '${expr.name}' over '${expr.scoper?.reference()}' is of type ${bodyType.typeName}, not $BOOLEAN")
+            }
+            is ElFunctionCall -> {
+                expr.scoper?.let { it -> validate(it) }
+                expr.agent.closedArgs.items.forEach { it -> validate(it.item) }
+                if (expr.isResolved) {
+                    val targetType = expr.scoper?.knownType() ?: if (expr.scoper == null) cl.type else null
+                    validateArguments(cl, sourceLine, "'${expr.name}'", expr.agent.functionDefinition, targetType,
+                        expr.agent.closedArgs.items.map { it -> it.item })
                 }
             }
-        }
-        cl.invariants.values.forEach { inv ->
-            validateExpression (inv.expression)
+            is ElFeatureRef -> expr.scoper?.let { it -> validate(it) }
+            is ElPredicate -> validate(expr.operand)
+            is ElTuple -> expr.items.forEach { it -> validate(it.item) }
+            else -> { }
         }
     }
 
     /**
-     * Validate all feature mentions exist; that operators are correctly used; that typing is consistent.
+     * An infix operator: the operands of `=`, `≠` conform one way or the other; else the right
+     * operand conforms to the parameter of the function bound.
      */
-    fun validateExpression(expr: ElExpression) {
-        
+    private fun validateOperator(cl: BmmClass, sourceLine: Int, op: ElBinaryOperator) {
+        val symbol = op.operator.symbols.first()
+        val leftType = op.leftOperand.knownType()
+        val rightType = op.rightOperand.knownType()
+        when {
+            symbol in EQUALITY_SPELLINGS -> {
+                if (leftType != null && rightType != null && !conforms(leftType, rightType) && !conforms(rightType, leftType))
+                    reportWarning(cl, sourceLine, "operands of '$symbol' are of types ${leftType.typeName} and ${rightType.typeName}, neither conforming to the other")
+            }
+            else ->
+                validateArguments(cl, sourceLine, "operator '$symbol'", op.call.agent.functionDefinition, leftType, listOf(op.rightOperand))
+        }
+    }
+
+    /**
+     * Each of [args] of known type conforms to its parameter of [function] (called on a target
+     * of [targetType], if known), with the generic parameters of [targetType] substituted. An
+     * argument of a parameter of function type (an agent, e.g. of `for_all`) is not checked.
+     */
+    private fun validateArguments(cl: BmmClass, sourceLine: Int, description: String, function: BmmFunction,
+                                  targetType: BmmType?, args: List<ElExpression>) {
+        val substitutions = targetType?.let { it -> genericSubstitutions(it) } ?: emptyMap()
+        function.parameters.values.zip(args).forEachIndexed { i, (param, arg) ->
+            val paramType = substituted(param.bmmType, substitutions)
+            val argType = arg.knownType()
+            if (paramType !is BmmFunctionType && argType != null && !conforms(argType, paramType))
+                reportWarning(cl, sourceLine, "argument ${i + 1} of $description is of type ${argType.typeName}, " +
+                    "which does not conform to ${paramType.typeName}")
+        }
+    }
+
+    /**
+     * True if [childType] conforms to [parentType] ([typeConforms]), or would in an expression:
+     * by numeric promotion (`Integer` to `Real`: they are unrelated in openEHR), or as an
+     * enumeration to its underlying type, and back (a literal for an enumeration).
+     */
+    private fun conforms(childType: BmmType, parentType: BmmType): Boolean {
+        val childName = (childType as? BmmModelType)?.definingClass?.name
+        val parentName = (parentType as? BmmModelType)?.definingClass?.name
+        return typeConforms(childType, parentType) ||
+            (childName != null && parentName != null && (
+                NUMERIC_PROMOTIONS[childName]?.contains(parentName) == true ||
+                underlyingTypeName(childType) == parentName ||
+                underlyingTypeName(parentType) == childName))
+    }
+
+    private fun underlyingTypeName(type: BmmType): String? =
+        ((type as? BmmModelType)?.definingClass as? BmmEnumeration)?.underlyingTypeName
+
+    /**
+     * The actual types of the formal generic parameters of the class of [type] and of its
+     * ancestors, by name (the nearest first): for `List<CAR>`, `V` (of `List`, and of
+     * `Container`, which `List<V>` inherits from as `Container<V>`) is `CAR`.
+     */
+    private fun genericSubstitutions(type: BmmType): Map<String, BmmUnitaryType> {
+        val modelType = (if (type is BmmContainerType) containerAsGenericType(type) else type) as? BmmModelType
+        val result = mutableMapOf<String, BmmUnitaryType>()
+        modelType?.let { it -> addGenericSubstitutions(it, result) }
+        return result
+    }
+
+    private fun addGenericSubstitutions(type: BmmModelType, result: MutableMap<String, BmmUnitaryType>) {
+        val substitutions: Map<String, BmmUnitaryType> =
+            if (type is BmmGenericType) type.definingClass.genericParameters.keys.zip(type.genericParameters).toMap() else emptyMap()
+        substitutions.forEach { (name, actual) -> result.putIfAbsent(name, actual) }
+        type.definingClass.inheritanceParents.values.forEach { it ->
+            (substituted(it, substitutions) as? BmmModelType)?.let { parent -> addGenericSubstitutions(parent, result) }
+        }
+    }
+
+    /** The model's `Boolean`, or the placeholder if it has none. */
+    private val booleanType: BmmType by lazy {
+        bmmModel.classDefinitions[BOOLEAN]?.type ?: BmmBuiltins.booleanType
+    }
+
+    private fun reportWarning (bmmClass: BmmClass, sourceLine: Int, msg: String) {
+        errorReporter.reportWarning(bmmClass.metaTypeName, bmmClass.name, sourceLine, msg)
+    }
+
+    companion object {
+        private const val BOOLEAN = BmmBuiltins.BOOLEAN_TYPE_NAME
+
+        /** The spellings of `=` and `≠`, whose operands may conform either way. */
+        private val EQUALITY_SPELLINGS: Set<String> =
+            ElDefinitions.operatorSpellings(ElDefinitions.SYM_EQUAL) + ElDefinitions.operatorSpellings(ElDefinitions.SYM_NOT_EQUAL)
+
+        /** The numeric types each numeric type is promoted to in an expression, by class name. */
+        private val NUMERIC_PROMOTIONS: Map<String, Set<String>> = mapOf(
+            "Integer" to setOf("Integer64", "Real", "Double", "Decimal"),
+            "Integer64" to setOf("Real", "Double", "Decimal"),
+            "Real" to setOf("Double")
+        )
     }
 
     private fun reportError (bmmClass: BmmClass, sourceLine: Int, msg: String) {

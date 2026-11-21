@@ -1,0 +1,57 @@
++---------------------------------------------------------------------------------
+|    description:: EXPR_TYPES class definition — type checks of expressions test example
+|    keywords::    openEHR BMM test schema
+|    author::      Thomas Beale <thomas.beale@ArsSemantica.com>
+|    support::     https://openehr.atlassian.net/issues/
+|    copyright::   Copyright (c) 2026- openEHR Foundation <http://www.openEHR.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++---------------------------------------------------------------------------------
+
+
+import org.openehr:representation;
+
+|
+| Test class for the type checks of assertions (BmmExpressionTypeTest): the first invariants
+| well typed, then one per kind of mismatch.
+|
+class EXPR_TYPES
+
+feature_group ("access")
+
+    prop car : CAR ;
+
+    prop place : LOCATABLE ;
+
+    prop cars : List<CAR> ;
+
+    prop count : Integer ;
+
+    prop ratio : Real ;
+
+    prop label : String ;
+
+    prop initial : Character ;
+
+    func has_car (c: CAR) : Boolean
+        pre_cond
+            car_given: ∃c;
+        post_cond
+            result_boolean: Result = cars.has (c);
+        ;
+
+invariant
+    comparison: count > 0;
+    promotion: ratio < count;
+    substituted_parameter: cars.has (car);
+    for_all_body: ∀c:cars ¦ ∃c.body;
+    equality_either_way: place = car;
+    subtype_argument: has_car (car);
+    character_literal: initial = 'x';
+    not_boolean: count + 1;
+    wrong_argument: has_car (label);
+    wrong_substituted_argument: cars.has (label);
+    wrong_operand: count < label;
+    unrelated_equality: car = label;
+    for_all_not_boolean: ∀c:cars ¦ count;
+
+end

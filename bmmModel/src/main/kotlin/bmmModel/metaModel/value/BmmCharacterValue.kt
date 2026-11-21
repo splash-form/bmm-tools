@@ -4,7 +4,7 @@ import org.splashform.bmmModel.definitions.BmmBuiltins
 import org.splashform.bmmModel.metaModel.type.BmmSimpleType
 
 /**
- * Meta-type for a String value, for which type is fixed to the BmmType representing String.
+ * Meta-type for a Character value, for which type is fixed to the BmmType representing Character.
  */
 class BmmCharacterValue(aValueLiteral: String) : BmmPrimitiveValue(aValueLiteral) {
 
@@ -13,7 +13,7 @@ class BmmCharacterValue(aValueLiteral: String) : BmmPrimitiveValue(aValueLiteral
     /**
      * Declared or inferred static type of the entity
      */
-    override var bmmType: BmmSimpleType = BmmBuiltins.stringType
+    override var bmmType: BmmSimpleType = BmmBuiltins.characterType
 
     /**
      * The actual value
