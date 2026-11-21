@@ -156,7 +156,7 @@ private fun FrameWindowScope.WorkbenchMenuBar(app: WorkbenchApp, workbenchWindow
                 }
             }
             // edits not saved are kept, as are the tabs open
-            Item("Reload", shortcut = KeyShortcut(Key.R, ctrl = true), enabled = state.repositoryPath != null && !state.isBusy) {
+            Item("Reload", shortcut = KeyShortcut(Key.F5), enabled = state.repositoryPath != null && !state.isBusy) {
                 scope.launch { state.reloadRepository() }
             }
             Separator()

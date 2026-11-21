@@ -146,7 +146,7 @@ private fun SourceBar(state: SourceEditorState) {
                 BarLink("Save (Ctrl+S)") { state.save() }
             }
             else -> Text(
-                "Ctrl+Space: complete   Ctrl+click: open type",
+                "Ctrl+Space: complete   Ctrl+click: open type   Ctrl+F: find   Ctrl+R: replace",
                 modifier = Modifier.padding(start = 12.dp),
                 maxLines = 1,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
