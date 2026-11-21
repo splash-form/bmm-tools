@@ -3,6 +3,7 @@ package org.splashform.bmmModel.metaModel.feature
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.type.BmmFunctionType
+import org.splashform.bmmModel.metaModel.type.BmmParameterType
 import org.splashform.bmmModel.metaModel.type.BmmTupleType
 import org.splashform.bmmModel.metaModel.type.BmmType
 
@@ -12,12 +13,22 @@ import org.splashform.bmmModel.metaModel.type.BmmType
 class BmmFunction(name: String, documentation: String, aBmmType: BmmType , abstractFlag: Boolean) :
     BmmRoutine(name, documentation, aBmmType, abstractFlag) {
 
+    /**
+     * A copy of [other], with its result type, and the type of each parameter that is the formal
+     * generic parameter [genericParamName], substituted by [substType]; its alias, scope and
+     * assertions are those of [other].
+     */
     constructor(other: BmmFunction, genericParamName: String, substType: BmmType):
         this(other.name, other.documentation, substType, other.isAbstract) {
-            parameters.values.forEach { param ->
-                if (name == genericParamName)
-                    param.bmmType.substituteFormalGenericType(genericParamName, substType)
+            other.parameters.values.forEach { it ->
+                val paramType = it.bmmType
+                val isFormal = paramType is BmmParameterType && paramType.name == genericParamName
+                addParameter(BmmParameter(it.name, if (isFormal) substType else paramType))
             }
+            operatorDefinition = other.operatorDefinition
+            scope = other.scope
+            preConditions.addAll(other.preConditions)
+            postConditions.addAll(other.postConditions)
         }
 
     // ------------ Access ------------

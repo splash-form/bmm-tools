@@ -32,6 +32,9 @@ object ElDefinitions {
     const val SYM_THERE_EXISTS_TEXT = "there_exists" ;
     const val SYM_THERE_EXISTS_SYMBOL = "∃" ;
 
+    const val SYM_EQUAL = "=" ;
+    const val SYM_NOT_EQUAL = "≠" ;
+
 //    const val SYM_MATCHES  = "matches" | "is_in" | "∈" ;
 
     /**
@@ -39,5 +42,32 @@ object ElDefinitions {
      */
     const val SYM_DOUBLE_MINUS= "--" ;
     const val SYM_DOUBLE_PLUS= "++" ;
+
+    /**
+     * The spellings of the operator tokens of the EL lexer (and of `SymbolsLexer`), each set those
+     * of one token, of which the `alias` of a function may list only some (`"and", "∧"`, not `AND`):
+     * an operator is bound to a function whose alias has any spelling of its token. `%` is the
+     * modulo operator, aliased `mod` in the models.
+     */
+    val OPERATOR_SPELLINGS: List<Set<String>> = listOf(
+        setOf("and", "AND", "∧"),
+        setOf("or", "OR", "∨"),
+        setOf("xor", "XOR", "⊻"),
+        setOf("not", "NOT", "~", "¬"),
+        setOf("implies", "⇒", "→"),
+        setOf("⇔", "↔"),
+        setOf("for_all", "for all", "∀"),
+        setOf("there_exists", "there exists", "∃"),
+        setOf("<=", "≤"),
+        setOf(">=", "≥"),
+        setOf("/=", "!=", "≠"),
+        setOf("%", "mod")
+    )
+
+    /**
+     * All the spellings of the operator token spelt [symbol]: [symbol] alone if it has no others.
+     */
+    fun operatorSpellings(symbol: String): Set<String> =
+        OPERATOR_SPELLINGS.firstOrNull { it -> symbol in it } ?: setOf(symbol)
 
 }

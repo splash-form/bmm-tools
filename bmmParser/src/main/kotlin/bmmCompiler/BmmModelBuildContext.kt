@@ -39,6 +39,12 @@ class BmmModelBuildContext() {
      */
     var bmmImports: MutableMap<String, Pair<String, BmmlParser.BmmModuleImportIdContext>> = mutableMapOf()
 
+    /**
+     * The operators valid on objects of any type, of the model's `Boolean` and `Any`: only
+     * available once the classes are built (pass 2).
+     */
+    val builtinOperators: BmmBuiltinOperators by lazy { BmmBuiltinOperators { it -> bmmClass(it) } }
+
     fun bmmClassAstContext(className: String): BmmClassBuildContext? {
         if (bmmClassAsts.containsKey(className))
             return bmmClassAsts[className]

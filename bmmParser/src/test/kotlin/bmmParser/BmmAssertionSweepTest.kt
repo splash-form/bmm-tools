@@ -1,15 +1,23 @@
 package bmmParser
 
+import org.splashform.bmmModel.metaModel.feature.BmmRoutine
 import org.splashform.bmmRepository.BmmRepository
+import org.splashform.elModel.ElFeatureRef
+import org.splashform.elModel.ElFunctionCall
+import org.splashform.elModel.expression.ElBinaryOperator
+import org.splashform.elModel.expression.ElExpression
+import org.splashform.elModel.expression.ElOperator
+import org.splashform.elModel.expression.ElUnaryOperator
 import org.splashform.grammarUtils.LogLevel
 import java.io.File
 import kotlin.test.Test
 
 /**
- * A sweep of the warnings of name resolution in the expressions of the BMM models of the sibling
- * checkouts `~/openEHR/openehr-bmm` and `~/Splash/splashlang/splashlang-bmm` (each skipped if
- * absent): prints their counts by kind, and the warnings themselves, as a picture of what is not
- * resolved. Asserts nothing yet.
+ * A sweep of the warnings of name resolution and operator binding in the expressions (the
+ * assertions) of the BMM models of the sibling checkouts `~/openEHR/openehr-bmm` and
+ * `~/Splash/splashlang/splashlang-bmm` (each skipped if absent): prints the counts of the warnings
+ * by kind, and the warnings themselves, as a picture of what is not resolved, and the numbers of
+ * operators bound and not. Asserts nothing yet.
  */
 class BmmAssertionSweepTest {
 
@@ -34,6 +42,24 @@ class BmmAssertionSweepTest {
         warnings.groupingBy { it -> kindOf(it) }.eachCount().toList().sortedByDescending { it -> it.second }
             .forEach { (kind, count) -> println("%5d  %s".format(count, kind)) }
         warnings.forEach { it -> println("  $it") }
+
+        val classes = repo.bmmModels.values.flatMap { it -> it.classDefinitions.values }.distinctBy { it -> it.name }
+        val assertions = classes.flatMap { bmmClass ->
+            bmmClass.invariants.values + bmmClass.features.values.filterIsInstance<BmmRoutine>().flatMap { it -> it.preConditions + it.postConditions }
+        }
+        val operators = assertions.flatMap { it -> operatorsOf(it.expression) }
+        println("==== ${File(path).name}: ${operators.size} operators in ${assertions.size} assertions, " +
+            "${operators.count { it -> it.isResolved }} bound, ${operators.count { it -> !it.isResolved }} not")
+    }
+
+    /** The operators in [expr], down its operands, scopers and arguments. */
+    private fun operatorsOf(expr: ElExpression): List<ElOperator> = when (expr) {
+        is ElBinaryOperator -> listOf(expr) + operatorsOf(expr.leftOperand) + operatorsOf(expr.rightOperand)
+        is ElUnaryOperator -> listOf(expr) + operatorsOf(expr.operand)
+        is ElFunctionCall -> (expr.scoper?.let { it -> operatorsOf(it) } ?: emptyList()) +
+            expr.agent.closedArgs.items.flatMap { it -> operatorsOf(it.item) }
+        is ElFeatureRef -> expr.scoper?.let { it -> operatorsOf(it) } ?: emptyList()
+        else -> emptyList()
     }
 
     private fun isResolutionWarning(message: String): Boolean = RESOLUTION_PATTERNS.any { it -> it.containsMatchIn(message) }
@@ -48,7 +74,8 @@ class BmmAssertionSweepTest {
     companion object {
         private val RESOLUTION_PATTERNS = listOf(
             Regex("^no (feature|function) '"), Regex("is not a function$"), Regex("is a procedure"),
-            Regex("argument\\(s\\), not"), Regex("^'Result'"), Regex("not a container$"), Regex("did you mean")
+            Regex("argument\\(s\\), not"), Regex("^'Result'"), Regex("not a container$"), Regex("did you mean"),
+            Regex("^no (infix|prefix) operator '")
         )
     }
 }

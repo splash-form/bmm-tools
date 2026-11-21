@@ -24,16 +24,27 @@ abstract class ElOperator(operator: BmmOperator) : ElExpression() {
     var operator: BmmOperator = operator
 
     /**
-     * The function call that this operator expression is equivalent to.
+     * The function call that this operator expression is equivalent to: a call of the function
+     * of the type of the left operand (the only one, of a prefix operator) aliased by the
+     * operator, with the other operands as its arguments. The left operand, its target, is held
+     * by the operator. Not set if the operator is not resolved.
      */
     lateinit var call: ElFunctionCall
+
+    // ------------ Status Report ------------
+
+    /**
+     * True if the operator is bound to a function.
+     */
+    val isResolved: Boolean
+        get() = ::call.isInitialized && call.isResolved
 
     // ------------ Access ------------
 
     /**
-     * The operator definition from the model.
+     * The operator definition from the model, if resolved.
      */
-    fun operatorDefinition(): BmmOperator? = call.agent.functionDefinition?.operatorDefinition
+    fun operatorDefinition(): BmmOperator? = if (isResolved) call.agent.functionDefinition.operatorDefinition else null
 
     // ------------ Access ------------
 

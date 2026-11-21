@@ -7,6 +7,7 @@ import org.splashform.bmmModel.metaModel.feature.BmmContainerProperty
 import org.splashform.bmmModel.metaModel.feature.BmmFunction
 import org.splashform.bmmModel.metaModel.feature.BmmIndexedContainerProperty
 import org.splashform.bmmModel.metaModel.feature.BmmOperator
+import org.splashform.bmmModel.metaModel.feature.BmmOperatorPosition
 import org.splashform.bmmModel.metaModel.feature.BmmParameter
 import org.splashform.bmmModel.metaModel.feature.BmmProcedure
 import org.splashform.bmmModel.metaModel.feature.BmmProperty
@@ -384,12 +385,15 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
 
     /**
      * bmmAliasBlock: SYM_ALIAS bmmAliasId ( ',' bmmAliasId )* ';' ;
+     * The operator is prefix if the function has no parameters (`¬`, unary `-`), else infix.
      */
     override fun visitBmmAliasBlock(ctx: BmmlParser.BmmAliasBlockContext) {
         val symbols = ctx.bmmAliasId().map { bmmAliasId ->
             bmmAliasId.STRING().text.removePrefix("\"").removeSuffix("\"")
         }
-        bmmFunction.operatorDefinition = BmmOperator (symbols)
+        bmmFunction.operatorDefinition = BmmOperator (symbols).also { it ->
+            it.position = if (bmmFunction.parameters.isEmpty()) BmmOperatorPosition.PREFIX else BmmOperatorPosition.INFIX
+        }
     }
 
     override fun visitBmmAliasId(ctx: BmmlParser.BmmAliasIdContext) {

@@ -1,0 +1,49 @@
++---------------------------------------------------------------------------------
+|    description:: EXPR_OPS class definition — binding of operators in expressions test example
+|    keywords::    openEHR BMM test schema
+|    author::      Thomas Beale <thomas.beale@ArsSemantica.com>
+|    support::     https://openehr.atlassian.net/issues/
+|    copyright::   Copyright (c) 2026- openEHR Foundation <http://www.openEHR.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++---------------------------------------------------------------------------------
+
+
+import org.openehr:representation;
+
+|
+| Test class for the binding of operators to the functions they alias (BmmOperatorBindingTest):
+| one invariant per rule, the last two with operators that do not bind.
+|
+class EXPR_OPS
+
+feature_group ("access")
+
+    prop car : CAR ;
+
+    prop count : Integer ;
+
+    prop ratio : Real ;
+
+    prop flag : Boolean ;
+
+    prop other_flag : Boolean ;
+
+invariant
+    infix_integer: count < 4;
+    inherited_alias: count >= 0;
+    other_spelling: count ≥ 0;
+    token_spelling: flag AND other_flag;
+    prefix_not: not flag;
+    nested: (count + 1) * 2 > 3;
+    string_operand: car.body.model < "x";
+    literal_left: 0 < count;
+    real_literal: ratio < 1.5;
+    modulo: count % 2 = 0;
+    builtin_equal: car.body.model = "x";
+    builtin_not_equal: count ≠ 0;
+    builtin_exists: ∃car;
+    matches_operand: ∃car ⇒ count ∈ {|0..4|};
+    no_operator: car < car;
+    unresolved_operand: truck < 3;
+
+end

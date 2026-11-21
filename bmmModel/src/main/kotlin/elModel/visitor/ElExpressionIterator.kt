@@ -264,12 +264,12 @@ class ElExpressionIterator(private val visitor: ElExpressionVisitor) {
         visitor.exitElAttached(attached)
     }
 
+    /**
+     * The operands of an operator are visited, not its equivalent call ([ElOperator.call]), whose
+     * arguments are the same operands, and which is not set if the operator is not resolved.
+     */
     private fun visitOperator(operator: ElOperator) {
         visitor.enterElOperator(operator)
-
-        // Visit the equivalent function call
-        visitFunctionCall(operator.call)
-
         visitor.exitElOperator(operator)
     }
 
@@ -278,9 +278,6 @@ class ElExpressionIterator(private val visitor: ElExpressionVisitor) {
 
         // Visit the operand
         visitExpression(unaryOp.operand)
-
-        // Visit the equivalent function call
-        visitFunctionCall(unaryOp.call)
 
         visitor.exitElUnaryOperator(unaryOp)
     }
@@ -293,9 +290,6 @@ class ElExpressionIterator(private val visitor: ElExpressionVisitor) {
 
         // Visit right operand
         visitExpression(binaryOp.rightOperand)
-
-        // Visit the equivalent function call
-        visitFunctionCall(binaryOp.call)
 
         visitor.exitElBinaryOperator(binaryOp)
     }

@@ -2,6 +2,7 @@ package org.splashform.bmmCompiler
 
 import org.antlr.v4.kotlinruntime.ParserRuleContext
 import org.antlr.v4.kotlinruntime.misc.Interval
+import org.antlr.v4.kotlinruntime.tree.TerminalNode
 import org.splashform.bmmModel.definitions.BasicDefinitions
 import org.splashform.bmmModel.definitions.BmmBuiltins
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
@@ -401,5 +402,9 @@ abstract class BmmTypeBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext,
     fun reportWarning (ctx: ParserRuleContext, msg: String) {
         val line: Int = if (ctx.start != null) ctx.start!!.line else -1
         errorReporter.reportWarning(bmmClassBuildCtx.bmmClass.metaTypeName, bmmClassBuildCtx.bmmClass.name, line, msg)
+    }
+
+    fun reportWarning (node: TerminalNode, msg: String) {
+        errorReporter.reportWarning(bmmClassBuildCtx.bmmClass.metaTypeName, bmmClassBuildCtx.bmmClass.name, node.symbol.line, msg)
     }
 }

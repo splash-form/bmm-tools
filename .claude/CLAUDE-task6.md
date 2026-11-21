@@ -138,6 +138,33 @@ once a sweep over openehr-bmm and splashlang-bmm is clean.
      `terminology()`/`code_set()`, `Iso8601_date_time` using `Iso8601_time`'s functions).
      Unit tests: `BmmExpressionResolutionTest`, on the test class `EXPR_REFS`.
 3. Operators bound to their aliased functions, with the built-in fallbacks.
+   Done as follows:
+   * An operator is bound, when built, to the function of the type of its left operand (the only
+     one of a prefix operator) whose `alias` has any spelling of its token
+     (`ElDefinitions.OPERATOR_SPELLINGS`: `AND` binds `alias "and", "∧"`; `%` binds `mod`), with as
+     many parameters as it has other operands (which tells unary from binary `-`): an index of
+     (alias, number of parameters) → function per type. `ElOperator.call` is the call of that
+     function, with the other operands as its arguments (the left operand, its target, held by
+     the operator); `ElOperator.isResolved` tells whether it is set. `BmmOperator.position` is now
+     set by pass 1 (prefix if no parameters).
+   * Built-ins (`BmmBuiltinOperators`, of the model's `Boolean` and `Any`): `=` (`equal`), `≠`
+     (`not_equal`) and the prefix `∃` (`is_attached`), used if the type has no function of that
+     alias, and whatever the type of the operand (also if not known).
+   * Literals are typed by the model's classes (`Integer`, `String`; `Decimal` → `Real`, `Date` →
+     `Iso8601_date` etc. in openEHR), not the `BmmBuiltins` placeholders.
+   * `x matches {…}` (`∈`) is built as an `ElMatches` of `x`, typed as the model's `Boolean` (it
+     was not built, which left the operand stack wrong); its constraint is not built yet.
+   * An operator not bound is warned ("no infix operator '<' in type CAR") only if the type of
+     its target is known; unbound silently if not (an unresolved operand, already warned).
+   * Fixed: the copy of a function made by generic substitution (`BmmGenericType`) lost its
+     parameters and alias. `ElExpressionIterator` no longer visits `ElOperator.call` (its
+     arguments are the operands, visited already).
+   * Sweep: openehr-bmm 550 operators in 309 assertions, 515 bound, 1 warned (`time - width`:
+     `DV_DATE_TIME.subtract` has no `alias "-"`), 34 with an unresolved operand; splashlang-bmm
+     235, 229 bound, 6 with an unresolved operand. Unit tests: `BmmOperatorBindingTest`, on
+     the test class `EXPR_OPS`.
+   * Not yet: `ElMatches.evalType()` and `ElPredicate` still give the placeholder `Boolean`;
+     unary `-` has no syntax in expressions; the ternary `?:` is not built.
 4. Type checks.
 
 # Testing

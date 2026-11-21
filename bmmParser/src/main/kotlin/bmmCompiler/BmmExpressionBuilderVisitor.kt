@@ -15,6 +15,7 @@ import org.splashform.bmmModel.metaModel.feature.BmmSelf
 import org.splashform.bmmModel.metaModel.feature.BmmStatic
 import org.splashform.bmmModel.metaModel.feature.BmmVariable
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaModel.metaClass.BmmSimpleClass
 import org.splashform.bmmModel.metaModel.type.BmmContainerType
 import org.splashform.bmmModel.metaModel.type.BmmGenericType
 import org.splashform.bmmModel.metaModel.type.BmmIndexedContainerType
@@ -46,7 +47,9 @@ import org.splashform.elModel.agent.ElFunctionAgent
 import org.splashform.elModel.expression.ElBinaryOperator
 import org.splashform.elModel.expression.ElExpression
 import org.splashform.elModel.expression.ElLiteral
+import org.splashform.elModel.expression.ElMatches
 import org.splashform.elModel.expression.ElOperator
+import org.splashform.elModel.expression.ElPredicate
 import org.splashform.elModel.expression.ElTuple
 import org.splashform.elModel.expression.ElTupleItem
 import org.splashform.elModel.expression.ElUnaryOperator
@@ -250,11 +253,7 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
 
         var accumulator = operands[0]
         for (i in opSymbol.indices) {
-            accumulator = ElBinaryOperator(
-                BmmOperator(listOf<String>(opSymbol[i].text)),
-                accumulator,
-                operands[i + 1]
-            )
+            accumulator = binaryOperator(opSymbol[i], accumulator, operands[i + 1])
             Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "$methodTag($i): built $accumulator" }
         }
 
@@ -272,10 +271,7 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
 
         // SYM_NOT is optional - if absent, the operand built by visitChildren is left untouched
         if (symNot != null) {
-            val newElUnop = ElUnaryOperator(BmmOperator(listOf<String>(symNot.text)),
-                ElLiteral(BmmBooleanValue(BmmBuiltins.BOOLEAN_FALSE_VALUE)))
-
-            newElUnop.operand = elExpression.peek()
+            val newElUnop = unaryOperator(symNot, elExpression.peek())
             popElExpression("visitElExprNot(1): POP operand")
 
             // push the new expr for subsequent use
@@ -325,11 +321,12 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
     }
 
     /**
-     * TODO - formerly visitElArithmeticConstraintExpr / visitElGeneralConstraintExpr, merged
-     * into one alternative since cObjectMatcher is a strict superset of cInlineOrderedObject.
+     * elExprMatches: elValueGenerator SYM_MATCHES '{' cInlinePrimitiveObject '}' ; built as an
+     * [ElMatches] of the value generator (a Boolean); the constraint is not built yet.
      */
     override fun visitElExprMatches(ctx: BmmlParser.ElExprMatchesContext) {
-        visitChildren(ctx)
+        val matches = ElMatches(buildValueGenerator(ctx.elValueGenerator()))
+        pushElExpression(matches, "visitElExprMatches: PUSH ${matches.operand.reference()} matches")
     }
 
     /**
@@ -358,12 +355,9 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
      * Build a unary operator expression representing ∃expr
      */
     override fun visitElExprVoidComparison(ctx: BmmlParser.ElExprVoidComparisonContext) {
-        val newElUnop = ElUnaryOperator(BmmOperator(listOf<String>(ctx.SYM_THERE_EXISTS()!!.text)),
-            ElLiteral(BmmBooleanValue(BmmBuiltins.BOOLEAN_FALSE_VALUE)))
-
         visitChildren(ctx)
 
-        newElUnop.operand = elExpression.peek()
+        val newElUnop = unaryOperator(ctx.SYM_THERE_EXISTS()!!, elExpression.peek())
         popElExpression("visitElVoidComparison(1): POP operand")
 
         // push the new expr for subsequent use
@@ -448,6 +442,72 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
      */
     override fun visitElSimpleTerminal(ctx: BmmlParser.ElSimpleTerminalContext) {
         visitChildren(ctx)
+    }
+
+    // ---- Operators: bound to the functions they alias ----
+
+    private fun binaryOperator(token: TerminalNode, left: ElExpression, right: ElExpression): ElBinaryOperator {
+        val operator = ElBinaryOperator(BmmOperator(listOf(token.text)), left, right)
+        bindOperator(token, operator, left, listOf(right))
+        return operator
+    }
+
+    private fun unaryOperator(token: TerminalNode, operand: ElExpression): ElUnaryOperator {
+        val operator = ElUnaryOperator(BmmOperator(listOf(token.text)), operand)
+        bindOperator(token, operator, operand, emptyList())
+        return operator
+    }
+
+    /**
+     * Binds [operator], spelt [token], to the function of the type of [target] (its left operand,
+     * or only one) aliased by any spelling of the token, with as many parameters as [args] (none
+     * for a prefix operator, which tells unary from binary `-`), called on [target] with [args];
+     * else to the built-in function of that alias ([BmmBuiltinOperators]: `=`, `≠`, `∃`), valid
+     * whatever the type of [target]. Not bound, and warned, if neither has one and the type of
+     * [target] is known; silently if not known.
+     */
+    private fun bindOperator(token: TerminalNode, operator: ElOperator, target: ElExpression, args: List<ElExpression>) {
+        val symbol = token.text
+        val targetType = typeOf(target)
+        val function = targetType?.let { it -> operatorFunction(it, symbol, args.size) }
+            ?: bmmModelBuildContext.builtinOperators.function(symbol, args.size)
+        when {
+            function != null -> {
+                val call = ElFunctionCall(function.name, ElFunctionAgent(function.name))
+                call.agent.definition = function
+                call.agent.closedArgs = ElTuple(args.map { it -> ElTupleItem(it) })
+                operator.call = call
+            }
+            targetType != null -> {
+                val position = if (args.isEmpty()) "prefix" else "infix"
+                reportWarning(token, "no $position operator '$symbol' in type ${targetType.typeName}")
+            }
+        }
+    }
+
+    /**
+     * The function of [type] aliased by any spelling of the operator [symbol], with [arity]
+     * parameters, if any.
+     */
+    private fun operatorFunction(type: BmmType, symbol: String, arity: Int): BmmFunction? {
+        val index = operatorIndexes.getOrPut(type.typeName) {
+            featuresOf(type).values.filterIsInstance<BmmFunction>().flatMap { function ->
+                function.operatorDefinition?.symbols?.map { it -> Pair(Pair(it, function.parameters.size), function) } ?: emptyList()
+            }.toMap()
+        }
+        return ElDefinitions.operatorSpellings(symbol).firstNotNullOfOrNull { it -> index[Pair(it, arity)] }
+    }
+
+    /**
+     * The model's type for the type of a [literal], a [BmmBuiltins] placeholder (a featureless
+     * class, not in the model), if the model has a class of that name, or of one of its other
+     * names ([LITERAL_TYPE_NAMES]: openEHR's `Real`, `Iso8601_date` etc.).
+     */
+    private fun modelTyped(literal: ElLiteral) {
+        val value = literal.value as? BmmPrimitiveValue ?: return
+        val names = LITERAL_TYPE_NAMES[value.bmmType.typeName] ?: listOf(value.bmmType.typeName)
+        val modelClass = names.firstNotNullOfOrNull { it -> bmmModelBuildContext.bmmClass(it) } as? BmmSimpleClass
+        modelClass?.let { it -> value.bmmType = it.type }
     }
 
     // ---- References: built resolved, in the scope of the expression ----
@@ -703,6 +763,18 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
 
         /** The call of the precursor of a routine, i.e. its inherited version. */
         private const val SUPER_CALL = "super"
+
+        /**
+         * The names of the classes of the types of literals, by the name of their [BmmBuiltins]
+         * placeholder, in the Splash models, then openEHR's.
+         */
+        private val LITERAL_TYPE_NAMES: Map<String, List<String>> = mapOf(
+            BmmBuiltins.DECIMAL_TYPE_NAME to listOf(BmmBuiltins.DECIMAL_TYPE_NAME, "Real"),
+            BmmBuiltins.DATE_TYPE_NAME to listOf(BmmBuiltins.DATE_TYPE_NAME, "Iso8601_date"),
+            BmmBuiltins.TIME_TYPE_NAME to listOf(BmmBuiltins.TIME_TYPE_NAME, "Iso8601_time"),
+            BmmBuiltins.DATE_TIME_TYPE_NAME to listOf("Date_time", BmmBuiltins.DATE_TIME_TYPE_NAME, "Iso8601_date_time"),
+            BmmBuiltins.DURATION_TYPE_NAME to listOf(BmmBuiltins.DURATION_TYPE_NAME, "Iso8601_duration")
+        )
     }
 
     /**
@@ -719,7 +791,16 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
         else -> typeOf(scoper)?.let { it -> FeatureScope(featuresOf(it), "type ${it.typeName}") }
     }
 
-    private fun typeOf(ref: ElValueGenerator): BmmType? = if (ref.isResolved) ref.evalType() else null
+    /**
+     * The type of [expr], if known: if it is resolved (a reference or an operator) or a literal.
+     */
+    private fun typeOf(expr: ElExpression): BmmType? = when (expr) {
+        is ElValueGenerator -> if (expr.isResolved) expr.evalType() else null
+        is ElOperator -> if (expr.isResolved) expr.evalType() else null
+        is ElLiteral -> expr.evalType()
+        is ElPredicate -> bmmModelBuildContext.builtinOperators.booleanType
+        else -> null
+    }
 
     /**
      * The features of [type], for a reference: for a container type, those of its container class,
@@ -1442,6 +1523,9 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
 
     private var inPrecondition: Boolean = false
 
+    /** The functions aliased by operators of each type met, by alias and number of parameters, by type name. */
+    private val operatorIndexes: MutableMap<String, Map<Pair<String, Int>, BmmFunction>> = mutableMapOf()
+
     private var primitiveValues: MutableList<BmmPrimitiveValue> = mutableListOf()
 
     private val elExpression: Stack<ElExpression> = Stack<ElExpression>()
@@ -1454,7 +1538,12 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
         elExpression.pop()
     }
 
+    /**
+     * Pushes [expr], a literal typed by the model's type ([modelTyped]).
+     */
     private fun pushElExpression (expr: ElExpression, msg: String) {
+        if (expr is ElLiteral)
+            modelTyped(expr)
         elExpression.push (expr)
         Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + msg }
         elExpressionStackDebugIndent += 1
