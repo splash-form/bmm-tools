@@ -7,6 +7,8 @@ import org.splashform.bmmModel.metaModel.model.BmmPackageMetadata
 import org.splashform.bmmModel.metaModel.model.readBmmPackageMetadata
 import org.antlr.v4.kotlinruntime.CharStreams
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaModel.metaClass.BmmSimpleClass
+import org.splashform.bmmModel.metaModel.metaClass.BmmSourceArtifact
 import org.splashform.bmmParser.BmmlReader
 import org.splashform.grammarUtils.LogLevel
 import org.splashform.util.BmmBuilderException
@@ -143,7 +145,7 @@ class BmmModelBuilder(
                         it.qualifiedMessage()
                     )
                 }
-                // throw BmmBuilderException("  Parse failed")
+                addStubClass(artefactName, childFile, component, parentPkg)
             } else {
                 if (reader.errors.hasWarnings()) {
                     // Logger.warn{"WARNINGS:  ------------- ${childFile.shortPath(4)} ------------"}
@@ -164,6 +166,21 @@ class BmmModelBuilder(
             }
         }
         debugDepth--
+    }
+
+    /**
+     * Add to [parentPkg] an empty class named [className] for [file], which has syntax errors: the
+     * parse tree of its class (if the parser got as far as its declaration) is dropped, as it may
+     * be incomplete, so the class is not built; but the file is still in the model, with its
+     * errors, and references to the class resolve (see [BmmModelBuildContext.stubClasses]).
+     */
+    private fun addStubClass(className: String, file: File, component: String, parentPkg: BmmPackage) {
+        bmmModelBuildContext.bmmClassAsts.remove(className)
+        bmmModelBuildContext.bmmEnumAsts.remove(className)
+        val stub = BmmSimpleClass(BmmSourceArtifact(file.canonicalPath), className, "", false)
+        stub.component = component
+        bmmModelBuildContext.stubClasses[className] = stub
+        bmmModel.addClassDefinition(stub, parentPkg)
     }
 
     /**

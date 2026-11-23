@@ -16,6 +16,14 @@ class BmmModelBuildContext() {
 
     var bmmEnumAsts: MutableMap<String, BmmEnumerationBuildContext> = mutableMapOf()
 
+    /**
+     * The classes standing for source files that could not be parsed (see
+     * [BmmModelBuilder.parseBmmFile]), by name: empty, not built from a parse tree, so that the
+     * file is still in the model (e.g. shown, with its syntax errors, in the class tree of the
+     * workbench), and that references to the class resolve.
+     */
+    val stubClasses: MutableMap<String, BmmClass> = mutableMapOf()
+
     //val errorReporter: BmmStatusReporter = BmmStatusReporter(modelName)
 
     /**
@@ -65,11 +73,11 @@ class BmmModelBuildContext() {
         else if (bmmEnumAsts.containsKey(className))
             return bmmEnumAsts[className]!!.bmmEnumeration
         else
-            return null
+            return stubClasses[className]
     }
 
     fun hasBmmClass(className: String): Boolean {
-        return bmmClassAsts.containsKey(className) || bmmEnumAsts.containsKey(className)
+        return bmmClassAsts.containsKey(className) || bmmEnumAsts.containsKey(className) || stubClasses.containsKey(className)
     }
 
     fun addType(type: BmmType) {
