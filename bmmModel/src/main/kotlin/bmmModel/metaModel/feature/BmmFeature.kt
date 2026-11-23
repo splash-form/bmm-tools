@@ -1,5 +1,6 @@
 package org.splashform.bmmModel.metaModel.feature
 
+import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.metaClass.BmmEntity.Companion.ENTITY_CATEGORY_AXIS_DELIMITER
 import org.splashform.bmmModel.metaModel.model.BmmFormalElement
 import org.splashform.bmmModel.metaModel.type.BmmType
@@ -10,7 +11,7 @@ import org.splashform.bmmModel.metaModel.type.BmmType
 abstract class BmmFeature(name: String, documentation: String, aBmmType: BmmType) :
     BmmFormalElement(name, documentation, aBmmType)
 {
-    // var scope: BmmClass? = null
+    lateinit var scope: BmmClass
 
     // ------------ Access ------------
 

@@ -18,10 +18,14 @@ abstract class BmmProperty(name: String, documentation: String, aBmmType: BmmTyp
     // ------------ Initialisation ------------
         // Copy constructor
     protected constructor(other: BmmProperty) :
-            this(other.name, other.documentation, other.bmmType, other.isNullable)
+            this(other.name, other.documentation, other.bmmType, other.isNullable) {
+                scope = other.scope
+            }
 
     protected constructor(other: BmmProperty, aBmmType: BmmType) :
-            this(other.name, other.documentation, aBmmType, other.isNullable)
+            this(other.name, other.documentation, aBmmType, other.isNullable) {
+                scope = other.scope
+            }
 
     // ------------ Identification ------------
 

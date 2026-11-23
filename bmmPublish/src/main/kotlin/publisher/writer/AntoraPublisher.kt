@@ -97,7 +97,7 @@ object AntoraPublisher {
                     bmmVisitor.flatView = true
                     publishView(
                         bmmVisitor,
-                        cl.asFlat(),
+                        cl.asFlat(false),
                         "$absTargDir${File.separator}${cl.classRelFilePathFlat(fileExt)}"
                     )
 

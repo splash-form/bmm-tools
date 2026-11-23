@@ -19,7 +19,9 @@ class BmmFunction(name: String, documentation: String, aBmmType: BmmType , abstr
      * assertions are those of [other].
      */
     constructor(other: BmmFunction, genericParamName: String, substType: BmmType):
-        this(other.name, other.documentation, substType, other.isAbstract) {
+        this(other.name, other.documentation, substType, other.isAbstract)
+    {
+            scope = other.scope
             other.parameters.values.forEach { it ->
                 val paramType = it.bmmType
                 val isFormal = paramType is BmmParameterType && paramType.name == genericParamName

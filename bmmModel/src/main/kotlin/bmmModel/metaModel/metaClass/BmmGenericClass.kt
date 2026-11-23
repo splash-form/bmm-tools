@@ -107,11 +107,11 @@ class BmmGenericClass(srcDesc: BmmSourceArtifact, name: String, documentation: S
     /**
      * inheritance flattened form of class
      */
-    override fun asFlat():BmmClass {
-        if (_flatCache == null) {
-            val flattener = BmmClassFlattener(this)
-            _flatCache = flattener.flatten()
-        }
+    override fun asFlat(includeAny: Boolean):BmmClass {
+        if (!includeAny)
+            return BmmClassFlattener(this).flatten(false)
+        if (_flatCache == null)
+            _flatCache = BmmClassFlattener(this).flatten(true)
         return _flatCache!!
     }
 }

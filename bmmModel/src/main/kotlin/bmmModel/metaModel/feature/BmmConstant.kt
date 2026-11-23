@@ -1,5 +1,6 @@
 package org.splashform.bmmModel.metaModel.feature
 
+import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.type.BmmType
 import org.splashform.elModel.expression.ElExpression
 
@@ -16,6 +17,7 @@ class BmmConstant(name: String, documentation: String, aBmmType: BmmType, expres
     // copy constructor
     constructor(other: BmmConstant, substType: BmmType):
             this(other.name, other.documentation, substType, other.generator) {
+        scope = other.scope
     }
 
     /**

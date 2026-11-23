@@ -1,6 +1,7 @@
 package org.splashform.bmmModel.metaModel.feature
 
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
+import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.type.BmmContainerType
 import org.splashform.grammarUtils.model.MultiplicityInterval
 
@@ -15,10 +16,14 @@ open class BmmContainerProperty(aName: String, aDoc: String, aType: BmmContainer
     // ------------ Initialisation ------------
 
     constructor(other: BmmContainerProperty) :
-            this(other.name, other.documentation, other.containerBmmType, other.isContainer)
+            this(other.name, other.documentation, other.containerBmmType, other.isContainer) {
+                scope = other.scope
+            }
 
     constructor(other: BmmContainerProperty, aBmmType: BmmContainerType) :
-            this(other.name, other.documentation, aBmmType, other.isContainer)
+            this(other.name, other.documentation, aBmmType, other.isContainer) {
+                scope = other.scope
+            }
 
     // ------------ Identification ------------
 

@@ -33,6 +33,9 @@ class BmmBuiltinOperators(modelClass: (String) -> BmmClass?) {
 
     // ---- Implementation ----
 
+    val anyClass: BmmClass
+    val anyType: BmmType
+
     /**
      * The built-in functions by alias and number of parameters, of the model's `Boolean` and
      * `Any` types ([modelClass]), or of the [BmmBuiltins] placeholders if the model has none.
@@ -40,8 +43,8 @@ class BmmBuiltinOperators(modelClass: (String) -> BmmClass?) {
     private val index: Map<Pair<String, Int>, BmmFunction>
 
     init {
-        val anyClass = modelClass(BasicDefinitions.ANY_TYPE_NAME)
-        val anyType: BmmType = anyClass?.type ?: BmmBuiltins.anyType
+        anyClass = modelClass(BasicDefinitions.ANY_TYPE_NAME) ?: BmmBuiltins.anyClass
+        anyType = anyClass.type
 
         index = listOf(
             builtin(EQUAL, ElDefinitions.SYM_EQUAL, booleanType, anyClass, BmmParameter(OTHER, anyType)),
@@ -50,7 +53,7 @@ class BmmBuiltinOperators(modelClass: (String) -> BmmClass?) {
         ).associateBy { it -> Pair(it.operatorDefinition!!.symbols.single(), it.parameters.size) }
     }
 
-    private fun builtin(name: String, symbol: String, resultType: BmmType, scope: BmmClass?, vararg params: BmmParameter): BmmFunction {
+    private fun builtin(name: String, symbol: String, resultType: BmmType, scope: BmmClass, vararg params: BmmParameter): BmmFunction {
         val function = BmmFunction(name, "Built-in operator $symbol", resultType, false)
         params.forEach { it -> function.addParameter(it) }
         function.scope = scope

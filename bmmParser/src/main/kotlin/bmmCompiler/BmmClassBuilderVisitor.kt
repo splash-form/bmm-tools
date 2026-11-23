@@ -332,8 +332,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
 
         // Creates type in bmmType
         visitTypeId(ctx.typeId()!!)
-        bmmRoutine = BmmFunction(
-            funcName, bmmClassBuildCtx.featureDoc[funcName]!!, bmmType.peek(), abstractFlag)
+        bmmRoutine = BmmFunction(funcName, bmmClassBuildCtx.featureDoc[funcName]!!, bmmType.peek(), abstractFlag)
         bmmRoutine!!.sourceLine = sourceLine(ctx.bmmFeatureName())
         popBmmType("visitBmmFunctionDecl(1): POP")
 

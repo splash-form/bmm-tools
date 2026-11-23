@@ -1,5 +1,6 @@
 package org.splashform.bmmModel.metaModel.feature
 
+import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.metaClass.BmmEntity.Companion.ENTITY_CATEGORY_AXIS_DELIMITER
 import org.splashform.bmmModel.metaModel.type.BmmType
 

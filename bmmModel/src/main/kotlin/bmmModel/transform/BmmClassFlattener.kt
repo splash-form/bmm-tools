@@ -13,7 +13,7 @@ class BmmClassFlattener(bmmClass: BmmClass)
 
     val bmmClass: BmmClass = bmmClass
 
-    fun flatten(includeAny: Boolean = false): BmmClass {
+    fun flatten(includeAny: Boolean = true): BmmClass {
         // make a shallow clone; already contains a shallow clone of differential features
         val result: BmmClass = bmmClass.clone()
         result.isFlat = true
@@ -25,8 +25,8 @@ class BmmClassFlattener(bmmClass: BmmClass)
         // flatten featureGroups
         //
         result.inheritanceParents.forEach { (ancName, ancType) ->
-            if (!ancName.equals(BasicDefinitions.ANY_TYPE_NAME, ignoreCase = true) && !includeAny) {
-                val flatAncBmmclass = ancType.definingClass.asFlat()
+            if (includeAny || !ancName.equals(BasicDefinitions.ANY_TYPE_NAME, ignoreCase = true)) {
+                val flatAncBmmclass = ancType.definingClass.asFlat(includeAny)
                 flatAncBmmclass.featureGroups.forEach { (groupName, ancFeatgroup) ->
                     if (!result.featureGroups.containsKey(groupName))
                         result.addFeatureGroup(groupName)

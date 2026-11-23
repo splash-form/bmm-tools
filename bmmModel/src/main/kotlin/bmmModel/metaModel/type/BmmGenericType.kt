@@ -214,7 +214,7 @@ class BmmGenericType(aClass: BmmGenericClass) : BmmModelType(aClass) {
                                 newFeat = BmmConstant(value, substitution)
 
                             value is BmmSingleton ->
-                                newFeat = BmmSingleton(value, substitution)
+                                newFeat = BmmSingleton( value, substitution)
                         }
                         newFeat!!.setIsSynthesisedGeneric()
                         result[newFeat.name] = newFeat

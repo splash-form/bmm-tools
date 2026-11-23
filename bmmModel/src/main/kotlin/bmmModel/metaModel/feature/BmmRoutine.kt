@@ -25,11 +25,6 @@ abstract class BmmRoutine(name: String, documentation: String, aBmmType: BmmType
     var locals: MutableMap<String, BmmLocal> = mutableMapOf()
 
     /**
-     * Class in which this routine is defined.
-     */
-    var scope: BmmClass? = null
-
-    /**
      * Function preconditions, defined as a simple Boolean-returning BmmFunctions
      */
     val preConditions: MutableList<BmmTaggedExpression> = mutableListOf()

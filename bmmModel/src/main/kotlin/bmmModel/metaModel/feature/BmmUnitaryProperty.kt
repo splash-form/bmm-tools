@@ -1,5 +1,6 @@
 package org.splashform.bmmModel.metaModel.feature
 
+import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.type.BmmUnitaryType
 
 /**
@@ -12,10 +13,14 @@ class BmmUnitaryProperty(aName: String, aDoc: String, aBmmType: BmmUnitaryType, 
     // ------------ Initialisation ------------
 
     constructor(other: BmmUnitaryProperty) :
-               this (other.name, other.documentation, other.unitaryBmmType, other.isNullable)
+               this (other.name, other.documentation, other.unitaryBmmType, other.isNullable) {
+                   scope = other.scope
+               }
 
     constructor(other: BmmProperty, aBmmType: BmmUnitaryType) :
-            this (other.name, other.documentation, aBmmType, other.isNullable)
+            this (other.name, other.documentation, aBmmType, other.isNullable) {
+                scope = other.scope
+            }
 
     // ------------ Access ------------
 

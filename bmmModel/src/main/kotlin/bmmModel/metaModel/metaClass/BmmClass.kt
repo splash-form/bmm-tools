@@ -394,6 +394,9 @@ abstract class BmmClass(srcDesc: BmmSourceArtifact, name: String, documentation:
         { "Feature_in_same_group: class $name: feature with name ${feature.name} already exists in group ${featureGroupOf(featureWithName(feature.name))!!.name}" }
 
         featureGroup(groupName).add(feature)
+        // the features a flat form inherits keep the scope of the class that defines them
+        if (!isFlat)
+            feature.scope = this
     }
 
     /**
@@ -454,19 +457,13 @@ abstract class BmmClass(srcDesc: BmmSourceArtifact, name: String, documentation:
     }
 
     /**
-     * Inheritance flattened form of class.
+     * Inheritance flattened form of class, with the features of `Any` if [includeAny]. Only the
+     * form with them is cached.
      */
-    open fun asFlat():BmmClass {
-        var result: BmmClass
-        if (_flatCache != null)
-            result = _flatCache!!
-        else
-            result = BmmClassFlattener(this).flatten()
-
-        if (isBuilt)
-            _flatCache = result
-
-        return result
+    open fun asFlat(includeAny: Boolean = true):BmmClass = when {
+        !includeAny -> BmmClassFlattener(this).flatten(false)
+        _flatCache != null -> _flatCache!!
+        else -> BmmClassFlattener(this).flatten(true).also { it -> if (isBuilt) _flatCache = it }
     }
 
     /**

@@ -1,6 +1,7 @@
 package org.splashform.bmmModel.metaModel.feature
 
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
+import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.type.BmmIndexedContainerType
 
 /**
@@ -13,10 +14,14 @@ class BmmIndexedContainerProperty(aName: String, aDoc: String, aType: BmmIndexed
     // ------------ Initialisation ------------
 
     constructor(other: BmmIndexedContainerProperty) :
-            this(other.name, other.documentation, other.indexedBmmType, other.isNullable)
+            this(other.name, other.documentation, other.indexedBmmType, other.isNullable) {
+                scope = other.scope
+            }
 
     constructor(other: BmmContainerProperty, aBmmType: BmmIndexedContainerType) :
-            this(other.name, other.documentation, aBmmType, other.isNullable)
+            this(other.name, other.documentation, aBmmType, other.isNullable) {
+                scope = other.scope
+            }
 
     // ------------ Identification ------------
 

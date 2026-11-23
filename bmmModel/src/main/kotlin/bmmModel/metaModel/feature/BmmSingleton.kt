@@ -1,5 +1,6 @@
 package org.splashform.bmmModel.metaModel.feature
 
+import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.type.BmmType
 
 /**
@@ -13,5 +14,6 @@ class BmmSingleton(name: String, documentation: String, aBmmType: BmmType):
 {
     constructor(other: BmmSingleton, substType: BmmType):
             this(other.name, other.documentation, substType) {
+                scope = other.scope
     }
 }
