@@ -128,7 +128,9 @@ class BmmModelBuilder(
             reader.read(CharStreams.fromFileName(childFile.path, Charsets.UTF_8),
                 BmmDefinitions.BMM4_MODEL_FILE_EXTENSION, 0, listener)
 
-            // report results - these are Parser level results.
+            // report results - these are Parser level results, against the class, or the file if
+            // the class was not found (e.g. a syntax error before its declaration was complete)
+            val artefactName = listener.classBaseName.ifEmpty { childFile.nameWithoutExtension }
             if (reader.errors.hasErrors()) {
                 // Logger.error{"ERRORS:  ------------- ${childFile.shortPath(4)} ------------"}
                 reader.errors.errors().forEach { it ->
@@ -136,7 +138,7 @@ class BmmModelBuilder(
                     // Logger.error{"  *** ${listener.classBaseName}.${BmmDefinitions.BMM4_MODEL_FILE_EXTENSION}:${it.lineNumber}: ${it.qualifiedMessage()}"}
                     errorReporter.reportError(
                         listener.artifactMetatype,
-                        listener.classBaseName,
+                        artefactName,
                         it.lineNumber,
                         it.qualifiedMessage()
                     )
@@ -150,7 +152,7 @@ class BmmModelBuilder(
                         // Logger.warn{"  *** ${listener.classBaseName}.${BmmDefinitions.BMM4_MODEL_FILE_EXTENSION}:${it.lineNumber}: ${it.qualifiedMessage()}"}
                         errorReporter.reportWarning(
                             listener.artifactMetatype,
-                            listener.classBaseName,
+                            artefactName,
                             it.lineNumber,
                             it.qualifiedMessage()
                         )

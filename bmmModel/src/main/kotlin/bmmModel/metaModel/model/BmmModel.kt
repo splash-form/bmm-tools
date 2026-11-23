@@ -856,11 +856,14 @@ class BmmModel(issuer: String, modelName: String, release: String, documentation
             pkg.finalise()
         }
 
-        // Add inheritance to Any to classes with no other ancestors
-        val bmmAnyType = classDefinition(BasicDefinitions.ANY_TYPE_NAME).type
-        classDefinitions.values.forEach { cl ->
-            if (cl.inheritanceParents.isEmpty() && !cl.name.equals(BasicDefinitions.ANY_TYPE_NAME, true))
-                cl.addInheritanceParent(bmmAnyType)
+        // Add inheritance to Any to classes with no other ancestors; if the model has no Any (e.g.
+        // its source has a syntax error, reported by the parser), the classes are left as they are
+        if (hasClassDefinition(BasicDefinitions.ANY_TYPE_NAME)) {
+            val bmmAnyType = classDefinition(BasicDefinitions.ANY_TYPE_NAME).type
+            classDefinitions.values.forEach { cl ->
+                if (cl.inheritanceParents.isEmpty() && !cl.name.equals(BasicDefinitions.ANY_TYPE_NAME, true))
+                    cl.addInheritanceParent(bmmAnyType)
+            }
         }
 
         // Mark features that are overrides

@@ -12,6 +12,7 @@ import org.splashform.bmmModel.metaModel.feature.BmmRoutine
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.metaClass.BmmGenericClass
 import org.splashform.bmmModel.metaModel.metaClass.BmmSimpleClass
+import org.splashform.bmmModel.metaModel.metaClass.BmmSourceArtifact
 import org.splashform.bmmModel.metaModel.metaClass.BmmValueSetSpec
 import org.splashform.bmmModel.metaModel.type.BmmContainerType
 import org.splashform.bmmModel.metaModel.type.BmmFunctionType
@@ -122,10 +123,10 @@ abstract class BmmTypeBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext,
             val bmmClass: BmmClass? = bmmModelBuildContext.bmmClass(simpleTypeName)
             when {
                 (bmmClass == null) ->
-                    reportError (ctx, "no class found for type ${simpleTypeName} - missing import?")
+                    reportUnknownClassType(ctx, simpleTypeName, "no class found for type ${simpleTypeName} - missing import?")
 
                 (bmmClass !is BmmSimpleClass) ->
-                    reportError (ctx, "class found for type ${simpleTypeName} should be BmmSimpleClass, or else declaration should be generic")
+                    reportUnknownClassType(ctx, simpleTypeName, "class found for type ${simpleTypeName} should be BmmSimpleClass, or else declaration should be generic")
 
                 else -> {
                     val newTYpe = BmmSimpleType(bmmClass)
@@ -167,6 +168,27 @@ abstract class BmmTypeBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext,
         val placeholder = BmmParameterType(typeName)
         pushBmmType(placeholder, "visitSimpleTypeId(3): PUSH placeholder ${placeholder.typeName}")
     }
+
+    /**
+     * Report [errorText] for [typeName] at [ctx], a type id that is not that of a simple class of
+     * the model (not found, or generic); then push a placeholder type of that name, of a class
+     * of its own, not in the model, without features, for the same reason as
+     * [reportUnknownParameterType]: the enclosing visitors pop the type of each type id they visit.
+     */
+    private fun reportUnknownClassType(ctx: BmmlParser.SimpleTypeIdContext, typeName: String, errorText: String) {
+        reportError (ctx, errorText)
+        val placeholder = BmmSimpleType(BmmSimpleClass(BmmSourceArtifact(PLACEHOLDER_SOURCE), typeName, "", false))
+        placeholderTypes.add(placeholder)
+        pushBmmType(placeholder, "visitSimpleTypeId(4): PUSH placeholder ${placeholder.typeName}")
+    }
+
+    /**
+     * True if [type] is a placeholder for a type id that is not that of a class
+     * ([reportUnknownClassType]).
+     */
+    protected fun isPlaceholder(type: BmmType): Boolean = placeholderTypes.any { it -> it === type }
+
+    private val placeholderTypes: MutableList<BmmType> = mutableListOf()
 
     /**
      * Nothing needed.
@@ -406,5 +428,10 @@ abstract class BmmTypeBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext,
 
     fun reportWarning (node: TerminalNode, msg: String) {
         errorReporter.reportWarning(bmmClassBuildCtx.bmmClass.metaTypeName, bmmClassBuildCtx.bmmClass.name, node.symbol.line, msg)
+    }
+
+    companion object {
+        /** The source of the classes of placeholder types (see [reportUnknownClassType]). */
+        private const val PLACEHOLDER_SOURCE: String = "placeholder"
     }
 }

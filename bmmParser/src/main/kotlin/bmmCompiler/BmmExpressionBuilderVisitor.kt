@@ -71,6 +71,7 @@ import kotlin.collections.contains
  * the [BmmConstant]s, the routines), recorded in the [BmmClassBuildContext] by parse-tree node; this
  * pass sets their expressions.
  */
+
 class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorReporter: CompileStatusReporter) :
     BmmTypeBuilderVisitor(bmmModelBuildContext, errorReporter)
 {
@@ -565,18 +566,15 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
     }
 
     /**
-     * A type as the head of a chain; if not a type (reported by [visitTypeId]), an unresolved
-     * reference.
+     * A type as the head of a chain; if not a type (reported by [visitTypeId], which builds a
+     * placeholder), an unresolved reference.
      */
     private fun buildTypeRef(ctx: BmmlParser.TypeIdContext): ElValueGenerator {
         val depth = bmmType.size
         visitTypeId(ctx)
+        val type = if (bmmType.size > depth) bmmType.peek().also { it -> popBmmType("buildTypeRef: POP ${it.typeName}") } else null
         return when {
-            bmmType.size > depth -> {
-                val type = bmmType.peek()
-                popBmmType("buildTypeRef: POP ${type.typeName}")
-                ElTypeRef(type.typeName, type)
-            }
+            type != null && !isPlaceholder(type) -> ElTypeRef(type.typeName, type)
             else -> ElStaticRef(ctx.text)
         }
     }
