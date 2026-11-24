@@ -139,15 +139,17 @@ class WorkbenchStateTest {
         again.openInitialWindows(null)
         assertEquals(listOf(openehr.path, copy.path), again.windows.map { it -> it.initialPath })
 
-        // a repository given (e.g. on the command line) is not shown twice
+        // a repository given (e.g. on the command line) is not shown if windows are opened again
+        File(directory, "other").let { it -> File(copy, "bmm").copyRecursively(File(it, "bmm")); File(copy, "_repo.json").copyTo(File(it, "_repo.json")) }
         val given = WorkbenchApp(WorkbenchConfig(config.file), CoroutineScope(Dispatchers.Default), onExit = {})
-        given.openInitialWindows(copy.path)
+        given.openInitialWindows(File(directory, "other").path)
         assertEquals(listOf(openehr.path, copy.path), given.windows.map { it -> it.initialPath })
 
-        // nor is one not shown by them left out
-        File(directory, "other").let { it -> File(copy, "bmm").copyRecursively(File(it, "bmm")); File(copy, "_repo.json").copyTo(File(it, "_repo.json")) }
-        val other = WorkbenchApp(WorkbenchConfig(config.file), CoroutineScope(Dispatchers.Default), onExit = {})
-        other.openInitialWindows(File(directory, "other").path)
-        assertEquals(listOf(openehr.path, copy.path, File(directory, "other").path), other.windows.map { it -> it.initialPath })
+        // only if there are none
+        config.windows = emptyList()
+        config.save()
+        val none = WorkbenchApp(WorkbenchConfig(config.file), CoroutineScope(Dispatchers.Default), onExit = {})
+        none.openInitialWindows(File(directory, "x/../other").path)
+        assertEquals(listOf(File(directory, "other").canonicalPath), none.windows.map { it -> it.initialPath })
     }
 }

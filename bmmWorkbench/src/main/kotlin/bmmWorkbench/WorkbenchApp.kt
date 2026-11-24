@@ -61,18 +61,15 @@ class WorkbenchApp(config: WorkbenchConfig, scope: CoroutineScope, onExit: () ->
 
     /**
      * Open the windows to show at first: those open when the application last ended (see
-     * [WorkbenchConfig.windows]), and one on [initialPath] if given (e.g. on the command line)
-     * and not shown by one of those; if none, one on the repository to load at first
-     * ([initialRepositoryPath]), or on none.
+     * [WorkbenchConfig.windows]), and only those; if none, one on [initialPath] if given (e.g. on
+     * the command line), else on the repository to load at first ([initialRepositoryPath]), or on
+     * none.
      */
     fun openInitialWindows(initialPath: String?) {
-        val saved = config.windows.filter { it -> it.referenceModel in config.referenceModels }.distinctBy { it -> it.referenceModel }
-        saved.forEach { it -> openWindow(config.referenceModels[it.referenceModel], it) }
-        val savedDirectories = saved.mapNotNull { it -> config.referenceModels[it.referenceModel] }.map { it -> File(it).absoluteFile }
-        when {
-            initialPath != null && File(initialPath).absoluteFile !in savedDirectories -> openWindow(initialPath)
-            windows.isEmpty() -> openWindow(initialRepositoryPath)
-        }
+        config.windows.filter { it -> it.referenceModel in config.referenceModels }.distinctBy { it -> it.referenceModel }
+            .forEach { it -> openWindow(config.referenceModels[it.referenceModel], it) }
+        if (windows.isEmpty())
+            openWindow(initialPath?.let { it -> File(it).canonicalPath } ?: initialRepositoryPath)
     }
 
     /**

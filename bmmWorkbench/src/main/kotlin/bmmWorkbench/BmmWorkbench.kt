@@ -75,8 +75,8 @@ import org.splashform.workbenchUi.badged
  * BMM workbench: a desktop (Compose Multiplatform) browser of BMM repositories, each in a window
  * of its own. Usage: `BmmWorkbench [--cfg <config file>] [<BMM repository root>]`; the config
  * file is [WorkbenchConfig.DEFAULT_FILE] if not given. The windows open when the workbench last
- * ended are opened again, and one showing the repository given, if not shown by one of those;
- * if none, one showing the current reference model of the config, if there is one.
+ * ended are opened again, and only those; if there were none, one showing the repository given,
+ * else the current reference model of the config, if there is one.
  */
 fun main(args: Array<String>) {
     val cfgIndex = args.indexOf(CFG_OPTION)
