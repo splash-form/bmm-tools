@@ -1,9 +1,9 @@
 package org.splashform.bmmModel.metaModel.metaClass
 
 /**
- * BMM meta-type for the definition of a simple (non-generic) class in an object model.
+ * Source artefact meta-data.
  */
-class BmmSourceArtifact(path: String) {
+open class BmmSourceArtifact(path: String) {
 
     /**
      * A source artifact path in a file system. May be relative or absolute, it just has to be

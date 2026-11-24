@@ -2,12 +2,46 @@ package org.splashform.bmmModel.metaModel.model
 
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaModel.metaClass.BmmSourceArtifact
 import java.io.File
 
 /**
  * Abstraction of a package as a tree structure whose nodes can contain other packages and classes.
  */
-class BmmPackage(name: String, documentation: String) : BmmModelElement(name, documentation), BmmPackageContainer {
+class BmmPackage(fileSystemPath: String, name: String, documentation: String) : BmmModelElement(name, documentation), BmmPackageContainer {
+
+    /**
+     * Source artifact descriptor.
+     */
+    val sourceDescriptor = BmmSourceArtifact(fileSystemPath)
+
+    // ------------ Initialisation ------------
+
+    /**
+     * Make from a path; will cause creation of a chain of child packages
+     */
+    constructor(fileSystemPath: String, aName: String, aDoc: String, nameIsPath: Boolean) : this(
+        fileSystemPath,
+        if (nameIsPath) aName.split(BmmSyntaxDefinitions.PACKAGE_NAME_DELIMITER).first() else aName,
+        aDoc
+    ) {
+        if (nameIsPath) {
+            val pkgNames = aName.split(BmmSyntaxDefinitions.PACKAGE_NAME_DELIMITER)
+            if (pkgNames.size > 1) {
+                val childPath = pkgNames.drop(1).joinToString(BmmSyntaxDefinitions.PACKAGE_NAME_DELIMITER.toString())
+                val fsPath = File(fileSystemPath, pkgNames[1]).path
+
+                addPackage(BmmPackage(fsPath, childPath, aDoc, nameIsPath = true))
+            }
+        }
+    }
+
+
+    // ------------ Meta-data ---------
+
+    var metadata = BmmPackageMetadata()
+
+    // ------------ Access ------------
 
     /**
      * Child packages
@@ -24,31 +58,6 @@ class BmmPackage(name: String, documentation: String) : BmmModelElement(name, do
      */
     var parent: BmmPackage? = null
         private set
-
-    // ------------ Initialisation ------------
-
-    /**
-     * Make from a path; will cause creation of a chain of child packages
-     */
-    constructor(aPath: String, aDoc: String, fromPath: Boolean) : this(
-        if (fromPath) aPath.split(BmmSyntaxDefinitions.PACKAGE_NAME_DELIMITER).first() else aPath,
-        aDoc
-    ) {
-        if (fromPath) {
-            val pkgNames = aPath.split(BmmSyntaxDefinitions.PACKAGE_NAME_DELIMITER)
-            if (pkgNames.size > 1) {
-                val childPath = pkgNames.drop(1).joinToString(BmmSyntaxDefinitions.PACKAGE_NAME_DELIMITER.toString())
-                addPackage(BmmPackage(childPath, aDoc, fromPath = true))
-            }
-        }
-    }
-
-
-    // ------------ Meta-data ---------
-
-    var metadata = BmmPackageMetadata()
-
-    // ------------ Access ------------
 
     /**
      * Full path of this package from root

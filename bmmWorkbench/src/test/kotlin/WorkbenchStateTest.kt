@@ -128,6 +128,18 @@ class WorkbenchStateTest {
     }
 
     @Test
+    fun classesAndPackagesOfTheTreeCanBeOpenedInTheFileSystem() = runBlocking {
+        state.loadRepository(copy.path)
+        val model = state.repository!!.bmmModels.values.first { it -> it.classDefinitions.containsKey("DV_TEXT") }
+        val dvText = model.classDefinitions["DV_TEXT"]!!
+        assertEquals(listOf("Select", "Retarget", "Open in file system"), state.treeContextMenu(dvText).map { it -> it.label })
+        val text = dvText.bmmPackage
+        assertEquals(File(copy, "bmm/representation/org.openehr/data_types/text"), File(text.sourceDescriptor.filePath).canonicalFile)
+        assertEquals(listOf("Open in file system"), state.treeContextMenu(text).map { it -> it.label })
+        assertTrue(state.treeContextMenu(model).isEmpty())
+    }
+
+    @Test
     fun theWindowsOpenAreOpenedAgainNextTime() = runBlocking {
         state.loadRepository(openehr.path)
         app.openWindow(null).state.loadRepository(copy.path)

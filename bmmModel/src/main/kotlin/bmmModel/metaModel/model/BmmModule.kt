@@ -1,13 +1,16 @@
 package org.splashform.bmmModel.metaModel.metaClass
 
+import org.splashform.bmmModel.metaModel.model.BmmModelElement
+
 /**
- * A source code artifact.
+ * A module of any kind.
  */
-interface BmmModule {
+abstract class BmmModule(srcDesc: BmmSourceArtifact, name: String, documentation: String) :
+    BmmModelElement(name, documentation) {
 
     /**
      * Source artifact descriptor.
      */
-    var sourceDescriptor: BmmSourceArtifact
+    val sourceDescriptor: BmmSourceArtifact = srcDesc
 
 }

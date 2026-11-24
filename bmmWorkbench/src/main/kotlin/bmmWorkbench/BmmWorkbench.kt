@@ -218,6 +218,44 @@ internal fun openInEditor(file: File): String? {
     return error
 }
 
+/**
+ * Show [file] in the file manager of the platform: a directory opened, a file selected in its
+ * directory (by the platform, else by a file manager of the freedesktop.org `FileManager1` D-Bus
+ * interface, e.g. Nautilus or Dolphin), or failing that its directory opened. Returns why it
+ * could not be; null if it was.
+ */
+internal fun showInFileManager(file: File): String? {
+    val desktop = if (Desktop.isDesktopSupported()) Desktop.getDesktop() else null
+    val directory = if (file.isDirectory) file else file.absoluteFile.parentFile
+    val attempts: List<() -> Unit> = listOfNotNull(
+        desktop?.takeIf { it -> !file.isDirectory && it.isSupported(Desktop.Action.BROWSE_FILE_DIR) }?.let { it -> { it.browseFileDirectory(file) } },
+        { -> showItemByDbus(file) }.takeIf { _ -> !file.isDirectory },
+        desktop?.takeIf { it -> it.isSupported(Desktop.Action.OPEN) }?.let { it -> { it.open(directory) } },
+        { ProcessBuilder(XDG_OPEN, directory.absolutePath).start().let { _ -> } }
+    )
+    var error: String? = null
+    for (attempt in attempts) {
+        error = try {
+            attempt()
+            return null
+        } catch (e: Exception) {
+            e.message ?: e.toString()
+        }
+    }
+    return error
+}
+
+/** Select [file] in a file manager, by the freedesktop.org `FileManager1` D-Bus interface; throws if there is none. */
+private fun showItemByDbus(file: File) {
+    val process = ProcessBuilder(
+        "dbus-send", "--session", "--print-reply", "--dest=org.freedesktop.FileManager1", "--type=method_call",
+        "/org/freedesktop/FileManager1", "org.freedesktop.FileManager1.ShowItems",
+        "array:string:${file.absoluteFile.toURI()}", "string:"
+    ).redirectErrorStream(true).start()
+    val output = process.inputStream.bufferedReader().use { it -> it.readText() }
+    check(process.waitFor() == 0) { output.trim() }
+}
+
 /** Directory chosen by the user in a dialog titled [title], starting in [startPath]; null if cancelled. */
 internal fun chooseDirectory(startPath: String?, title: String): String? {
     val chooser = JFileChooser(startPath?.takeIf { it -> it.isNotBlank() }).apply {
@@ -251,7 +289,7 @@ private fun WorkbenchContent(state: WorkbenchState, scope: CoroutineScope) {
                                 state.selectedItem = it
                                 state.openItem(it)
                             },
-                            contextMenu = { it -> (it.payload as? BmmClass)?.let { cls -> state.classContextMenu(cls) } ?: emptyList() },
+                            contextMenu = { it -> state.treeContextMenu(it.payload) },
                             icon = { it -> it.payload?.let { element -> treeIcon(element, state) } }
                         )
                     }

@@ -36,7 +36,7 @@ object BmmBuiltins {
      * A default package for Any if Any class not provided in Model
      */
     val defaultAnyPackage: BmmPackage by lazy {
-        BmmPackage(DEFAULT_ANY_PACKAGE_PATH, "SPLASH representation.primitive_types package", true)
+        BmmPackage(".", DEFAULT_ANY_PACKAGE_PATH, "SPLASH representation.primitive_types package", true)
     }
 
     /**

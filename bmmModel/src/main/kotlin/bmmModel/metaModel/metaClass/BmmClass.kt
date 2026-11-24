@@ -19,11 +19,7 @@ import java.io.File
  * or closed in terms of other types mentioned within.
  */
 abstract class BmmClass(srcDesc: BmmSourceArtifact, name: String, documentation: String, abstractFlag: Boolean) :
-    BmmModelElement(name, documentation), BmmEntity, BmmModule, Cloneable {
-
-    // ------------------------- File system -------------------------
-
-    override var sourceDescriptor: BmmSourceArtifact = srcDesc
+    BmmModule(srcDesc, name, documentation), BmmEntity, Cloneable {
 
     // ------------------------- Meta-model -------------------------
 
@@ -44,7 +40,7 @@ abstract class BmmClass(srcDesc: BmmSourceArtifact, name: String, documentation:
     /**
      * Package (in the UML or Java sense) this class belongs to.
      */
-    var bmmPackage: BmmPackage = BmmPackage("unknown", "unknown")
+    var bmmPackage: BmmPackage = BmmPackage(".", "unknown", "unknown")
         private set
 
     /**

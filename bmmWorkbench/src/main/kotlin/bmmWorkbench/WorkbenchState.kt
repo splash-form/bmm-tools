@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.ContextMenuItem
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
@@ -14,6 +15,7 @@ import org.splashform.bmmCompiler.BmmEnv
 import org.splashform.bmmRepository.BmmRepository
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.model.BmmModel
+import org.splashform.bmmModel.metaModel.model.BmmPackage
 import org.splashform.bmmModel.metaModel.model.BmmPackageContainer
 import org.splashform.bmmUi.BmmIcons
 import org.splashform.grammarUtils.Logger
@@ -272,6 +274,30 @@ class WorkbenchState(app: WorkbenchApp) : ClassActions, SourceActions {
             error?.let { it ->
                 status = "Cannot open ${file.path}: $it"
                 Logger.warn { "Cannot open ${file.path}: $it" }
+            }
+        }
+    }
+
+    /**
+     * The context menu of the node of [element] in the tree of the models: for a class, that of
+     * [classContextMenu], and Open in file system (selecting its source file); for a package,
+     * Open in file system (its directory).
+     */
+    fun treeContextMenu(element: Any?): List<ContextMenuItem> = when (element) {
+        is BmmClass -> classContextMenu(element) +
+            listOfNotNull(File(element.sourceDescriptor.filePath).takeIf { it -> it.isFile }?.let { it -> ContextMenuItem(OPEN_IN_FILE_SYSTEM) { showInFileSystem(it) } })
+        is BmmPackage ->
+            listOfNotNull(File(element.sourceDescriptor.filePath).takeIf { it -> it.isDirectory }?.let { it -> ContextMenuItem(OPEN_IN_FILE_SYSTEM) { showInFileSystem(it) } })
+        else -> emptyList()
+    }
+
+    /** Show [file] in the file manager of the platform; if it cannot be, say why in the status and the log. */
+    fun showInFileSystem(file: File) {
+        scope.launch {
+            val error = withContext(Dispatchers.IO) { showInFileManager(file) }
+            error?.let { it ->
+                status = "Cannot show ${file.path}: $it"
+                Logger.warn { "Cannot show ${file.path}: $it" }
             }
         }
     }
@@ -541,3 +567,5 @@ class Confirmation(message: String, confirmLabel: String, action: () -> Unit) {
 
     val action: () -> Unit = action
 }
+
+private const val OPEN_IN_FILE_SYSTEM: String = "Open in file system"

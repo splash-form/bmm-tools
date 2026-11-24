@@ -70,7 +70,7 @@ class BmmModelBuilder(
         require(compileState == CS_INITIAL) {"loadModel() only callable in INITIAL state"}
 
         // add the root package of the model: 'domain-xxxx'
-        val topPkg = BmmPackage(modelName, "$modelName package")
+        val topPkg = BmmPackage(publisherModelDir.path, modelName, "$modelName package")
         bmmModel.addPackage(topPkg)
 
         // bypass the publisher directory (since we included it in the model name), and add
@@ -98,7 +98,7 @@ class BmmModelBuilder(
         if (childFile.isDirectory) {
             Logger.trace{"    ${indent}package ${childFile.name} "}
 
-            val newChildPackage = BmmPackage(childFile.name, childFile.name)
+            val newChildPackage = BmmPackage(childFile.path, childFile.name, childFile.name)
 
             // look for a file named 'package.json' in the directory, and if found, parse it and
             // create a BmmPackageMetadata object for it. We check the contents to make sure
@@ -205,7 +205,7 @@ class BmmModelBuilder(
                 if(!importDir.exists())
                     throw BmmBuilderException("ERROR: In file:///${it.first}: imported component $importPath does not exist")
                 else {
-                    var topPkg = BmmPackage("unknown", "")
+                    var topPkg = BmmPackage(importDir.path, "unknown", "")
 
                     // there may already be a same-named component from a different namespace; we assume
                     // the intent is to merge the contents of all needed.
@@ -214,7 +214,7 @@ class BmmModelBuilder(
                         topPkg = bmmModel.packageAtPath(modelComponent)!!
                     } else {
                         // add the root package of the component: 'representation', etc
-                        topPkg = BmmPackage(modelComponent, "$modelComponent package")
+                        topPkg = BmmPackage(importDir.path, modelComponent, "$modelComponent package")
                         bmmModel.addPackage(topPkg)
                     }
 
