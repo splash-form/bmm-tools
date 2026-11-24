@@ -87,6 +87,16 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
         ctx.bmmInvariantDecl()?.let { it -> visitBmmInvariantDecl(it) }
     }
 
+    /**
+     * bmmEnumDecl: SYM_ENUMERATION classNameDecl bmmEnumBaseDecl bmmEnumValueGroup bmmFeatureGroup* ;
+     * the features after its values.
+     */
+    override fun visitBmmEnumDecl(ctx: BmmlParser.BmmEnumDeclContext) {
+        bmmClassBuildCtx = bmmModelBuildContext.bmmEnumAstContext(ctx.classNameDecl().simpleTypeName().text)!!.classBuildCtx
+        classFeatures = bmmClassBuildCtx.bmmClass.asFlat().features
+        ctx.bmmFeatureGroup().forEach { it -> visitBmmFeatureGroup(it) }
+    }
+
     override fun visitBmmFeatureGroup(ctx: BmmlParser.BmmFeatureGroupContext) {
         ctx.bmmFeatureDecl().forEach { it -> visitBmmFeatureDecl(it) }
     }

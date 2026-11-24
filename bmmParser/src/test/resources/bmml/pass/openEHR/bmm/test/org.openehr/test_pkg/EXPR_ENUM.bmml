@@ -1,0 +1,38 @@
++---------------------------------------------------------------------------------
+|    description:: EXPR_ENUM enumeration — features of an enumeration, after its values
+|    keywords::    openEHR BMM test schema
+|    author::      Thomas Beale <thomas.beale@ArsSemantica.com>
+|    support::     https://openehr.atlassian.net/issues/
+|    copyright::   Copyright (c) 2026- openEHR Foundation <http://www.openEHR.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++---------------------------------------------------------------------------------
+
+
+import org.openehr:representation;
+
+|
+| Test enumeration with features after its values (BmmEnumerationFeaturesTest).
+|
+enumeration EXPR_ENUM
+    base_type Integer
+
+feature_group ("values")
+
+    |
+    | The first value.
+    |
+    ee_first (0);
+
+    ee_second (1);
+
+feature_group ("validation")
+
+    |
+    | True if `v` is a valid value.
+    |
+    func valid_value (v: Integer): Boolean
+        post_cond
+            validity: Result = (v ≥ 0 ∧ v ≤ 1);
+        ;
+
+end

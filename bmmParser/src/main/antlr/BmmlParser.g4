@@ -29,7 +29,11 @@ bmmClassDecl: SYM_ABSTRACT? SYM_BUILTIN? SYM_CLASS classNameDecl bmmClassInherit
 
 bmmClassInheritDecl: SYM_INHERIT typeId ( ',' typeId )* ;
 
-bmmEnumDecl: SYM_ENUMERATION classNameDecl bmmEnumBaseDecl bmmEnumValueGroup ;
+//
+// An enumeration has value declarations, which are short-hand for constants, and potentially
+// also other features.
+//
+bmmEnumDecl: SYM_ENUMERATION classNameDecl bmmEnumBaseDecl bmmEnumValueGroup bmmFeatureGroup*;
 
 bmmEnumBaseDecl: SYM_BASE_TYPE simpleTypeId ;
 

@@ -122,10 +122,12 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
     }
 
     /**
-     * bmmEnumDecl: SYM_ENUMERATION classNameDecl bmmEnumBaseDecl bmmEnumValueGroup ;
+     * bmmEnumDecl: SYM_ENUMERATION classNameDecl bmmEnumBaseDecl bmmEnumValueGroup bmmFeatureGroup*;
      */
     override fun visitBmmEnumDecl(ctx: BmmlParser.BmmEnumDeclContext) {
         bmmEnumBuildCtx = bmmModelBuildContext.bmmEnumAstContext(ctx.classNameDecl().simpleTypeName().text)!!
+        // its features other than its values are built as those of a class
+        bmmClassBuildCtx = bmmEnumBuildCtx.classBuildCtx
         bmmEnumBuildCtx.bmmEnumeration.sourceLine = sourceLine(ctx.classNameDecl())
         visitChildren(ctx)
 

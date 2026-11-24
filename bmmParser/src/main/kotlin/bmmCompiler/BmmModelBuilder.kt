@@ -243,7 +243,7 @@ class BmmModelBuilder(
         bmmModelBuildContext.bmmClassAsts.values.forEach { ctx ->
             val visitor = BmmClassBuilderVisitor(bmmModelBuildContext, errorReporter)
             Logger.debug { "     Pass 1: BUILD class for ${ctx.bmmClass.name}" }
-            visitor.visitBmmClassDecl(ctx.ctx)
+            visitor.visit(ctx.ctx)
         }
 
         //
@@ -252,12 +252,17 @@ class BmmModelBuilder(
         //
         bmmModel.finalise()
 
-        // build the expressions and statements of the classes, now that all their classes,
-        // features and types are built
+        // build the expressions and statements of the classes and enumerations, now that all
+        // their classes, features and types are built
+        bmmModelBuildContext.bmmEnumAsts.values.forEach { ctx ->
+            val visitor = BmmExpressionBuilderVisitor(bmmModelBuildContext, errorReporter)
+            Logger.debug { "     Pass 2: BUILD expressions for ${ctx.bmmEnumeration.name}" }
+            visitor.visitBmmEnumDecl(ctx.ctx)
+        }
         bmmModelBuildContext.bmmClassAsts.values.forEach { ctx ->
             val visitor = BmmExpressionBuilderVisitor(bmmModelBuildContext, errorReporter)
             Logger.debug { "     Pass 2: BUILD expressions for ${ctx.bmmClass.name}" }
-            visitor.visitBmmClassDecl(ctx.ctx)
+            visitor.visit(ctx.ctx)
         }
 
         _compileState = CS_BUILT
