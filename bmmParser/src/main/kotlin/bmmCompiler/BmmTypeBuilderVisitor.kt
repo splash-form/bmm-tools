@@ -430,6 +430,10 @@ abstract class BmmTypeBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext,
         errorReporter.reportWarning(bmmClassBuildCtx.bmmClass.metaTypeName, bmmClassBuildCtx.bmmClass.name, node.symbol.line, msg)
     }
 
+    fun reportError (node: TerminalNode, msg: String) {
+        errorReporter.reportError(bmmClassBuildCtx.bmmClass.metaTypeName, bmmClassBuildCtx.bmmClass.name, node.symbol.line, msg)
+    }
+
     companion object {
         /** The source of the classes of placeholder types (see [reportUnknownClassType]). */
         private const val PLACEHOLDER_SOURCE: String = "placeholder"

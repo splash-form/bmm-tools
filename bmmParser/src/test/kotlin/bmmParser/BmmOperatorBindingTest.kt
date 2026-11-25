@@ -113,7 +113,7 @@ class BmmOperatorBindingTest {
                 "no infix operator '<' in type CAR",
                 "no feature 'truck' in class EXPR_OPS"
             ),
-            warnings
+            errors
         )
     }
 
@@ -155,9 +155,9 @@ class BmmOperatorBindingTest {
 
         private val exprOps: BmmClass by lazy { exprOpsModel.classDefinitions["EXPR_OPS"]!! }
 
-        private val warnings: List<String> by lazy {
+        private val errors: List<String> by lazy {
             repository.items.values.flatMap { it -> it.errorReporter.statuses.values.flatten() }
-                .filter { it -> it.level == LogLevel.WARN && it.sourceArtefactPath == "EXPR_OPS" }
+                .filter { it -> it.level == LogLevel.ERROR && it.sourceArtefactPath == "EXPR_OPS" }
                 .sortedBy { it -> it.sourceLine }
                 .map { it -> it.message }
         }

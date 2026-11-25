@@ -124,12 +124,17 @@ class BmmExpressionResolutionTest {
 
         assertEquals(
             listOf(
-                "'self' is not a feature of class EXPR_REFS; did you mean 'Self'?",
+                "'self' is not a feature of class EXPR_REFS; did you mean 'Self'?"
+            ),
+            warnings
+        )
+        assertEquals(
+            listOf(
                 "no feature 'truck' in class EXPR_REFS",
                 "no feature 'trunk' in type CAR",
                 "function 'has_car' in class EXPR_REFS takes 1 argument(s), not 2"
             ),
-            warnings
+            errors
         )
     }
 
@@ -173,6 +178,13 @@ class BmmExpressionResolutionTest {
         private val warnings: List<String> by lazy {
             repository.items.values.flatMap { it -> it.errorReporter.statuses.values.flatten() }
                 .filter { it -> it.level == LogLevel.WARN && it.sourceArtefactPath == "EXPR_REFS" }
+                .sortedBy { it -> it.sourceLine }
+                .map { it -> it.message }
+        }
+
+        private val errors: List<String> by lazy {
+            repository.items.values.flatMap { it -> it.errorReporter.statuses.values.flatten() }
+                .filter { it -> it.level == LogLevel.ERROR && it.sourceArtefactPath == "EXPR_REFS" }
                 .sortedBy { it -> it.sourceLine }
                 .map { it -> it.message }
         }

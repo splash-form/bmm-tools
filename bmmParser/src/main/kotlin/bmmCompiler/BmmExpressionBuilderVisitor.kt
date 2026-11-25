@@ -418,7 +418,7 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
         val itemType = containerType?.let { it -> itemTypeOf(it) }
         if (containerType != null) {
             if (itemType == null)
-                reportWarning(containerCtx, "${funcCall.name} over '${container.reference()}', of type ${containerType.typeName}, not a container")
+                reportError(containerCtx, "${funcCall.name} over '${container.reference()}', of type ${containerType.typeName}, not a container")
             (featuresOf(containerType)[funcCall.name] as? BmmFunction)?.let { it -> funcCall.agent.definition = it }
         }
 
@@ -491,7 +491,7 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
             }
             targetType != null -> {
                 val position = if (args.isEmpty()) "prefix" else "infix"
-                reportWarning(token, "no $position operator '$symbol' in type ${targetType.typeName}")
+                reportError(token, "no $position operator '$symbol' in type ${targetType.typeName}")
             }
         }
     }
@@ -635,7 +635,7 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
                 selfRef()
             }
             else -> {
-                reportWarning(ctx, "no feature '$name' in ${scope.description}")
+                reportError(ctx, "no feature '$name' in ${scope.description}")
                 unresolvedRef(name, scoper, isConstantId)
             }
         }
@@ -677,7 +677,7 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
             feature == null && scoper == null && name == SUPER_CALL && precursor != null ->
                 functionCall(ctx, name, precursor, args, scope)
             feature == null -> {
-                reportWarning(ctx, "no function '$name' in ${scope.description}")
+                reportError(ctx, "no function '$name' in ${scope.description}")
                 unresolvedCall(name, args)
             }
             feature !is BmmFunction -> {
@@ -695,7 +695,7 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
      */
     private fun functionCall(ctx: ParserRuleContext, name: String, function: BmmFunction, args: ElTuple, scope: FeatureScope): ElFunctionCall {
         if (function.parameters.size != args.items.size)
-            reportWarning(ctx, "function '$name' in ${scope.description} takes ${function.parameters.size} argument(s), not ${args.items.size}")
+            reportError(ctx, "function '$name' in ${scope.description} takes ${function.parameters.size} argument(s), not ${args.items.size}")
         val funcCall = unresolvedCall(name, args)
         funcCall.agent.definition = function
         return funcCall
@@ -731,9 +731,9 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
         val function = bmmRoutine as? BmmFunction
         when {
             scoper != null ->
-                reportWarning(ctx, "'$SYM_RESULT' cannot be scoped")
+                reportError(ctx, "'$SYM_RESULT' cannot be scoped")
             function == null || inPrecondition ->
-                reportWarning(ctx, "'$SYM_RESULT' is only valid in a function, outside its pre-conditions")
+                reportError(ctx, "'$SYM_RESULT' is only valid in a function, outside its pre-conditions")
             else ->
                 ref.definition = function.result
         }
@@ -766,8 +766,9 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
     // ---- Name resolution: scopes and types ----
 
     companion object {
-        /** The lower-case form of `Self`, used in models, but not a token of the lexer. */
+        /** The lower-case form of `Self` and 'result', sometimes appears in models, but not a token of the lexer. */
         private const val SELF_LOWER_CASE = "self"
+        private const val RESULT_LOWER_CASE = "result"
 
         /** The call of the precursor of a routine, i.e. its inherited version. */
         private const val SUPER_CALL = "super"
