@@ -95,6 +95,9 @@ object BmmSyntaxDefinitions {
     const val ARRAY_LEFT_DELIM: Char = '['
     const val ARRAY_RIGHT_DELIM: Char = ']'
 
+    const val SET_LEFT_DELIM: Char = '{'
+    const val SET_RIGHT_DELIM: Char = '}'
+
     const val GENERIC_SEPARATOR: Char = ','
 
     /** Appears between 'T' and constraining type if there is one */

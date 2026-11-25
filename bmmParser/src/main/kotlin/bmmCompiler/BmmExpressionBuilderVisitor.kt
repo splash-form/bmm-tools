@@ -15,6 +15,7 @@ import org.splashform.bmmModel.metaModel.feature.BmmSelf
 import org.splashform.bmmModel.metaModel.feature.BmmStatic
 import org.splashform.bmmModel.metaModel.feature.BmmVariable
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
+import org.splashform.bmmModel.metaModel.metaClass.BmmGenericClass
 import org.splashform.bmmModel.metaModel.metaClass.BmmSimpleClass
 import org.splashform.bmmModel.metaModel.type.BmmContainerType
 import org.splashform.bmmModel.metaModel.type.BmmGenericType
@@ -26,7 +27,10 @@ import org.splashform.bmmModel.metaModel.statement.BmmFunctionExpression
 import org.splashform.bmmModel.metaModel.type.BmmType
 import org.splashform.bmmModel.metaModel.value.BmmBooleanValue
 import org.splashform.bmmModel.metaModel.value.BmmCharacterValue
+import org.splashform.bmmModel.metaModel.value.BmmArrayValue
 import org.splashform.bmmModel.metaModel.value.BmmContainerValue
+import org.splashform.bmmModel.metaModel.value.BmmListValue
+import org.splashform.bmmModel.metaModel.value.BmmSetValue
 import org.splashform.bmmModel.metaModel.value.BmmDateTimeValue
 import org.splashform.bmmModel.metaModel.value.BmmDateValue
 import org.splashform.bmmModel.metaModel.value.BmmDecimalValue
@@ -47,6 +51,7 @@ import org.splashform.elModel.agent.ElFunctionAgent
 import org.splashform.elModel.expression.ElBinaryOperator
 import org.splashform.elModel.expression.ElExpression
 import org.splashform.elModel.expression.ElLiteral
+import org.splashform.elModel.expression.ElSimple
 import org.splashform.elModel.expression.ElMatches
 import org.splashform.elModel.expression.ElOperator
 import org.splashform.elModel.expression.ElPredicate
@@ -512,13 +517,24 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
     /**
      * The model's type for the type of a [literal], a [BmmBuiltins] placeholder (a featureless
      * class, not in the model), if the model has a class of that name, or of one of its other
-     * names ([LITERAL_TYPE_NAMES]: openEHR's `Real`, `Iso8601_date` etc.).
+     * names ([LITERAL_TYPE_NAMES]: openEHR's `Real`, `Iso8601_date` etc.). A container literal
+     * (its items already typed) is of the model's container class of its kind (e.g. `Set<V>`)
+     * if there is one, else of the placeholder's, over the type of its items: `Set<String>`.
      */
     private fun modelTyped(literal: ElLiteral) {
-        val value = literal.value as? BmmPrimitiveValue ?: return
-        val names = LITERAL_TYPE_NAMES[value.bmmType.typeName] ?: listOf(value.bmmType.typeName)
-        val modelClass = names.firstNotNullOfOrNull { it -> bmmModelBuildContext.bmmClass(it) } as? BmmSimpleClass
-        modelClass?.let { it -> value.bmmType = it.type }
+        when (val value = literal.value) {
+            is BmmPrimitiveValue -> {
+                val names = LITERAL_TYPE_NAMES[value.bmmType.typeName] ?: listOf(value.bmmType.typeName)
+                val modelClass = names.firstNotNullOfOrNull { it -> bmmModelBuildContext.bmmClass(it) } as? BmmSimpleClass
+                modelClass?.let { it -> value.bmmType = it.type }
+            }
+            is BmmContainerValue -> {
+                val placeholderClass = value.bmmType.containerClass
+                val modelClass = bmmModelBuildContext.bmmClass(placeholderClass.name) as? BmmGenericClass
+                value.typeOver(modelClass ?: placeholderClass)
+            }
+            else -> {}
+        }
     }
 
     // ---- References: built resolved, in the scope of the expression ----
@@ -567,12 +583,24 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
     }
 
     /**
-     * elScoper: elBareRef | typeId ; the head of a chain: a reference in the scope of the
-     * expression, or a type (a simple type name parses as a constant id, `BMM_DEFINITIONS.x`).
+     * elScoper: elBareRef | typeId | primitiveStructure ; the head of a chain: a reference in the
+     * scope of the expression, a type (a simple type name parses as a constant id,
+     * `BMM_DEFINITIONS.x`), or a literal structure (`{"a", "b"}.has(x)`).
      */
-    private fun buildScoper(ctx: BmmlParser.ElScoperContext): ElValueGenerator = when {
+    private fun buildScoper(ctx: BmmlParser.ElScoperContext): ElSimple = when {
         ctx.typeId() != null -> buildTypeRef(ctx.typeId()!!)
+        ctx.primitiveStructure() != null -> buildLiteral(ctx.primitiveStructure()!!)
         else -> buildBareRef(ctx.elBareRef()!!, null, true)
+    }
+
+    /**
+     * The literal of [ctx], built by its visitor on the elExpression stack, from which it is taken.
+     */
+    private fun buildLiteral(ctx: BmmlParser.PrimitiveStructureContext): ElSimple {
+        visit(ctx)
+        val literal = elExpression.peek() as ElSimple
+        popElExpression("buildLiteral: POP $literal")
+        return literal
     }
 
     /**
@@ -594,7 +622,7 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
      * its left in a chain, null if unscoped; [isChainHead] if it is the head of a chain, which may
      * be a class name.
      */
-    private fun buildBareRef(ctx: BmmlParser.ElBareRefContext, scoper: ElValueGenerator?, isChainHead: Boolean = false): ElValueGenerator = when {
+    private fun buildBareRef(ctx: BmmlParser.ElBareRefContext, scoper: ElSimple?, isChainHead: Boolean = false): ElValueGenerator = when {
         ctx.elFunctionCall() != null -> buildFunctionCall(ctx.elFunctionCall()!!, scoper)
         ctx.elConstantId() != null -> buildNameRef(ctx, ctx.elConstantId()!!.text, scoper, true, isChainHead)
         else -> buildInstantiableRef(ctx.elInstantiableRef()!!, scoper)
@@ -603,7 +631,7 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
     /**
      * elInstantiableRef: SYM_RESULT | elBoundVariableId | elVariableId ;
      */
-    private fun buildInstantiableRef(ctx: BmmlParser.ElInstantiableRefContext, scoper: ElValueGenerator?): ElValueGenerator = when {
+    private fun buildInstantiableRef(ctx: BmmlParser.ElInstantiableRefContext, scoper: ElSimple?): ElValueGenerator = when {
         ctx.SYM_RESULT() != null -> resultRef(ctx, scoper)
         // a variable bound to a data source ($xxx): not resolved yet
         ctx.elBoundVariableId() != null -> ElWritableVariableRef(ctx.elBoundVariableId()!!.text)
@@ -620,7 +648,7 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
      * resolved), and built unresolved: a static reference for a [isConstantId], else a property
      * reference.
      */
-    private fun buildNameRef(ctx: ParserRuleContext, name: String, scoper: ElValueGenerator?, isConstantId: Boolean, isChainHead: Boolean): ElValueGenerator {
+    private fun buildNameRef(ctx: ParserRuleContext, name: String, scoper: ElSimple?, isConstantId: Boolean, isChainHead: Boolean): ElValueGenerator {
         if (scoper == null)
             variableRef(name)?.let { it -> return it }
 
@@ -634,6 +662,10 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
                 reportWarning(ctx, "'$SELF_LOWER_CASE' is not a feature of ${scope.description}; did you mean '$SYM_SELF'?")
                 selfRef()
             }
+            scoper == null && name == RESULT_LOWER_CASE -> {
+                reportWarning(ctx, "'$RESULT_LOWER_CASE' is not a feature of ${scope.description}; did you mean '$SYM_RESULT'?")
+                selfRef()
+            }
             else -> {
                 reportError(ctx, "no feature '$name' in ${scope.description}")
                 unresolvedRef(name, scoper, isConstantId)
@@ -645,7 +677,7 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
      * The reference to [feature], found for [name] in [scope] (scoped by [scoper]): a property, a
      * constant or singleton, or a call of a function of no arguments.
      */
-    private fun featureRef(ctx: ParserRuleContext, name: String, feature: BmmFeature, scoper: ElValueGenerator?, scope: FeatureScope): ElValueGenerator {
+    private fun featureRef(ctx: ParserRuleContext, name: String, feature: BmmFeature, scoper: ElSimple?, scope: FeatureScope): ElValueGenerator {
         val ref: ElFeatureRef = when (feature) {
             is BmmProperty, is BmmAbstractProperty -> ElPropertyRef(name).also { it -> it.definition = feature }
             is BmmStatic -> ElStaticRef(name).also { it -> it.definition = feature }
@@ -666,7 +698,7 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
      * inherited version of the function, bound here to the function itself (of the same
      * signature).
      */
-    private fun buildFunctionCall(ctx: BmmlParser.ElFunctionCallContext, scoper: ElValueGenerator?): ElValueGenerator {
+    private fun buildFunctionCall(ctx: BmmlParser.ElFunctionCallContext, scoper: ElSimple?): ElValueGenerator {
         val name = ctx.elLcId().text
         val args = buildArgs(ctx.elArgsList())
         val scope = lookupScope(scoper)
@@ -707,7 +739,7 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
         return funcCall
     }
 
-    private fun unresolvedRef(name: String, scoper: ElValueGenerator?, isConstantId: Boolean): ElFeatureRef {
+    private fun unresolvedRef(name: String, scoper: ElSimple?, isConstantId: Boolean): ElFeatureRef {
         val ref: ElFeatureRef = if (isConstantId) ElStaticRef(name) else ElPropertyRef(name)
         ref.scoper = scoper
         return ref
@@ -726,7 +758,7 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
     /**
      * `Result`: valid in a function, but not in its pre-conditions.
      */
-    private fun resultRef(ctx: ParserRuleContext, scoper: ElValueGenerator?): ElValueGenerator {
+    private fun resultRef(ctx: ParserRuleContext, scoper: ElSimple?): ElValueGenerator {
         val ref = ElWritableVariableRef(SYM_RESULT)
         val function = bmmRoutine as? BmmFunction
         when {
@@ -795,7 +827,7 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
      * The scope of a name: the flat class if unscoped; else the features of the type of
      * [scoper], or null if that is not known (the scoper is not resolved).
      */
-    private fun lookupScope(scoper: ElValueGenerator?): FeatureScope? = when (scoper) {
+    private fun lookupScope(scoper: ElSimple?): FeatureScope? = when (scoper) {
         null -> FeatureScope(classFeatures, "class ${bmmClassBuildCtx.bmmClass.name}")
         else -> typeOf(scoper)?.let { it -> FeatureScope(featuresOf(it), "type ${it.typeName}") }
     }
@@ -1005,7 +1037,7 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
         // the following will populate primitiveValues if the list is not empty
         visitChildren(ctx)
 
-        val newList = BmmContainerValue(ctx.text)
+        val newList = BmmListValue(ctx.text)
         primitiveValues.forEach { it ->
             newList.addItem(it)
         }
@@ -1015,22 +1047,22 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
     override fun visitPrimitiveArray(ctx: BmmlParser.PrimitiveArrayContext) {
         primitiveValues.clear()
         visitChildren(ctx)
-        val newList = BmmContainerValue(ctx.text)
+        val newArray = BmmArrayValue(ctx.text)
         primitiveValues.forEach { it ->
-            newList.addItem(it)
+            newArray.addItem(it)
         }
-        pushElExpression(ElLiteral(newList), "visitPrimitiveArray: PUSH ${newList}")
+        pushElExpression(ElLiteral(newArray), "visitPrimitiveArray: PUSH ${newArray}")
 
     }
 
     override fun visitPrimitiveSet(ctx: BmmlParser.PrimitiveSetContext) {
         primitiveValues.clear()
         visitChildren(ctx)
-        val newList = BmmContainerValue(ctx.text)
+        val newSet = BmmSetValue(ctx.text)
         primitiveValues.forEach { it ->
-            newList.addItem(it)
+            newSet.addItem(it)
         }
-        pushElExpression(ElLiteral(newList), "visitPrimitiveSet: PUSH ${newList}")
+        pushElExpression(ElLiteral(newSet), "visitPrimitiveSet: PUSH ${newSet}")
     }
 
     /**

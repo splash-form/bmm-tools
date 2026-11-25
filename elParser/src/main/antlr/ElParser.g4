@@ -233,9 +233,10 @@ elScopedFeatureRef:
 
 //
 // The head of a chain of feature references. A simple type name has the same form as a
-// constant id (UC_ID), and parses as one: which it is, is decided by name resolution.
+// constant id (UC_ID), and parses as one: which it is, is decided by name resolution. A
+// literal structure may also head a chain, e.g. {"a", "b"}.has(x).
 //
-elScoper: elBareRef | typeId ;
+elScoper: elBareRef | typeId | primitiveStructure ;
 
 //
 // A variable bound to a data source, lexical form '$xxxx'

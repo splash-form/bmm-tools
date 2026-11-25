@@ -151,7 +151,7 @@ class ElExpressionIterator(private val visitor: ElExpressionVisitor) {
         visitor.enterElFeatureRef(featureRef)
 
         // Visit scoper if present
-        featureRef.scoper?.let { visitValueGenerator(it) }
+        featureRef.scoper?.let { it -> visitSimple(it) }
 
         visitor.exitElFeatureRef(featureRef)
     }
@@ -160,7 +160,7 @@ class ElExpressionIterator(private val visitor: ElExpressionVisitor) {
         visitor.enterElPropertyRef(propertyRef)
 
         // Visit scoper if present (inherited from ElFeatureRef)
-        propertyRef.scoper?.let { visitValueGenerator(it) }
+        propertyRef.scoper?.let { it -> visitSimple(it) }
 
         visitor.exitElPropertyRef(propertyRef)
     }
@@ -169,7 +169,7 @@ class ElExpressionIterator(private val visitor: ElExpressionVisitor) {
         visitor.enterElFunctionCall(functionCall)
 
         // Visit scoper if present
-        functionCall.scoper?.let { visitValueGenerator(it) }
+        functionCall.scoper?.let { it -> visitSimple(it) }
 
         // Visit the agent
         visitFunctionAgent(functionCall.agent)
@@ -181,7 +181,7 @@ class ElExpressionIterator(private val visitor: ElExpressionVisitor) {
         visitor.enterElStaticRef(staticRef)
 
         // Visit scoper if present
-        staticRef.scoper?.let { visitValueGenerator(it) }
+        staticRef.scoper?.let { it -> visitSimple(it) }
 
         visitor.exitElStaticRef(staticRef)
     }
@@ -214,7 +214,7 @@ class ElExpressionIterator(private val visitor: ElExpressionVisitor) {
         visitor.enterElAgent(agent)
 
         // Visit scoper if present
-        agent.scoper?.let { visitValueGenerator(it) }
+        agent.scoper?.let { it -> visitSimple(it) }
 
         // Visit closed arguments if present
         agent.closedArgs?.let { visitTuple(it) }
@@ -226,7 +226,7 @@ class ElExpressionIterator(private val visitor: ElExpressionVisitor) {
         visitor.enterElFunctionAgent(functionAgent)
 
         // Visit scoper if present
-        functionAgent.scoper?.let { visitValueGenerator(it) }
+        functionAgent.scoper?.let { it -> visitSimple(it) }
 
         // Visit closed arguments if present
         functionAgent.closedArgs?.let { visitTuple(it) }
@@ -238,7 +238,7 @@ class ElExpressionIterator(private val visitor: ElExpressionVisitor) {
         visitor.enterElProcedureAgent(procedureAgent)
 
         // Visit scoper if present
-        procedureAgent.scoper?.let { visitValueGenerator(it) }
+        procedureAgent.scoper?.let { it -> visitSimple(it) }
 
         // Visit closed arguments if present
         procedureAgent.closedArgs?.let { visitTuple(it) }

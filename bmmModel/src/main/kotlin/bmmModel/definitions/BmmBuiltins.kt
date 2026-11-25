@@ -196,6 +196,26 @@ object BmmBuiltins {
         BmmContainerType(anyType, listClass)
     }
 
+    // ------------ Set<Any> Type ------------
+
+    val setClass: BmmGenericClass by lazy {
+        BmmGenericClass(BmmSourceArtifact("builtin"), BUILTIN_SET_TYPE_NAME, "Built-in Set class", false)
+    }
+
+    val setType: BmmContainerType by lazy {
+        BmmContainerType(anyType, setClass)
+    }
+
+    // ------------ Array<Any> Type ------------
+
+    val arrayClass: BmmGenericClass by lazy {
+        BmmGenericClass(BmmSourceArtifact("builtin"), BUILTIN_ARRAY_TYPE_NAME, "Built-in Array class", false)
+    }
+
+    val arrayType: BmmContainerType by lazy {
+        BmmContainerType(anyType, arrayClass)
+    }
+
     // ------------ Map<T:Ordered, Any> Type ------------
 
     val mapClass: BmmGenericClass by lazy {

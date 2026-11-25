@@ -1,0 +1,41 @@
++---------------------------------------------------------------------------------
+|    description:: EXPR_LITERALS class definition — container literals test example
+|    keywords::    openEHR BMM test schema
+|    author::      Thomas Beale <thomas.beale@ArsSemantica.com>
+|    support::     https://openehr.atlassian.net/issues/
+|    copyright::   Copyright (c) 2026- openEHR Foundation <http://www.openEHR.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++---------------------------------------------------------------------------------
+
+
+import org.openehr:representation;
+
+|
+| Test class for container literals (BmmContainerLiteralTest): sets, lists and arrays, typed by
+| the model's container classes over the types of their items, as the scopers of calls of
+| their features; the last invariant has an argument of the wrong type.
+|
+class EXPR_LITERALS
+
+feature_group ("access")
+
+    prop label : String ;
+
+    prop count : Integer ;
+
+    |
+    | True if `s` is one of the valid values.
+    |
+    func valid_value (s: String) : Boolean
+        post_cond
+            result_valid: Result = {"=", "<", ">", "<=", ">=", "~"}.has (s);
+        ;
+
+invariant
+    set_has: {"=", "<", ">"}.has (label);
+    list_has: ("a", "b").has (label);
+    array_has: [1, 2, 3].has (count);
+    set_not_empty: ¬{"a"}.is_empty ();
+    wrong_item_type: {"a", "b"}.has (count);
+
+end

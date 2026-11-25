@@ -33,7 +33,7 @@ abstract class ElValueGenerator(name: String) : ElSimple() {
     /**
      * Reference form of this value generator, typically the name.
      */
-    open fun reference(): String = name
+    override fun reference(): String = name
 
     override fun toString(): String {
         return reference()

@@ -1,5 +1,6 @@
 package org.splashform.elModel
 
+import org.splashform.elModel.expression.ElSimple
 import org.splashform.elModel.expression.ElValueGenerator
 
 /**
@@ -12,9 +13,10 @@ abstract class ElFeatureRef(name: String): ElValueGenerator(name) {
 
     /**
      * Optional scoper that qualifies this feature reference within a
-     * chained expression, e.g. the 'x' in 'x.y'.
+     * chained expression, e.g. the 'x' in 'x.y': a value generator, or a literal, as in
+     * `{"a", "b"}.has(x)`.
      */
-    var scoper: ElValueGenerator? = null
+    var scoper: ElSimple? = null
 
     /**
      * Reference form of this feature ref, including scoper if present.
