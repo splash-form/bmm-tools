@@ -107,18 +107,45 @@ abstract class BmmTypeBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext,
         }
     }
 
+    /**
+     * typeId: simpleTypeName | genericTypeId ; a type without a value constraint, e.g. that of a
+     * parameter, of a generic parameter, or tested by `is_a`.
+     */
     override fun visitTypeId(ctx: BmmlParser.TypeIdContext) {
+        bmmTypeStackDebugIndent += 1
+        val simpleTypeName = ctx.simpleTypeName()
+        when {
+            simpleTypeName != null -> buildSimpleType(simpleTypeName)
+            else -> visitChildren(ctx)
+        }
+        bmmTypeStackDebugIndent -= 1
+    }
+
+    /**
+     * typeDecl: simpleTypeDecl | genericTypeId ; the declared type of a feature, of which a simple
+     * type may have a value constraint.
+     */
+    override fun visitTypeDecl(ctx: BmmlParser.TypeDeclContext) {
         bmmTypeStackDebugIndent += 1
         visitChildren(ctx)
         bmmTypeStackDebugIndent -= 1
     }
 
     /**
-     * Logically terminal, with no more type ids below.
+     * simpleTypeDecl: simpleTypeName typeValueConstraint? ; the simple type, with its constraint if
+     * any.
      */
-    override fun visitSimpleTypeId(ctx: BmmlParser.SimpleTypeIdContext) {
-        // check if it's a bare generic parameter type, e.g. 'T'
-        val simpleTypeName = ctx.simpleTypeName().text
+    override fun visitSimpleTypeDecl(ctx: BmmlParser.SimpleTypeDeclContext) {
+        buildSimpleType(ctx.simpleTypeName())
+        ctx.typeValueConstraint()?.let { it -> visitTypeValueConstraint(it) }
+    }
+
+    /**
+     * Push the simple type named by [ctx]: of a simple class of the model, or a generic parameter
+     * of the current class (a single letter, e.g. 'T'); else, reported, a placeholder.
+     */
+    private fun buildSimpleType(ctx: BmmlParser.SimpleTypeNameContext) {
+        val simpleTypeName = ctx.text
         if (simpleTypeName.length > 1) {
             val bmmClass: BmmClass? = bmmModelBuildContext.bmmClass(simpleTypeName)
             when {
@@ -130,7 +157,7 @@ abstract class BmmTypeBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext,
 
                 else -> {
                     val newTYpe = BmmSimpleType(bmmClass)
-                    pushBmmType (newTYpe, "visitSimpleTypeId(1): PUSH  ${newTYpe.typeName}")
+                    pushBmmType (newTYpe, "buildSimpleType(1): PUSH  ${newTYpe.typeName}")
                     bmmModelBuildContext.addType(bmmType.peek())
                 }
             }
@@ -147,12 +174,9 @@ abstract class BmmTypeBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext,
                     reportUnknownParameterType(ctx, simpleTypeName, "type ${simpleTypeName} is not a generic parameter of class ${bmmClass.name}")
 
                 else ->
-                    pushBmmType(paramType, "visitSimpleTypeId(2): PUSH  ${paramType.typeName}")
+                    pushBmmType(paramType, "buildSimpleType(2): PUSH  ${paramType.typeName}")
             }
         }
-
-        // process any constraint
-        visitChildren(ctx)
     }
 
     /**
@@ -163,10 +187,10 @@ abstract class BmmTypeBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext,
      * of each type id they visit: with nothing pushed, they would fail on an empty stack, and the
      * whole repository would fail to compile instead of this error being reported for this class.
      */
-    private fun reportUnknownParameterType(ctx: BmmlParser.SimpleTypeIdContext, typeName: String, errorText: String) {
+    private fun reportUnknownParameterType(ctx: ParserRuleContext, typeName: String, errorText: String) {
         reportError (ctx, errorText)
         val placeholder = BmmParameterType(typeName)
-        pushBmmType(placeholder, "visitSimpleTypeId(3): PUSH placeholder ${placeholder.typeName}")
+        pushBmmType(placeholder, "buildSimpleType(3): PUSH placeholder ${placeholder.typeName}")
     }
 
     /**
@@ -175,11 +199,11 @@ abstract class BmmTypeBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext,
      * of its own, not in the model, without features, for the same reason as
      * [reportUnknownParameterType]: the enclosing visitors pop the type of each type id they visit.
      */
-    private fun reportUnknownClassType(ctx: BmmlParser.SimpleTypeIdContext, typeName: String, errorText: String) {
+    private fun reportUnknownClassType(ctx: ParserRuleContext, typeName: String, errorText: String) {
         reportError (ctx, errorText)
         val placeholder = BmmSimpleType(BmmSimpleClass(BmmSourceArtifact(PLACEHOLDER_SOURCE), typeName, "", false))
         placeholderTypes.add(placeholder)
-        pushBmmType(placeholder, "visitSimpleTypeId(4): PUSH placeholder ${placeholder.typeName}")
+        pushBmmType(placeholder, "buildSimpleType(4): PUSH placeholder ${placeholder.typeName}")
     }
 
     /**

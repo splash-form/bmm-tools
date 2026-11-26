@@ -14,9 +14,11 @@ import Cadl2Parser;
 
 // ========================== Type names ==========================
 
-typeId: simpleTypeId | genericTypeId ;
+typeId: simpleTypeName | genericTypeId ;
+typeDecl: simpleTypeDecl | genericTypeId ;
 
-simpleTypeId: simpleTypeName typeValueConstraint? ;
+simpleTypeDecl: simpleTypeName typeValueConstraint? ;
+
 simpleTypeName: UC_ID ;
 typeValueConstraint: SYM_LEFT_GUILLEMET namespaceId SYM_RIGHT_GUILLEMET ;
 

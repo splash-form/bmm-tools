@@ -142,14 +142,14 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
     }
 
     /**
-     * bmmEnumBaseDecl: SYM_BASE_TYPE simpleTypeId ;
+     * bmmEnumBaseDecl: SYM_BASE_TYPE simpleTypeName ;
      *
      * The base type (the model's `String` or `Integer`) is the base type of the enumeration and
      * its parent; so is the model's builtin `Enumeration<T>`, over the base type, if it has one.
      */
     override fun visitBmmEnumBaseDecl(ctx: BmmlParser.BmmEnumBaseDeclContext) {
         val enumeration = bmmEnumBuildCtx.bmmEnumeration
-        val baseTypeName = ctx.simpleTypeId().text
+        val baseTypeName = ctx.simpleTypeName().text
         val expectedName = when (enumeration) {
             is BmmEnumerationString -> BmmEnumerationString.STRING_ENUM_TYPE_NAME
             else -> BmmEnumerationInteger.INTEGER_ENUM_TYPE_NAME
@@ -161,11 +161,11 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
         when (val baseType = bmmModelBuildContext.bmmClass(expectedName)?.type) {
             is BmmSimpleType -> {
                 enumeration.baseType = baseType
-                enumeration.addInheritanceParent(baseType, sourceLine(ctx.simpleTypeId()))
+                enumeration.addInheritanceParent(baseType, sourceLine(ctx.simpleTypeName()))
                 (bmmModelBuildContext.bmmClass(BmmBuiltins.BUILTIN_ENUMERATION_TYPE_NAME) as? BmmGenericClass)?.let { it ->
                     val parent = BmmGenericType(it)
                     parent.genericParameters.add(baseType)
-                    enumeration.addInheritanceParent(parent, sourceLine(ctx.simpleTypeId()))
+                    enumeration.addInheritanceParent(parent, sourceLine(ctx.simpleTypeName()))
                 }
             }
             else -> reportError(ctx, "no class found for base type $expectedName of enumeration ${enumeration.name}")
@@ -275,7 +275,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
         val featureName = ctx.bmmStaticId().text
 
         // visit the type, which will generate its structural form
-        visitTypeId(ctx.typeId())
+        visitTypeDecl(ctx.typeDecl())
 
         // the generator is built in pass 2 (BmmExpressionBuilderVisitor)
         val bmmConstant = BmmConstant(
@@ -299,7 +299,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
         val featureName = ctx.bmmStaticId().text
 
         // Create type in bmmType (the statements are built in pass 2)
-        visitTypeId(ctx.typeId())
+        visitTypeDecl(ctx.typeDecl())
         val bmmSingleton = BmmSingleton(
             featureName,
             bmmClassBuildCtx.featureDoc[featureName] ?: "",
@@ -320,7 +320,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
         Logger.debug { "  ".repeat(bmmTypeStackDebugIndent) + "visitBmmPropertyDecl: ENTER $featureName" }
 
         // the type only: the default value (an expression) is built in pass 2
-        visitTypeId(ctx.typeId())
+        visitTypeDecl(ctx.typeDecl())
         when {
             // ------ BmmIndexedContainerType ------
             (bmmType.peek() is BmmIndexedContainerType) -> {
@@ -392,7 +392,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
         Logger.debug { "  ".repeat(bmmTypeStackDebugIndent) + "visitBmmFunctionDecl: ENTER" }
 
         // Creates type in bmmType
-        visitTypeId(ctx.typeId()!!)
+        visitTypeDecl(ctx.typeDecl())
         bmmRoutine = BmmFunction(funcName, bmmClassBuildCtx.featureDoc[funcName]!!, bmmType.peek(), abstractFlag)
         bmmRoutine!!.sourceLine = sourceLine(ctx.bmmFeatureName())
         popBmmType("visitBmmFunctionDecl(1): POP")

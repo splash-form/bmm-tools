@@ -35,7 +35,7 @@ bmmClassInheritDecl: SYM_INHERIT typeId ( ',' typeId )* ;
 //
 bmmEnumDecl: SYM_ENUMERATION classNameDecl bmmEnumBaseDecl bmmEnumValueGroup bmmFeatureGroup*;
 
-bmmEnumBaseDecl: SYM_BASE_TYPE simpleTypeId ;
+bmmEnumBaseDecl: SYM_BASE_TYPE simpleTypeName ;
 
 // -------------------- enumerations -----------------------
 
@@ -64,7 +64,7 @@ bmmFeatureDecl: bmmConstantDecl | bmmSingletonDecl | bmmPropertyDecl | bmmRoutin
 // intended to allow a logical 'property' to be stored (using an actual property) or computed
 // (using a function).
 //
-bmmAbstractProperty: SYM_ABSTRACT bmmFeatureName ':' typeId ;
+bmmAbstractProperty: SYM_ABSTRACT bmmFeatureName ':' typeDecl ;
 
 //
 // A constant declaration consists of a type declaration and an assignment that sets
@@ -72,12 +72,12 @@ bmmAbstractProperty: SYM_ABSTRACT bmmFeatureName ':' typeId ;
 //
 //    Max_speed: Quantity = Quantity (100, 'km/h') ;
 //
-bmmConstantDecl: SYM_CONSTANT bmmStaticId ':' typeId SYM_EQ elExpression ;
+bmmConstantDecl: SYM_CONSTANT bmmStaticId ':' typeDecl SYM_EQ elExpression ;
 
 //
 // A singleton declaration consists of a type declaration and a do-block.
 //
-bmmSingletonDecl: SYM_SINGLETON bmmStaticId ':' typeId bmmStatementBlock? ;
+bmmSingletonDecl: SYM_SINGLETON bmmStaticId ':' typeDecl bmmStatementBlock? ;
 
 //
 // Properties are nullable. A property declaration consists of a type declaration and
@@ -85,7 +85,7 @@ bmmSingletonDecl: SYM_SINGLETON bmmStaticId ':' typeId bmmStatementBlock? ;
 //
 //    is_built: Boolean := false ;
 //
-bmmPropertyDecl: (SYM_REF | SYM_PROPERTY) bmmFeatureName ( ':' | ':?' ) typeId ( SYM_ASSIGNMENT elExpression )? ;
+bmmPropertyDecl: (SYM_REF | SYM_PROPERTY) bmmFeatureName ( ':' | ':?' ) typeDecl ( SYM_ASSIGNMENT elExpression )? ;
 
 // ------------------------------ routines -----------------------------------
 
@@ -93,7 +93,7 @@ bmmRoutineDecl: SYM_ABSTRACT? ( bmmProcedureDecl | bmmFunctionDecl )  ;
 
 bmmProcedureDecl: SYM_PROCEDURE bmmFeatureName bmmParamsDecl? bmmRoutineBody ;
 
-bmmFunctionDecl: SYM_FUNCTION bmmFeatureName bmmParamsDecl? ':' typeId bmmAliasBlock? ( bmmRoutineBody | bmmFunctionExpr ) ;
+bmmFunctionDecl: SYM_FUNCTION bmmFeatureName bmmParamsDecl? ':' typeDecl bmmAliasBlock? ( bmmRoutineBody | bmmFunctionExpr ) ;
 
 bmmRoutineBody: bmmPrecondBlock? bmmStatementBlock? bmmPostcondBlock? ;
 

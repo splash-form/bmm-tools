@@ -73,7 +73,7 @@ class BmmClassInstantiator (bmmlFile: File, bmmModelBuildContext: BmmModelBuildC
         // initial create of the class
         // TODO: replace this hard-wired type check
         val bmmClass =
-            if (ctx.bmmEnumBaseDecl().simpleTypeId().text.equals(
+            if (ctx.bmmEnumBaseDecl().simpleTypeName().text.equals(
                     BmmEnumerationString.STRING_ENUM_TYPE_NAME, ignoreCase = true)
             )
                 BmmEnumerationString(bmmSourceDescriptor, classBaseName, classDoc)
