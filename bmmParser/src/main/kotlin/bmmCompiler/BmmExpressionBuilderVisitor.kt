@@ -794,7 +794,8 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
      * or a feature of the flat class; scoped: a feature of the scoper's type. Built as the kind
      * of reference the name resolves to, with its definition: a function of no arguments written
      * without brackets is a call (uniform access); a lower-case constant is a static reference.
-     * `self`, not a feature, is taken as `Self`, with a warning. A name not resolved is warned (unless its scoper is itself not
+     * In a function, `super`, not a feature, is a call of its precursor with no arguments (see
+     * [superCall]). `self`, not a feature, is taken as `Self`, with a warning. A name not resolved is warned (unless its scoper is itself not
      * resolved), and built unresolved: a static reference for a [isConstantId], else a property
      * reference.
      */
@@ -809,6 +810,8 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
         val feature = scope.features[name]
         return when {
             feature != null -> featureRef(ctx, name, feature, scoper, scope)
+            scoper == null && name == SUPER_CALL && bmmRoutine is BmmFunction ->
+                superCall(ctx, ElTuple(listOf()), scope)
             scoper == null && name == SELF_LOWER_CASE -> {
                 reportWarning(ctx, "'$SELF_LOWER_CASE' is not a feature of ${scope.description}; did you mean '$SYM_SELF'?")
                 selfRef()
@@ -845,9 +848,8 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
     /**
      * elFunctionCall: elLcId '(' elArgsList? ')' ; the arguments are built in the scope of the
      * expression (not in that of [scoper]), then the function is looked up in the features of
-     * the scope. In a function, `super (…)`, not a feature, is a call of its precursor, the
-     * inherited version of the function, bound here to the function itself (of the same
-     * signature).
+     * the scope. In a function, `super (…)`, not a feature, is a call of its precursor (see
+     * [superCall]).
      */
     private fun buildFunctionCall(ctx: BmmlParser.ElFunctionCallContext, scoper: ElSimple?): ElValueGenerator =
         narrowed(resolveFunctionCall(ctx, scoper))
@@ -857,11 +859,10 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
         val args = buildArgs(ctx.elArgsList())
         val scope = lookupScope(scoper)
         val feature = scope?.features?.get(name)
-        val precursor = bmmRoutine as? BmmFunction
         val funcCall = when {
             scope == null -> unresolvedCall(name, args)
-            feature == null && scoper == null && name == SUPER_CALL && precursor != null ->
-                functionCall(ctx, name, precursor, args, scope)
+            feature == null && scoper == null && name == SUPER_CALL && bmmRoutine is BmmFunction ->
+                superCall(ctx, args, scope)
             feature == null -> {
                 reportError(ctx, "no function '$name' in ${scope.description}")
                 unresolvedCall(name, args)
@@ -875,6 +876,13 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
         funcCall.scoper = scoper
         return funcCall
     }
+
+    /**
+     * `super (…)`, or `super` with no arguments, in a function: a call of its precursor, bound to
+     * the function itself (of the same signature).
+     */
+    private fun superCall(ctx: ParserRuleContext, args: ElTuple, scope: FeatureScope): ElFunctionCall =
+        functionCall(ctx, SUPER_CALL, bmmRoutine as BmmFunction, args, scope)
 
     /**
      * A call of [function], with [args], warned if their number is not that of its parameters.
