@@ -2,8 +2,12 @@ package org.splashform.bmmModel.metaModel.type
 
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.metaClass.BmmValueSetSpec
+import org.splashform.bmmModel.metaModel.feature.BmmAbstractProperty
 import org.splashform.bmmModel.metaModel.feature.BmmConstant
 import org.splashform.bmmModel.metaModel.feature.BmmFeature
+import org.splashform.bmmModel.metaModel.feature.BmmRoutine
+import org.splashform.bmmModel.metaModel.feature.BmmIndexedContainerProperty
+import org.splashform.bmmModel.metaModel.feature.BmmContainerProperty
 import org.splashform.bmmModel.metaModel.feature.BmmFunction
 import org.splashform.bmmModel.metaModel.feature.BmmProcedure
 import org.splashform.bmmModel.metaModel.feature.BmmProperty
@@ -130,48 +134,84 @@ abstract class BmmModelType(aClass: BmmClass) : BmmEffectiveType() {
 
     /**
      * [type], an actual generic parameter, with the formal parameters in it replaced according to
-     * [substitutions]; [type] itself if nothing in it is replaced.
+     * [substitutions] ([substitutedType]).
      */
-    private fun substitutedType(type: BmmUnitaryType, substitutions: Map<String, BmmUnitaryType>): BmmUnitaryType = when {
-        substitutions.isEmpty() -> type
-        type is BmmParameterType -> substitutions[type.name] ?: type
-        type is BmmGenericType -> BmmGenericType(type.definingClass).also { it ->
-            type.genericParameters.forEach { param -> it.addGenericParameter(substitutedType(param, substitutions)) }
+    private fun substitutedType(type: BmmUnitaryType, substitutions: Map<String, BmmUnitaryType>): BmmUnitaryType =
+        substitutedType(type as BmmType, substitutions) as BmmUnitaryType
+
+    /**
+     * [type] with the formal generic parameters in it, at any depth (`T`, `VERSION<T>`,
+     * `List<VERSION<T>>`), replaced according to [substitutions]; [type] itself if nothing in it
+     * is replaced.
+     */
+    private fun substitutedType(type: BmmType, substitutions: Map<String, BmmUnitaryType>): BmmType {
+        if (substitutions.isEmpty())
+            return type
+        return when (type) {
+            is BmmParameterType -> substitutions[type.name] ?: type
+            is BmmGenericType -> {
+                val params = type.genericParameters.map { it -> substitutedType(it, substitutions) }
+                when {
+                    params.indices.all { it -> params[it] === type.genericParameters[it] } -> type
+                    else -> BmmGenericType(type.definingClass).also { it -> params.forEach { param -> it.addGenericParameter(param) } }
+                }
+            }
+            is BmmIndexedContainerType -> {
+                // the index type, a simple type, has no parameters
+                val itemType = substitutedType(type.itemType, substitutions)
+                if (itemType === type.itemType) type else BmmIndexedContainerType(itemType, type.indexType, type.containerClass)
+            }
+            is BmmContainerType -> {
+                val itemType = substitutedType(type.itemType, substitutions)
+                if (itemType === type.itemType) type else BmmContainerType(itemType, type.containerClass)
+            }
+            else -> type
         }
-        else -> type
     }
 
     /**
-     * [feats], each of a formal generic parameter type of the class declaring it (its scope)
-     * replaced by a copy of it of the type substituted for that parameter ([ancestrySubstitutions]),
-     * if any: e.g. `lower` of `DV_INTERVAL<T>`, declared `lower: T` in `Interval<T: Ordered>`, of
-     * the `T` of `DV_INTERVAL` (`T: DV_ORDERED`), whose features are those of `DV_ORDERED`.
+     * [feats], each whose type (or, for a routine, the type of a parameter) has in it formal
+     * generic parameters of the class declaring it (its scope) replaced by a copy of it with the
+     * types substituted for those parameters ([ancestrySubstitutions]), if any: e.g. `lower` of
+     * `DV_INTERVAL<T>`, declared `lower: T` in `Interval<T: Ordered>`, of the `T` of `DV_INTERVAL`
+     * (`T: DV_ORDERED`), whose features are those of `DV_ORDERED`; `all_versions` of
+     * `VERSIONED_COMPOSITION`, declared `List<VERSION<T>>` in `VERSIONED_OBJECT<T>`, which it
+     * inherits as `VERSIONED_OBJECT<COMPOSITION>`, of `List<VERSION<COMPOSITION>>`.
      */
     private fun substitutedFeatures(feats: Map<String, BmmFeature>): Map<String, BmmFeature> {
         val substitutions = ancestrySubstitutions
         if (substitutions.values.all { it -> it.isEmpty() })
             return feats
         return feats.mapValues { (_, feature) ->
-            val featType = feature.bmmType
-            val substitution = if (featType is BmmParameterType) feature.scopeOrNull?.let { it -> substitutions[it.name]?.get(featType.name) } else null
+            val classSubstitutions = feature.scopeOrNull?.let { it -> substitutions[it.name] }.orEmpty()
             when {
-                featType !is BmmParameterType || substitution == null -> feature
-                else -> substitutedFeature(feature, featType.name, substitution) ?: feature
+                classSubstitutions.isEmpty() -> feature
+                else -> substitutedFeature(feature) { it -> substitutedType(it, classSubstitutions) } ?: feature
             }
         }
     }
 
     /**
-     * A copy of [feature], of the formal generic parameter type [paramName], of type [substitution];
-     * null for a kind of feature not copied.
+     * A copy of [feature] with its type, and those of its parameters if a routine, substituted by
+     * [substitute]; null if none of them is changed, or for a kind of feature not copied.
      */
-    private fun substitutedFeature(feature: BmmFeature, paramName: String, substitution: BmmUnitaryType): BmmFeature? {
-        val result = when (feature) {
-            is BmmProperty -> BmmUnitaryProperty(feature, substitution)
-            is BmmFunction -> BmmFunction(feature, paramName, substitution)
-            is BmmProcedure -> BmmProcedure(feature, paramName, substitution)
-            is BmmConstant -> BmmConstant(feature, substitution)
-            is BmmSingleton -> BmmSingleton(feature, substitution)
+    private fun substitutedFeature(feature: BmmFeature, substitute: (BmmType) -> BmmType): BmmFeature? {
+        val type = substitute(feature.bmmType)
+        val paramsChanged = (feature as? BmmRoutine)?.parameters?.values?.any { it -> substitute(it.bmmType) !== it.bmmType } ?: false
+        if (type === feature.bmmType && !paramsChanged)
+            return null
+        val result: BmmFeature? = when (feature) {
+            is BmmProperty -> when (type) {
+                is BmmIndexedContainerType -> BmmIndexedContainerProperty(feature.name, feature.documentation, type, feature.isNullable)
+                is BmmContainerType -> BmmContainerProperty(feature.name, feature.documentation, type, feature.isNullable)
+                is BmmUnitaryType -> BmmUnitaryProperty(feature.name, feature.documentation, type, feature.isNullable)
+                else -> null
+            }?.also { it -> it.scope = feature.scope }
+            is BmmFunction -> BmmFunction(feature, substitute)
+            is BmmProcedure -> BmmProcedure(feature, substitute)
+            is BmmAbstractProperty -> BmmAbstractProperty(feature.name, feature.documentation, type).also { it -> it.scope = feature.scope }
+            is BmmConstant -> BmmConstant(feature, type)
+            is BmmSingleton -> BmmSingleton(feature, type)
             else -> null
         }
         result?.setIsSynthesisedGeneric()

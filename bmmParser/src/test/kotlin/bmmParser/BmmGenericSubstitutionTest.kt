@@ -1,6 +1,8 @@
 package bmmParser
 
 import org.junit.jupiter.api.Test
+import org.splashform.bmmModel.metaModel.feature.BmmAbstractProperty
+import org.splashform.bmmModel.metaModel.feature.BmmFunction
 import org.splashform.bmmModel.metaModel.metaClass.BmmGenericClass
 import org.splashform.bmmModel.metaModel.model.BmmModel
 import org.splashform.bmmModel.metaModel.type.BmmParameterType
@@ -20,7 +22,8 @@ import kotlin.test.assertTrue
  * `DV_INTERVAL<T: DV_ORDERED>` (which inherits `Interval<T>`), and in `DV_INTERVAL<T>` in a class
  * `C<T: DV_ORDERED>`, of the `T` of `C`; features of a parameter type are those of its
  * constraint, or of `Any` if it has none; a parameter stating no constraint, given to a generic
- * parent, has the constraint of the parent's parameter.
+ * parent, has the constraint of the parent's parameter; parameters are substituted at any depth in
+ * the types of features (`List<VERSION<T>>`).
  */
 class BmmGenericSubstitutionTest {
 
@@ -50,6 +53,27 @@ class BmmGenericSubstitutionTest {
         assertSame(range.genericParameters["T"], lower)
         assertEquals("Any", lower.effectiveType.typeName)
         assertTrue("is_simple" !in lower.flatFeatures)
+    }
+
+    @Test
+    fun parametersInsideTheTypesOfFeatures() {
+        // EXPR_GEN_LIST_USER is_a EXPR_GEN_LIST<DV_QUANTITY>, whose items: List<EXPR_GEN_BASE<T>>,
+        // first_item: EXPR_GEN_BASE<T>, has_item (i: EXPR_GEN_BASE<T>), abstract last_item: EXPR_GEN_BASE<T>
+        val user = model.classDefinitions["EXPR_GEN_LIST_USER"]!!
+        val features = user.type.flatFeatures
+        assertEquals("List<EXPR_GEN_BASE<DV_QUANTITY>>", features["items"]!!.bmmType.typeName)
+        assertEquals("EXPR_GEN_BASE<DV_QUANTITY>", features["first_item"]!!.bmmType.typeName)
+        assertEquals("EXPR_GEN_BASE<DV_QUANTITY>", assertIs<BmmFunction>(features["has_item"]).parameters["i"]!!.bmmType.typeName)
+        assertEquals("EXPR_GEN_BASE<DV_QUANTITY>", assertIs<BmmAbstractProperty>(features["last_item"]).bmmType.typeName)
+
+        // in EXPR_GEN_LIST itself, unchanged
+        assertEquals("List<EXPR_GEN_BASE<T>>", model.classDefinitions["EXPR_GEN_LIST"]!!.features["items"]!!.bmmType.typeName)
+
+        // features of DV_QUANTITY through them, in a ∀ and through List.first
+        assertEquals(emptyList(), errorsOf("EXPR_GEN_LIST_USER"))
+        listOf("same_magnitude", "first_magnitude", "last_magnitude").forEach { it ->
+            assertTrue(assertIs<ElBinaryOperator>(user.invariants[it]!!.expression.let { expr -> (expr as? ElFunctionCall)?.agent?.closedArgs?.items?.single()?.item ?: expr }).isResolved, it)
+        }
     }
 
     // ---- Inherited constraints ----

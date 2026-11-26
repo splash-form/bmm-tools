@@ -14,21 +14,18 @@ class BmmFunction(name: String, documentation: String, aBmmType: BmmType , abstr
     BmmRoutine(name, documentation, aBmmType, abstractFlag) {
 
     /**
-     * A copy of [other], with its result type, and the type of each parameter that is the formal
-     * generic parameter [genericParamName], substituted by [substType]; its alias, scope and
-     * assertions are those of [other].
+     * A copy of [other], with its result type, and the type of each of its parameters, substituted
+     * by [substitute] (e.g. formal generic parameters replaced by the types bound to them); its
+     * alias, scope and assertions are those of [other].
      */
-    constructor(other: BmmFunction, genericParamName: String, substType: BmmType):
-        this(other.name, other.documentation, substType, other.isAbstract)
+    constructor(other: BmmFunction, substitute: (BmmType) -> BmmType):
+        this(other.name, other.documentation, substitute(other.bmmType), other.isAbstract)
     {
             scope = other.scope
             other.parameters.values.forEach { it ->
-                val paramType = it.bmmType
-                val isFormal = paramType is BmmParameterType && paramType.name == genericParamName
-                addParameter(BmmParameter(it.name, if (isFormal) substType else paramType))
+                addParameter(BmmParameter(it.name, substitute(it.bmmType)).also { param -> param.direction = it.direction })
             }
             operatorDefinition = other.operatorDefinition
-            scope = other.scope
             preConditions.addAll(other.preConditions)
             postConditions.addAll(other.postConditions)
         }

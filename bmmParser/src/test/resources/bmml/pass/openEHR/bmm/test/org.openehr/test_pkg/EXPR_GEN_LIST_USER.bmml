@@ -1,0 +1,30 @@
++---------------------------------------------------------------------------------
+|    description:: EXPR_GEN_LIST_USER class — inheriting features whose types have a generic parameter inside them
+|    keywords::    openEHR BMM test schema
+|    author::      Thomas Beale <thomas.beale@ArsSemantica.com>
+|    support::     https://openehr.atlassian.net/issues/
+|    copyright::   Copyright (c) 2026- openEHR Foundation <http://www.openEHR.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++---------------------------------------------------------------------------------
+
+
+import org.openehr:representation;
+
+|
+| Class inheriting `EXPR_GEN_LIST<DV_QUANTITY>`, whose invariants refer to the features of
+| `DV_QUANTITY` through those of `EXPR_GEN_LIST` (BmmGenericSubstitutionTest).
+|
+class EXPR_GEN_LIST_USER
+    is_a EXPR_GEN_LIST<DV_QUANTITY>
+
+feature_group ("data")
+
+    prop quantity: DV_QUANTITY;
+
+invariant
+    same_magnitude: ∀ i: items ¦ i.item.magnitude = items.first.item.magnitude;
+    first_magnitude: first_item.item.magnitude > 0.0;
+    has_first: has_item (first_item);
+    last_magnitude: last_item.item.magnitude > 0.0;
+
+end

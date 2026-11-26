@@ -16,12 +16,12 @@ open class BmmContainerProperty(aName: String, aDoc: String, aType: BmmContainer
     // ------------ Initialisation ------------
 
     constructor(other: BmmContainerProperty) :
-            this(other.name, other.documentation, other.containerBmmType, other.isContainer) {
+            this(other.name, other.documentation, other.containerBmmType, other.isNullable) {
                 scope = other.scope
             }
 
     constructor(other: BmmContainerProperty, aBmmType: BmmContainerType) :
-            this(other.name, other.documentation, aBmmType, other.isContainer) {
+            this(other.name, other.documentation, aBmmType, other.isNullable) {
                 scope = other.scope
             }
 

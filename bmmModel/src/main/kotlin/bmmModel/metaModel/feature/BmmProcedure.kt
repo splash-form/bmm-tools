@@ -12,14 +12,20 @@ import org.splashform.bmmModel.metaModel.type.BmmUnitType
 class BmmProcedure (name: String, documentation: String, abstractFlag: Boolean) :
     BmmRoutine(name, documentation, BmmUnitType(), abstractFlag) {
 
-    constructor(other: BmmProcedure, genericParamName: String, substType: BmmType):
+    /**
+     * A copy of [other], with the type of each of its parameters substituted by [substitute] (e.g.
+     * formal generic parameters replaced by the types bound to them); its scope and assertions are
+     * those of [other].
+     */
+    constructor(other: BmmProcedure, substitute: (BmmType) -> BmmType):
             this(other.name, other.documentation, other.isAbstract)
     {
         scope = other.scope
-        parameters.values.forEach { param ->
-            if (param.name == genericParamName)
-                param.bmmType.substituteFormalGenericType(genericParamName, substType)
+        other.parameters.values.forEach { it ->
+            addParameter(BmmParameter(it.name, substitute(it.bmmType)).also { param -> param.direction = it.direction })
         }
+        preConditions.addAll(other.preConditions)
+        postConditions.addAll(other.postConditions)
     }
 
     /**
