@@ -92,6 +92,23 @@ class BmmGenericClass(srcDesc: BmmSourceArtifact, name: String, documentation: S
         check(genericParameters[aGenParmDef.name] == aGenParmDef) { "generic parameter added" }
     }
 
+    /**
+     * Link each formal generic parameter of this class given as an actual parameter of a generic
+     * inheritance parent to the formal parameter of the parent in that position, its inheritance
+     * precursor, whose constraint it then has if it states none
+     * ([BmmParameterType.flattenedConformsToType]): the `T` of `class IMPORTED_VERSION<T>`
+     * `is_a VERSION<T>` is constrained to `LOCATABLE` by `VERSION<T: LOCATABLE>`. Of several such
+     * parents, by the first. Done once all classes are built ([BmmModel.finalise]).
+     */
+    fun linkInheritedParameterConstraints() {
+        inheritanceParents.values.filterIsInstance<BmmGenericType>().forEach { parent ->
+            parent.definingClass.genericParameters.values.zip(parent.genericParameters).forEach { (formal, actual) ->
+                if (actual is BmmParameterType && actual === genericParameters[actual.name] && actual !== formal && actual.inheritancePrecursor == null)
+                    actual.setInheritancePrecursor(formal)
+            }
+        }
+    }
+
     // ------------ Factory ------------
 
     /**

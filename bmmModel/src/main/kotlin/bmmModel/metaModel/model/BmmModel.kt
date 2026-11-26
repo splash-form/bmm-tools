@@ -866,6 +866,10 @@ class BmmModel(issuer: String, modelName: String, release: String, documentation
             }
         }
 
+        // An open generic parameter given to a generic parent inherits the constraint of the
+        // parent's formal parameter, unless it states its own
+        classDefinitions.values.filterIsInstance<BmmGenericClass>().forEach { cl -> cl.linkInheritedParameterConstraints() }
+
         // Mark features that are overrides
         classDefinitions.values.forEach { cl ->
             cl.inheritanceParents.values.forEach { parentType ->

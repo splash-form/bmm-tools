@@ -50,13 +50,14 @@ class BmmParameterType(aName: String) : BmmUnitaryType() {
 
     /**
      * Signature form of the type, which for generics includes generic parameter constrainer types
-     * E.g. "T:Ordered"
+     * E.g. "T:Ordered"; only the constraint stated, not one inherited ([flattenedConformsToType]),
+     * as in the source of the class.
      */
     override val typeSignature: String
         get() {
-            val fctt = flattenedConformsToType
-            return if (fctt != null)
-                "$name${BmmSyntaxDefinitions.GENERIC_CONSTRAINT_DELIMITER}${fctt.typeName}"
+            val constraint = typeConstraint
+            return if (constraint != null)
+                "$name${BmmSyntaxDefinitions.GENERIC_CONSTRAINT_DELIMITER}${constraint.typeName}"
             else
                 name
         }

@@ -19,7 +19,8 @@ import kotlin.test.assertTrue
  * through its ancestry: `lower`, declared `T` in `Interval<T: Ordered>`, is of the `T` of
  * `DV_INTERVAL<T: DV_ORDERED>` (which inherits `Interval<T>`), and in `DV_INTERVAL<T>` in a class
  * `C<T: DV_ORDERED>`, of the `T` of `C`; features of a parameter type are those of its
- * constraint, or of `Any` if it has none.
+ * constraint, or of `Any` if it has none; a parameter stating no constraint, given to a generic
+ * parent, has the constraint of the parent's parameter.
  */
 class BmmGenericSubstitutionTest {
 
@@ -51,6 +52,33 @@ class BmmGenericSubstitutionTest {
         assertTrue("is_simple" !in lower.flatFeatures)
     }
 
+    // ---- Inherited constraints ----
+
+    @Test
+    fun parameterInheritsTheConstraintOfItsParent() {
+        // class EXPR_GEN_SUB<T> is_a EXPR_GEN_BASE<T>, with EXPR_GEN_BASE<T: DV_ORDERED>
+        val sub = model.classDefinitions["EXPR_GEN_SUB"] as BmmGenericClass
+        val t = sub.genericParameters["T"]!!
+        assertEquals(null, t.typeConstraint)
+        assertSame((model.classDefinitions["EXPR_GEN_BASE"] as BmmGenericClass).genericParameters["T"], t.inheritancePrecursor)
+        assertEquals("DV_ORDERED", t.effectiveType.typeName)
+        assertEquals("T", t.typeSignature)
+
+        // its features, and those inherited, are of it
+        listOf("item_simple", "other_simple").forEach { it ->
+            assertEquals("DV_ORDERED", assertIs<ElFunctionCall>(sub.invariants[it]!!.expression).agent.functionDefinition?.scope?.name, it)
+        }
+        assertEquals(emptyList(), errorsOf("EXPR_GEN_SUB"))
+    }
+
+    @Test
+    fun statedConstraintMustConform() {
+        // class EXPR_GEN_BAD<T: DV_TEXT> is_a EXPR_GEN_BASE<T>
+        val bad = model.classDefinitions["EXPR_GEN_BAD"] as BmmGenericClass
+        assertEquals("DV_TEXT", bad.genericParameters["T"]!!.effectiveType.typeName)
+        assertEquals(listOf("generic parameter T of inheritance parent EXPR_GEN_BASE<T> does not conform to T:DV_ORDERED"), errorsOf("EXPR_GEN_BAD"))
+    }
+
     // ---- Expressions ----
 
     @Test
@@ -61,12 +89,15 @@ class BmmGenericSubstitutionTest {
         val itemSimple = assertIs<ElFunctionCall>(bmmClass.invariants["item_simple"]!!.expression)
         assertEquals("DV_ORDERED", itemSimple.agent.functionDefinition?.scope?.name)
 
-        val errors = repository.items.values.flatMap { it -> it.errorReporter.statuses.values.flatten() }
-            .filter { it -> it.level == LogLevel.ERROR && it.sourceArtefactPath == "EXPR_GEN_RANGE" }.map { it -> it.message }
-        assertEquals(emptyList(), errors)
+        assertEquals(emptyList(), errorsOf("EXPR_GEN_RANGE"))
     }
 
     // ---- Implementation ----
+
+    /** The messages of the errors of [className]. */
+    private fun errorsOf(className: String): List<String> =
+        repository.items.values.flatMap { it -> it.errorReporter.statuses.values.flatten() }
+            .filter { it -> it.level == LogLevel.ERROR && it.sourceArtefactPath == className }.map { it -> it.message }.distinct()
 
     companion object {
         private val repository: BmmRepository by lazy {

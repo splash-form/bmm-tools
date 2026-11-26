@@ -1,0 +1,28 @@
++---------------------------------------------------------------------------------
+|    description:: EXPR_GEN_SUB class — a generic class inheriting the constraint of its parent's parameter
+|    keywords::    openEHR BMM test schema
+|    author::      Thomas Beale <thomas.beale@ArsSemantica.com>
+|    support::     https://openehr.atlassian.net/issues/
+|    copyright::   Copyright (c) 2026- openEHR Foundation <http://www.openEHR.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++---------------------------------------------------------------------------------
+
+
+import org.openehr:representation;
+
+|
+| Generic class whose parameter states no constraint, and so has that of the parameter of its
+| parent `EXPR_GEN_BASE<T: DV_ORDERED>` (BmmGenericSubstitutionTest).
+|
+class EXPR_GEN_SUB<T>
+    is_a EXPR_GEN_BASE<T>
+
+feature_group ("data")
+
+    prop other: T;
+
+invariant
+    item_simple: item.is_simple;
+    other_simple: other.is_simple;
+
+end
