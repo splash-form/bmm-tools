@@ -13,6 +13,12 @@ abstract class BmmFeature(name: String, documentation: String, aBmmType: BmmType
 {
     lateinit var scope: BmmClass
 
+    /**
+     * The class in which this feature is declared; null if not yet set.
+     */
+    val scopeOrNull: BmmClass?
+        get() = if (this::scope.isInitialized) scope else null
+
     // ------------ Access ------------
 
     /**

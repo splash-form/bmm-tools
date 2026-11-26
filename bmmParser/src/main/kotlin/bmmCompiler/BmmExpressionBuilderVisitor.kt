@@ -87,7 +87,7 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
      */
     override fun visitBmmClassDecl(ctx: BmmlParser.BmmClassDeclContext) {
         bmmClassBuildCtx = bmmModelBuildContext.bmmClassAstContext(ctx.classNameDecl().simpleTypeName().text)!!
-        classFeatures = bmmClassBuildCtx.bmmClass.asFlat().features
+        classFeatures = bmmClassBuildCtx.bmmClass.type.flatFeatures
         ctx.bmmFeatureGroup().forEach { it -> visitBmmFeatureGroup(it) }
         ctx.bmmInvariantDecl()?.let { it -> visitBmmInvariantDecl(it) }
     }
@@ -98,7 +98,7 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
      */
     override fun visitBmmEnumDecl(ctx: BmmlParser.BmmEnumDeclContext) {
         bmmClassBuildCtx = bmmModelBuildContext.bmmEnumAstContext(ctx.classNameDecl().simpleTypeName().text)!!.classBuildCtx
-        classFeatures = bmmClassBuildCtx.bmmClass.asFlat().features
+        classFeatures = bmmClassBuildCtx.bmmClass.type.flatFeatures
         ctx.bmmFeatureGroup().forEach { it -> visitBmmFeatureGroup(it) }
     }
 

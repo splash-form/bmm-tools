@@ -1,0 +1,30 @@
++---------------------------------------------------------------------------------
+|    description:: EXPR_GEN_RANGE class — features of a generic parameter type, through the ancestry
+|    keywords::    openEHR BMM test schema
+|    author::      Thomas Beale <thomas.beale@ArsSemantica.com>
+|    support::     https://openehr.atlassian.net/issues/
+|    copyright::   Copyright (c) 2026- openEHR Foundation <http://www.openEHR.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++---------------------------------------------------------------------------------
+
+
+import org.openehr:representation;
+
+|
+| Test class whose invariants refer to the features of its generic parameter `T`, constrained to
+| `DV_ORDERED`, directly and through `DV_INTERVAL<T>`, whose `lower` is declared `T` in
+| `Interval<T: Ordered>` (BmmGenericSubstitutionTest).
+|
+class EXPR_GEN_RANGE<T: DV_ORDERED>
+
+feature_group ("data")
+
+    prop range: DV_INTERVAL<T>;
+
+    prop item: T;
+
+invariant
+    lower_simple: range.lower_unbounded ∨ range.lower.is_simple;
+    item_simple: item.is_simple;
+
+end
