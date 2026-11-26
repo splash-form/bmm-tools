@@ -1,5 +1,7 @@
 package org.splashform.elModel.expression
 
+import org.splashform.bmmModel.metaModel.type.BmmType
+
 /**
  * Expression meta-type for value-generating entities, i.e. entities that
  * reference a model element and may generate a value at runtime. This includes
@@ -13,6 +15,12 @@ abstract class ElValueGenerator(name: String) : ElSimple() {
      * Name of the referent of this value generator.
      */
     open val name: String = name
+
+    /**
+     * The type of the referent assumed after a type test of it earlier in the expression
+     * (`x is_a T ∧ x.f`, [ElIsA]), if any, overriding the type of its definition in [evalType].
+     */
+    var narrowedType: BmmType? = null
 
     // ------------ Status Report ------------
 

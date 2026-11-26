@@ -29,6 +29,7 @@ WS       : [ \t\r]     -> channel(HIDDEN) ;
 
 // --------- keywords ----------
 
+SYM_INHERIT   : 'is_a' ;
 SYM_RESULT  : 'Result' ;
 SYM_SELF    : 'Self' ;
 SYM_IN      : 'in' ;

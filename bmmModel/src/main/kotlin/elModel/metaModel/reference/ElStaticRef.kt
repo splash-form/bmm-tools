@@ -27,5 +27,5 @@ class ElStaticRef(name: String): ElFeatureRef(name) {
     /**
      * Effective type of this expression, obtained from the static definition.
      */
-    override fun evalType(): BmmType = definition.bmmType
+    override fun evalType(): BmmType = narrowedType ?: definition.bmmType
 }

@@ -14,6 +14,7 @@ import org.splashform.elModel.decision.ElConditionalExpression
 import org.splashform.elModel.decision.ElDecisionBranch
 import org.splashform.elModel.decision.ElDecisionTable
 import org.splashform.elModel.expression.ElAttached
+import org.splashform.elModel.expression.ElIsA
 import org.splashform.elModel.expression.ElBinaryOperator
 import org.splashform.elModel.expression.ElBooleanExpression
 import org.splashform.elModel.expression.ElConstrained
@@ -114,6 +115,7 @@ class ElExpressionIterator(private val visitor: ElExpressionVisitor) {
         when (simple) {
             is ElLiteral -> visitLiteral(simple)
             is ElAttached -> visitAttached(simple)
+            is ElIsA -> visitIsA(simple)
             is ElPredicate -> visitPredicate(simple)
             is ElValueGenerator -> visitValueGenerator(simple)
         }
@@ -253,6 +255,12 @@ class ElExpressionIterator(private val visitor: ElExpressionVisitor) {
         visitValueGenerator(predicate.operand)
 
         visitor.exitElPredicate(predicate)
+    }
+
+    private fun visitIsA(isA: ElIsA) {
+        visitor.enterElIsA(isA)
+        visitValueGenerator(isA.operand)
+        visitor.exitElIsA(isA)
     }
 
     private fun visitAttached(attached: ElAttached) {

@@ -28,5 +28,5 @@ class ElPropertyRef(name: String): ElFeatureRef(name) {
     /**
      * Effective type of this expression, obtained from the property definition.
      */
-    override fun evalType(): BmmType = definition.bmmType
+    override fun evalType(): BmmType = narrowedType ?: definition.bmmType
 }

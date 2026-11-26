@@ -1,0 +1,39 @@
++---------------------------------------------------------------------------------
+|    description:: EXPR_IS_A class — the type test 'is_a', and the type it lets be assumed
+|    keywords::    openEHR BMM test schema
+|    author::      Thomas Beale <thomas.beale@ArsSemantica.com>
+|    support::     https://openehr.atlassian.net/issues/
+|    copyright::   Copyright (c) 2026- openEHR Foundation <http://www.openEHR.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++---------------------------------------------------------------------------------
+
+
+import org.openehr:representation;
+
+|
+| Test class whose invariants test the type of `text` with `is_a`, then refer to it as of that
+| type (BmmIsATest).
+|
+class EXPR_IS_A
+
+feature_group ("data")
+
+    prop text :? DV_TEXT;
+
+    prop count: Integer;
+
+invariant
+    coded_code: ∃text ∧ text is_a DV_CODED_TEXT ⇒ ∃text.defining_code;
+    and_value: text is_a DV_CODED_TEXT ∧ text.value = "x";
+    and_chain: text is_a DV_CODED_TEXT ∧ count > 0 ∧ ∃text.defining_code;
+    or_not: ¬(text is_a DV_CODED_TEXT) ∨ ∃text.defining_code;
+    other_expression: ∃text.defining_code;
+    ref_before: ∃text.defining_code ∧ text is_a DV_CODED_TEXT;
+    after_or: text is_a DV_CODED_TEXT ∨ ∃text.defining_code;
+    after_not: ¬(text is_a DV_CODED_TEXT) ∧ ∃text.defining_code;
+    after_xor: text is_a DV_CODED_TEXT ⊻ ∃text.defining_code;
+    in_antecedent: (text is_a DV_CODED_TEXT ⇒ count > 0) ∧ ∃text.defining_code;
+    unrelated: count is_a DV_TEXT;
+    no_type: text is_a NO_SUCH_TYPE;
+
+end

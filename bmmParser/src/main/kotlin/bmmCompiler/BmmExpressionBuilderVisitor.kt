@@ -24,6 +24,8 @@ import org.splashform.bmmModel.metaModel.feature.BmmOperator
 import org.splashform.bmmModel.metaModel.feature.BmmRoutine
 import org.splashform.bmmModel.metaModel.feature.BmmTaggedExpression
 import org.splashform.bmmModel.metaModel.statement.BmmFunctionExpression
+import org.splashform.bmmModel.metaModel.type.BmmModelType
+import org.splashform.bmmModel.metaModel.type.BmmParameterType
 import org.splashform.bmmModel.metaModel.type.BmmType
 import org.splashform.bmmModel.metaModel.value.BmmBooleanValue
 import org.splashform.bmmModel.metaModel.value.BmmCharacterValue
@@ -52,6 +54,7 @@ import org.splashform.elModel.expression.ElBinaryOperator
 import org.splashform.elModel.expression.ElExpression
 import org.splashform.elModel.expression.ElLiteral
 import org.splashform.elModel.expression.ElSimple
+import org.splashform.elModel.expression.ElIsA
 import org.splashform.elModel.expression.ElMatches
 import org.splashform.elModel.expression.ElOperator
 import org.splashform.elModel.expression.ElPredicate
@@ -164,6 +167,7 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
      * bmmFunctionExpr: SYM_EQ elExpression ;
      */
     override fun visitBmmFunctionExpr(ctx: BmmlParser.BmmFunctionExprContext) {
+        narrowings.clear()
         visitChildren(ctx)
         bmmFunction.definition = BmmFunctionExpression(elExpression.peek())
         popElExpression("visitBmmFunctionExpr")
@@ -185,6 +189,7 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
      * created in pass 1.
      */
     override fun visitBmmRoutineAssertion(ctx: BmmlParser.BmmRoutineAssertionContext) {
+        narrowings.clear()
         visitChildren(ctx)
         bmmClassBuildCtx.assertions[ctx]!!.expression = elExpression.peek()
         popElExpression("visitBmmRoutineAssertion: POP")
@@ -197,6 +202,7 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
         Logger.debug { "  ".repeat(elExpressionStackDebugIndent) + "visitBmmClassAssertion: ENTER ${ctx.text}" }
 
         bmmInvariantTaggedExpression = bmmClassBuildCtx.assertions[ctx]!!
+        narrowings.clear()
         visitChildren(ctx)
         bmmInvariantTaggedExpression!!.expression = elExpression.peek()
         bmmInvariantTaggedExpression = null
@@ -254,7 +260,79 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
      */
     private fun visitElExprBinaryOp(ctx: ParserRuleContext, opSymbol: List<TerminalNode>, methodTag: String) {
         visitChildren(ctx)
+        foldBinaryOperands(opSymbol, methodTag)
+    }
 
+    /**
+     * The logical operators `∧`, `∨`/`⊻` and `⇒`, as [visitElExprBinaryOp], each of whose [operands]
+     * is built assuming what the operands before it tell of the types of value generators, where
+     * it is evaluated only if they do ([assumeTypeTests]); the assumptions end with the operator.
+     */
+    private fun visitElExprLogicalOp(operands: List<ParserRuleContext>, opSymbol: List<TerminalNode>, methodTag: String) {
+        val enclosing = narrowings.toMap()
+        operands.forEachIndexed { i, operand ->
+            visit(operand)
+            if (i < opSymbol.size)
+                assumeTypeTests(opSymbol[i], i, elExpression.peek(), enclosing)
+        }
+        narrowings.clear()
+        narrowings.putAll(enclosing)
+        foldBinaryOperands(opSymbol, methodTag)
+    }
+
+    /**
+     * Add to [narrowings] the types the operand after [operator], the [index]th operator, may
+     * assume of value generators, from [operand], the one before it (with those before it, the
+     * operators folding left): after `∧`, the type tests true if [operand] is; after `∨`, those
+     * true if it is false (`¬(x is_a T) ∨ x.f`); after the first `⇒`, those true if its antecedent
+     * is. After `⊻`, or a second `⇒` (`(a ⇒ b) ⇒ c`), only those of the [enclosing] expression.
+     */
+    private fun assumeTypeTests(operator: TerminalNode, index: Int, operand: ElExpression, enclosing: Map<String, BmmType>) {
+        when {
+            isOperator(operator.text, ElDefinitions.SYM_AND_SYMBOL) -> narrowings.putAll(typeTestsIfTrue(operand))
+            isOperator(operator.text, ElDefinitions.SYM_OR_SYMBOL) -> narrowings.putAll(typeTestsIfFalse(operand))
+            isOperator(operator.text, ElDefinitions.SYM_IMPLIES_SYMBOL) && index == 0 -> narrowings.putAll(typeTestsIfTrue(operand))
+            else -> {
+                narrowings.clear()
+                narrowings.putAll(enclosing)
+            }
+        }
+    }
+
+    /**
+     * The types of value generators that hold if [expr] is true, by reference form: that of a
+     * type test ([ElIsA]) whose type is known, and those of the operands of a conjunction, or
+     * those that hold if the operand of a negation is false.
+     */
+    private fun typeTestsIfTrue(expr: ElExpression): Map<String, BmmType> = when {
+        expr is ElIsA && expr.operand.isResolved && !isPlaceholder(expr.testedType) -> mapOf(expr.operand.reference() to expr.testedType)
+        expr is ElBinaryOperator && isOperator(expr, ElDefinitions.SYM_AND_SYMBOL) -> typeTestsIfTrue(expr.leftOperand) + typeTestsIfTrue(expr.rightOperand)
+        expr is ElUnaryOperator && isOperator(expr, ElDefinitions.SYM_NOT_SYMBOL) -> typeTestsIfFalse(expr.operand)
+        else -> emptyMap()
+    }
+
+    /**
+     * The types of value generators that hold if [expr] is false: those that hold if the operand
+     * of a negation is true, and those of the operands of a disjunction.
+     */
+    private fun typeTestsIfFalse(expr: ElExpression): Map<String, BmmType> = when {
+        expr is ElUnaryOperator && isOperator(expr, ElDefinitions.SYM_NOT_SYMBOL) -> typeTestsIfTrue(expr.operand)
+        expr is ElBinaryOperator && isOperator(expr, ElDefinitions.SYM_OR_SYMBOL) -> typeTestsIfFalse(expr.leftOperand) + typeTestsIfFalse(expr.rightOperand)
+        else -> emptyMap()
+    }
+
+    /** True if [operator] is spelt as any spelling of [symbol]. */
+    private fun isOperator(operator: ElOperator, symbol: String): Boolean =
+        operator.operator.symbols.any { it -> isOperator(it, symbol) }
+
+    /** True if [spelling] is a spelling of the operator [symbol]. */
+    private fun isOperator(spelling: String, symbol: String): Boolean = spelling in ElDefinitions.operatorSpellings(symbol)
+
+    /**
+     * Fold the operands of the operators [opSymbol], on the stack, into a binary operator
+     * expression ([visitElExprBinaryOp]).
+     */
+    private fun foldBinaryOperands(opSymbol: List<TerminalNode>, methodTag: String) {
         // no operator matched - the single operand is already on the stack, nothing more to do
         if (opSymbol.isEmpty())
             return
@@ -298,13 +376,13 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
     }
 
     override fun visitElExprAnd(ctx: BmmlParser.ElExprAndContext) =
-        visitElExprBinaryOp(ctx, ctx.SYM_AND(), "visitElExprAnd")
+        visitElExprLogicalOp(ctx.elExprEquality(), ctx.SYM_AND(), "visitElExprAnd")
 
     override fun visitElExprOr(ctx: BmmlParser.ElExprOrContext) =
-        visitElExprBinaryOp(ctx, ctx.elOrBinop().map { ctx -> ctx.getChild(0) as TerminalNode }, "visitElExprOr")
+        visitElExprLogicalOp(ctx.elExprAnd(), ctx.elOrBinop().map { ctx -> ctx.getChild(0) as TerminalNode }, "visitElExprOr")
 
     override fun visitElExprImplies(ctx: BmmlParser.ElExprImpliesContext) =
-        visitElExprBinaryOp(ctx, ctx.SYM_IMPLIES(), "visitElExprImplies")
+        visitElExprLogicalOp(ctx.elExprOr(), ctx.SYM_IMPLIES(), "visitElExprImplies")
 
     /**
      * Equality/inequality (=, ≠) between two `elExpr` operands of any kind.
@@ -346,6 +424,56 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
     }
 
     /**
+     * elExprIsA: elValueGenerator SYM_INHERIT typeId ; built as an [ElIsA] of the value generator
+     * (a Boolean). The operands evaluated only if the test passes may assume the value generator
+     * to be of the type tested ([visitElExprLogicalOp]): references to it there (of the same
+     * [ElValueGenerator.reference] form, e.g. `function` in
+     * `function is_a DV_CODED_TEXT ⇒ … function.defining_code`) are of that type ([narrowings]). A
+     * type unrelated to the value generator's type is reported (the test is always false); a type
+     * not found (reported by the type visitor) is tested, but not assumed.
+     */
+    override fun visitElExprIsA(ctx: BmmlParser.ElExprIsAContext) {
+        val operand = buildValueGenerator(ctx.elValueGenerator())
+        val testedType = buildType { visitTypeId(ctx.typeId()) } ?: BmmBuiltins.anyType
+        val isA = ElIsA(operand, testedType)
+        if (!isPlaceholder(testedType))
+            checkTypeTest(ctx, isA)
+        pushElExpression(isA, "visitElExprIsA: PUSH $isA")
+    }
+
+    /**
+     * Report the type tested by [isA] if unrelated by inheritance to the type of its operand (if
+     * known).
+     */
+    private fun checkTypeTest(ctx: ParserRuleContext, isA: ElIsA) {
+        val operandType = isA.operand.knownType() ?: return
+        val operandClass = classOf(operandType)
+        val testedClass = classOf(isA.testedType)
+        val related = operandClass == null || testedClass == null || operandClass.name == testedClass.name ||
+            testedClass.hasAncestor(operandClass.name) || operandClass.hasAncestor(testedClass.name)
+        if (!related)
+            reportWarning(ctx, "'${isA.operand.reference()}' is of type ${operandType.typeName}, unrelated to ${isA.testedType.typeName}; the test is always false")
+    }
+
+    /**
+     * The class of [type], or of the effective type of a parameter type; null for another type.
+     */
+    private fun classOf(type: BmmType): BmmClass? = when (type) {
+        is BmmParameterType -> (type.effectiveType as? BmmModelType)?.definingClass
+        is BmmModelType -> type.definingClass
+        else -> null
+    }
+
+    /**
+     * [ref] with the type of a type test of it earlier in the expression ([narrowings]), if any.
+     */
+    private fun narrowed(ref: ElValueGenerator): ElValueGenerator {
+        if (ref.isResolved)
+            narrowings[ref.reference()]?.let { it -> ref.narrowedType = it }
+        return ref
+    }
+
+    /**
      * The no-operator ("just an atom") alternative of elExpr.
      */
     override fun visitElAtom(ctx: BmmlParser.ElAtomContext) {
@@ -355,16 +483,14 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
     /**
      * The single canonical leaf/atom of elExpr. Passes through to whichever alternative matched;
      * the one case needing extra handling is a parenthesised sub-expression, which marks the
-     * built operator's precedence as explicitly overridden (mirrors the old elBooleanLeafParen /
+     * built operator's precedence (if an operator) as explicitly overridden (mirrors the old elBooleanLeafParen /
      * elArithmeticLeafParen behaviour).
      */
     override fun visitElExprParen(ctx: BmmlParser.ElExprParenContext) {
         visitChildren(ctx)
 
-        require (elExpression.peek() is ElOperator) {
-            "Class ${bmmClassBuildCtx.bmmClass.name}: Parentheses only available on operators (expr = ${elExpression.peek()})"
-        }
-        (elExpression.peek() as ElOperator).precedenceOverridden = true
+        // on another expression, e.g. a type test `¬(x is_a T)`, the parentheses change nothing
+        (elExpression.peek() as? ElOperator)?.precedenceOverridden = true
     }
 
     /**
@@ -625,13 +751,22 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
      * which builds a placeholder), an unresolved reference.
      */
     private fun buildGenericTypeRef(ctx: BmmlParser.GenericTypeIdContext): ElValueGenerator {
-        val depth = bmmType.size
-        visitGenericTypeId(ctx)
-        val type = if (bmmType.size > depth) bmmType.peek().also { it -> popBmmType("buildGenericTypeRef: POP ${it.typeName}") } else null
+        val type = buildType { visitGenericTypeId(ctx) }
         return when {
             type != null && !isPlaceholder(type) -> ElTypeRef(type.typeName, type)
             else -> ElStaticRef(ctx.text)
         }
+    }
+
+    /**
+     * The type built on the type stack by [visitType], a visit of a type id, taken from it: a
+     * placeholder ([isPlaceholder]) if not a type of the model (reported by the type visitor).
+     */
+    private fun buildType(visitType: () -> Unit): BmmType? {
+        val depth = bmmType.size
+        visitType()
+        val type = if (bmmType.size > depth) bmmType.peek().also { it -> popBmmType("buildType: POP ${it.typeName}") } else null
+        return type
     }
 
     /**
@@ -663,7 +798,10 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
      * resolved), and built unresolved: a static reference for a [isConstantId], else a property
      * reference.
      */
-    private fun buildNameRef(ctx: ParserRuleContext, name: String, scoper: ElSimple?, isConstantId: Boolean): ElValueGenerator {
+    private fun buildNameRef(ctx: ParserRuleContext, name: String, scoper: ElSimple?, isConstantId: Boolean): ElValueGenerator =
+        narrowed(resolveNameRef(ctx, name, scoper, isConstantId))
+
+    private fun resolveNameRef(ctx: ParserRuleContext, name: String, scoper: ElSimple?, isConstantId: Boolean): ElValueGenerator {
         if (scoper == null)
             variableRef(name)?.let { it -> return it }
 
@@ -711,7 +849,10 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
      * inherited version of the function, bound here to the function itself (of the same
      * signature).
      */
-    private fun buildFunctionCall(ctx: BmmlParser.ElFunctionCallContext, scoper: ElSimple?): ElValueGenerator {
+    private fun buildFunctionCall(ctx: BmmlParser.ElFunctionCallContext, scoper: ElSimple?): ElValueGenerator =
+        narrowed(resolveFunctionCall(ctx, scoper))
+
+    private fun resolveFunctionCall(ctx: BmmlParser.ElFunctionCallContext, scoper: ElSimple?): ElValueGenerator {
         val name = ctx.elLcId().text
         val args = buildArgs(ctx.elArgsList())
         val scope = lookupScope(scoper)
@@ -1573,6 +1714,13 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
     private val boundVariables: ArrayDeque<Pair<String, BmmVariable?>> = ArrayDeque()
 
     private var inPrecondition: Boolean = false
+
+    /**
+     * The types that may be assumed of value generators, by their reference form, in the operand
+     * being built: those tested by `is_a` in operands evaluated before it only if it holds
+     * ([visitElExprLogicalOp]).
+     */
+    private val narrowings: MutableMap<String, BmmType> = mutableMapOf()
 
     /** The functions aliased by operators of each type met, by alias and number of parameters, by type name. */
     private val operatorIndexes: MutableMap<String, Map<Pair<String, Int>, BmmFunction>> = mutableMapOf()

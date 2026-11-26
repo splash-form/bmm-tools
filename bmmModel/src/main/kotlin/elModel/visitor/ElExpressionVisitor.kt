@@ -14,6 +14,7 @@ import org.splashform.elModel.decision.ElConditionalExpression
 import org.splashform.elModel.decision.ElDecisionBranch
 import org.splashform.elModel.decision.ElDecisionTable
 import org.splashform.elModel.expression.ElAttached
+import org.splashform.elModel.expression.ElIsA
 import org.splashform.elModel.expression.ElBinaryOperator
 import org.splashform.elModel.expression.ElBooleanExpression
 import org.splashform.elModel.expression.ElConstrained
@@ -128,6 +129,11 @@ abstract class ElExpressionVisitor {
 
     open fun enterElPredicate(element: ElPredicate) {}
     open fun exitElPredicate(element: ElPredicate) {}
+
+    // ============== ElIsA ==============
+
+    open fun enterElIsA(element: ElIsA) {}
+    open fun exitElIsA(element: ElIsA) {}
 
     // ============== ElAttached ==============
 

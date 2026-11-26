@@ -93,6 +93,7 @@ elExprTerminal:
       elExprVoidComparison
     | elExprParen
     | elAtom
+    | elExprIsA
     | elExprMatches
     | elExprForAll
     | elExprThereExists
@@ -102,6 +103,8 @@ elExprTerminal:
 elExprParen: '(' elExpression ')' ;
 
 elExprMatches: elValueGenerator SYM_MATCHES '{' cInlinePrimitiveObject '}' ;
+
+elExprIsA: elValueGenerator SYM_INHERIT typeId ;
 
 elExprForAll: SYM_FOR_ALL elVariableId ':' elValueGenerator '¦' elExpression ;
 

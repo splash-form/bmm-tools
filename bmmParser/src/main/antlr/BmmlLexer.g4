@@ -50,7 +50,6 @@ SYM_ENUMERATION: 'enumeration' ;
 SYM_IMPORT    : 'import' ;
 
 SYM_ABSTRACT  : 'abstract' ;
-SYM_INHERIT   : 'is_a' ;
 SYM_BASE_TYPE : 'base_type' ;
 
 SYM_CONSTANT  : 'const' ;

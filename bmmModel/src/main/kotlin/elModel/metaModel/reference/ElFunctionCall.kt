@@ -33,7 +33,7 @@ open class ElFunctionCall(name: String, agent: ElFunctionAgent): ElFeatureRef(na
      * Effective type of this expression, obtained from the function agent's
      * return type.
      */
-    override fun evalType(): BmmType = agent.evalType().resultType
+    override fun evalType(): BmmType = narrowedType ?: agent.evalType().resultType
 
     /**
      * Reference form of this function call.

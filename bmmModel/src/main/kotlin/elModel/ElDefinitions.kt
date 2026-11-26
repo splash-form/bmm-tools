@@ -32,6 +32,19 @@ object ElDefinitions {
     const val SYM_THERE_EXISTS_TEXT = "there_exists" ;
     const val SYM_THERE_EXISTS_SYMBOL = "∃" ;
 
+    /**
+     * The type test `x is_a T`.
+     */
+    const val SYM_IS_A = "is_a" ;
+
+    /**
+     * The logical operators, as their symbols ([OPERATOR_SPELLINGS] has their other spellings).
+     */
+    const val SYM_AND_SYMBOL = "∧" ;
+    const val SYM_OR_SYMBOL = "∨" ;
+    const val SYM_NOT_SYMBOL = "¬" ;
+    const val SYM_IMPLIES_SYMBOL = "⇒" ;
+
     const val SYM_EQUAL = "=" ;
     const val SYM_NOT_EQUAL = "≠" ;
 
