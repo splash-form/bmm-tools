@@ -16,7 +16,7 @@ import org.openehr:representation;
 enumeration EXPR_ENUM
     base_type Integer
 
-feature_group ("values")
+values
 
     |
     | The first value.

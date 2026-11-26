@@ -1,0 +1,31 @@
++---------------------------------------------------------------------------------
+|    description:: EXPR_ENUM_USER class — references to the values and features of enumerations
+|    keywords::    openEHR BMM test schema
+|    author::      Thomas Beale <thomas.beale@ArsSemantica.com>
+|    support::     https://openehr.atlassian.net/issues/
+|    copyright::   Copyright (c) 2026- openEHR Foundation <http://www.openEHR.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++---------------------------------------------------------------------------------
+
+
+import org.openehr:representation;
+
+|
+| Test class whose invariants refer to the values and features of enumerations (BmmEnumerationFeaturesTest).
+|
+class EXPR_ENUM_USER
+
+feature_group ("data")
+
+    prop kind: Integer;
+
+    prop code: String;
+
+invariant
+    kind_first: kind = EXPR_ENUM.ee_first;
+    kind_valid: EXPR_ENUM.valid_value (kind);
+    code_b: code = EXPR_ENUM_STRING.es_b;
+    code_valid: EXPR_ENUM_STRING.valid_value (code);
+    code_wrong_type: EXPR_ENUM_STRING.valid_value (kind);
+
+end

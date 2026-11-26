@@ -1,6 +1,10 @@
 package visitor
 
+import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
+import org.splashform.bmmModel.metaModel.feature.BmmConstant
 import org.splashform.bmmModel.metaModel.feature.BmmContainerProperty
+import org.splashform.bmmModel.metaModel.value.BmmIntegerValue
+import org.splashform.elModel.expression.ElLiteral
 import org.splashform.bmmModel.metaModel.feature.BmmFeature
 import org.splashform.bmmModel.metaModel.feature.BmmFunction
 import org.splashform.bmmModel.metaModel.feature.BmmProperty
@@ -190,7 +194,11 @@ class BmmClassVisitorTest {
     fun testVisitorTraversesEnumeration() {
         // Create an enumeration programmatically
         val enumeration = BmmEnumerationInteger(BmmSourceArtifact("test"),"Status", "A status enumeration")
-        enumeration.setItemNames(listOf("active", "inactive", "pending"))
+        enumeration.addFeatureGroup(BmmSyntaxDefinitions.BMM_ENUM_VALUES_GROUP)
+        listOf("active", "inactive", "pending").forEachIndexed { index, name ->
+            enumeration.addFeature(BmmSyntaxDefinitions.BMM_ENUM_VALUES_GROUP,
+                BmmConstant(name, "", enumeration.type, ElLiteral(BmmIntegerValue(index.toString()))))
+        }
 
         val visitor = RecordingBmmClassVisitor()
         val iterator = BmmClassIterator(visitor)
@@ -209,6 +217,12 @@ class BmmClassVisitorTest {
 
         assertTrue(enterClassIdx < enterEnumIntIdx, "enterBmmClass should come before enterBmmEnumerationInteger")
         assertTrue(exitEnumIntIdx < exitClassIdx, "exitBmmEnumerationInteger should come before exitBmmClass")
+
+        // the values are visited once, as the constants of the feature group "values"
+        assertEquals(listOf("enterBmmFeatureGroup:values"), visitor.visitedElements.filter { it -> it.startsWith("enterBmmFeatureGroup") })
+        assertEquals(listOf("active", "inactive", "pending").map { it -> "enterBmmFeature:$it" },
+            visitor.visitedElements.filter { it -> it.startsWith("enterBmmFeature:") })
+        assertEquals(listOf(0, 1, 2), enumeration.valueLiterals)
     }
 
     /**

@@ -1,5 +1,7 @@
 package org.splashform.bmmModel.metaModel.metaClass
 
+import org.splashform.bmmModel.definitions.BmmBuiltins
+import org.splashform.bmmModel.metaModel.type.BmmSimpleType
 import org.splashform.bmmModel.metaModel.value.BmmStringValue
 
 /**
@@ -10,19 +12,19 @@ class BmmEnumerationString(srcDesc: BmmSourceArtifact, name: String, documentati
 {
     // ------------ Access ------------
 
-    /**
-     * list of item values; must be of same length as [itemNames]
-     */
-    override val itemValues: List<BmmStringValue>
-        get() = _itemValues.toList() as List<BmmStringValue>
+    override var baseType: BmmSimpleType = BmmBuiltins.stringType
 
     /**
-     * List of literal form of item values; must be of same length as [itemNames]
+     * The literal values of the [values], in order.
      */
-    override val itemValueLiterals: List<String>
-        get() = _itemValues.map { it.value as String }
+    override val primitiveValues: List<BmmStringValue>
+        get() = super.primitiveValues.filterIsInstance<BmmStringValue>()
 
-    // ------------ Modification ------------
+    /**
+     * The values of the literals of the [values], in order.
+     */
+    override val valueLiterals: List<String>
+        get() = primitiveValues.map { it -> it.value }
 
     companion object {
         const val STRING_ENUM_TYPE_NAME = "String"

@@ -96,10 +96,12 @@ data class EnumerationValueRow(val name: String, val value: String, val type: St
         get() = if (type == STRING_TYPE_NAME) "\"$value\"" else value
 }
 
-/** The items of [enumeration], in declaration order. */
+/** The values of [enumeration], in declaration order. */
 fun enumerationValueRows(enumeration: BmmEnumeration): List<EnumerationValueRow> =
-    enumeration.itemNames.zip(enumeration.itemValues).mapIndexed { index, (name, value) ->
-        EnumerationValueRow(name, value.valueLiteral, value.bmmType.typeName, displayText(enumeration.itemDocs.getOrElse(index) { _ -> "" }))
+    enumeration.values.mapNotNull { it ->
+        enumeration.primitiveValue(it)?.let { value ->
+            EnumerationValueRow(it.name, value.valueLiteral, value.bmmType.typeName, displayText(it.documentation))
+        }
     }
 
 private const val STRING_TYPE_NAME: String = "String"

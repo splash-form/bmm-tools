@@ -1,0 +1,28 @@
++---------------------------------------------------------------------------------
+|    description:: EXPR_ENUM_STRING enumeration — a String enumeration, with the inherited features of Enumeration
+|    keywords::    openEHR BMM test schema
+|    author::      Thomas Beale <thomas.beale@ArsSemantica.com>
+|    support::     https://openehr.atlassian.net/issues/
+|    copyright::   Copyright (c) 2026- openEHR Foundation <http://www.openEHR.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++---------------------------------------------------------------------------------
+
+
+import org.openehr:representation;
+
+|
+| Test String enumeration, with no features of its own (BmmEnumerationFeaturesTest).
+|
+enumeration EXPR_ENUM_STRING
+    base_type String
+
+values
+
+    |
+    | The value a.
+    |
+    es_a ("a");
+
+    es_b ("b");
+
+end

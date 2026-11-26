@@ -4,6 +4,7 @@ import org.splashform.bmmModel.definitions.BasicDefinitions
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.feature.BmmFeature
 import org.splashform.bmmModel.metaModel.feature.BmmRoutine
+import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
 import org.splashform.bmmModel.metaModel.metaClass.BmmEnumeration
 import org.splashform.bmmModel.metaModel.metaClass.BmmFeatureGroup
 import org.splashform.bmmModel.metaModel.type.BmmContainerType
@@ -52,11 +53,11 @@ class UmlDiagClassWriterPlantuml: BmmClassWriter() {
     // Called after enterBmmClass, before enterBmmFeatureGroup
     override fun enterBmmEnumeration(element: BmmEnumeration) {
         val enumDocSb: StringBuilder = StringBuilder()
-        enumDocSb.append(PlantumlClassTemplate.makeFeatureGroup("values"))
-        element.itemNames.forEachIndexed { index, name ->
-            enumDocSb.append(PlantumlClassTemplate.makeEnumValue(name, element.itemValues[index].valueLiteral))
+        enumDocSb.append(PlantumlClassTemplate.makeFeatureGroup(BmmSyntaxDefinitions.BMM_ENUM_VALUES_GROUP))
+        element.values.forEach { it ->
+            enumDocSb.append(PlantumlClassTemplate.makeEnumValue(it.name, element.primitiveValue(it)?.valueLiteral ?: ""))
         }
-        featureGroupsDoc["values"] = enumDocSb.toString()
+        featureGroupsDoc[BmmSyntaxDefinitions.BMM_ENUM_VALUES_GROUP] = enumDocSb.toString()
     }
 
     override fun exitBmmClass(element: BmmClass) {

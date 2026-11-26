@@ -1,5 +1,7 @@
 package org.splashform.bmmModel.metaModel.metaClass
 
+import org.splashform.bmmModel.definitions.BmmBuiltins
+import org.splashform.bmmModel.metaModel.type.BmmSimpleType
 import org.splashform.bmmModel.metaModel.value.BmmIntegerValue
 
 /**
@@ -13,19 +15,19 @@ class BmmEnumerationInteger(srcDesc: BmmSourceArtifact, name: String, documentat
 
     // ------------ Access ------------
 
-    /**
-     * list of item values; must be of same length as [itemNames]
-     */
-    override val itemValues: List<BmmIntegerValue>
-        get() = _itemValues.toList() as List<BmmIntegerValue>
+    override var baseType: BmmSimpleType = BmmBuiltins.integerType
 
     /**
-     * List of literal form of item values; must be of same length as [itemNames]
+     * The literal values of the [values], in order.
      */
-    override val itemValueLiterals: List<Int>
-        get() = _itemValues.map { it.value as Int }
+    override val primitiveValues: List<BmmIntegerValue>
+        get() = super.primitiveValues.filterIsInstance<BmmIntegerValue>()
 
-    // ------------ Modification ------------
+    /**
+     * The values of the literals of the [values], in order.
+     */
+    override val valueLiterals: List<Int>
+        get() = primitiveValues.map { it -> it.value }
 
     companion object {
         const val INTEGER_ENUM_TYPE_NAME = "Integer"

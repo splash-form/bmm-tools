@@ -15,7 +15,7 @@
 enumeration PROPORTION_KIND_2
     base_type Integer
 
-feature_group ("values")
+values
 
     pk_ratio (0);
 

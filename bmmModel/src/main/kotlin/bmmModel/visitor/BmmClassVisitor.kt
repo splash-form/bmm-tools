@@ -104,6 +104,12 @@ abstract class BmmClassVisitor {
     open fun enterBmmFeatureGroup(element: BmmFeatureGroup) {}
     open fun exitBmmFeatureGroup(element: BmmFeatureGroup) {}
 
+    /**
+     * True if the iterator is to visit [group] of [bmmClass], with its features: all groups,
+     * unless a visitor renders some itself (e.g. the values of an enumeration, in their short form).
+     */
+    open fun visitsFeatureGroup(bmmClass: BmmClass, group: BmmFeatureGroup): Boolean = true
+
     // ============== BmmFeature hierarchy ==============
 
     open fun enterBmmFeature(element: BmmFeature) {}

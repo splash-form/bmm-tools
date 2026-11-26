@@ -228,15 +228,21 @@ elInstantiableRef:
 //
 elScopedFeatureRef:
       elScopedFeatureRef '.' elBareRef
-    | elScoper '.' elBareRef
+    | elTopScoper '.' elBareRef
     ;
 
 //
-// The head of a chain of feature references. A simple type name has the same form as a
-// constant id (UC_ID), and parses as one: which it is, is decided by name resolution. A
-// literal structure may also head a chain, e.g. {"a", "b"}.has(x).
+// The head of a chain of feature references: a variable or function call, a simple type name or
+// constant id (UC_ID; not elBareRef's elConstantId, which would make it ambiguous), a generic
+// type, or a literal structure, e.g. {"a", "b"}.has(x).
 //
-elScoper: elBareRef | typeId | primitiveStructure ;
+elTopScoper: elInstantiableRef | elFunctionCall | simpleTypeNameOrConstantId | genericTypeId | primitiveStructure ;
+
+//
+// This is one of the few things we can't lexically distinguish; has to be worked out in the
+// Builder visitor.
+//
+simpleTypeNameOrConstantId: UC_ID ;
 
 //
 // A variable bound to a data source, lexical form '$xxxx'

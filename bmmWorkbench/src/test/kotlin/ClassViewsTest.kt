@@ -169,7 +169,7 @@ class ClassViewsTest {
         listOf(integerEnum, stringEnum).forEach { it -> println("${it.name}: ${enumerationValueRows(it)}") }
 
         val integerRows = enumerationValueRows(integerEnum)
-        assertEquals(integerEnum.itemNames, integerRows.map { it -> it.name })
+        assertEquals(integerEnum.values.map { it -> it.name }, integerRows.map { it -> it.name })
         assertTrue(integerRows.all { it -> it.type == "Integer" && it.value.toIntOrNull() != null })
         assertTrue(enumerationValueRows(stringEnum).all { it -> it.type == "String" })
         assertTrue(enumerationValueRows(stringEnum).all { it -> it.displayValue == "\"${it.value}\"" })

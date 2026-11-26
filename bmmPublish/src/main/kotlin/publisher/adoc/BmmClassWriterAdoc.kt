@@ -57,15 +57,13 @@ class BmmClassWriterAdoc() : BmmClassWriter() {
     // Called after enterBmmClass, before enterBmmFeatureGroup
     override fun enterBmmEnumeration(element: BmmEnumeration) {
         val enumDocSb: StringBuilder = StringBuilder()
-        enumDocSb.append(AdocClassTemplate.makeFeatureGroup("values"))
-        element.itemNames.forEachIndexed { index, name ->
-            val itemDoc = element.itemDocs[index].replace(BmmSyntaxDefinitions.BLOCK_COMMENT_MARKER, "")
-
-            enumDocSb.append(AdocClassTemplate.makeEnumValue(name,
-                element.itemValues[index].valueLiteral,
-                itemDoc))
+        enumDocSb.append(AdocClassTemplate.makeFeatureGroup(BmmSyntaxDefinitions.BMM_ENUM_VALUES_GROUP))
+        element.values.forEach { it ->
+            enumDocSb.append(AdocClassTemplate.makeEnumValue(it.name,
+                element.primitiveValue(it)?.valueLiteral ?: "",
+                it.documentation.replace(BmmSyntaxDefinitions.BLOCK_COMMENT_MARKER, "")))
         }
-        featureGroupsDoc["values"] = enumDocSb.toString()
+        featureGroupsDoc[BmmSyntaxDefinitions.BMM_ENUM_VALUES_GROUP] = enumDocSb.toString()
     }
 
     override fun exitBmmClass(element: BmmClass) {

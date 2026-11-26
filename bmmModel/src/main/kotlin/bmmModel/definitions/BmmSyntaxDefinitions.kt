@@ -66,6 +66,7 @@ object BmmSyntaxDefinitions {
     const val SYM_DO         = "do"
 
     const val SYM_FEATURE_GROUP  = "feature_group"
+    const val SYM_VALUES  = "values"
     const val SYM_INVARIANT  = "invariant"
     const val SYM_END        = "end"
 

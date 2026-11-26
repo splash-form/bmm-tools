@@ -27,6 +27,12 @@ object BmmBuiltins {
 
     const val BUILTIN_MAP_TYPE_NAME: String = "Map"
 
+    /**
+     * The name of the builtin class `Enumeration<T>` of a model, if it has one: a parent of each
+     * enumeration, over its base type `T`, with features of all enumerations (e.g. `valid_value`).
+     */
+    const val BUILTIN_ENUMERATION_TYPE_NAME: String = "Enumeration"
+
 
     // ------------ Definitions ------------
 

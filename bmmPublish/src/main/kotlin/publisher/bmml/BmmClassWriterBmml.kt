@@ -19,6 +19,7 @@ class BmmClassWriterBmml() : BmmClassWriter() {
 
     // Will be performed on all meta-class types
     override fun enterBmmClass(element: BmmClass) {
+        bmmClass = element
         val classDocSb: StringBuilder = StringBuilder()
 
         // output any import statements
@@ -41,7 +42,7 @@ class BmmClassWriterBmml() : BmmClassWriter() {
 
         if (element is BmmEnumeration) {
             classDocSb.append("${BmmSyntaxDefinitions.BMM_INDENT}${BmmSyntaxDefinitions.SYM_BASE_TYPE} ")
-            classDocSb.append(element.inheritanceParents.keys.joinToString())
+            classDocSb.append(element.underlyingTypeName)
             classDocSb.append("\n")
         } else {
             if (element.hasAncestors()) {
@@ -60,16 +61,14 @@ class BmmClassWriterBmml() : BmmClassWriter() {
     override fun enterBmmEnumeration(element: BmmEnumeration) {
         val enumDocSb: StringBuilder = StringBuilder()
 
-        // output pseudo-feature_group("values"); this is not a real feature group,
-        // so not picked up below
-        enumDocSb.append("${BmmSyntaxDefinitions.SYM_FEATURE_GROUP} (\"${BmmSyntaxDefinitions.BMM_ENUM_VALUES_GROUP}\")\n\n")
-
-        // We have to output the values here as well
-        element.itemNames.forEachIndexed { index, name ->
-            enumDocSb.append( element.itemDocs[index].replace(
+        // the values: constants in the feature group "values", in their short form, after 'values'
+        // (the iterator does not visit that group for a writer)
+        enumDocSb.append("${BmmSyntaxDefinitions.SYM_VALUES}\n\n")
+        element.values.forEach { it ->
+            enumDocSb.append( it.documentation.replace(
                 BmmSyntaxDefinitions.BLOCK_COMMENT_MARKER,
                 "${BmmSyntaxDefinitions.BMM_INDENT}${BmmSyntaxDefinitions.BLOCK_COMMENT_LEADER} "))
-            enumDocSb.append("${BmmSyntaxDefinitions.BMM_INDENT}$name (${element.itemValues[index]})${BmmSyntaxDefinitions.SYM_STMT_TERMINATOR}\n\n")
+            enumDocSb.append("${BmmSyntaxDefinitions.BMM_INDENT}${it.name} (${element.primitiveValue(it)})${BmmSyntaxDefinitions.SYM_STMT_TERMINATOR}\n\n")
         }
 
         featureGroupsDoc[BmmSyntaxDefinitions.BMM_ENUM_VALUES_GROUP] = enumDocSb.toString()

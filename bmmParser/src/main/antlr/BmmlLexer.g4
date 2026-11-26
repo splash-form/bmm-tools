@@ -71,6 +71,7 @@ SYM_BUILTIN   : 'builtin' ;
 SYM_DO        : 'do' ;
 
 SYM_FEATURE_GROUP : 'feature_group' ;
+SYM_VALUES    : 'values' ;
 
 SYM_INVARIANT : 'invariant' ;
 SYM_END       : 'end' ;

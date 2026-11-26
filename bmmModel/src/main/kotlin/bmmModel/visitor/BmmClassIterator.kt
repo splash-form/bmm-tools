@@ -111,8 +111,8 @@ class BmmClassIterator(visitor: BmmClassVisitor) {
             is BmmSimpleClass -> visitSimpleClass(bmmClass)
         }
 
-        // Visit feature groups
-        bmmClass.featureGroups.values.forEach { group ->
+        // Visit feature groups (those of an enumeration too, its values among them)
+        bmmClass.featureGroups.values.filter { it -> visitor.visitsFeatureGroup(bmmClass, it) }.forEach { group ->
             visitFeatureGroup(group)
         }
 
@@ -142,12 +142,6 @@ class BmmClassIterator(visitor: BmmClassVisitor) {
 
     private fun visitEnumeration(enumeration: BmmEnumeration) {
         visitor.enterBmmEnumeration(enumeration)
-
-        // Visit feature groups (enumerations can have feature groups too)
-        enumeration.featureGroups.values.forEach { group ->
-            visitFeatureGroup(group)
-        }
-
         visitor.exitBmmEnumeration(enumeration)
     }
 

@@ -573,24 +573,41 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
     }
 
     /**
-     * elScopedFeatureRef: elScopedFeatureRef '.' elBareRef | elScoper '.' elBareRef ;
+     * elScopedFeatureRef: elScopedFeatureRef '.' elBareRef | elTopScoper '.' elBareRef ;
      * recursively: the reference to the left, the scoper, is built first, then the name on the
      * right is looked up in the features of the scoper's type.
      */
     private fun buildScopedRef(ctx: BmmlParser.ElScopedFeatureRefContext): ElValueGenerator {
-        val scoper = ctx.elScopedFeatureRef()?.let { it -> buildScopedRef(it) } ?: buildScoper(ctx.elScoper()!!)
+        val scoper = ctx.elScopedFeatureRef()?.let { it -> buildScopedRef(it) } ?: buildScoper(ctx.elTopScoper()!!)
         return buildBareRef(ctx.elBareRef(), scoper)
     }
 
     /**
-     * elScoper: elBareRef | typeId | primitiveStructure ; the head of a chain: a reference in the
-     * scope of the expression, a type (a simple type name parses as a constant id,
-     * `BMM_DEFINITIONS.x`), or a literal structure (`{"a", "b"}.has(x)`).
+     * elTopScoper: elInstantiableRef | elFunctionCall | simpleTypeNameOrConstantId | genericTypeId
+     * | primitiveStructure ; the head of a chain: a reference in the scope of the expression, a
+     * class or constant (`PROPORTION_KIND.pk_ratio`, `Terminology_id_openehr.value`), a generic
+     * type (`List<String>.x`), or a literal structure (`{"a", "b"}.has(x)`).
      */
-    private fun buildScoper(ctx: BmmlParser.ElScoperContext): ElSimple = when {
-        ctx.typeId() != null -> buildTypeRef(ctx.typeId()!!)
+    private fun buildScoper(ctx: BmmlParser.ElTopScoperContext): ElSimple = when {
+        ctx.simpleTypeNameOrConstantId() != null -> buildTypeNameOrConstantRef(ctx.simpleTypeNameOrConstantId()!!)
+        ctx.genericTypeId() != null -> buildGenericTypeRef(ctx.genericTypeId()!!)
         ctx.primitiveStructure() != null -> buildLiteral(ctx.primitiveStructure()!!)
-        else -> buildBareRef(ctx.elBareRef()!!, null, true)
+        ctx.elFunctionCall() != null -> buildFunctionCall(ctx.elFunctionCall()!!, null)
+        else -> buildInstantiableRef(ctx.elInstantiableRef()!!, null)
+    }
+
+    /**
+     * simpleTypeNameOrConstantId: UC_ID ; a name heading a chain, which is a class of the model if
+     * one has that name (the classes are all known by now), else a constant in the scope of the
+     * expression.
+     */
+    private fun buildTypeNameOrConstantRef(ctx: BmmlParser.SimpleTypeNameOrConstantIdContext): ElValueGenerator {
+        val name = ctx.text
+        val bmmClass = bmmModelBuildContext.bmmClass(name)
+        return when {
+            bmmClass != null -> ElTypeRef(bmmClass.type.typeName, bmmClass.type)
+            else -> buildNameRef(ctx, name, null, true)
+        }
     }
 
     /**
@@ -604,13 +621,13 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
     }
 
     /**
-     * A type as the head of a chain; if not a type (reported by [visitTypeId], which builds a
-     * placeholder), an unresolved reference.
+     * A generic type as the head of a chain; if not a type (reported by [visitGenericTypeId],
+     * which builds a placeholder), an unresolved reference.
      */
-    private fun buildTypeRef(ctx: BmmlParser.TypeIdContext): ElValueGenerator {
+    private fun buildGenericTypeRef(ctx: BmmlParser.GenericTypeIdContext): ElValueGenerator {
         val depth = bmmType.size
-        visitTypeId(ctx)
-        val type = if (bmmType.size > depth) bmmType.peek().also { it -> popBmmType("buildTypeRef: POP ${it.typeName}") } else null
+        visitGenericTypeId(ctx)
+        val type = if (bmmType.size > depth) bmmType.peek().also { it -> popBmmType("buildGenericTypeRef: POP ${it.typeName}") } else null
         return when {
             type != null && !isPlaceholder(type) -> ElTypeRef(type.typeName, type)
             else -> ElStaticRef(ctx.text)
@@ -619,12 +636,11 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
 
     /**
      * elBareRef: elInstantiableRef | elFunctionCall | elConstantId ; [scoper] is the reference to
-     * its left in a chain, null if unscoped; [isChainHead] if it is the head of a chain, which may
-     * be a class name.
+     * its left in a chain, null if unscoped.
      */
-    private fun buildBareRef(ctx: BmmlParser.ElBareRefContext, scoper: ElSimple?, isChainHead: Boolean = false): ElValueGenerator = when {
+    private fun buildBareRef(ctx: BmmlParser.ElBareRefContext, scoper: ElSimple?): ElValueGenerator = when {
         ctx.elFunctionCall() != null -> buildFunctionCall(ctx.elFunctionCall()!!, scoper)
-        ctx.elConstantId() != null -> buildNameRef(ctx, ctx.elConstantId()!!.text, scoper, true, isChainHead)
+        ctx.elConstantId() != null -> buildNameRef(ctx, ctx.elConstantId()!!.text, scoper, true)
         else -> buildInstantiableRef(ctx.elInstantiableRef()!!, scoper)
     }
 
@@ -635,7 +651,7 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
         ctx.SYM_RESULT() != null -> resultRef(ctx, scoper)
         // a variable bound to a data source ($xxx): not resolved yet
         ctx.elBoundVariableId() != null -> ElWritableVariableRef(ctx.elBoundVariableId()!!.text)
-        else -> buildNameRef(ctx, ctx.elVariableId()!!.text, scoper, false, false)
+        else -> buildNameRef(ctx, ctx.elVariableId()!!.text, scoper, false)
     }
 
     /**
@@ -643,21 +659,18 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
      * or a feature of the flat class; scoped: a feature of the scoper's type. Built as the kind
      * of reference the name resolves to, with its definition: a function of no arguments written
      * without brackets is a call (uniform access); a lower-case constant is a static reference.
-     * The head of a chain ([isChainHead]) that is not a feature may be a class name, the scoper
-     * of a feature of that class; `self`, not a feature, is taken as `Self`, with a warning. A name not resolved is warned (unless its scoper is itself not
+     * `self`, not a feature, is taken as `Self`, with a warning. A name not resolved is warned (unless its scoper is itself not
      * resolved), and built unresolved: a static reference for a [isConstantId], else a property
      * reference.
      */
-    private fun buildNameRef(ctx: ParserRuleContext, name: String, scoper: ElSimple?, isConstantId: Boolean, isChainHead: Boolean): ElValueGenerator {
+    private fun buildNameRef(ctx: ParserRuleContext, name: String, scoper: ElSimple?, isConstantId: Boolean): ElValueGenerator {
         if (scoper == null)
             variableRef(name)?.let { it -> return it }
 
         val scope = lookupScope(scoper) ?: return unresolvedRef(name, scoper, isConstantId)
         val feature = scope.features[name]
-        val headClass = if (feature == null && isChainHead) bmmModelBuildContext.bmmClass(name) else null
         return when {
             feature != null -> featureRef(ctx, name, feature, scoper, scope)
-            headClass != null -> ElTypeRef(headClass.type.typeName, headClass.type)
             scoper == null && name == SELF_LOWER_CASE -> {
                 reportWarning(ctx, "'$SELF_LOWER_CASE' is not a feature of ${scope.description}; did you mean '$SYM_SELF'?")
                 selfRef()

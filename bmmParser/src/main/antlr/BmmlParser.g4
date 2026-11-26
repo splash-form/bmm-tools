@@ -39,7 +39,11 @@ bmmEnumBaseDecl: SYM_BASE_TYPE simpleTypeId ;
 
 // -------------------- enumerations -----------------------
 
-bmmEnumValueGroup: bmmFeatureGroupDecl bmmEnumValueDecl+ ;
+//
+// The values of an enumeration, each the short form of a constant of the enumeration, in the
+// feature group "values": after `values`, or (the earlier form) `feature_group ("values")`.
+//
+bmmEnumValueGroup: ( SYM_VALUES | bmmFeatureGroupDecl ) bmmEnumValueDecl+ ;
 
 bmmEnumValueDecl: ( bmmEnumIntegerValueDecl | bmmEnumStringValueDecl ) ';' ;
 

@@ -2,6 +2,12 @@
 package org.splashform.bmmCompiler
 
 import org.splashform.bmmModel.definitions.BasicDefinitions
+import org.antlr.v4.kotlinruntime.ParserRuleContext
+import org.splashform.elModel.expression.ElLiteral
+import org.splashform.bmmModel.metaModel.value.BmmPrimitiveValue
+import org.splashform.bmmModel.metaModel.type.BmmGenericType
+import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
+import org.splashform.bmmModel.definitions.BmmBuiltins
 import org.splashform.bmmModel.metaModel.feature.BmmConstant
 import org.splashform.bmmModel.metaModel.feature.BmmContainerProperty
 import org.splashform.bmmModel.metaModel.feature.BmmFunction
@@ -137,17 +143,49 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
 
     /**
      * bmmEnumBaseDecl: SYM_BASE_TYPE simpleTypeId ;
+     *
+     * The base type (the model's `String` or `Integer`) is the base type of the enumeration and
+     * its parent; so is the model's builtin `Enumeration<T>`, over the base type, if it has one.
      */
     override fun visitBmmEnumBaseDecl(ctx: BmmlParser.BmmEnumBaseDeclContext) {
-        if (ctx.simpleTypeId().text.equals(
-                BmmEnumerationString.STRING_ENUM_TYPE_NAME, ignoreCase = true)
-        )
-            bmmEnumBuildCtx.bmmEnumeration.addInheritanceParent(bmmModelBuildContext.bmmClassAsts[BmmEnumerationString.STRING_ENUM_TYPE_NAME]!!.bmmClass.type)
-        else
-            bmmEnumBuildCtx.bmmEnumeration.addInheritanceParent(bmmModelBuildContext.bmmClassAsts[BmmEnumerationInteger.INTEGER_ENUM_TYPE_NAME]!!.bmmClass.type)
+        val enumeration = bmmEnumBuildCtx.bmmEnumeration
+        val baseTypeName = ctx.simpleTypeId().text
+        val expectedName = when (enumeration) {
+            is BmmEnumerationString -> BmmEnumerationString.STRING_ENUM_TYPE_NAME
+            else -> BmmEnumerationInteger.INTEGER_ENUM_TYPE_NAME
+        }
+        if (!baseTypeName.equals(expectedName, ignoreCase = true))
+            reportError(ctx, "base type $baseTypeName of enumeration ${enumeration.name} not supported; " +
+                "must be ${BmmEnumerationInteger.INTEGER_ENUM_TYPE_NAME} or ${BmmEnumerationString.STRING_ENUM_TYPE_NAME}")
+
+        when (val baseType = bmmModelBuildContext.bmmClass(expectedName)?.type) {
+            is BmmSimpleType -> {
+                enumeration.baseType = baseType
+                enumeration.addInheritanceParent(baseType, sourceLine(ctx.simpleTypeId()))
+                (bmmModelBuildContext.bmmClass(BmmBuiltins.BUILTIN_ENUMERATION_TYPE_NAME) as? BmmGenericClass)?.let { it ->
+                    val parent = BmmGenericType(it)
+                    parent.genericParameters.add(baseType)
+                    enumeration.addInheritanceParent(parent, sourceLine(ctx.simpleTypeId()))
+                }
+            }
+            else -> reportError(ctx, "no class found for base type $expectedName of enumeration ${enumeration.name}")
+        }
     }
 
+    /**
+     * bmmEnumValueGroup: ( SYM_VALUES | bmmFeatureGroupDecl ) bmmEnumValueDecl+ ;
+     *
+     * The values are constants of the enumeration, in its feature group `"values"`.
+     */
     override fun visitBmmEnumValueGroup(ctx: BmmlParser.BmmEnumValueGroupContext) {
+        ctx.bmmFeatureGroupDecl()?.let { it ->
+            val groupName = it.STRING().text.removePrefix("\"").removeSuffix("\"")
+            if (groupName != BmmSyntaxDefinitions.BMM_ENUM_VALUES_GROUP)
+                reportError(it, "the values of enumeration ${bmmEnumBuildCtx.bmmEnumeration.name} are in feature group \"$groupName\"; " +
+                    "use '${BmmSyntaxDefinitions.SYM_VALUES}'")
+        }
+        featGroupName = BmmSyntaxDefinitions.BMM_ENUM_VALUES_GROUP
+        bmmClassBuildCtx.bmmClass.addFeatureGroup(featGroupName)
         visitChildren(ctx)
     }
 
@@ -156,17 +194,38 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
     }
 
     override fun visitBmmEnumIntegerValueDecl(ctx: BmmlParser.BmmEnumIntegerValueDeclContext) {
-        val featureName = ctx.bmmVarId().text
-        bmmEnumBuildCtx.bmmEnumeration.addItem( featureName,
-            BmmIntegerValue(ctx.INTEGER().text),
-            bmmEnumBuildCtx.featureDoc[featureName]!!)
+        addEnumerationValue(ctx, ctx.bmmVarId().text, BmmIntegerValue(ctx.INTEGER().text))
     }
 
     override fun visitBmmEnumStringValueDecl(ctx: BmmlParser.BmmEnumStringValueDeclContext) {
-        val featureName = ctx.bmmVarId().text
-        bmmEnumBuildCtx.bmmEnumeration.addItem( featureName,
-            BmmStringValue(ctx.STRING().text.substring(1, ctx.STRING().text.length - 1)),
-            bmmEnumBuildCtx.featureDoc[featureName]!!)
+        addEnumerationValue(ctx, ctx.bmmVarId().text, BmmStringValue(ctx.STRING().text.substring(1, ctx.STRING().text.length - 1)))
+    }
+
+    /**
+     * Adds the value [name] ([value]) to the enumeration being built: a constant of the
+     * enumeration, generated by [value] (of the base type), in its feature group `"values"`;
+     * unless the name or value is already that of a value, or [value] is not of the base type.
+     */
+    private fun addEnumerationValue(ctx: ParserRuleContext, name: String, value: BmmPrimitiveValue) {
+        val enumeration = bmmEnumBuildCtx.bmmEnumeration
+        val isOfBaseType = when (enumeration) {
+            is BmmEnumerationString -> value is BmmStringValue
+            else -> value is BmmIntegerValue
+        }
+        when {
+            enumeration.hasFeatureWithName(name) ->
+                reportError(ctx, "value $name of enumeration ${enumeration.name} already defined")
+            !isOfBaseType ->
+                reportError(ctx, "value $name ($value) of enumeration ${enumeration.name} is not of its base type ${enumeration.underlyingTypeName}")
+            enumeration.primitiveValues.any { it -> it.valueLiteral == value.valueLiteral } ->
+                reportError(ctx, "value $name ($value) of enumeration ${enumeration.name} is that of ${enumeration.nameMap[value.valueLiteral]}")
+            else -> {
+                value.bmmType = enumeration.baseType
+                val constant = BmmConstant(name, bmmEnumBuildCtx.featureDoc[name] ?: "", enumeration.type, ElLiteral(value))
+                constant.sourceLine = sourceLine(ctx)
+                enumeration.addFeature(BmmSyntaxDefinitions.BMM_ENUM_VALUES_GROUP, constant)
+            }
+        }
     }
 
     override fun visitBmmFeatureGroup(ctx: BmmlParser.BmmFeatureGroupContext) {
