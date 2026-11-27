@@ -28,6 +28,7 @@ import org.splashform.elModel.expression.ElTuple
 import org.splashform.elModel.expression.ElTupleItem
 import org.splashform.elModel.expression.ElUnaryOperator
 import org.splashform.elModel.expression.ElValueGenerator
+import org.splashform.elModel.reference.ElLambdaCall
 import org.splashform.elModel.reference.ElReadonlyVariableRef
 import org.splashform.elModel.reference.ElTypeRef
 import org.splashform.elModel.reference.ElVariableRef
@@ -89,6 +90,11 @@ abstract class ElExpressionVisitor {
 
     open fun enterElStaticRef(element: ElStaticRef) {}
     open fun exitElStaticRef(element: ElStaticRef) {}
+
+    // ============== ElLambdaCall ==============
+
+    open fun enterElLambdaCall(element: ElLambdaCall) {}
+    open fun exitElLambdaCall(element: ElLambdaCall) {}
 
     // ============== ElVariableRef ==============
 

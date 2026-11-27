@@ -28,6 +28,7 @@ import org.splashform.elModel.expression.ElTuple
 import org.splashform.elModel.expression.ElTupleItem
 import org.splashform.elModel.expression.ElUnaryOperator
 import org.splashform.elModel.expression.ElValueGenerator
+import org.splashform.elModel.reference.ElLambdaCall
 import org.splashform.elModel.reference.ElReadonlyVariableRef
 import org.splashform.elModel.reference.ElTypeRef
 import org.splashform.elModel.reference.ElVariableRef
@@ -134,6 +135,7 @@ class ElExpressionIterator(private val visitor: ElExpressionVisitor) {
 
         when (valueGen) {
             is ElFunctionCall -> visitFunctionCall(valueGen)
+            is ElLambdaCall -> visitLambdaCall(valueGen)
             is ElFunctionAgent -> visitFunctionAgent(valueGen)
             is ElProcedureAgent -> visitProcedureAgent(valueGen)
             is ElAgent -> visitAgent(valueGen)
@@ -177,6 +179,13 @@ class ElExpressionIterator(private val visitor: ElExpressionVisitor) {
         visitFunctionAgent(functionCall.agent)
 
         visitor.exitElFunctionCall(functionCall)
+    }
+
+    private fun visitLambdaCall(lambdaCall: ElLambdaCall) {
+        visitor.enterElLambdaCall(lambdaCall)
+        visitSimple(lambdaCall.variable)
+        visitTuple(lambdaCall.args)
+        visitor.exitElLambdaCall(lambdaCall)
     }
 
     private fun visitStaticRef(staticRef: ElStaticRef) {

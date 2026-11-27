@@ -1,0 +1,31 @@
++---------------------------------------------------------------------------------
+|    description:: EXPR_LAMBDA class — calls of routine parameters of function type
+|    keywords::    openEHR BMM test schema
+|    author::      Thomas Beale <thomas.beale@ArsSemantica.com>
+|    support::     https://openehr.atlassian.net/issues/
+|    copyright::   Copyright (c) 2026- openEHR Foundation <http://www.openEHR.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++---------------------------------------------------------------------------------
+
+
+import org.openehr:representation;
+
+|
+| Class whose functions call their parameters of function type (lambdas), as
+| `C_OBJECT.c_conforms_to` calls `rmcc` (BmmLambdaCallTest).
+|
+class EXPR_LAMBDA
+
+feature_group ("comparison")
+
+    |
+    | True if `a` and `b` are equal, or `rmcc` says `a` conforms to `b`.
+    |
+    func conforms (a: String, b: String, rmcc: (String, String) -> Boolean) : Boolean
+        do
+            Result := a = b ∨ rmcc (a, b);
+        post_cond
+            result_valid: Result = (a = b ∨ rmcc (a, b));
+        ;
+
+end

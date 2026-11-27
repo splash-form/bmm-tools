@@ -9,6 +9,7 @@ import org.splashform.bmmModel.metaModel.feature.BmmTaggedExpression
 import org.splashform.bmmModel.metaModel.metaClass.BmmEnumeration
 import org.splashform.elModel.ElFeatureRef
 import org.splashform.elModel.ElFunctionCall
+import org.splashform.elModel.reference.ElLambdaCall
 import org.splashform.elModel.expression.ElBinaryOperator
 import org.splashform.elModel.expression.ElPredicate
 import org.splashform.elModel.expression.ElTuple
@@ -384,6 +385,15 @@ class BmmModelValidator (bmmModel: BmmModel, errorReporter: CompileStatusReporte
                     val targetType = expr.scoper?.knownType() ?: if (expr.scoper == null) cl.type else null
                     validateArguments(cl, sourceLine, "'${expr.name}'", expr.agent.functionDefinition, targetType,
                         expr.agent.closedArgs.items.map { it -> it.item })
+                }
+            }
+            is ElLambdaCall -> {
+                expr.args.items.forEach { it -> validate(it.item) }
+                expr.signature?.argumentTypes?.itemTypes?.zip(expr.args.items)?.forEachIndexed { i, (paramType, arg) ->
+                    val argType = arg.item.knownType()
+                    if (paramType !is BmmFunctionType && argType != null && !conforms(argType, paramType))
+                        reportWarning(cl, sourceLine, "argument ${i + 1} of lambda '${expr.name}' is of type ${argType.typeName}, " +
+                            "which does not conform to ${paramType.typeName}")
                 }
             }
             is ElFeatureRef -> expr.scoper?.let { it -> validate(it) }

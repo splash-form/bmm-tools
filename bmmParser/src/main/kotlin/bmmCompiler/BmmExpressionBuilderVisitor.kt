@@ -26,6 +26,7 @@ import org.splashform.bmmModel.metaModel.feature.BmmTaggedExpression
 import org.splashform.bmmModel.metaModel.statement.BmmFunctionExpression
 import org.splashform.bmmModel.metaModel.type.BmmModelType
 import org.splashform.bmmModel.metaModel.type.BmmParameterType
+import org.splashform.bmmModel.metaModel.type.BmmProcedureType
 import org.splashform.bmmModel.metaModel.type.BmmType
 import org.splashform.bmmModel.metaModel.value.BmmBooleanValue
 import org.splashform.bmmModel.metaModel.value.BmmCharacterValue
@@ -62,8 +63,10 @@ import org.splashform.elModel.expression.ElTuple
 import org.splashform.elModel.expression.ElTupleItem
 import org.splashform.elModel.expression.ElUnaryOperator
 import org.splashform.elModel.expression.ElValueGenerator
+import org.splashform.elModel.reference.ElLambdaCall
 import org.splashform.elModel.reference.ElReadonlyVariableRef
 import org.splashform.elModel.reference.ElTypeRef
+import org.splashform.elModel.reference.ElVariableRef
 import org.splashform.elModel.reference.ElWritableVariableRef
 import org.splashform.bmmParser.generated.BmmlParser
 import org.splashform.grammarUtils.Logger
@@ -848,8 +851,9 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
     /**
      * elFunctionCall: elLcId '(' elArgsList? ')' ; the arguments are built in the scope of the
      * expression (not in that of [scoper]), then the function is looked up in the features of
-     * the scope. In a function, `super (…)`, not a feature, is a call of its precursor (see
-     * [superCall]).
+     * the scope. A routine parameter or local (or bound variable) of the name, of function type,
+     * is called instead ([lambdaCall]). In a function, `super (…)`, not a feature, is a call of
+     * its precursor (see [superCall]).
      */
     private fun buildFunctionCall(ctx: BmmlParser.ElFunctionCallContext, scoper: ElSimple?): ElValueGenerator =
         narrowed(resolveFunctionCall(ctx, scoper))
@@ -857,6 +861,9 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
     private fun resolveFunctionCall(ctx: BmmlParser.ElFunctionCallContext, scoper: ElSimple?): ElValueGenerator {
         val name = ctx.elLcId().text
         val args = buildArgs(ctx.elArgsList())
+        if (scoper == null)
+            (variableRef(name) as? ElVariableRef)?.let { it -> return lambdaCall(ctx, it, args) }
+
         val scope = lookupScope(scoper)
         val feature = scope?.features?.get(name)
         val funcCall = when {
@@ -875,6 +882,29 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
         }
         funcCall.scoper = scoper
         return funcCall
+    }
+
+    /**
+     * A call of the lambda held by [variable] (`rmcc (a, b)`, of a parameter `rmcc: (String,
+     * String) -> Boolean`), with [args]: an error if the variable is not of function type, or the
+     * number of arguments is not that of the signature.
+     */
+    private fun lambdaCall(ctx: ParserRuleContext, variable: ElVariableRef, args: ElTuple): ElValueGenerator {
+        val call = ElLambdaCall(variable, args)
+        val variableType = variable.evalType()
+        val signature = call.signature
+        when {
+            variableType is BmmProcedureType ->
+                reportWarning(ctx, "'${variable.name}' is of procedure type ${variableType.typeName}, not valid in an expression")
+            signature == null ->
+                reportError(ctx, "'${variable.name}' is of type ${variableType.typeName}, not a function type")
+            else -> {
+                val paramCount = signature.argumentTypes?.itemTypes?.size ?: 0
+                if (paramCount != args.items.size)
+                    reportError(ctx, "lambda '${variable.name}' of type ${signature.typeName} takes $paramCount argument(s), not ${args.items.size}")
+            }
+        }
+        return call
     }
 
     /**
