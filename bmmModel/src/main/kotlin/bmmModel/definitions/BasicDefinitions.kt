@@ -56,9 +56,8 @@ object BasicDefinitions {
             if (lvalue < rvalue) {
                 retVal = true
                 break
-            } else if (lvalue != rvalue) {
+            } else if (lvalue != rvalue)
                 break
-            }
         }
         return retVal
     }
