@@ -8,7 +8,8 @@ import androidx.compose.ui.graphics.Color
  * colours of the IntelliJ keys its highlighter uses, in IntelliJ's (2025) default Light and Dark
  * schemes ([LIGHT], [DARK], see [codePalette]), except for its own colour of literals (magenta),
  * and of types (class names), for which those schemes have no colour of their own: a blue a little
- * darker than that of feature names.
+ * darker than that of feature names. In [DARK], the blues (types, feature names, operators) and
+ * comments are lighter than IntelliJ's, for legibility.
  */
 class CodePalette(
     keyword: Color,
@@ -69,14 +70,14 @@ class CodePalette(
 
         val DARK: CodePalette = CodePalette(
             keyword = Color(0xFFCF8E6D),
-            type = Color(0xFF3F8AD8),
-            declaration = Color(0xFF56A8F5),
+            type = Color(0xFF6AAAEE),
+            declaration = Color(0xFF8CC4FA),
             string = LITERAL,
             number = LITERAL,
             code = Color(0xFFB3AE60),
-            comment = Color(0xFF7A7E85),
+            comment = Color(0xFF9EA2A9),
             notice = Color(0xFF7A7E85),
-            operator = Color(0xFF56A8F5),
+            operator = Color(0xFF8CC4FA),
             bad = Color(0xFFF75464)
         )
     }
