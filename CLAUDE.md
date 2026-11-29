@@ -61,11 +61,14 @@ bmmPublish  (application entry point)
 │   └── bmmModel
 ├── bmmParser
 │   ├── elParser        (base ANTLR parser framework, error handling — native module, see below)
+│   ├── terminology     (to check the value-set constraints of types)
 │   └── bmmModel
 │       └── grammarUtils  (Interval, MultiplicityInterval, utilities — external, see below)
 ├── elParser
 ├── bmmModel
 └── grammarUtils
+
+terminology  (SPLASH terminologies and units; no dependencies; used by bmmParser and amm-tools)
 ```
 
 `grammar-core`, `grammarUtils` (formerly this repo's own `bmmUtils`), and `testFixtures`
@@ -88,6 +91,33 @@ ontologies and modules, with percent-encoded path segments), and `RmOntologyIris
 ontology of a BMM model: ontology, reference model, RM types, RM attributes under their declaring
 class). Used by the IKM publisher (`bmmPublish`, package `org.splashform.app.publisher.ikm`), and
 by amm-tools for the IKM ontologies of archetype libraries, so that both mint the RM IRIs alike.
+
+### terminology — SPLASH terminologies and units
+Package: `org.splashform.terminology` (coordinate `org.splashform:terminology`)
+
+Reads the SPLASH terminology repository (`~/Splash/splashlang/terminology`: `code_systems.csv`,
+`code_system_aliases.csv`, and per issuer `code_sets/`, `terminology/descriptions-<lang>.csv`,
+`value_sets/`) and units repository (`~/Splash/splashlang/units`: `property_units/properties.csv`
+and `units.csv`), all CSV (`CsvTable`, RFC 4180 quoting).
+- Model: `CodeSystem` (a row of the registry; `codeUri(code)`), `CodeSet`, `Terminology` (concepts
+  and their rubrics per language, e.g. openEHR's), `ValueSet`, `MeasurableProperty`, `MeasurementUnit`.
+- Namespaces: SPLASH refers to a terminology namespace as `<issuer>.<code_namespace>` (e.g. in BMM,
+  `prop language : CODE_PHRASE «iso.iso_639-1»`): a code system of the registry (whose URI is its
+  `terminology_uri`), a code set of the issuer, or a value set of its terminology
+  (`TerminologyRef.qualifiedId`, `kind`).
+- Access: `TerminologyRepository` and `UnitsRepository` (an issuer's content read on first use;
+  unreadable files in `problems`), and `TerminologyAccess`, the interface for the tools: it finds
+  namespaces (`namespace("openehr.setting")`, ignoring case, `namespaceUri`), and resolves the
+  terminology ids of artefacts (`resolve`: a qualified id as `namespace`; else `SNOMED-CT(2003)`,
+  `openEHR`, `ISO_639-1`, ignoring case and the version in brackets, then by the aliases, then by the
+  code set ids), and gives `rubric`, `codeUri`, `hasCode` (also of a value set), `valueSet`, and the
+  properties and units (`isUnitOf`).
+- `TerminologyEnv.access`: the shared instance, from the members `terminology` and `units` of
+  `~/.config/splash/bmmwb.cfg.json` (each defaulting to the directory above), or `configure(...)`;
+  `availableAccess`, null if there is no terminology repository.
+- `BmmModelValidator.validateValueConstraints` warns of each value-set constraint of a feature type
+  that is not a namespace of the repository (skipped if there is none); `BmmValueConstraintTest`
+  prints those of the sibling openehr-bmm and splashlang-bmm checkouts.
 
 ### bmmModel — Core Data Model
 Package: `bmmModel.*`

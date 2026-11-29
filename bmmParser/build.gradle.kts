@@ -32,6 +32,7 @@ dependencies {
 
     implementation(project(":elParser"))
     implementation(project(":bmmModel"))
+    implementation(project(":terminology"))
     implementation("org.splashform:grammarUtils:$grammarToolsVersion")
 
     testImplementation("org.splashform:testFixtures:$grammarToolsVersion")

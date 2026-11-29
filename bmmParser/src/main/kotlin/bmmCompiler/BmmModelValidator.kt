@@ -39,13 +39,22 @@ import org.splashform.bmmModel.metaModel.type.BmmUnitType
 import org.splashform.elModel.expression.ElExpression
 import org.splashform.grammarUtils.logger.CompileStatusReporter
 import org.splashform.util.BmmBuilderException
+import org.splashform.terminology.TerminologyAccess
+import org.splashform.terminology.TerminologyEnv
 import kotlin.collections.component1
 import kotlin.collections.component2
 
-class BmmModelValidator (bmmModel: BmmModel, errorReporter: CompileStatusReporter) {
+/**
+ * Whole-of-model validation of [bmmModel], reporting to [errorReporter]; the value-set
+ * constraints of types (`«iso.iso_639-1»`) are checked against [terminology], if any (by default
+ * that of [TerminologyEnv], if there is a terminology repository).
+ */
+class BmmModelValidator (bmmModel: BmmModel, errorReporter: CompileStatusReporter,
+                         terminology: TerminologyAccess? = TerminologyEnv.availableAccess) {
 
     private val bmmModel: BmmModel = bmmModel
     private val errorReporter: CompileStatusReporter = errorReporter
+    private val terminology: TerminologyAccess? = terminology
 
     fun validate() {
         try {
@@ -56,6 +65,8 @@ class BmmModelValidator (bmmModel: BmmModel, errorReporter: CompileStatusReporte
                 validateConformance(cl)
 
                 validateAssertions(cl)
+
+                validateValueConstraints(cl)
             }
         } catch (e: BmmBuilderException) {
             // the statuses reported are logged by the builder of the model, once validated
@@ -66,6 +77,36 @@ class BmmModelValidator (bmmModel: BmmModel, errorReporter: CompileStatusReporte
         if (cl.genericParameters.isEmpty())
             reportError(cl, cl.sourceLine, "class is generic but has no generic parameters")
     }
+
+    // ---- Value-set constraints ----
+
+    /**
+     * Validate the value-set constraints of the types of the features of [cl] (e.g.
+     * `prop language : CODE_PHRASE «iso.iso_639-1»`): each must be a namespace
+     * `<issuer>.<code_namespace>` of the SPLASH terminology repository (a code system, code set or
+     * value set of the issuer); a warning if not. Not checked if there is no repository.
+     */
+    fun validateValueConstraints(cl: BmmClass) {
+        val terminology = terminology ?: return
+        cl.features.values.forEach { feature ->
+            constrainedTypes(feature.bmmType).forEach { type ->
+                val spec = type.valueConstraint.toString()
+                if (!terminology.isKnownNamespace(spec))
+                    reportWarning(cl, if (feature.sourceLine > 0) feature.sourceLine else cl.sourceLine,
+                        "feature '${feature.name}': «$spec» is not a code system, code set or value set " +
+                                "(<issuer>.<code_namespace>) of the terminology repository")
+            }
+        }
+    }
+
+    /** The model types with a value-set constraint in [type], including its item and generic parameter types. */
+    private fun constrainedTypes(type: BmmType): List<BmmModelType> =
+        when (type) {
+            is BmmGenericType -> listOfNotNull(type.takeIf { it -> it.valueConstraint != null }) + type.genericParameters.flatMap { it -> constrainedTypes(it) }
+            is BmmModelType -> listOfNotNull(type.takeIf { it -> it.valueConstraint != null })
+            is BmmContainerType -> constrainedTypes(type.itemType)
+            else -> emptyList()
+        }
 
     /**
      * Validate each class against its inheritance parents:
