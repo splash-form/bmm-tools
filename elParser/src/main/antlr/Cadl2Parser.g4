@@ -31,8 +31,14 @@ cAttributeTail:
       cExistence
     | cCardinality
     | cExistence cCardinality
-    | cExistence? cCardinality? SYM_MATCHES '{' ( cAttributeDef | cInlinePrimitiveObject ) '}'
+    | cExistence? cCardinality? SYM_MATCHES '{' constraintStrength? ( cAttributeDef | cInlinePrimitiveObject ) '}'
     ;
+
+// The strength of a constraint: preferred, extensible or example (checked by the builder). An
+// identifier, not keywords, since these words are identifiers elsewhere (e.g. the values of the
+// BMM enumeration CONSTRAINT_STATUS, the EL and BMML lexers importing this one); no identifier
+// can otherwise start the constraint of an attribute.
+constraintStrength: LC_ID ;
 
 cAttributeDef: cRegularObjectOrdered+ ;
 
