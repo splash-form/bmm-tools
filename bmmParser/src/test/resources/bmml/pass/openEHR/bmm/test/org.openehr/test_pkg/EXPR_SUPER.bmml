@@ -1,0 +1,30 @@
++---------------------------------------------------------------------------------
+|    description:: EXPR_SUPER class definition — `super` heading a chain test example
+|    keywords::    openEHR BMM test schema
+|    author::      Thomas Beale <thomas.beale@ArsSemantica.com>
+|    support::     https://openehr.atlassian.net/issues/
+|    copyright::   Copyright (c) 2026- openEHR Foundation <http://www.openEHR.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++---------------------------------------------------------------------------------
+
+
+import org.openehr:representation;
+
+|
+| Test class for `super` heading a chain (BmmExpressionResolutionTest): `car_count` is redefined
+| in terms of the inherited one, and an invariant refers to the inherited one.
+|
+class EXPR_SUPER
+    is_a EXPR_REFS
+
+feature_group ("access")
+
+    func car_count : Integer
+        do
+            Result := super.car_count + 1;
+        ;
+
+invariant
+    super_ref: super.car_count >= 0;
+
+end

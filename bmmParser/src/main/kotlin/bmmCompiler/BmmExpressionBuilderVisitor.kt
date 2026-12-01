@@ -13,6 +13,7 @@ import org.splashform.bmmModel.metaModel.feature.BmmLocal
 import org.splashform.bmmModel.metaModel.feature.BmmProperty
 import org.splashform.bmmModel.metaModel.feature.BmmSelf
 import org.splashform.bmmModel.metaModel.feature.BmmStatic
+import org.splashform.bmmModel.metaModel.feature.BmmSuper
 import org.splashform.bmmModel.metaModel.feature.BmmVariable
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.metaClass.BmmGenericClass
@@ -704,11 +705,43 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
     /**
      * elScopedFeatureRef: elScopedFeatureRef '.' elBareRef | elTopScoper '.' elBareRef ;
      * recursively: the reference to the left, the scoper, is built first, then the name on the
-     * right is looked up in the features of the scoper's type.
+     * right is looked up in the features of the scoper's type. A chain headed by `super`
+     * (`super.type_signature`) refers to the features of an ancestor of the class ([superRef]).
      */
     private fun buildScopedRef(ctx: BmmlParser.ElScopedFeatureRefContext): ElValueGenerator {
-        val scoper = ctx.elScopedFeatureRef()?.let { it -> buildScopedRef(it) } ?: buildScoper(ctx.elTopScoper()!!)
+        val topScoper = ctx.elTopScoper()
+        val scoper = when {
+            topScoper == null -> buildScopedRef(ctx.elScopedFeatureRef()!!)
+            isSuperScoper(topScoper) -> superRef(topScoper, bareRefName(ctx.elBareRef()))
+            else -> buildScoper(topScoper)
+        }
         return buildBareRef(ctx.elBareRef(), scoper)
+    }
+
+    /**
+     * True if [ctx] is `super`, not a variable or feature of that name.
+     */
+    private fun isSuperScoper(ctx: BmmlParser.ElTopScoperContext): Boolean =
+        ctx.elInstantiableRef()?.elVariableId()?.text == SUPER_CALL && variableRef(SUPER_CALL) == null && SUPER_CALL !in classFeatures
+
+    /** The name of the feature of [ctx]. */
+    private fun bareRefName(ctx: BmmlParser.ElBareRefContext): String =
+        ctx.elFunctionCall()?.elLcId()?.text ?: ctx.elConstantId()?.text ?: ctx.elInstantiableRef()!!.text
+
+    /**
+     * `super` heading a chain: the current object as an instance of the (flat) ancestor of the
+     * class that has [featureName], else of its first ancestor; an error if it has none.
+     */
+    private fun superRef(ctx: ParserRuleContext, featureName: String): ElValueGenerator {
+        val ref = ElReadonlyVariableRef(SUPER_CALL)
+        val bmmClass = bmmClassBuildCtx.bmmClass
+        val parents = bmmClass.inheritanceParents.values
+        val parent = parents.firstOrNull { it -> featureName in it.flatFeatures } ?: parents.firstOrNull()
+        when (parent) {
+            null -> reportError(ctx, "'$SUPER_CALL' in class ${bmmClass.name}, which has no ancestors")
+            else -> ref.definition = BmmSuper(parent)
+        }
+        return ref
     }
 
     /**

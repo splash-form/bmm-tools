@@ -5,6 +5,7 @@ import org.splashform.bmmModel.metaModel.feature.BmmFunction
 import org.splashform.bmmModel.metaModel.feature.BmmParameter
 import org.splashform.bmmModel.metaModel.feature.BmmResult
 import org.splashform.bmmModel.metaModel.feature.BmmSelf
+import org.splashform.bmmModel.metaModel.feature.BmmSuper
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmRepository.BmmRepository
 import org.splashform.elModel.ElFunctionCall
@@ -97,6 +98,16 @@ class BmmExpressionResolutionTest {
     }
 
     @Test
+    fun superHeadingAChainIsTheAncestor() {
+        val call = assertIs<ElFunctionCall>(assertIs<ElBinaryOperator>(exprSuper.invariants["super_ref"]!!.expression).leftOperand)
+        assertSame(exprRefs.features["car_count"], call.agent.definition)
+        val superRef = assertIs<ElReadonlyVariableRef>(call.scoper)
+        assertIs<BmmSuper>(superRef.definition)
+        assertEquals("EXPR_REFS", superRef.evalType().typeName)
+        assertEquals(emptyList(), messages("EXPR_SUPER", LogLevel.ERROR))
+    }
+
+    @Test
     fun functionCallWithArguments() {
         val call = assertIs<ElFunctionCall>(invariant("function_args"))
         assertEquals("has_car", call.agent.definition.name)
@@ -175,18 +186,19 @@ class BmmExpressionResolutionTest {
             repository.bmmModels.values.mapNotNull { it -> it.classDefinitions["EXPR_REFS"] }.first()
         }
 
-        private val warnings: List<String> by lazy {
-            repository.items.values.flatMap { it -> it.errorReporter.statuses.values.flatten() }
-                .filter { it -> it.level == LogLevel.WARN && it.sourceArtefactPath == "EXPR_REFS" }
-                .sortedBy { it -> it.sourceLine }
-                .map { it -> it.message }
+        private val exprSuper: BmmClass by lazy {
+            repository.bmmModels.values.mapNotNull { it -> it.classDefinitions["EXPR_SUPER"] }.first()
         }
 
-        private val errors: List<String> by lazy {
+        private val warnings: List<String> by lazy { messages("EXPR_REFS", LogLevel.WARN) }
+
+        private val errors: List<String> by lazy { messages("EXPR_REFS", LogLevel.ERROR) }
+
+        /** The messages of [level] about the class [className], in line order. */
+        private fun messages(className: String, level: LogLevel): List<String> =
             repository.items.values.flatMap { it -> it.errorReporter.statuses.values.flatten() }
-                .filter { it -> it.level == LogLevel.ERROR && it.sourceArtefactPath == "EXPR_REFS" }
+                .filter { it -> it.level == level && it.sourceArtefactPath == className }
                 .sortedBy { it -> it.sourceLine }
                 .map { it -> it.message }
-        }
     }
 }
