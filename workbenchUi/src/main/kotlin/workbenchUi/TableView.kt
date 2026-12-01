@@ -32,6 +32,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -157,14 +159,18 @@ private fun CellTooltip(text: String) {
 private fun <T> CellContent(row: T, column: TableColumn<T>, modifier: Modifier) {
     val onClick = column.onClick
     val contextMenu = column.contextMenu
-    when (contextMenu) {
-        null -> CellText(row, column, onClick, modifier)
+    when {
+        // a link: not selectable, as selection would take its clicks, and with the arrow cursor
+        contextMenu == null && onClick != null -> DisableSelection {
+            CellText(row, column, onClick, modifier.pointerHoverIcon(PointerIcon.Default, overrideDescendants = true))
+        }
+        contextMenu == null -> CellText(row, column, onClick, modifier)
         // the cell's width comes from [modifier], so it goes on a box around the menu area; the
         // text is not selectable, as selection would take the clicks on the menu
         else -> Box(modifier) {
             DisableSelection {
                 ContextMenuArea(items = { contextMenu(row) }) {
-                    CellText(row, column, onClick, Modifier)
+                    CellText(row, column, onClick, if (onClick != null) Modifier.pointerHoverIcon(PointerIcon.Default, overrideDescendants = true) else Modifier)
                 }
             }
         }

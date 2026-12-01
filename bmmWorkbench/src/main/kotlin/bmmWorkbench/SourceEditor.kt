@@ -12,6 +12,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,6 +43,7 @@ import org.splashform.workbenchUi.LineMark
 import org.splashform.workbenchUi.StyledSpan
 import org.splashform.workbenchUi.codePalette
 import org.splashform.workbenchUi.isDarkTheme
+import java.io.File
 
 // ---- Source files ----
 
@@ -64,7 +66,17 @@ interface SourceActions {
 
     /** Where the editor of the file [path] was when last saved; null if not saved. */
     fun savedPosition(path: String): CodeEditorPosition?
+
+    /** The line of a file to go to in its editor, once it is shown (see [goToDone]); null if none. */
+    val goTo: SourceGoTo?
+        get() = null
+
+    /** The [goTo] has been done. */
+    fun goToDone() {}
 }
+
+/** The [line] (1-based) of the file [path] to go to in its editor. */
+data class SourceGoTo(val path: String, val line: Int)
 
 /**
  * The state of the editor of the BMML source file [path], whose saved text is [savedText]: its
@@ -96,6 +108,14 @@ class SourceEditorState(path: String, savedText: String, sources: SourceActions)
     fun revert() {
         editor.replaceText(savedText)
     }
+
+    /** The line of this file to go to (see [SourceActions.goTo]); null if none. */
+    val goTo: SourceGoTo?
+        get() = sources.goTo?.takeIf { it -> File(it.path).path == File(path).path }
+
+    fun goToDone() {
+        sources.goToDone()
+    }
 }
 
 // ---- View ----
@@ -112,6 +132,13 @@ fun SourceEditor(bmmClass: BmmClass, state: SourceEditorState, statuses: List<Co
     val language = remember(bmmClass, dark) { BmmlCodeLanguage(bmmClass, actions, bmmlStyles(dark)) }
     val marks = remember(statuses) {
         statuses.filter { it -> it.sourceLine > 0 }.map { it -> LineMark(it.sourceLine, it.level == LogLevel.ERROR, "[${it.level.name}] ${it.message}") }
+    }
+    val goTo = state.goTo
+    LaunchedEffect(goTo) {
+        if (goTo != null) {
+            state.editor.goToLine(goTo.line)
+            state.goToDone()
+        }
     }
     Column(Modifier.fillMaxSize()) {
         SourceBar(state)

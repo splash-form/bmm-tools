@@ -23,10 +23,10 @@ class ClassStatusesTest {
         try {
             File(System.getProperty("user.home"), "openEHR/openehr-bmm/bmm").copyRecursively(File(copy, "bmm"))
             File(System.getProperty("user.home"), "openEHR/openehr-bmm/_repo.json").copyTo(File(copy, "_repo.json"))
-            // PATHABLE.parent is abstract, an error in every concrete class inheriting it, as long as
-            // the model does not define it in them: made concrete here, for the error below to be the only one
+            // the features of PATHABLE are abstract, an error in every concrete class inheriting them, as
+            // long as the model does not define them there: made concrete here, for the error below to be the only one
             val pathable = File(copy, "bmm/representation/org.openehr/data_marking/PATHABLE.bmml")
-            pathable.writeText(pathable.readText().replace("abstract parent : PATHABLE ;", "func parent : PATHABLE ;"))
+            pathable.writeText(pathable.readText().replace("abstract parent :", "func parent :").replace("abstract func ", "func "))
             val file = File(copy, "bmm/foundation/org.openehr/subject_record/composition/COMPOSITION.bmml")
             // LOCATABLE.name is a DV_TEXT: an Integer does not conform to it
             file.writeText(file.readText().replace("feature_group (\"access\")\n", "feature_group (\"access\")\n\n    prop name : Integer ;\n"))

@@ -124,6 +124,7 @@ private fun WorkbenchWindowView(app: WorkbenchApp, workbenchWindow: WorkbenchWin
             state.confirmation?.let { it -> ConfirmationDialog(it, onAnswer = { answer -> state.answerConfirmation(answer) }) }
         }
     }
+    TodoWindow(state, icon)
 }
 
 /**
@@ -172,6 +173,7 @@ private fun FrameWindowScope.WorkbenchMenuBar(app: WorkbenchApp, workbenchWindow
         }
         Menu("Tools", mnemonic = 'T') {
             Item("Publish...") { app.publishState.open() }
+            Item("TODO/FIXME...", enabled = state.repository != null) { state.openTodos() }
         }
     }
 }

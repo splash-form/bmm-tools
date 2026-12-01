@@ -165,6 +165,21 @@ class CodeEditorState(text: String, position: CodeEditorPosition = CodeEditorPos
     val position: CodeEditorPosition
         get() = CodeEditorPosition(value.selection.end, verticalScroll.value)
 
+    /**
+     * The offset of the text to bring into view, a third of the way down, once the editor is laid
+     * out (see [goToLine]); null if none.
+     */
+    var revealRequest: Int? by mutableStateOf(null)
+
+    /** Put the caret at the start of [line] (1-based, within the lines of the text), and bring it into view. */
+    fun goToLine(line: Int) {
+        val lines = text.lines()
+        val index = (line - 1).coerceIn(0, lines.lastIndex)
+        val offset = lines.take(index).sumOf { it -> it.length + 1 }
+        value = value.copy(selection = TextRange(offset))
+        revealRequest = offset
+    }
+
     /** Replace the whole text with [text] (e.g. to revert it), keeping the caret where it can be. */
     fun replaceText(text: String) {
         update(TextFieldValue(text, TextRange(minOf(value.selection.start, text.length))))
@@ -322,6 +337,18 @@ fun CodeEditor(
         val match = latestMatches.getOrNull(findState0.current(latestMatches)) ?: return@LaunchedEffect
         state.update(state.value.copy(selection = TextRange(match.first, match.last + 1)))
         reveal(match)
+    }
+
+    // the line gone to (see [CodeEditorState.goToLine]) is brought into view once laid out
+    LaunchedEffect(state.revealRequest, layout) {
+        val offset = state.revealRequest ?: return@LaunchedEffect
+        if (layout == null)
+            return@LaunchedEffect
+        state.revealRequest = null
+        val textLayout = layout ?: return@LaunchedEffect
+        val rect = runCatching { textLayout.getCursorRect(offset) }.getOrNull() ?: return@LaunchedEffect
+        verticalScroll.scrollTo((rect.top - viewportHeight / 3f).toInt().coerceAtLeast(0))
+        horizontalScroll.scrollTo(0)
     }
 
     // a key pressed is handled on KeyDown; the character it types (if any) is then dropped

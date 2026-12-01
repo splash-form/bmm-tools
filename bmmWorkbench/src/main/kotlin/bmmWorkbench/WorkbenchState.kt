@@ -26,6 +26,7 @@ import org.splashform.workbenchUi.teeLoggerTo
 import org.splashform.workbenchUi.IconBadge
 import org.splashform.workbenchUi.Tab
 import org.splashform.workbenchUi.TabsState
+import org.splashform.workbenchUi.TodoRow
 import org.splashform.workbenchUi.TreeItem
 import org.splashform.workbenchUi.TreeState
 
@@ -385,6 +386,43 @@ class WorkbenchState(app: WorkbenchApp) : ClassActions, SourceActions {
     }
 
     override fun savedPosition(path: String): CodeEditorPosition? = savedPositions[path]
+
+    override var goTo: SourceGoTo? by mutableStateOf(null)
+        private set
+
+    override fun goToDone() {
+        goTo = null
+    }
+
+    // ---- TODOs ----
+
+    /** True while the window of the TODOs and FIXMEs of the classes is open (see [TodoWindow]). */
+    var isTodoOpen: Boolean by mutableStateOf(false)
+
+    /** Incremented to bring the window of the TODOs to the front. */
+    var todoFrontRequests: Int by mutableStateOf(0)
+        private set
+
+    /** Open the window of the TODOs and FIXMEs, or bring it to the front. */
+    fun openTodos() {
+        isTodoOpen = true
+        todoFrontRequests++
+    }
+
+    /**
+     * Open the source of the class of [row] (selected in the tree, its tab showing its source),
+     * at the line of its TODO or FIXME, in the text as edited if not saved, and bring the window to the front.
+     */
+    fun openTodo(row: TodoRow<BmmTodoTarget>) {
+        val target = row.target
+        val path = File(target.bmmClass.sourceDescriptor.filePath).path
+        val text = unsavedSources[path] ?: (classSource(target.bmmClass) as? ClassSource.Text)?.text ?: return
+        val line = todoSourceLine(text, target.feature?.sourceLine ?: target.bmmClass.sourceLine, row.mark)
+        select(target.bmmClass)
+        (tabs.tabs.firstOrNull { it -> it.id == classTabId(target.bmmClass) }?.payload as? TabsState)?.select(SOURCE_TAB)
+        goTo = SourceGoTo(path, line)
+        app.windows.firstOrNull { it -> it.state === this }?.toFront()
+    }
 
     /**
      * Do [action] (e.g. exit, or open another repository), which would drop the edits of sources
