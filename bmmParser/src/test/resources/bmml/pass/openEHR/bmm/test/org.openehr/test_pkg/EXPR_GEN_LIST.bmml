@@ -14,7 +14,7 @@ import org.openehr:representation;
 | Generic class whose features have its parameter inside their types, inherited by
 | `EXPR_GEN_LIST_USER` as `EXPR_GEN_LIST<DV_QUANTITY>` (BmmGenericSubstitutionTest).
 |
-class EXPR_GEN_LIST<T: DV_ORDERED>
+abstract class EXPR_GEN_LIST<T: DV_ORDERED>
 
 feature_group ("data")
 

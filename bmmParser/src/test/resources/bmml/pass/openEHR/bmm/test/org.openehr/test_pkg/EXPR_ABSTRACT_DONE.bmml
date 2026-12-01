@@ -1,0 +1,24 @@
++---------------------------------------------------------------------------------
+|    description:: EXPR_ABSTRACT_DONE class definition — abstract features of concrete classes test example
+|    keywords::    openEHR BMM test schema
+|    author::      Thomas Beale <thomas.beale@ArsSemantica.com>
+|    support::     https://openehr.atlassian.net/issues/
+|    copyright::   Copyright (c) 2026- openEHR Foundation <http://www.openEHR.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++---------------------------------------------------------------------------------
+
+
+import org.openehr:representation;
+
+|
+| Test class (BmmAbstractFeaturesTest): not abstract, and the abstract property it inherits
+| (`last_item`) is redefined as a property, so valid.
+|
+class EXPR_ABSTRACT_DONE
+    is_a EXPR_GEN_LIST<DV_QUANTITY>
+
+feature_group ("data")
+
+    prop last_item: EXPR_GEN_BASE<DV_QUANTITY> ;
+
+end

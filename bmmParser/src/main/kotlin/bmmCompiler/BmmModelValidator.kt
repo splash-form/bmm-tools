@@ -64,6 +64,8 @@ class BmmModelValidator (bmmModel: BmmModel, errorReporter: CompileStatusReporte
 
                 validateConformance(cl)
 
+                validateAbstractFeatures(cl)
+
                 validateAssertions(cl)
 
                 validateValueConstraints(cl)
@@ -76,6 +78,30 @@ class BmmModelValidator (bmmModel: BmmModel, errorReporter: CompileStatusReporte
     fun validateGenericClass(cl: BmmGenericClass) {
         if (cl.genericParameters.isEmpty())
             reportError(cl, cl.sourceLine, "class is generic but has no generic parameters")
+    }
+
+    // ---- Abstract features ----
+
+    /**
+     * A class not declared abstract may have no abstract features in its flat form: abstract
+     * properties, or abstract routines, its own or inherited and not redefined; an error if it has.
+     */
+    fun validateAbstractFeatures(cl: BmmClass) {
+        if (cl.isAbstract)
+            return
+        val abstractFeatures = cl.asFlat().features.values.filter { it -> isAbstractFeature(it) }
+        if (abstractFeatures.isNotEmpty())
+            reportError(cl, cl.sourceLine, "class is not abstract but has abstract feature(s): " +
+                    abstractFeatures.joinToString { it -> featureDescription(cl, it) })
+    }
+
+    private fun isAbstractFeature(feature: BmmFeature): Boolean =
+        feature is BmmAbstractProperty || feature is BmmRoutine && feature.isAbstract
+
+    /** The name of [feature], with the class it is inherited from, if not [cl]. */
+    private fun featureDescription(cl: BmmClass, feature: BmmFeature): String {
+        val owner = feature.scopeOrNull
+        return if (owner == null || owner.name == cl.name) "'${feature.name}'" else "'${feature.name}' (from ${owner.name})"
     }
 
     // ---- Value-set constraints ----

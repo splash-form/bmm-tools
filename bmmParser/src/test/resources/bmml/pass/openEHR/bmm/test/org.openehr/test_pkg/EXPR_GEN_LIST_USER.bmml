@@ -14,7 +14,7 @@ import org.openehr:representation;
 | Class inheriting `EXPR_GEN_LIST<DV_QUANTITY>`, whose invariants refer to the features of
 | `DV_QUANTITY` through those of `EXPR_GEN_LIST` (BmmGenericSubstitutionTest).
 |
-class EXPR_GEN_LIST_USER
+abstract class EXPR_GEN_LIST_USER
     is_a EXPR_GEN_LIST<DV_QUANTITY>
 
 feature_group ("data")
