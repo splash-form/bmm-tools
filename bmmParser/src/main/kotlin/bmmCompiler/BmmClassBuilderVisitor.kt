@@ -8,6 +8,7 @@ import org.splashform.bmmModel.metaModel.value.BmmPrimitiveValue
 import org.splashform.bmmModel.metaModel.type.BmmGenericType
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
 import org.splashform.bmmModel.definitions.BmmBuiltins
+import org.splashform.bmmModel.metaModel.feature.BmmFeature
 import org.splashform.bmmModel.metaModel.feature.BmmConstant
 import org.splashform.bmmModel.metaModel.feature.BmmContainerProperty
 import org.splashform.bmmModel.metaModel.feature.BmmFunction
@@ -247,6 +248,22 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
         }
     }
 
+    /**
+     * Adds [feature] to the feature group being built, in the class being built; an error if the
+     * class has a feature of that name already (in any of its groups), [feature] then not added.
+     */
+    private fun addFeature(ctx: ParserRuleContext, feature: BmmFeature) {
+        val bmmClass = bmmClassBuildCtx.bmmClass
+        when {
+            bmmClass.hasFeatureWithName(feature.name) -> {
+                val group = bmmClass.featureGroupOf(bmmClass.featureWithName(feature.name))?.name
+                reportError(ctx, "feature '${feature.name}' already declared in class ${bmmClass.name}" +
+                    (group?.let { it -> " (in feature group \"$it\")" } ?: ""))
+            }
+            else -> bmmClass.addFeature(featGroupName, feature)
+        }
+    }
+
     override fun visitBmmFeatureGroupDecl(ctx: BmmlParser.BmmFeatureGroupDeclContext) {}
 
     override fun visitBmmFeatureDecl(ctx: BmmlParser.BmmFeatureDeclContext) {
@@ -270,7 +287,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
             else -> bmmType.peek() as BmmUnitaryType
         }
 
-        bmmClassBuildCtx.bmmClass.addFeature(featGroupName, BmmAbstractProperty(
+        addFeature(ctx, BmmAbstractProperty(
             featureName, bmmClassBuildCtx.featureDoc[featureName] ?: "",
             featBmmType))
 
@@ -298,7 +315,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
             pendingExpression()
         )
         bmmConstant.sourceLine = sourceLine(ctx.bmmStaticId())
-        bmmClassBuildCtx.bmmClass.addFeature(featGroupName, bmmConstant)
+        addFeature(ctx, bmmConstant)
         bmmClassBuildCtx.features[ctx] = bmmConstant
 
         popBmmType("visitBmmConstantDecl: POP")
@@ -319,7 +336,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
             bmmType.peek()
         )
         bmmSingleton.sourceLine = sourceLine(ctx.bmmStaticId())
-        bmmClassBuildCtx.bmmClass.addFeature(featGroupName, bmmSingleton)
+        addFeature(ctx, bmmSingleton)
 
         popBmmType("visitBmmSingletonDecl: POP bmmType")
     }
@@ -337,7 +354,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
         when {
             // ------ BmmIndexedContainerType ------
             (bmmType.peek() is BmmIndexedContainerType) -> {
-                bmmClassBuildCtx.bmmClass.addFeature(featGroupName, BmmIndexedContainerProperty(
+                addFeature(ctx, BmmIndexedContainerProperty(
                     featureName, bmmClassBuildCtx.featureDoc[featureName] ?: "",
                     bmmType.peek() as BmmIndexedContainerType,
                     ctx.SYM_NULLABLE_TYPE_DECL() != null)
@@ -345,7 +362,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
             }
             // ------ BmmContainerType ------
             (bmmType.peek() is BmmContainerType) -> {
-                bmmClassBuildCtx.bmmClass.addFeature(featGroupName, BmmContainerProperty(
+                addFeature(ctx, BmmContainerProperty(
                     featureName, bmmClassBuildCtx.featureDoc[featureName] ?: "",
                     bmmType.peek() as BmmContainerType,
                     ctx.SYM_NULLABLE_TYPE_DECL() != null)
@@ -353,7 +370,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
             }
             // ------ BmmUnitaryType ------
             else -> {
-                bmmClassBuildCtx.bmmClass.addFeature(featGroupName, BmmUnitaryProperty(
+                addFeature(ctx, BmmUnitaryProperty(
                     featureName, bmmClassBuildCtx.featureDoc[featureName] ?: "",
                     bmmType.peek() as BmmUnitaryType,
                     ctx.SYM_NULLABLE_TYPE_DECL() != null)
@@ -393,7 +410,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
         // gather the params and body
         visitChildren(ctx)
 
-        bmmClassBuildCtx.bmmClass.addFeature(featGroupName, bmmProcedure)
+        addFeature(ctx, bmmProcedure)
         bmmClassBuildCtx.features[ctx] = bmmProcedure
     }
 
@@ -423,7 +440,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
         if (ctx.bmmRoutineBody() != null)
             visitBmmRoutineBody(ctx.bmmRoutineBody()!!)
 
-        bmmClassBuildCtx.bmmClass.addFeature(featGroupName, bmmFunction)
+        addFeature(ctx, bmmFunction)
         bmmClassBuildCtx.features[ctx] = bmmFunction
     }
 

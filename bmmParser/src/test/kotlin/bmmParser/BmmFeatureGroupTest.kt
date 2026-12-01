@@ -8,8 +8,9 @@ import java.io.File
 import kotlin.test.assertEquals
 
 /**
- * Duplicate feature groups in a class (`BmmClassBuilderVisitor.addFeatureGroup`): an error, not
- * an exception of the builder; the features of the duplicate group are added to the first.
+ * Duplicate feature groups and features in a class (`BmmClassBuilderVisitor.addFeatureGroup`,
+ * `addFeature`): an error, not an exception of the builder (which would stop the compile); the
+ * features of a duplicate group are added to the first; a duplicate feature is not added.
  */
 class BmmFeatureGroupTest {
 
@@ -23,6 +24,16 @@ class BmmFeatureGroupTest {
     @Test
     fun duplicateValuesGroupInEnumeration() {
         assertEquals(listOf("feature group \"values\" already declared in class EXPR_DUP_VALUES"), errorsOf("EXPR_DUP_VALUES"))
+    }
+
+    @Test
+    fun duplicateFeatureInAnotherGroup() {
+        assertEquals(listOf("feature 'count' already declared in class EXPR_DUP_FEATURE (in feature group \"access\")"), errorsOf("EXPR_DUP_FEATURE"))
+        val cl = classOf("EXPR_DUP_FEATURE")
+        assertEquals(setOf("count"), cl.featureGroups["access"]!!.features.keys)
+        assertEquals(setOf("size"), cl.featureGroups["other"]!!.features.keys)
+        // the compile goes on: the classes after it are built
+        assertEquals(setOf("count", "size"), classOf("EXPR_DUP_GROUP").featureGroups["access"]!!.features.keys)
     }
 
     // ---- Implementation ----
