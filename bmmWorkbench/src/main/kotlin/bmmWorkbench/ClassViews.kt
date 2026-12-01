@@ -3,6 +3,7 @@ package org.splashform.bmmWorkbench
 import org.splashform.bmmCompiler.BmmEnv
 import org.splashform.bmmRepository.BmmRepositoryModelDescriptor
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
+import org.splashform.bmmModel.metaModel.feature.BmmAbstractProperty
 import org.splashform.bmmModel.metaModel.feature.BmmFeature
 import org.splashform.bmmModel.metaModel.feature.BmmProcedure
 import org.splashform.bmmModel.metaModel.feature.BmmProperty
@@ -107,6 +108,10 @@ fun enumerationValueRows(enumeration: BmmEnumeration): List<EnumerationValueRow>
 private const val STRING_TYPE_NAME: String = "String"
 
 // ---- Feature signatures ----
+
+/** True if [feature] is abstract: an abstract property, or an abstract routine (shown in italics). */
+fun isAbstractFeature(feature: BmmFeature): Boolean =
+    feature is BmmAbstractProperty || feature is BmmRoutine && feature.isAbstract
 
 /** The name of [feature], with its parameters if a routine with any: 'name' or 'name(p: T, ...)'. */
 fun featureName(feature: BmmFeature): String =

@@ -28,6 +28,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
@@ -228,7 +229,12 @@ private fun LazyListScope.featureItems(features: List<BmmFeature>, actions: Clas
             Row(Modifier.weight(0.24f).padding(end = 8.dp)) {
                 BmmIcons.painter(feature)?.let { it -> IconImage(it, Modifier.padding(top = 2.dp, end = 6.dp)) }
                 DisableSelection {
-                    Text(linkedText(actions.links(featureNameParts(feature))), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        linkedText(actions.links(featureNameParts(feature))),
+                        fontFamily = FontFamily.Monospace,
+                        fontStyle = if (isAbstractFeature(feature)) FontStyle.Italic else null,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
                 }
             }
             Box(Modifier.weight(0.24f).padding(end = 8.dp)) {
@@ -308,7 +314,8 @@ private fun FeatureTable(bmmClass: BmmClass, rows: List<FlatFeatureRow>, nameTit
                 0.20f,
                 monospace = true,
                 icon = { it -> BmmIcons.painter(it.feature) },
-                links = { it -> actions.links(featureNameParts(it.feature)) }
+                links = { it -> actions.links(featureNameParts(it.feature)) },
+                italic = { it -> isAbstractFeature(it.feature) }
             ) { it -> featureName(it.feature) },
             typeColumn(actions, 0.20f),
             TableColumn("Multiplicity", 0.12f, monospace = true) { it -> featureMultiplicity(it.feature) },
@@ -335,7 +342,8 @@ private fun PropertyTable(bmmClass: BmmClass, rows: List<FlatFeatureRow>, action
                 monospace = true,
                 icon = { it -> BmmIcons.painter(it.feature) },
                 tooltip = { it -> displayText(it.feature.documentation) },
-                links = { it -> actions.links(featureNameParts(it.feature)) }
+                links = { it -> actions.links(featureNameParts(it.feature)) },
+                italic = { it -> isAbstractFeature(it.feature) }
             ) { it -> featureName(it.feature) },
             typeColumn(actions, 0.32f),
             TableColumn("Multiplicity", 0.16f, monospace = true) { it -> featureMultiplicity(it.feature) }
