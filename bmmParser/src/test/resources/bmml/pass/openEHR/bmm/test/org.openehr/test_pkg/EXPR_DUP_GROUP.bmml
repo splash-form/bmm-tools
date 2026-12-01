@@ -1,0 +1,27 @@
++---------------------------------------------------------------------------------
+|    description:: EXPR_DUP_GROUP class definition — duplicate feature groups test example
+|    keywords::    openEHR BMM test schema
+|    author::      Thomas Beale <thomas.beale@ArsSemantica.com>
+|    support::     https://openehr.atlassian.net/issues/
+|    copyright::   Copyright (c) 2026- openEHR Foundation <http://www.openEHR.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/LICENSE-2.0.html>
++---------------------------------------------------------------------------------
+
+
+import org.openehr:representation;
+
+|
+| Test class (BmmFeatureGroupTest): the feature group "access" is declared twice, an error; the
+| features of the second are added to the first.
+|
+class EXPR_DUP_GROUP
+
+feature_group ("access")
+
+    prop count: Integer ;
+
+feature_group ("access")
+
+    prop size: Integer ;
+
+end

@@ -185,7 +185,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
                     "use '${BmmSyntaxDefinitions.SYM_VALUES}'")
         }
         featGroupName = BmmSyntaxDefinitions.BMM_ENUM_VALUES_GROUP
-        bmmClassBuildCtx.bmmClass.addFeatureGroup(featGroupName)
+        addFeatureGroup(ctx, featGroupName)
         visitChildren(ctx)
     }
 
@@ -230,8 +230,21 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
 
     override fun visitBmmFeatureGroup(ctx: BmmlParser.BmmFeatureGroupContext) {
         featGroupName = ctx.bmmFeatureGroupDecl().STRING().text.removePrefix("\"").removeSuffix("\"")
-        bmmClassBuildCtx.bmmClass.addFeatureGroup(featGroupName)
+        addFeatureGroup(ctx.bmmFeatureGroupDecl(), featGroupName)
         visitChildren(ctx)
+    }
+
+    /**
+     * Adds the feature group [groupName] to the class being built; an error if it has one of
+     * that name already, the features that follow then being added to that group.
+     */
+    private fun addFeatureGroup(ctx: ParserRuleContext, groupName: String) {
+        val bmmClass = bmmClassBuildCtx.bmmClass
+        when {
+            bmmClass.hasFeatureGroup(groupName) ->
+                reportError(ctx, "feature group \"$groupName\" already declared in class ${bmmClass.name}")
+            else -> bmmClass.addFeatureGroup(groupName)
+        }
     }
 
     override fun visitBmmFeatureGroupDecl(ctx: BmmlParser.BmmFeatureGroupDeclContext) {}
