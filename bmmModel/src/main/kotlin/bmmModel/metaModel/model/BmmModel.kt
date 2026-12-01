@@ -6,7 +6,10 @@ import org.splashform.bmmModel.definitions.BmmBuiltins
 import org.splashform.bmmModel.definitions.BmmDefinitions
 import org.splashform.bmmModel.metaModel.type.BmmTypeName
 import org.splashform.bmmModel.metaModel.metaClass.*
+import org.splashform.bmmModel.metaModel.feature.BmmAbstractProperty
+import org.splashform.bmmModel.metaModel.feature.BmmFeature
 import org.splashform.bmmModel.metaModel.feature.BmmProperty
+import org.splashform.bmmModel.metaModel.feature.BmmRoutine
 import org.splashform.bmmModel.metaModel.type.*
 import org.splashform.bmmModel.modelAccess.AmmProfile
 import org.splashform.bmmModel.util.BmmTypeNameParser
@@ -265,6 +268,61 @@ class BmmModel(issuer: String, modelName: String, release: String, documentation
         val result = suppliers(aTypeName, propertiesOnly, ancTypeFilter).toMutableSet()
         result.removeAll(builtinTypes)
         return result
+    }
+
+    // ------------------- Clients --------------------
+
+    /**
+     * The features of the classes of this model (each class's own features, not those it
+     * inherits) whose types refer to the class [aClassName], i.e. its clients: through the type of
+     * the feature, its generic parameters (e.g. `List<X>`, `Map<String, X>`), or the constrainer
+     * types of the open generic parameters (`T`, in a class `C<T: X>`), and for a routine, the
+     * types of its parameters too. Only properties (abstract ones included) if [propertiesOnly]; and only the features of
+     * classes that are not built-in, unless [includeBuiltin]. In the order of the classes, then of
+     * their features. Unlike [suppliers], the descendants of the types are not counted (a feature
+     * of type `Any`, or of an ancestor of [aClassName], does not make a client of it).
+     */
+    fun clients(aClassName: String, propertiesOnly: Boolean = false, includeBuiltin: Boolean = true): List<BmmClientFeature> =
+        (clientIndex[aClassName] ?: emptyList()).filter { it ->
+            (!propertiesOnly || it.feature is BmmProperty || it.feature is BmmAbstractProperty) && (includeBuiltin || !it.client.isBuiltin)
+        }
+
+    /**
+     * The features referring to each class, by its name (see [clients]), found in one pass over
+     * the classes when first asked for, then kept (a model is not changed once built).
+     */
+    private val clientIndex: Map<String, List<BmmClientFeature>> by lazy {
+        val result = linkedMapOf<String, MutableList<BmmClientFeature>>()
+        classDefinitions.values.sortedBy { it -> it.name }.forEach { cl ->
+            val classParams = (cl as? BmmGenericClass)?.genericParameters ?: emptyMap()
+            cl.features.values.forEach { feature ->
+                val types = listOf(feature.bmmType) + ((feature as? BmmRoutine)?.parameters?.values?.map { it -> it.bmmType } ?: emptyList())
+                types.flatMap { it -> referencedClassNames(it, classParams) }.toSet().forEach { name ->
+                    result.getOrPut(name) { mutableListOf() }.add(BmmClientFeature(cl, feature))
+                }
+            }
+        }
+        result
+    }
+
+    /**
+     * The names of the classes [type] refers to (other than `Any`): its class, those of its
+     * generic parameters, item and index types, and for an open generic parameter, those of its
+     * constrainer type, the formal parameters being those of [classParams] (the builder makes an
+     * unconstrained parameter type for each use of a formal parameter name in a type).
+     */
+    private fun referencedClassNames(type: BmmType, classParams: Map<String, BmmParameterType>): Set<String> {
+        val result = when (type) {
+            is BmmParameterType -> (classParams[type.name] ?: type).flattenedConformsToType?.let { it -> referencedClassNames(it, emptyMap()) } ?: emptySet()
+            is BmmIndexedContainerType -> setOf(type.containerClass.name) + referencedClassNames(type.indexType, classParams) + referencedClassNames(type.itemType, classParams)
+            is BmmContainerType -> setOf(type.containerClass.name) + referencedClassNames(type.itemType, classParams)
+            is BmmGenericType -> setOf(type.definingClass.name) + type.genericParameters.flatMap { it -> referencedClassNames(it, classParams) }
+            is BmmModelType -> setOf(type.definingClass.name)
+            is BmmTupleType -> type.itemTypes.flatMap { it -> referencedClassNames(it, classParams) }.toSet()
+            is BmmRoutineType -> (type.argumentTypes?.let { it -> referencedClassNames(it, classParams) } ?: emptySet()) + referencedClassNames(type.resultType, classParams)
+            else -> emptySet()
+        }
+        return result - BasicDefinitions.ANY_TYPE_NAME
     }
 
     /**
@@ -888,3 +946,5 @@ class BmmModel(issuer: String, modelName: String, release: String, documentation
     }
 }
 
+/** A [feature] of the class [client] whose type refers to another class (see [BmmModel.clients]). */
+data class BmmClientFeature(val client: BmmClass, val feature: BmmFeature)

@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,10 +22,14 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
@@ -108,9 +113,9 @@ fun ClassActions.classesContextMenu(classes: List<BmmClass>): List<ContextMenuIt
 /**
  * The views of [bmmClass], as tabs: its specification (own features); the features and
  * properties of its flat form; its closure under its properties; its ancestors and descendants;
- * its BMML source, which can be edited and saved through [sources]; its validity (the errors and
- * warnings of the compiler). An enumeration has no flat features, properties or closure (its
- * values are in its specification). The view [selectedId] is selected if not null, else the
+ * its clients (the features of the classes whose types refer to it); its BMML source, which can
+ * be edited and saved through [sources]; its validity (the errors and warnings of the compiler).
+ * An enumeration has no flat features, properties or closure (its values are in its specification). The view [selectedId] is selected if not null, else the
  * specification. Class names in the views act through [actions]. The data of each view is only
  * computed when it is first shown.
  */
@@ -126,11 +131,14 @@ fun classViewTabs(bmmClass: BmmClass, actions: ClassActions, sources: SourceActi
     val ancestors by lazy { TreeState(AncestorsTreeSource(bmmClass)).also { it -> it.expandAll() } }
     val descendants by lazy { TreeState(DescendantsTreeSource(bmmClass)).also { it -> it.expandAll() } }
 
+    val clientOptions = ClientOptions()
+    val clientsTab = Tab(CLIENTS_TAB, "Clients") { ClientTable(bmmClass, clientOptions, actions) }
     val featureTabs = when (bmmClass) {
-        is BmmEnumeration -> emptyList()
+        is BmmEnumeration -> listOf(clientsTab)
         else -> listOf(
             Tab(FLAT_TAB, "Flat") { FeatureTable(bmmClass, flatFeatures, "Feature", actions, flatInvariants) },
             Tab(PROPERTIES_TAB, "Properties") { PropertyTable(bmmClass, flatProperties, actions) },
+            clientsTab,
             Tab(CLOSURE_TAB, "Closure") { ClosureTree(closure, closureSelection, actions) }
         )
     }
@@ -352,6 +360,59 @@ private fun PropertyTable(bmmClass: BmmClass, rows: List<FlatFeatureRow>, action
     )
 }
 
+/** What the [ClientTable] of a class shows: the features of built-in classes too, if [includeBuiltin]; only properties, if [propertiesOnly]. */
+private class ClientOptions {
+
+    var includeBuiltin: Boolean by mutableStateOf(false)
+
+    var propertiesOnly: Boolean by mutableStateOf(false)
+}
+
+/**
+ * Table of the clients of [bmmClass] (see [clientRows]): the class of each feature whose type
+ * refers to it, and the feature, both links opening the class; after buttons to include or
+ * exclude the features of built-in classes, and to show only properties or all features ([options]).
+ */
+@Composable
+private fun ClientTable(bmmClass: BmmClass, options: ClientOptions, actions: ClassActions) {
+    val rows = remember(bmmClass, options.propertiesOnly, options.includeBuiltin) {
+        clientRows(bmmClass, options.propertiesOnly, options.includeBuiltin)
+    }
+    Column(Modifier.fillMaxSize().padding(8.dp)) {
+        Row(Modifier.padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { options.includeBuiltin = !options.includeBuiltin }, contentPadding = BUTTON_PADDING) {
+                Text(if (options.includeBuiltin) "Exclude builtin types" else "Include builtin types", style = MaterialTheme.typography.bodySmall)
+            }
+            OutlinedButton(onClick = { options.propertiesOnly = !options.propertiesOnly }, contentPadding = BUTTON_PADDING) {
+                Text(if (options.propertiesOnly) "All features" else "Properties only", style = MaterialTheme.typography.bodySmall)
+            }
+            val classCount = rows.distinctBy { it -> it.fromClass.classPath }.size
+            Text("${rows.size} ${if (options.propertiesOnly) "properties" else "features"} of $classCount classes", style = MaterialTheme.typography.bodySmall)
+        }
+        TableView(
+            rows,
+            listOf(
+                TableColumn(
+                    "From class",
+                    0.40f,
+                    onClick = { it -> actions.open(it.fromClass) },
+                    contextMenu = { it -> actions.classContextMenu(it.fromClass) },
+                    icon = { it -> BmmIcons.painter(it.fromClass) }
+                ) { it -> it.fromClass.name },
+                TableColumn(
+                    "Feature",
+                    0.60f,
+                    monospace = true,
+                    onClick = { it -> actions.open(it.fromClass) },
+                    icon = { it -> BmmIcons.painter(it.feature) },
+                    italic = { it -> isAbstractFeature(it.feature) }
+                ) { it -> featureName(it.feature) }
+            ),
+            Modifier.fillMaxSize()
+        )
+    }
+}
+
 /** Column of the class a feature is from, in a table of the flat features of [bmmClass]: empty if [bmmClass]. */
 private fun fromClassColumn(bmmClass: BmmClass, actions: ClassActions, weight: Float): TableColumn<FlatFeatureRow> =
     TableColumn(
@@ -500,8 +561,12 @@ private const val SPEC_TAB: String = "spec"
 private const val TABLE_CELL_PADDING: Int = 6
 private const val FLAT_TAB: String = "flat"
 private const val PROPERTIES_TAB: String = "properties"
+private const val CLIENTS_TAB: String = "clients"
 private const val CLOSURE_TAB: String = "closure"
 private const val ANCESTORS_TAB: String = "ancestors"
 private const val DESCENDANTS_TAB: String = "descendants"
 internal const val SOURCE_TAB: String = "source"
 private const val VALIDITY_TAB: String = "validity"
+
+/** The padding of the small buttons of the views. */
+private val BUTTON_PADDING: PaddingValues = PaddingValues(horizontal = 10.dp, vertical = 2.dp)

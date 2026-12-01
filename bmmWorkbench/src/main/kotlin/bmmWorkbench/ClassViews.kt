@@ -310,6 +310,18 @@ private fun repositoryModels(): List<BmmRepositoryModelDescriptor> =
     BmmEnv.bmmRepositories.values.flatMap { it -> it.items.values }
 
 /**
+ * The clients of [bmmClass]: the features of other classes (and its own) whose types refer to it
+ * (see [BmmModel.clients]), each with its class, in the models that have [bmmClass], each once;
+ * only properties if [propertiesOnly], and those of built-in classes only if [includeBuiltin].
+ */
+fun clientRows(bmmClass: BmmClass, propertiesOnly: Boolean, includeBuiltin: Boolean): List<FlatFeatureRow> =
+    repositoryModels()
+        .filter { item -> item.model.classDefinitions.values.any { it -> it === bmmClass } }
+        .flatMap { item -> item.model.clients(bmmClass.name, propertiesOnly, includeBuiltin) }
+        .distinctBy { it -> it.client.classPath to it.feature.name }
+        .map { it -> FlatFeatureRow(it.client, it.feature) }
+
+/**
  * The classes visible from [bmmClass]: those of the models that have it (their own classes, and
  * those they import), sorted by name.
  */
