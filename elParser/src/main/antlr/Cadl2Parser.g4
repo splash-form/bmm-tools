@@ -56,17 +56,34 @@ cRegularObject:
     | cObjectType
     ;
 
-cComplexObject: cObjectType SYM_MATCHES '{' cAttributes '}'  ;
+cComplexObject: cObjectType SYM_MATCHES '{' cComplexObjectBlock '}'  ;
+cComplexObjectBlock:
+      cAttributes defaultValueBlock*
+    | defaultValueBlock+
+    ;
 
 cArchetypeRoot: SYM_USE_ARCHETYPE rmTypeId '[' ID_CODE ',' (ARCHETYPE_REF | ARCHETYPE_ID_ROOT) ']' cOccurrences? ;
 
-cArchetypeRootFilled: cArchetypeRoot SYM_MATCHES '{' cAttributes '}' ;
+cArchetypeRootFilled: cArchetypeRoot SYM_MATCHES '{' cComplexObjectBlock '}' ;
 
 cComplexObjectProxy: SYM_USE_NODE cObjectType adlPath ;
 
 cRegularPrimitiveObject: cObjectType SYM_MATCHES '{' cInlinePrimitiveObject '}'  ;
 
 cObjectType: rmTypeId nodeId cOccurrences? ;
+
+//
+// Default value block, looks like:
+//
+//     _default = (json) {
+//         "json_content": vals,
+//         etc
+//     }
+//
+defaultValueBlock: ( adlPath '/' )? SYM_DEFAULT_ATTR SYM_EQ defaultValue ;
+
+// we may need to allow other kind of syntax in the future
+defaultValue: '(' LC_ID ')' jsonObject ;
 
 // Slot includes are modelled to support only the simple form of
 // path matches {regex}, but this is probably safe. If not, the
@@ -124,3 +141,37 @@ cRegularObjectMatcher:
     | cRegularPrimitiveObject
     ;
 
+//
+//  ======================= JSON objects ========================
+//
+
+//
+// Type-markers '_type' allowed at the top of any object, even an
+// empty object, to force a particular type.
+//
+jsonObject:
+      '{' jsonTypeMarker ( ',' jsonPair )* '}'    # TypedObject
+    | '{' jsonPair ( ',' jsonPair )* '}'          # UntypedObject
+    | '{' '}'                                     # EmptyObject
+    ;
+
+jsonTypeMarker: JSON_TYPE_KEY ':' STRING ;
+
+jsonPair: STRING ':' jsonValue ;
+
+jsonArray:
+      '[' jsonValue ( ',' jsonValue )* ']'
+    | '[' ']'
+    ;
+
+jsonValue:
+      STRING          # JsonStringValue
+    | jsonNumber      # JsonNumberValue
+    | jsonObject      # JsonObjectValue
+    | jsonArray       # JsonArrayValue
+    | SYM_TRUE        # JsonTrueValue
+    | SYM_FALSE       # JsonFalseValue
+    | SYM_NULL        # JsonNullValue
+    ;
+
+jsonNumber: SYM_MINUS? ( INTEGER | REAL | SCI_REAL ) ;

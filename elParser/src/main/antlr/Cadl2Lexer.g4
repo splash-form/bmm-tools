@@ -38,7 +38,10 @@ SYM_AFTER       : 'after' ;
 SYM_BEFORE      : 'before' ;
 SYM_CLOSED      : 'closed' ;
 
+SYM_DEFAULT_ATTR: '_default' ;
+// the type marker key of a JSON object (before STRING, so that it is not lexed as one)
+JSON_TYPE_KEY   : '"_type"' ;
+SYM_NULL        : 'null';
+
 // --------------------- general symbols ------------------------
 SYM_MATCHES  : 'matches' | 'is_in' | '∈' ;
-
-
