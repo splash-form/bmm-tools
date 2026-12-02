@@ -59,48 +59,58 @@ temporalObjectMatcher:
 
 // ------------ Primitive type constraints -------------
 
-cBoolean: booleanMatcher assumedBooleanValue? ;
+cBoolean: booleanMatcher assumedBooleanValue? defaultBooleanValue? ;
 booleanMatcher: booleanValues ;
 assumedBooleanValue: ';' booleanValue ;
+defaultBooleanValue: ';' '=' booleanValue;
 
-cInteger: integerMatcher assumedIntegerValue? ;
+cInteger: integerMatcher assumedIntegerValue? defaultIntegerValue? ;
 integerMatcher: integerValues | integerIntervals ;
 assumedIntegerValue: ';' integerValue ;
+defaultIntegerValue: ';' '=' integerValue;
 
-cReal: realMatcher assumedRealValue? ;
+cReal: realMatcher assumedRealValue? defaultRealValue? ;
 realMatcher: realValues | realIntervals ;
 assumedRealValue: ';' realValue ;
+defaultRealValue: ';' '=' realValue;
 
-cDateTime: dateTimeMatcher assumedDateTimeValue? ;
+cDateTime: dateTimeMatcher assumedDateTimeValue? defaultDateTimeValue? ;
 dateTimeMatcher: DATE_TIME_CONSTRAINT_PATTERN | dateTimeValues | dateTimeIntervals ;
 assumedDateTimeValue: ';' dateTimeValue ;
+defaultDateTimeValue: ';' '=' dateTimeValue;
 
-cDate: dateMatcher assumedDateValue? ;
+cDate: dateMatcher assumedDateValue? defaultDateValue? ;
 dateMatcher: DATE_CONSTRAINT_PATTERN | dateValues | dateIntervals ;
 assumedDateValue: ';' dateValue ;
+defaultDateValue: ';' '=' dateValue;
 
-cTime: timeMatcher assumedTimeValue? ;
+cTime: timeMatcher assumedTimeValue? defaultTimeValue? ;
 timeMatcher: TIME_CONSTRAINT_PATTERN | timeValues | timeIntervals ;
 assumedTimeValue: ';' timeValue ;
+defaultTimeValue: ';' '=' timeValue;
 
 // The inner `durationInterval | durationValue` here is a different, non-overlapping position
 // (gated behind DURATION_CONSTRAINT_PATTERN '/'), so it is unaffected by the above.
-cDuration: durationMatcher assumedDurationValue? ;
+cDuration: durationMatcher assumedDurationValue? defaultDurationValue? ;
 durationMatcher:
       DURATION_CONSTRAINT_PATTERN ( '/' ( durationInterval | durationValue ))?
     | durationValues
     | durationIntervals
     ;
 assumedDurationValue: ';' durationValue ;
+defaultDurationValue: ';' '=' durationValue;
 
-cString: stringMatcher assumedStringValue? ;
+cString: stringMatcher assumedStringValue? defaultStringValue? ;
 stringMatcher: stringValues | DELIMITED_REGEX ;
 assumedStringValue: ';' stringValue ;
+defaultStringValue: ';' '=' stringValue;
 
 // ADL2 term types: [ac3], [ac3; at5], [at5]
 // NOTE: an assumed at-code (the ';' AT_CODE pattern) can only occur after an ac-code not after the single at-code
 // TPFP: the 3rd branch using IDs should be removed; the first two patterns are correct
-cTerminologyCode: '[' ( AC_CODE ( ';' AT_CODE )? | AT_CODE ) ']' ;
+cTerminologyCode: '[' ( AC_CODE assumedTerminologyValue? defaultTerminologyValue? | AT_CODE ) ']' ;
+assumedTerminologyValue: ';' AT_CODE ;
+defaultTerminologyValue: ';' '=' AT_CODE;
 
 //
 // The following is for post ADL2 coding, done with #code_tring

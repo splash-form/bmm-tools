@@ -47,7 +47,8 @@ cRegularObjectOrdered: siblingOrder? cRegularObject ;
 siblingOrder: ( SYM_AFTER | SYM_BEFORE ) nodeId ;
 
 cRegularObject:
-      cComplexObject
+      cObjectType SYM_MATCHES '{' '}' defaultBlock
+    | cComplexObject
     | cArchetypeRoot
     | cArchetypeRootFilled  // operational templates only
     | cComplexObjectProxy
@@ -56,17 +57,24 @@ cRegularObject:
     | cObjectType
     ;
 
-cComplexObject: cObjectType SYM_MATCHES '{' cAttributes '}'  ;
+cComplexObject: cObjectType SYM_MATCHES '{' cAttributes '}' defaultBlock?;
 
 cArchetypeRoot: SYM_USE_ARCHETYPE rmTypeId '[' ID_CODE ',' (ARCHETYPE_REF | ARCHETYPE_ID_ROOT) ']' cOccurrences? ;
 
-cArchetypeRootFilled: cArchetypeRoot SYM_MATCHES '{' cAttributes '}' ;
+cArchetypeRootFilled: cArchetypeRoot SYM_MATCHES '{' cAttributes '}' defaultBlock? ;
 
 cComplexObjectProxy: SYM_USE_NODE cObjectType adlPath ;
 
 cRegularPrimitiveObject: cObjectType SYM_MATCHES '{' cInlinePrimitiveObject '}'  ;
 
 cObjectType: rmTypeId nodeId cOccurrences? ;
+
+//
+// Default value handling for complex objects
+//
+defaultBlock: SYM_DEFAULT SYM_MATCHES '{' defaultAttribute+ '}' ;
+defaultAttribute: rmAttributeId SYM_MATCHES '{' ( primitiveValue | defaultObject ) '}' ;
+defaultObject: rmTypeId SYM_MATCHES '{' defaultAttribute+ '}' ;
 
 // Slot includes are modelled to support only the simple form of
 // path matches {regex}, but this is probably safe. If not, the

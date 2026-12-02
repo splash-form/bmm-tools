@@ -38,6 +38,8 @@ SYM_AFTER       : 'after' ;
 SYM_BEFORE      : 'before' ;
 SYM_CLOSED      : 'closed' ;
 
+SYM_DEFAULT     : '.default';
+
 // --------------------- general symbols ------------------------
 SYM_MATCHES  : 'matches' | 'is_in' | '∈' ;
 
