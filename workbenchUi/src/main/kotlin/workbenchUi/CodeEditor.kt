@@ -196,7 +196,8 @@ class CodeEditorState(text: String, position: CodeEditorPosition = CodeEditorPos
  * spaces, and Enter keeps the indent of the line. Ctrl+S calls [onSave]. Ctrl+F opens a find bar
  * over the text ([CodeFindBar]), with every match highlighted, and Ctrl+R the same with a replace
  * field; F3 and Shift+F3 go to the next and previous match. If [readOnly], the text can only be
- * selected, copied and searched.
+ * selected, copied and searched. The find bar is kept in [findHolder], if given (else with the
+ * editor, closed once it is not shown).
  */
 @OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @Composable
@@ -206,7 +207,8 @@ fun CodeEditor(
     modifier: Modifier = Modifier,
     marks: List<LineMark> = emptyList(),
     readOnly: Boolean = false,
-    onSave: () -> Unit = {}
+    onSave: () -> Unit = {},
+    findHolder: CodeFindHolder? = null
 ) {
     val textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurface)
     val text = state.text
@@ -222,7 +224,9 @@ fun CodeEditor(
     var viewportHeight by remember { mutableStateOf(0) }
     val editorFocus = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
-    var find by remember { mutableStateOf<CodeFindState?>(null) }
+    val ownFindHolder = remember { CodeFindHolder() }
+    val holder = findHolder ?: ownFindHolder
+    var find by holder::state
     val findState = find
     val matches = remember(text, findState, findState?.query?.text, findState?.matchCase) { findState?.matches(text) ?: emptyList() }
     val currentMatch = findState?.current(matches) ?: -1

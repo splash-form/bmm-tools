@@ -109,6 +109,15 @@ class CodeFindState {
     }
 }
 
+/**
+ * Where the find bar of a [CodeEditor] is kept ([state]; null when closed), if its caller keeps
+ * it, e.g. so that it stays open, with its query, while the editor is not shown (another tab).
+ */
+class CodeFindHolder {
+
+    var state: CodeFindState? by mutableStateOf(null)
+}
+
 // ---- Bar ----
 
 /**
