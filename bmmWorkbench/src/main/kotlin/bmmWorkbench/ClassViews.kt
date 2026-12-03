@@ -335,16 +335,33 @@ fun visibleClasses(bmmClass: BmmClass): List<BmmClass> =
 // ---- Validity ----
 
 /**
- * The errors and warnings reported by the compiler for [bmmClass], in the order reported: those
- * recorded under its name by the error reporter of each model that has the class (a class
- * imported into other models is also in their class definitions, so the same status may be found
- * more than once).
+ * A [status] reported by the compiler for a class, with the ids of the [models] whose compilation
+ * reported it, in the order of the models.
  */
-fun classStatuses(bmmClass: BmmClass): List<CompileStatus> =
+data class ClassStatus(val status: CompileStatus, val models: List<String>) {
+    val level: LogLevel
+        get() = status.level
+
+    /** The models, as a suffix of the text of the status. */
+    val modelsText: String
+        get() = "[${if (models.size == 1) "model" else "models"} ${models.joinToString(", ")}]"
+
+    override fun toString(): String = "[${level.name}] $status $modelsText"
+}
+
+/**
+ * The errors and warnings reported by the compiler for [bmmClass], in the order reported, each
+ * once, with the models that reported it: those recorded under its name by the error reporter of
+ * each model that has a class of its path. Each model compiles its own instance of each class it
+ * includes, and a class may be in error in some models only (e.g. a type it refers to is not in
+ * all the models that include it), while the class shown is the instance of one of them.
+ */
+fun classStatuses(bmmClass: BmmClass): List<ClassStatus> =
     repositoryModels()
-        .filter { item -> item.model.classDefinitions.values.any { it -> it === bmmClass } }
-        .flatMap { item -> item.errorReporter.statusListForPath(bmmClass.name) }
-        .distinct()
+        .filter { item -> item.model.classDefinitions.values.any { it -> it.classPath == bmmClass.classPath } }
+        .flatMap { item -> item.errorReporter.statusListForPath(bmmClass.name).map { it -> it to item.model.modelId } }
+        .groupBy({ it -> it.first }, { it -> it.second })
+        .map { (status, models) -> ClassStatus(status, models.distinct()) }
 
 /**
  * The badge of the icon of each of [classes] that has errors or warnings (see [classStatuses]),

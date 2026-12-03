@@ -32,7 +32,6 @@ import org.splashform.bmmModel.metaModel.feature.BmmFeature
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmUi.BmmIcons
 import org.splashform.grammarUtils.LogLevel
-import org.splashform.grammarUtils.logger.CompileStatus
 import org.splashform.workbenchUi.CodeCompletion
 import org.splashform.workbenchUi.CodeCompletions
 import org.splashform.workbenchUi.CodeEditor
@@ -127,11 +126,11 @@ class SourceEditorState(path: String, savedText: String, sources: SourceActions)
  * class (see [ClassActions.open]).
  */
 @Composable
-fun SourceEditor(bmmClass: BmmClass, state: SourceEditorState, statuses: List<CompileStatus>, actions: ClassActions) {
+fun SourceEditor(bmmClass: BmmClass, state: SourceEditorState, statuses: List<ClassStatus>, actions: ClassActions) {
     val dark = isDarkTheme()
     val language = remember(bmmClass, dark) { BmmlCodeLanguage(bmmClass, actions, bmmlStyles(dark)) }
     val marks = remember(statuses) {
-        statuses.filter { it -> it.sourceLine > 0 }.map { it -> LineMark(it.sourceLine, it.level == LogLevel.ERROR, "[${it.level.name}] ${it.message}") }
+        statuses.filter { it -> it.status.sourceLine > 0 }.map { it -> LineMark(it.status.sourceLine, it.level == LogLevel.ERROR, "[${it.level.name}] ${it.status.message} ${it.modelsText}") }
     }
     val goTo = state.goTo
     LaunchedEffect(goTo) {

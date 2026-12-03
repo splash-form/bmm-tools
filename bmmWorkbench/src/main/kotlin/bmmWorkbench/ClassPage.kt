@@ -45,7 +45,6 @@ import org.splashform.bmmUi.ClosureClass
 import org.splashform.bmmUi.ClosureProperty
 import org.splashform.bmmUi.ClosureTreeSource
 import org.splashform.bmmUi.classKind
-import org.splashform.grammarUtils.logger.CompileStatus
 import org.splashform.workbenchUi.IconImage
 import org.splashform.workbenchUi.MarkdownText
 import org.splashform.workbenchUi.Tab
@@ -499,9 +498,9 @@ private fun InheritanceTree(state: TreeState, actions: ClassActions, labelParts:
     }
 }
 
-/** The errors and warnings of the compiler for [bmmClass], one per line, as plain text. */
+/** The errors and warnings of the compiler for [bmmClass], one per line with the models that reported it, as plain text. */
 @Composable
-private fun ValidityView(bmmClass: BmmClass, statuses: List<CompileStatus>) {
+private fun ValidityView(bmmClass: BmmClass, statuses: List<ClassStatus>) {
     when {
         statuses.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text("No errors or warnings for ${bmmClass.name}", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
@@ -511,7 +510,7 @@ private fun ValidityView(bmmClass: BmmClass, statuses: List<CompileStatus>) {
             Box(Modifier.fillMaxSize().padding(8.dp)) {
                 SelectionContainer(Modifier.fillMaxSize().padding(end = 12.dp).verticalScroll(verticalScroll)) {
                     Text(
-                        statuses.joinToString("\n") { it -> "[${it.level.name}] $it" },
+                        statuses.joinToString("\n"),
                         fontFamily = FontFamily.Monospace,
                         style = MaterialTheme.typography.bodyMedium
                     )

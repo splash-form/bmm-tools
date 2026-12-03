@@ -1,9 +1,11 @@
+import org.splashform.bmmCompiler.BmmEnv
 import org.splashform.bmmModel.metaModel.model.BmmPackage
 import org.splashform.bmmModel.metaModel.model.BmmPackageContainer
 import org.splashform.bmmWorkbench.classBadges
 import org.splashform.bmmWorkbench.classStatuses
 import org.splashform.bmmWorkbench.containerBadges
 import org.splashform.grammarUtils.LogLevel
+import org.splashform.grammarUtils.logger.CompileStatus
 import org.splashform.workbenchUi.IconBadge
 import java.io.File
 import java.nio.file.Files
@@ -34,7 +36,7 @@ class ClassStatusesTest {
             // its one error; its warnings are of names not resolved in its invariants
             val errors = statuses.filter { it -> it.level == LogLevel.ERROR }
             assertEquals(1, errors.size)
-            assertTrue(errors.single().message.contains("name"))
+            assertTrue(errors.single().status.message.contains("name"))
             assertTrue(statuses.all { it -> it.level == LogLevel.ERROR || it.level == LogLevel.WARN })
 
             val section = bmmModels.values.mapNotNull { it -> it.classDefinitions["SECTION"] }.first()
@@ -56,6 +58,43 @@ class ClassStatusesTest {
             assertTrue(paths.isNotEmpty())
             assertEquals(paths.flatten().toSet(), containers.keys)
             assertTrue(containers.values.all { it -> it == IconBadge.ERROR })
+        } finally {
+            copy.deleteRecursively()
+        }
+    }
+
+    /**
+     * A class in error in some of the models that include it only: PARTY_PROXY (of the
+     * representation package) refers to PARTY, of the demographic package, which is not in all
+     * those models. Its statuses are those of all of them, whichever instance is shown.
+     */
+    @Test
+    fun statusesOfClassInErrorInSomeModels() {
+        val copy = Files.createTempDirectory("bmm-validity").toFile()
+        try {
+            File(System.getProperty("user.home"), "openEHR/openehr-bmm/bmm").copyRecursively(File(copy, "bmm"))
+            File(System.getProperty("user.home"), "openEHR/openehr-bmm/_repo.json").copyTo(File(copy, "_repo.json"))
+            val file = File(copy, "bmm/representation/org.openehr/data_structures/PARTY_PROXY.bmml")
+            file.writeText(file.readText().replace("feature_group (\"access\")\n", "feature_group (\"access\")\n\n    prop party : PARTY ;\n"))
+            val bmmModels = compileRepository(copy.absolutePath)
+
+            val instances = bmmModels.values.mapNotNull { it -> it.classDefinitions["PARTY_PROXY"] }
+            val partyError = { status: CompileStatus -> status.level == LogLevel.ERROR && "PARTY " in status.message }
+            // the models in which it is in error, not all those that have it
+            val inError = BmmEnv.bmmRepositories.values.flatMap { it -> it.items.values }
+                .filter { it -> it.model.classDefinitions["PARTY_PROXY"] != null }
+                .filter { it -> it.errorReporter.statusListForPath("PARTY_PROXY").any(partyError) }
+                .map { it -> it.model.modelId }
+            assertTrue(inError.isNotEmpty())
+            assertTrue(inError.size < instances.size)
+            instances.forEach { it ->
+                val error = classStatuses(it).single { status -> partyError(status.status) }
+                println(error)
+                // reported once, with the models in which it is in error
+                assertEquals(inError, error.models)
+                assertTrue(error.toString().endsWith(error.modelsText) && inError.all { model -> model in error.modelsText })
+            }
+            assertEquals(instances.map { it -> it.classPath to IconBadge.ERROR }.toMap(), classBadges(instances))
         } finally {
             copy.deleteRecursively()
         }
