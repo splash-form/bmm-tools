@@ -1,5 +1,8 @@
 package org.splashform.bmmCompiler
 
+import org.splashform.elModel.expression.ElTerminal
+import org.splashform.elModel.decision.ElConditionalExpression
+import org.splashform.elModel.decision.ElConditionChain
 import elModel.metaModel.reference.ElForAll
 import elModel.metaModel.reference.ElThereExists
 import org.antlr.v4.kotlinruntime.ParserRuleContext
@@ -251,14 +254,19 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
      * body of the routine ([routineDefinition]).
      */
     override fun visitBmmAssignment(ctx: BmmlParser.BmmAssignmentContext) {
-        visitChildren(ctx)
-        val source = elExpression.peek()
-        popElExpression("visitBmmAssignment: source")
-        val target = elExpression.peek() as? ElValueGenerator
-        popElExpression("visitBmmAssignment: target")
+        // each of the target and the source pushes one expression, unless it has a part not built yet
+        val depth = elExpression.size
+        visit(ctx.elValueGenerator())
+        val target = if (elExpression.size == depth + 1) elExpression.peek() as? ElValueGenerator else null
+        val sourceDepth = elExpression.size
+        visit(ctx.elExpression())
+        val source = if (elExpression.size == sourceDepth + 1) elExpression.peek() else null
+        while (elExpression.size > depth)
+            popElExpression("visitBmmAssignment")
         val definition = routineDefinition ?: return
-        when (target) {
-            null -> reportError(ctx, "the target of an assignment must be a value generator")
+        when {
+            target == null || source == null ->
+                Logger.debug { "assignment not built (a part of it is not built yet): ${ctx.text}" }
             else -> definition.body.add(BmmAssignment().also { it ->
                 it.target = target
                 it.source = source
@@ -1152,10 +1160,24 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
     }
 
     /**
-     * The default implementation returns the result of calling [visitChildren] on [ctx].
+     * dlConditionTable: SYM_WHEN BLOCK_DELIM ( dlConditionBranch ',' )+ ( dlConditionBranch | dlConditionDefaultBranch ) BLOCK_DELIM ;
+     * an [ElConditionChain] of its branches (each pushing its condition and result, the default
+     * branch its result), pushed in their place; left as they are if it cannot be built (no
+     * default branch, a result not a terminal, a condition not Boolean).
      */
     override fun visitDlConditionTable(ctx: BmmlParser.DlConditionTableContext) {
+        val depth = elExpression.size
         visitChildren(ctx)
+        val items = elExpression.subList(depth, elExpression.size).toList()
+        val branchCount = ctx.dlConditionBranch().size
+        val chain = runCatching {
+            check(ctx.dlConditionDefaultBranch() != null && items.size == 2 * branchCount + 1) { "unexpected branches" }
+            val branches = (0 until branchCount).map { it -> ElConditionalExpression(items[2 * it], items[2 * it + 1] as ElTerminal) }
+            ElConditionChain(branches, items.last() as ElTerminal)
+        }.getOrNull() ?: return
+        while (elExpression.size > depth)
+            popElExpression("visitDlConditionTable: branch")
+        pushElExpression(chain, "visitDlConditionTable: PUSH $chain")
     }
 
     /**
