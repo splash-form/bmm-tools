@@ -99,4 +99,30 @@ class ClassStatusesTest {
             copy.deleteRecursively()
         }
     }
+
+    /**
+     * The statuses of a class are those of its own repository: another one with a class of the
+     * same path (here, a copy of the repository) in error does not give it its errors.
+     */
+    @Test
+    fun statusesOfOwnRepositoryOnly() {
+        val inError = Files.createTempDirectory("bmm-validity").toFile()
+        val clean = Files.createTempDirectory("bmm-validity").toFile()
+        try {
+            listOf(inError, clean).forEach { copy ->
+                File(System.getProperty("user.home"), "openEHR/openehr-bmm/bmm").copyRecursively(File(copy, "bmm"))
+                File(System.getProperty("user.home"), "openEHR/openehr-bmm/_repo.json").copyTo(File(copy, "_repo.json"))
+            }
+            val file = File(inError, "bmm/foundation/org.openehr/subject_record/composition/COMPOSITION.bmml")
+            file.writeText(file.readText().replace("feature_group (\"access\")\n", "feature_group (\"access\")\n\n    prop name : Integer ;\n"))
+            val compositionInError = compileRepository(inError.absolutePath).values.firstNotNullOf { it -> it.classDefinitions["COMPOSITION"] }
+            val composition = compileRepository(clean.absolutePath).values.firstNotNullOf { it -> it.classDefinitions["COMPOSITION"] }
+            assertEquals(compositionInError.classPath, composition.classPath)
+            assertTrue(classStatuses(compositionInError).any { it -> it.level == LogLevel.ERROR })
+            assertTrue(classStatuses(composition).none { it -> it.level == LogLevel.ERROR }, classStatuses(composition).toString())
+        } finally {
+            inError.deleteRecursively()
+            clean.deleteRecursively()
+        }
+    }
 }

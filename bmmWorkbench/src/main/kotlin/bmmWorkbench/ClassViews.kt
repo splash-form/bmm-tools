@@ -310,6 +310,16 @@ private fun repositoryModels(): List<BmmRepositoryModelDescriptor> =
     BmmEnv.bmmRepositories.values.flatMap { it -> it.items.values }
 
 /**
+ * The models of the repository of [bmmClass] (the one whose models have it): other repositories
+ * may have classes of the same paths (e.g. models of the same issuer).
+ */
+private fun ownRepositoryModels(bmmClass: BmmClass): List<BmmRepositoryModelDescriptor> =
+    BmmEnv.bmmRepositories.values
+        .firstOrNull { repository -> repository.items.values.any { item -> item.model.classDefinitions.values.any { it -> it === bmmClass } } }
+        ?.items?.values?.toList()
+        ?: emptyList()
+
+/**
  * The clients of [bmmClass]: the features of other classes (and its own) whose types refer to it
  * (see [BmmModel.clients]), each with its class, in the models that have [bmmClass], each once;
  * only properties if [propertiesOnly], and those of built-in classes only if [includeBuiltin].
@@ -352,12 +362,12 @@ data class ClassStatus(val status: CompileStatus, val models: List<String>) {
 /**
  * The errors and warnings reported by the compiler for [bmmClass], in the order reported, each
  * once, with the models that reported it: those recorded under its name by the error reporter of
- * each model that has a class of its path. Each model compiles its own instance of each class it
+ * each model of its repository that has a class of its path. Each model compiles its own instance of each class it
  * includes, and a class may be in error in some models only (e.g. a type it refers to is not in
  * all the models that include it), while the class shown is the instance of one of them.
  */
 fun classStatuses(bmmClass: BmmClass): List<ClassStatus> =
-    repositoryModels()
+    ownRepositoryModels(bmmClass)
         .filter { item -> item.model.classDefinitions.values.any { it -> it.classPath == bmmClass.classPath } }
         .flatMap { item -> item.errorReporter.statusListForPath(bmmClass.name).map { it -> it to item.model.modelId } }
         .groupBy({ it -> it.first }, { it -> it.second })
