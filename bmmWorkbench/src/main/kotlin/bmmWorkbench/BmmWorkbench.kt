@@ -121,7 +121,8 @@ private fun WorkbenchWindowView(app: WorkbenchApp, workbenchWindow: WorkbenchWin
         WorkbenchMenuBar(app, workbenchWindow, scope)
         WorkbenchTheme {
             WorkbenchContent(state, scope)
-            state.confirmation?.let { it -> ConfirmationDialog(it, onAnswer = { answer -> state.answerConfirmation(answer) }) }
+            state.movingClass?.let { it -> MoveClassDialog(state, it) }
+            state.confirmation?.let { it -> ConfirmationDialog(it, onAnswer = { answer -> state.answerConfirmation(answer) }, onAlternative = { state.answerAlternative() }) }
         }
     }
     TodoWindow(state, icon)
@@ -292,7 +293,8 @@ private fun WorkbenchContent(state: WorkbenchState, scope: CoroutineScope) {
                                 state.openItem(it)
                             },
                             contextMenu = { it -> state.treeContextMenu(it.payload) },
-                            icon = { it -> it.payload?.let { element -> treeIcon(element, state) } }
+                            icon = { it -> it.payload?.let { element -> treeIcon(element, state) } },
+                            dragAndDrop = state.treeDragAndDrop
                         )
                     }
                 },
@@ -407,13 +409,21 @@ private fun StatusBar(state: WorkbenchState) {
     }
 }
 
-/** [confirmation] asked in a dialog: [onAnswer] is called with true if confirmed, false if cancelled. */
+/**
+ * [confirmation] asked in a dialog: [onAnswer] is called with true if confirmed, false if cancelled
+ * (or closed); [onAlternative], if its alternative (if it has one) is chosen.
+ */
 @Composable
-internal fun ConfirmationDialog(confirmation: Confirmation, onAnswer: (Boolean) -> Unit) {
+internal fun ConfirmationDialog(confirmation: Confirmation, onAnswer: (Boolean) -> Unit, onAlternative: () -> Unit = {}) {
     AlertDialog(
         onDismissRequest = { onAnswer(false) },
         confirmButton = { TextButton(onClick = { onAnswer(true) }) { Text(confirmation.confirmLabel) } },
-        dismissButton = { TextButton(onClick = { onAnswer(false) }) { Text("Cancel") } },
+        dismissButton = {
+            Row {
+                TextButton(onClick = { onAnswer(false) }) { Text("Cancel") }
+                confirmation.alternativeLabel?.let { it -> TextButton(onClick = onAlternative) { Text(it) } }
+            }
+        },
         text = { Text(confirmation.message) }
     )
 }

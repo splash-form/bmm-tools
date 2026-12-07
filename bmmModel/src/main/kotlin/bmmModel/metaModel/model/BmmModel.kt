@@ -306,6 +306,22 @@ class BmmModel(issuer: String, modelName: String, release: String, documentation
     }
 
     /**
+     * The names of the classes (other than `Any`) that the declarations of [bmmClass] itself refer
+     * to: the types of its ancestors, the constrainer types of its generic parameters, and the
+     * types of its own features (not those it inherits), and of the parameters of its routines;
+     * not the classes named only in expressions (e.g. invariants, routine bodies).
+     */
+    fun declaredSupplierNames(bmmClass: BmmClass): Set<String> {
+        val classParams = (bmmClass as? BmmGenericClass)?.genericParameters ?: emptyMap()
+        val types = bmmClass.inheritanceParents.values.toList() +
+            classParams.values.toList() +
+            bmmClass.features.values.flatMap { feature ->
+                listOf(feature.bmmType) + ((feature as? BmmRoutine)?.parameters?.values?.map { it -> it.bmmType } ?: emptyList())
+            }
+        return types.flatMap { it -> referencedClassNames(it, classParams) }.toSet() - bmmClass.name
+    }
+
+    /**
      * The names of the classes [type] refers to (other than `Any`): its class, those of its
      * generic parameters, item and index types, and for an open generic parameter, those of its
      * constrainer type, the formal parameters being those of [classParams] (the builder makes an

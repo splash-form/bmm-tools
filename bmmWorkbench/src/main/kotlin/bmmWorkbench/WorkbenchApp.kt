@@ -109,8 +109,9 @@ class WorkbenchApp(config: WorkbenchConfig, scope: CoroutineScope, onExit: () ->
                     "Edited source files are not saved in the windows of:\n" +
                         edited.joinToString("\n") { it -> it.state.referenceModelTag ?: "?" } +
                         "\n\nExit, and drop the edits?",
-                    "Exit"
-                ) { exit() }
+                    "Exit",
+                    action = { exit() }
+                )
             )
         }
     }

@@ -166,12 +166,12 @@ class PublishState(app: WorkbenchApp, scope: CoroutineScope) {
     /** Delete the [selectedJob], once the user has confirmed. */
     fun deleteJob() {
         val job = selectedJob ?: return
-        confirmation = Confirmation("Delete the ${job.kind.title} job ${job.name}?", "Delete") {
+        confirmation = Confirmation("Delete the ${job.kind.title} job ${job.name}?", "Delete", action = {
             config.removeJob(job)
             rebuildTree()
             treeState.findPath { it -> it.payload == job.kind }?.let { it -> selectItem(it.last()) }
             saveConfig("Deleted ${job.name}")
-        }
+        })
     }
 
     /** Close the [confirmation], having confirmed it if [confirmed]. */

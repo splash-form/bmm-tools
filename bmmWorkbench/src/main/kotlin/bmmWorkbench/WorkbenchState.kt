@@ -27,6 +27,7 @@ import org.splashform.workbenchUi.IconBadge
 import org.splashform.workbenchUi.Tab
 import org.splashform.workbenchUi.TabsState
 import org.splashform.workbenchUi.TodoRow
+import org.splashform.workbenchUi.TreeDragAndDrop
 import org.splashform.workbenchUi.TreeItem
 import org.splashform.workbenchUi.TreeState
 
@@ -281,12 +282,13 @@ class WorkbenchState(app: WorkbenchApp) : ClassActions, SourceActions {
 
     /**
      * The context menu of the node of [element] in the tree of the models: for a class, that of
-     * [classContextMenu], and Open in file system (selecting its source file); for a package,
-     * Open in file system (its directory).
+     * [classContextMenu], Open in file system (selecting its source file), and Move to package
+     * (see [startMove]); for a package, Open in file system (its directory).
      */
     fun treeContextMenu(element: Any?): List<ContextMenuItem> = when (element) {
         is BmmClass -> classContextMenu(element) +
-            listOfNotNull(File(element.sourceDescriptor.filePath).takeIf { it -> it.isFile }?.let { it -> ContextMenuItem(OPEN_IN_FILE_SYSTEM) { showInFileSystem(it) } })
+            listOfNotNull(File(element.sourceDescriptor.filePath).takeIf { it -> it.isFile }?.let { it -> ContextMenuItem(OPEN_IN_FILE_SYSTEM) { showInFileSystem(it) } }) +
+            listOfNotNull(ContextMenuItem(MOVE_TO_PACKAGE) { startMove(element) }.takeIf { File(element.sourceDescriptor.filePath).isFile && !isBusy })
         is BmmPackage ->
             listOfNotNull(File(element.sourceDescriptor.filePath).takeIf { it -> it.isDirectory }?.let { it -> ContextMenuItem(OPEN_IN_FILE_SYSTEM) { showInFileSystem(it) } })
         else -> emptyList()
@@ -328,9 +330,19 @@ class WorkbenchState(app: WorkbenchApp) : ClassActions, SourceActions {
      */
     private fun reopenTabs(openTabs: List<Pair<String, String?>>, selectedTabId: String?, selectedItemId: String?) {
         val classesByPath = classes.associateBy { it -> it.classPath }
-        openTabs.forEach { (classPath, viewId) -> classesByPath[classPath]?.let { it -> tabs.open(classTab(it, viewId)) } }
-        if (selectedTabId != null && tabs.tabs.any { it -> it.id == selectedTabId })
-            tabs.select(selectedTabId)
+        // a class just moved (see [moveClass]): its tabs, on the class compiled from its new file
+        val move = pendingMove
+        pendingMove = null
+        val moved = move?.let { (_, path) -> classes.firstOrNull { it -> File(it.sourceDescriptor.filePath).canonicalPath == path } }
+        val pathNow = { classPath: String -> if (moved != null && classPath == move.first) moved.classPath else classPath }
+        openTabs.forEach { (classPath, viewId) -> classesByPath[pathNow(classPath)]?.let { it -> tabs.open(classTab(it, viewId)) } }
+        val selectedTab = selectedTabId?.let { it -> pathNow(it) }
+        if (selectedTab != null && tabs.tabs.any { it -> it.id == selectedTab })
+            tabs.select(selectedTab)
+        if (moved != null) {
+            select(moved)
+            return
+        }
         val treeState = treeState
         if (selectedItemId != null && treeState != null)
             treeState.findPath { it -> it.id == selectedItemId }?.let { path ->
@@ -452,6 +464,159 @@ class WorkbenchState(app: WorkbenchApp) : ClassActions, SourceActions {
         confirmation = null
         if (confirmed)
             current?.action?.invoke()
+    }
+
+    /** Close the [confirmation], having chosen its alternative. */
+    fun answerAlternative() {
+        val current = confirmation
+        confirmation = null
+        current?.alternativeAction?.invoke()
+    }
+
+    // ---- Moving classes ----
+
+    /** The class to move, while the dialog choosing its package is shown; null if none. */
+    var movingClass: BmmClass? by mutableStateOf(null)
+        private set
+
+    /**
+     * The class path of a class moved, and the canonical path of its new file, until the classes
+     * compiled after the move are shown (see [reopenTabs]).
+     */
+    private var pendingMove: Pair<String, String>? = null
+
+    /** Ask the package to move [bmmClass] to (see [movingClass]). */
+    fun startMove(bmmClass: BmmClass) {
+        if (!isBusy)
+            movingClass = bmmClass
+    }
+
+    /** Close the dialog choosing the package of the [movingClass], without moving it. */
+    fun cancelMove() {
+        movingClass = null
+    }
+
+    /** The packages of the repository shown a class can be moved to, each with its label (its path). */
+    fun moveTargets(): List<Pair<File, String>> =
+        repository?.let { target -> moveTargets(target).map { it -> it to targetLabel(target, it) } } ?: emptyList()
+
+    /**
+     * The drag and drop of the tree of the models: a class can be dragged onto a package it can be
+     * moved to (see [moveTargets]), or onto a class of one (meaning its package), but its own; the
+     * drop moves it there (see [moveClass]: the full checks of the move are done then).
+     */
+    val treeDragAndDrop: TreeDragAndDrop = object : TreeDragAndDrop {
+
+        override fun canDrag(item: TreeItem): Boolean =
+            !isBusy && (item.payload as? BmmClass)?.let { it -> File(it.sourceDescriptor.filePath).isFile } == true
+
+        override fun dropRefusal(item: TreeItem, target: TreeItem): String? {
+            val bmmClass = item.payload as? BmmClass ?: return "Not a class"
+            val dir = dropDirectory(target.payload) ?: return "Not a package ${bmmClass.name} can be moved to"
+            return when (dir) {
+                File(bmmClass.sourceDescriptor.filePath).canonicalFile.parentFile -> "${bmmClass.name} is in ${targetLabel(dir)} already"
+                else -> null
+            }
+        }
+
+        override fun dropLabel(item: TreeItem, target: TreeItem): String =
+            "Move ${item.label} to ${dropDirectory(target.payload)?.let { it -> targetLabel(it) } ?: ""}"
+
+        override fun drop(item: TreeItem, target: TreeItem) {
+            val bmmClass = item.payload as? BmmClass ?: return
+            dropDirectory(target.payload)?.let { it -> moveClass(bmmClass, it) }
+        }
+    }
+
+    /**
+     * The package directory a class dropped on the node of [element] would be moved to: that of a
+     * package, or of the package of a class; null if not one of the [moveTargets].
+     */
+    private fun dropDirectory(element: Any?): File? {
+        val dir = when (element) {
+            is BmmPackage -> File(element.sourceDescriptor.filePath)
+            is BmmClass -> File(element.sourceDescriptor.filePath).parentFile
+            else -> null
+        }?.canonicalFile ?: return null
+        return dir.takeIf { it -> it in moveTargetDirectories() }
+    }
+
+    /** The label of the package directory [dir] of the repository shown (see [targetLabel]). */
+    private fun targetLabel(dir: File): String = repository?.let { it -> targetLabel(it, dir) } ?: dir.name
+
+    /** The canonical directories of the [moveTargets], for the classes shown (read again once compiled again). */
+    private fun moveTargetDirectories(): Set<File> {
+        val cached = moveTargetCache
+        if (cached != null && cached.first === classes)
+            return cached.second
+        val dirs = repository?.let { target -> moveTargets(target).map { it -> it.canonicalFile }.toSet() } ?: emptySet()
+        moveTargetCache = classes to dirs
+        return dirs
+    }
+
+    private var moveTargetCache: Pair<List<BmmClass>, Set<File>>? = null
+
+    /**
+     * Move [bmmClass] to the package directory [targetDir] (see [planClassMove]), then compile the
+     * repository again. If the move is refused, or a file it would change has edits not saved,
+     * the status says why, and nothing is done. If the files of clients of the class need imports
+     * added, the user is asked whether to add them, or not (the compilation then shows the errors
+     * to fix in the clients), the class being moved either way; or to cancel the move.
+     */
+    fun moveClass(bmmClass: BmmClass, targetDir: File) {
+        movingClass = null
+        val target = repository ?: return
+        if (isBusy)
+            return
+        when (val check = planClassMove(target, bmmClass, targetDir)) {
+            is ClassMoveCheck.Refused -> status = "Cannot move ${bmmClass.name}: ${check.reason}"
+            is ClassMoveCheck.Possible -> {
+                val plan = check.plan
+                val edited = unsavedSources.keys.map { it -> File(it).canonicalFile }.toSet()
+                val unsaved = (listOf(plan.source) + plan.clientFiles).filter { it -> it in edited }
+                when {
+                    unsaved.isNotEmpty() ->
+                        status = "Cannot move ${bmmClass.name}: save or revert the edits of ${unsaved.joinToString(", ") { it -> it.name }} first"
+                    plan.clientEdits.isEmpty() -> applyMove(target, plan, updateClients = false)
+                    else -> confirmation = Confirmation(
+                        "These client files need imports updated. Proceed?\n\n" +
+                            plan.clientEdits.joinToString("\n") { it -> "${targetLabel(target, it.file)}: ${it.component.importStatement}" },
+                        "Proceed",
+                        { applyMove(target, plan, updateClients = true) },
+                        "Don't update",
+                        { applyMove(target, plan, updateClients = false) }
+                    )
+                }
+            }
+        }
+    }
+
+    /**
+     * Do the move [plan] (off the UI thread), adding the imports of the client files if
+     * [updateClients]; then compile [target] again, showing the class moved.
+     */
+    private fun applyMove(target: BmmRepository, plan: ClassMovePlan, updateClients: Boolean) {
+        scope.launch {
+            val problems = withContext(Dispatchers.IO) { plan.apply(updateClients) }
+            plan.warnings.forEach { it -> compilerLogger.warn { it } }
+            problems.forEach { it -> compilerLogger.error { it } }
+            if (plan.target.isFile) {
+                pendingMove = plan.bmmClass.classPath to plan.target.canonicalPath
+                savedPositions.remove(plan.source.path)
+            }
+            reloadRepository()
+            // not shown if the repository was being compiled already
+            pendingMove = null
+            val label = targetLabel(target, plan.target.parentFile)
+            val notUpdated = if (!updateClients && plan.clientEdits.isNotEmpty()) " (client files not updated)" else ""
+            status = when {
+                problems.isNotEmpty() -> "Failed to move ${plan.bmmClass.name} to $label (see the console); "
+                else -> "Moved ${plan.bmmClass.name} to $label$notUpdated; "
+            } + status.replaceFirstChar { it -> it.lowercase() }
+            loadStatus = status
+            if (problems.isNotEmpty() || plan.warnings.isNotEmpty())
+                isConsoleExpanded = true
+        }
     }
 
     // ---- Class search ----
@@ -596,14 +761,23 @@ private class RepositoryView(openTabs: List<Pair<String, String?>>, selectedTabI
     val selectedItemId: String? = selectedItemId
 }
 
-/** A question to the user: [message], to which [confirmLabel] does [action]; or cancel. */
-class Confirmation(message: String, confirmLabel: String, action: () -> Unit) {
+/**
+ * A question to the user: [message], to which [confirmLabel] does [action]; or, if there is one,
+ * [alternativeLabel], which does [alternativeAction]; or cancel (or closing the dialog), which
+ * does nothing.
+ */
+class Confirmation(message: String, confirmLabel: String, action: () -> Unit, alternativeLabel: String? = null, alternativeAction: () -> Unit = {}) {
 
     val message: String = message
 
     val confirmLabel: String = confirmLabel
 
     val action: () -> Unit = action
+
+    val alternativeLabel: String? = alternativeLabel
+
+    val alternativeAction: () -> Unit = alternativeAction
 }
 
 private const val OPEN_IN_FILE_SYSTEM: String = "Open in file system"
+private const val MOVE_TO_PACKAGE: String = "Move to package..."
