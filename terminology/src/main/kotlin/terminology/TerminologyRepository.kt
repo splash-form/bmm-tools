@@ -7,12 +7,13 @@ import java.io.IOException
  * The SPLASH terminology repository at [rootDir]:
  *
  * ```
- * code_systems.csv            the registry of the code systems (see CodeSystem)
- * code_system_aliases.csv     other ids of the code systems and code sets (see CodeSystemAlias)
- * <issuer>/
- *     code_sets/<id>/codes.csv
- *     terminology/descriptions-<language>.csv
- *     value_sets/<id>/definition.csv
+ * <root>
+ *  +--- code_systems.csv           // the registry of the code systems (see CodeSystem)
+ *  +--- code_system_aliases.csv    // other ids of the code systems and code sets (see CodeSystemAlias)
+ *          +--- <issuer>/
+ *                  +--- code_sets/<id>/codes.csv
+ *                  +--- terminology/descriptions-<language>.csv
+ *                  +--- value_sets/<id>/definition.csv
  * ```
  *
  * The registry and the aliases are read when created; the code sets and terminology of an issuer

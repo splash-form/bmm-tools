@@ -119,6 +119,7 @@ abstract class BmmModelType(aClass: BmmClass) : BmmEffectiveType() {
                                          result: MutableMap<String, Map<String, BmmUnitaryType>>) {
         if (bmmClass.name in result)
             return
+
         result[bmmClass.name] = substitutions
         bmmClass.inheritanceParents.values.forEach { it ->
             val parentSubstitutions = when (it) {

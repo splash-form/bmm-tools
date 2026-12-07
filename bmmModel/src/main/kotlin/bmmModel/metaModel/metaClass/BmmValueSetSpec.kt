@@ -3,8 +3,7 @@ package org.splashform.bmmModel.metaModel.metaClass
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
 
 /**
- * Specification of a value set constraint on a type. The value constraint becomes
- * part of the type.
+ * Specification of a value set constraint on a type. The value constraint becomes part of the type.
  */
 class BmmValueSetSpec(resourceId: String, valueSetId: String) {
 
@@ -16,9 +15,8 @@ class BmmValueSetSpec(resourceId: String, valueSetId: String) {
         if (sepPos >= 0) {
             resourceId = aConstraintStr.substring(0, sepPos)
             valueSetId = aConstraintStr.substring(sepPos + 1)
-        } else {
+        } else
             valueSetId = aConstraintStr
-        }
     }
 
     /**
@@ -34,11 +32,10 @@ class BmmValueSetSpec(resourceId: String, valueSetId: String) {
         private set
 
     fun asString(): String {
-        return if (resourceId.isNotEmpty()) {
+        return if (resourceId.isNotEmpty())
             "$resourceId${BmmSyntaxDefinitions.PACKAGE_NAME_DELIMITER}$valueSetId"
-        } else {
+        else
             valueSetId
-        }
     }
 
     override fun toString(): String = asString()
