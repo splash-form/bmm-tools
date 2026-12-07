@@ -24,7 +24,9 @@ import org.splashform.bmmModel.metaModel.type.BmmIndexedContainerType
 import org.splashform.bmmModel.metaModel.feature.BmmOperator
 import org.splashform.bmmModel.metaModel.feature.BmmRoutine
 import org.splashform.bmmModel.metaModel.feature.BmmTaggedExpression
+import org.splashform.bmmModel.metaModel.statement.BmmAssignment
 import org.splashform.bmmModel.metaModel.statement.BmmFunctionExpression
+import org.splashform.bmmModel.metaModel.statement.BmmRoutineDefinition
 import org.splashform.bmmModel.metaModel.type.BmmModelType
 import org.splashform.bmmModel.metaModel.type.BmmParameterType
 import org.splashform.bmmModel.metaModel.type.BmmProcedureType
@@ -219,6 +221,17 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
     // ---- Statements and expressions ----
 
     /**
+     * bmmStatementBlock: SYM_DO bmmStatement+ ; the body of the routine, a [BmmRoutineDefinition]
+     * of the statements built (so far, the assignments: see [visitBmmAssignment]).
+     */
+    override fun visitBmmStatementBlock(ctx: BmmlParser.BmmStatementBlockContext) {
+        val routine = bmmRoutine
+        routineDefinition = routine?.let { it -> BmmRoutineDefinition().also { definition -> it.definition = definition } }
+        visitChildren(ctx)
+        routineDefinition = null
+    }
+
+    /**
      * TODO
      */
     override fun visitBmmStatement(ctx: BmmlParser.BmmStatementContext) {
@@ -233,10 +246,24 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
     }
 
     /**
-     * TODO
+     * bmmAssignment: elValueGenerator SYM_ASSIGNMENT elExpression ';' ; a [BmmAssignment] of the
+     * expression (source) to the value generator (target), both built on the stack, added to the
+     * body of the routine ([routineDefinition]).
      */
     override fun visitBmmAssignment(ctx: BmmlParser.BmmAssignmentContext) {
         visitChildren(ctx)
+        val source = elExpression.peek()
+        popElExpression("visitBmmAssignment: source")
+        val target = elExpression.peek() as? ElValueGenerator
+        popElExpression("visitBmmAssignment: target")
+        val definition = routineDefinition ?: return
+        when (target) {
+            null -> reportError(ctx, "the target of an assignment must be a value generator")
+            else -> definition.body.add(BmmAssignment().also { it ->
+                it.target = target
+                it.source = source
+            })
+        }
     }
 
     /**
@@ -1799,6 +1826,9 @@ class BmmExpressionBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, er
     private var primitiveValues: MutableList<BmmPrimitiveValue> = mutableListOf()
 
     private val elExpression: Stack<ElExpression> = Stack<ElExpression>()
+
+    /** The body of the routine whose statement block is being built; null outside one. */
+    private var routineDefinition: BmmRoutineDefinition? = null
 
     private var elExpressionStackDebugIndent: Int = 0
 

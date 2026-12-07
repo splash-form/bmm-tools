@@ -69,6 +69,9 @@ bmmPublish  (application entry point)
 └── grammarUtils
 
 terminology  (SPLASH terminologies and units; no dependencies; used by bmmParser and amm-tools)
+
+bmmEvaluator  (evaluation of the routines of BMM models; used by amm-tools)
+└── bmmModel
 ```
 
 `grammar-core`, `grammarUtils` (formerly this repo's own `bmmUtils`), and `testFixtures`
@@ -91,6 +94,18 @@ ontologies and modules, with percent-encoded path segments), and `RmOntologyIris
 ontology of a BMM model: ontology, reference model, RM types, RM attributes under their declaring
 class). Used by the IKM publisher (`bmmPublish`, package `org.splashform.app.publisher.ikm`), and
 by amm-tools for the IKM ontologies of archetype libraries, so that both mint the RM IRIs alike.
+
+### bmmEvaluator — evaluation of BMM routines
+Package: `org.splashform.stringEvaluator` (coordinate `org.splashform:bmmEvaluator`)
+
+`BmmStringEvaluator`: the string form of a value of a class (as JSON: an object of the values of
+its properties), by the class's `as_string` function in the BMM, defined by an expression or by
+the assignment of `Result` (`BmmRoutineDefinition`, built by `BmmExpressionBuilderVisitor` from a
+`do` block: so far its assignments only), e.g. openEHR's `CODE_PHRASE.as_string` = `local::at1`.
+It evaluates property and constant references (a constant not resolved by the compiler, e.g.
+`Basic_definitions.Terminology_separator`, through the class named by its scoper), function calls
+without arguments, literals and `+` of strings; anything else gives null. Used by amm-tools for
+the values of non-atomic builtin types in the SPLASH web templates.
 
 ### terminology — SPLASH terminologies and units
 Package: `org.splashform.terminology` (coordinate `org.splashform:terminology`)
