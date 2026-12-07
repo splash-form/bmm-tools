@@ -6,12 +6,16 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -20,20 +24,28 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.isPrimaryPressed
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 
 /**
  * A node of a tree shown by [TreeView]: [id] is unique in the tree; [kind] is a short
@@ -239,6 +251,10 @@ internal data class TreeRow(val item: TreeItem, val depth: Int)
  * If there are [columns], the tree is the first column of a table (a tree-table), headed by
  * [treeColumnTitle], with [treeColumnWeight] as its share of the width, and the cells of each
  * node in the [columns] follow it on its row.
+ * If [dragAndDrop], its nodes can be dragged (with the primary button) onto others: the node under
+ * the pointer is highlighted, as one the node can be dropped on or not, and a label by the pointer
+ * says what the drop does, or why it cannot be done; near the top or bottom of the tree, it
+ * scrolls; over a collapsed node for a while, it is expanded.
  */
 @Composable
 fun TreeView(
@@ -254,9 +270,11 @@ fun TreeView(
     header: @Composable () -> Unit = {},
     columns: List<TableColumn<TreeItem>> = emptyList(),
     treeColumnTitle: String = "",
-    treeColumnWeight: Float = 1f
+    treeColumnWeight: Float = 1f,
+    dragAndDrop: TreeDragAndDrop? = null
 ) {
     val rows = state.visibleRows()
+    val drag = remember(dragAndDrop) { dragAndDrop?.let { it -> TreeDrag(it) } }
 
     LaunchedEffect(state.scrollRequestId) {
         val index = rows.indexOfFirst { it -> it.item.id == state.scrollRequestId }
@@ -269,7 +287,7 @@ fun TreeView(
     Column(modifier) {
         TreeToolBar(state, toolBarEnd)
         header()
-        TreeRows(state, rows, selectedId, onSelect, onOpen, contextMenu, icon, labelParts, TreeColumns(columns, treeColumnTitle, treeColumnWeight))
+        TreeRows(state, rows, selectedId, onSelect, onOpen, contextMenu, icon, labelParts, TreeColumns(columns, treeColumnTitle, treeColumnWeight), drag)
     }
 }
 
@@ -299,20 +317,41 @@ private fun TreeRows(
     contextMenu: (TreeItem) -> List<ContextMenuItem>,
     icon: @Composable (TreeItem) -> Painter?,
     labelParts: (TreeItem) -> List<TextPart>?,
-    table: TreeColumns
+    table: TreeColumns,
+    drag: TreeDrag?
 ) {
     if (table.isTable)
         TreeColumnsHeader(table)
-    Box(Modifier.fillMaxSize()) {
+    // read when the pointer moves, of the rows and the state shown then: the state changes when
+    // the tree is made again (e.g. once its model is reloaded) while this view stays
+    val currentRows by rememberUpdatedState(rows)
+    val currentState by rememberUpdatedState(state)
+    // the node of the row at [y] (in the coordinates of the rows), if any
+    val itemAt = { y: Float ->
+        currentState.listState.layoutInfo.visibleItemsInfo
+            .firstOrNull { it -> y >= it.offset && y < it.offset + it.size }
+            ?.let { info -> currentRows.firstOrNull { it -> it.item.id == info.key }?.item }
+    }
+    if (drag != null)
+        DragFollowing(state, drag, itemAt)
+    Box(Modifier.fillMaxSize().then(if (drag == null) Modifier else Modifier.treeDragGesture(drag, state, itemAt))) {
         LazyColumn(Modifier.fillMaxSize().padding(end = SCROLLBAR_SPACE.dp), state = state.listState) {
             items(rows, key = { it -> it.item.id }) { row ->
                 val item = row.item
                 val isSelected = item.id == selectedId
+                val isTarget = drag != null && drag.isDragging && drag.target?.id == item.id
                 ContextMenuArea(items = { contextMenu(item) + treeContextMenu(state, item) }) {
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .background(if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface)
+                            .background(
+                                when {
+                                    isTarget && drag!!.canDrop -> MaterialTheme.colorScheme.secondaryContainer
+                                    isTarget -> MaterialTheme.colorScheme.errorContainer
+                                    isSelected -> MaterialTheme.colorScheme.primaryContainer
+                                    else -> MaterialTheme.colorScheme.surface
+                                }
+                            )
                             .combinedClickable(
                                 onClick = { onSelect(item) },
                                 onDoubleClick = {
@@ -336,6 +375,87 @@ private fun TreeRows(
             adapter = rememberScrollbarAdapter(state.listState),
             modifier = Modifier.align(Alignment.CenterEnd)
         )
+        drag?.label?.let { it -> DragLabel(drag, it) }
+    }
+}
+
+/**
+ * The gesture dragging a node of the tree of [state], by [drag] (started again if either
+ * changes): a press of the primary button on a node that
+ * can be dragged (not on the scroll bar), then a move beyond the touch slop, starts it; the
+ * release drops the node (if it can be dropped where it is). The events are seen before the rows
+ * (so that a drag neither clicks a row nor scrolls the list), and consumed only while dragging.
+ */
+private fun Modifier.treeDragGesture(drag: TreeDrag, state: TreeState, itemAt: (Float) -> TreeItem?): Modifier =
+    pointerInput(drag, state) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            if (!currentEvent.buttons.isPrimaryPressed || down.position.x > size.width - SCROLLBAR_SPACE.dp.toPx())
+                return@awaitEachGesture
+            val item = itemAt(down.position.y) ?: return@awaitEachGesture
+            var isDragging = false
+            while (true) {
+                val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it -> it.id == down.id } ?: break
+                if (!change.pressed) {
+                    if (isDragging) {
+                        change.consume()
+                        drag.drop()
+                    }
+                    return@awaitEachGesture
+                }
+                if (!isDragging && (change.position - down.position).getDistance() > viewConfiguration.touchSlop) {
+                    isDragging = drag.start(item, change.position)
+                    if (!isDragging)
+                        return@awaitEachGesture
+                }
+                if (isDragging) {
+                    change.consume()
+                    drag.moveTo(change.position, itemAt(change.position.y), System.currentTimeMillis())
+                }
+            }
+            drag.cancel()
+        }
+    }
+
+/**
+ * While [drag] drags a node of the tree of [state]: scroll the tree when the pointer is near its
+ * top or bottom, and expand a collapsed node under the pointer for a while (see
+ * [TreeDrag.shouldExpand]); the node under the pointer, found by [itemAt], is updated as the tree
+ * moves under it.
+ */
+@Composable
+private fun DragFollowing(state: TreeState, drag: TreeDrag, itemAt: (Float) -> TreeItem?) {
+    LaunchedEffect(drag, state, drag.isDragging) {
+        while (drag.isDragging) {
+            delay(DRAG_FOLLOW_INTERVAL_MS)
+            val y = drag.position.y
+            val height = state.listState.layoutInfo.viewportSize.height.toFloat()
+            val edge = DRAG_SCROLL_EDGE_PX
+            val scroll = when {
+                y < edge -> -(edge - y) / 2
+                y > height - edge -> (y - (height - edge)) / 2
+                else -> 0f
+            }
+            if (scroll != 0f)
+                state.listState.scrollBy(scroll)
+            val now = System.currentTimeMillis()
+            drag.moveTo(drag.position, itemAt(y), now)
+            if (drag.shouldExpand(state, now))
+                drag.target?.let { it -> state.expand(it) }
+        }
+    }
+}
+
+/** The [label] of [drag], by the pointer: what the drop does, or why it cannot be done. */
+@Composable
+private fun DragLabel(drag: TreeDrag, label: String) {
+    Surface(
+        Modifier.offset { IntOffset((drag.position.x + DRAG_LABEL_OFFSET_PX).toInt(), (drag.position.y + DRAG_LABEL_OFFSET_PX).toInt()) },
+        shape = MaterialTheme.shapes.small,
+        color = if (drag.target != null && !drag.canDrop) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer,
+        shadowElevation = 4.dp
+    ) {
+        Text(label, Modifier.padding(horizontal = 8.dp, vertical = 4.dp), style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -420,6 +540,13 @@ private fun treeContextMenu(state: TreeState, item: TreeItem): List<ContextMenuI
     )
 
 private const val INDENT_DP: Int = 16
+
+/** How often the scroll and the node under the pointer are updated while dragging a node. */
+private const val DRAG_FOLLOW_INTERVAL_MS: Long = 30
+/** The height of the bands at the top and bottom of a tree in which dragging a node scrolls it. */
+private const val DRAG_SCROLL_EDGE_PX: Float = 32f
+/** The offset of the label of a drag from the pointer, right and down. */
+private const val DRAG_LABEL_OFFSET_PX: Float = 16f
 
 /** The most rows shown after expanding a tree by [TreeState.expandAll] or [TreeState.expandLevel] from the tool bar. */
 private const val MAX_EXPANDED_ROWS: Int = 5000
