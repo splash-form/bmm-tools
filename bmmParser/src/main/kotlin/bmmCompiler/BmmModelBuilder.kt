@@ -1,5 +1,6 @@
 package org.splashform.bmmCompiler
 
+import org.splashform.bmmParser.generated.BmmlParser
 import org.splashform.bmmModel.definitions.BmmDefinitions
 import org.splashform.bmmModel.metaModel.model.BmmModel
 import org.splashform.bmmModel.metaModel.model.BmmPackage
@@ -184,45 +185,57 @@ class BmmModelBuilder(
     }
 
     /**
-     * Pprocess the import statements for this model to include lower level classes from 'foundation'
-     * and 'representation'.
+     * Process the import statements for this model to include lower level classes from 'foundation'
+     * and 'representation'. Imports are followed transitively: those of the files of the components
+     * imported are processed too, until none is new, so that a file's imports are those of the
+     * components it needs wherever it is included; an import of the model's own component (its
+     * [publisherModelDir]), already included, is skipped.
      */
     internal fun mergeImports () {
         Logger.trace {"-------- Process Imports for ${bmmModel.name} --------"}
-        bmmModelBuildContext.bmmImports.values.toList().forEach { it ->
+        val merged = mutableSetOf<String>()
+        while (true) {
+            val (importPath, it) = bmmModelBuildContext.bmmImports.entries.firstOrNull { it -> it.key !in merged }?.toPair() ?: break
+            merged.add(importPath)
             Logger.trace {"    ---- Importing ${it.second.text} ----"}
+            mergeImport(it)
+        }
+    }
 
-            //
-            // The modelComponent() is the 'representation' part from the following statement.
-            //      import org.openehr:representation ;
-            //
-            val modelComponent = it.second.bmmModelComponent().text
-            if (!SplashComponentType.isModelComponent (modelComponent))
-                throw BmmBuilderException("ERROR: In file:///${it.first}: imported component $modelComponent is not a valid model component")
+    /** Include in this model the component imported by the import statement [it] (its file, and its parse tree). */
+    private fun mergeImport(it: Pair<String, BmmlParser.BmmModuleImportIdContext>) {
+        //
+        // The modelComponent() is the 'representation' part from the following statement.
+        //      import org.openehr:representation ;
+        //
+        val modelComponent = it.second.bmmModelComponent().text
+        if (!SplashComponentType.isModelComponent (modelComponent))
+            throw BmmBuilderException("ERROR: In file:///${it.first}: imported component $modelComponent is not a valid model component")
+        else {
+            val importPath = "$srcRootDir/$modelComponent/${it.second.namespaceId().text}"
+            val importDir = File (importPath)
+            if (importDir.exists() && importDir.canonicalFile == publisherModelDir.canonicalFile)
+                return
+            if(!importDir.exists())
+                throw BmmBuilderException("ERROR: In file:///${it.first}: imported component $importPath does not exist")
             else {
-                val importPath = "$srcRootDir/$modelComponent/${it.second.namespaceId().text}"
-                val importDir = File (importPath)
-                if(!importDir.exists())
-                    throw BmmBuilderException("ERROR: In file:///${it.first}: imported component $importPath does not exist")
-                else {
-                    var topPkg = BmmPackage(importDir.path, "unknown", "")
+                var topPkg = BmmPackage(importDir.path, "unknown", "")
 
-                    // there may already be a same-named component from a different namespace; we assume
-                    // the intent is to merge the contents of all needed.
-                    if (bmmModel.hasPackagePath(modelComponent)) {
-                        errorReporter.reportWarning("package", modelComponent, 0, "component-level package $modelComponent already in model ${bmmModel.name} (imported in file:///${it.first})")
-                        topPkg = bmmModel.packageAtPath(modelComponent)!!
-                    } else {
-                        // add the root package of the component: 'representation', etc
-                        topPkg = BmmPackage(importDir.path, modelComponent, "$modelComponent package")
-                        bmmModel.addPackage(topPkg)
-                    }
-
-                    // iterate on the contents of a path like 'representation/org.splashform'
-                    importDir.listFiles()!!
-                        .filter { it.isFile && it.extension == BmmDefinitions.BMM4_MODEL_FILE_EXTENSION || it.isDirectory }
-                        .forEach { file -> parseBmmFile(modelComponent, topPkg,file) }
+                // there may already be a same-named component from a different namespace; we assume
+                // the intent is to merge the contents of all needed.
+                if (bmmModel.hasPackagePath(modelComponent)) {
+                    errorReporter.reportWarning("package", modelComponent, 0, "component-level package $modelComponent already in model ${bmmModel.name} (imported in file:///${it.first})")
+                    topPkg = bmmModel.packageAtPath(modelComponent)!!
+                } else {
+                    // add the root package of the component: 'representation', etc
+                    topPkg = BmmPackage(importDir.path, modelComponent, "$modelComponent package")
+                    bmmModel.addPackage(topPkg)
                 }
+
+                // iterate on the contents of a path like 'representation/org.splashform'
+                importDir.listFiles()!!
+                    .filter { it.isFile && it.extension == BmmDefinitions.BMM4_MODEL_FILE_EXTENSION || it.isDirectory }
+                    .forEach { file -> parseBmmFile(modelComponent, topPkg,file) }
             }
         }
     }
