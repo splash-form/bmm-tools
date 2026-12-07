@@ -1,5 +1,7 @@
 package org.splashform.workbenchUi
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ContextMenuArea
 import androidx.compose.foundation.TooltipArea
@@ -90,11 +92,18 @@ class TableColumn<T>(
 /**
  * A virtualised table of [rows] in [columns], with a fixed header. The text of the cells can be
  * selected and copied, except in cells with a context menu. [footer], if set, adds items after
- * the rows, scrolled with them (e.g. a section related to the table).
+ * the rows, scrolled with them (e.g. a section related to the table). [highlighted], if one of
+ * the rows, is highlighted and scrolled to (e.g. a row found by a search).
  */
 @Composable
-fun <T> TableView(rows: List<T>, columns: List<TableColumn<T>>, modifier: Modifier = Modifier, footer: (LazyListScope.() -> Unit)? = null) {
+fun <T> TableView(rows: List<T>, columns: List<TableColumn<T>>, modifier: Modifier = Modifier, footer: (LazyListScope.() -> Unit)? = null,
+                  highlighted: T? = null) {
     val listState = rememberLazyListState()
+    LaunchedEffect(highlighted, rows) {
+        val index = if (highlighted == null) -1 else rows.indexOf(highlighted)
+        if (index >= 0)
+            listState.scrollToItem(maxOf(0, index - HIGHLIGHT_CONTEXT_ROWS))
+    }
     Column(modifier) {
         Row(Modifier.fillMaxWidth().padding(end = SCROLLBAR_SPACE.dp, bottom = 4.dp)) {
             columns.forEach { it ->
@@ -111,7 +120,8 @@ fun <T> TableView(rows: List<T>, columns: List<TableColumn<T>>, modifier: Modifi
             SelectionContainer {
                 LazyColumn(Modifier.fillMaxSize().padding(end = SCROLLBAR_SPACE.dp), state = listState) {
                     itemsIndexed(rows) { _, row ->
-                        Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.Top) {
+                        val background = if (highlighted != null && row == highlighted) Modifier.background(MaterialTheme.colorScheme.secondaryContainer) else Modifier
+                        Row(Modifier.fillMaxWidth().then(background).padding(vertical = 3.dp), verticalAlignment = Alignment.Top) {
                             columns.forEach { column -> Cell(row, column, Modifier.weight(column.weight)) }
                         }
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
@@ -226,3 +236,6 @@ private const val TOOLTIP_MAX_WIDTH: Int = 480
 /** Time the cursor must rest on a cell for its tooltip to show. */
 const val TOOLTIP_DELAY_MILLIS: Int = 2000
 internal const val SCROLLBAR_SPACE: Int = 12
+
+/** The rows shown above a highlighted row scrolled to (see [TableView]). */
+private const val HIGHLIGHT_CONTEXT_ROWS: Int = 3

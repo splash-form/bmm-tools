@@ -59,6 +59,9 @@ class WorkbenchConfig(file: File) {
     var currentReferenceModel: String? by mutableStateOf(null)
         private set
 
+    /** The language of the texts shown (e.g. of the terminologies); null for the default (`en`). */
+    var language: String? by mutableStateOf(null)
+
     /** The settings of the publishing jobs, by kind, then by name (in order). */
     var jobs: Map<PublisherKind, Map<String, JobSettings>> by mutableStateOf(emptyMap())
         private set
@@ -184,6 +187,7 @@ class WorkbenchConfig(file: File) {
             ?.mapNotNull { (tag, path) -> (path as? JsonPrimitive)?.let { it -> tag to it.content } }?.toMap()
             ?: emptyMap()
         currentReferenceModel = (root[CURRENT_REFERENCE_MODEL] as? JsonPrimitive)?.content?.takeIf { it -> it in referenceModels }
+        language = (root[LANGUAGE] as? JsonPrimitive)?.content?.takeIf { it -> it.isNotBlank() }
         windows = (root[WINDOWS] as? JsonArray)?.mapNotNull { it -> (it as? JsonObject)?.let { window -> windowConfig(window) } } ?: emptyList()
         val profiles = root[PUBLISHING_PROFILES] as? JsonObject ?: JsonObject(emptyMap())
         jobs = profiles.mapNotNull { (key, value) ->
@@ -237,6 +241,7 @@ class WorkbenchConfig(file: File) {
         members[LOGGING_LEVEL] = JsonPrimitive(loggingLevel.name.lowercase())
         members[REFERENCE_MODELS] = JsonObject(referenceModels.mapValues { it -> JsonPrimitive(it.value) })
         currentReferenceModel?.let { it -> members[CURRENT_REFERENCE_MODEL] = JsonPrimitive(it) }
+        language?.let { it -> members[LANGUAGE] = JsonPrimitive(it) }
         if (windows.isNotEmpty())
             members[WINDOWS] = JsonArray(windows.map { it -> toJson(it) })
         val profiles = linkedMapOf<String, JsonElement>()
@@ -256,6 +261,7 @@ class WorkbenchConfig(file: File) {
         const val LOGGING_LEVEL: String = "logging-level"
         const val REFERENCE_MODELS: String = BmmEnv.REFERENCE_MODELS
         const val CURRENT_REFERENCE_MODEL: String = "current_reference_model"
+        const val LANGUAGE: String = "language"
         const val PUBLISHING_PROFILES: String = "publishing_profiles"
         const val WINDOWS: String = "windows"
 
@@ -265,7 +271,7 @@ class WorkbenchConfig(file: File) {
         private const val WIDTH: String = "width"
         private const val HEIGHT: String = "height"
 
-        private val KNOWN_MEMBERS: Set<String> = setOf(LOGGING_LEVEL, REFERENCE_MODELS, CURRENT_REFERENCE_MODEL, PUBLISHING_PROFILES, WINDOWS)
+        private val KNOWN_MEMBERS: Set<String> = setOf(LOGGING_LEVEL, REFERENCE_MODELS, CURRENT_REFERENCE_MODEL, LANGUAGE, PUBLISHING_PROFILES, WINDOWS)
 
         @OptIn(ExperimentalSerializationApi::class)
         private val json: Json = Json {

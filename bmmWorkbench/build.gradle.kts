@@ -20,6 +20,7 @@ dependencies {
     implementation(project(":workbenchUi"))
     // the BMM icons and the closure tree of a class
     implementation(project(":bmmUi"))
+    implementation(project(":terminologyUi"))
 
     implementation(project(":bmmParser"))
     implementation(project(":bmmModel"))

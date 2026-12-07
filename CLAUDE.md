@@ -40,7 +40,12 @@ classes of reference models, as published in their BMM repositories: SVGs named 
 icons in the tools; `bin/make_openehr_icons.py` redraws some of those of openEHR, and
 `bin/icon_sheet.py` renders a sheet of icons to check them) are in the `bmmUi` module
 (package `org.splashform.bmmUi`, coordinate `org.splashform:bmmUi`); `org.splashform.bmmWorkbench`
-holds the rest of the BMM-specific parts.
+holds the rest of the BMM-specific parts. The left panel of the workbench has the tabs Models (the
+tree of the models), Terminology and Units (the knowledge resources, from `terminologyUi`), and its
+tool bar a Language selector (the language of the terminologies' texts, `language` in
+`bmmwb.cfg.json`). A value constraint of a feature type (`«openehr.setting»`) that refers to a
+value set (or code set) of the terminologies is a link selecting it in the Terminology tree
+(`ClassActions.valueConstraintAction`).
 Compose needs Google's Maven repository (AndroidX dependencies), declared in `settings.gradle.kts`.
 
 ## Build System
@@ -72,6 +77,10 @@ terminology  (SPLASH terminologies and units; no dependencies; used by bmmParser
 
 bmmEvaluator  (evaluation of the routines of BMM models; used by amm-tools)
 └── bmmModel
+
+terminologyUi  (views of the terminology and units repositories; used by bmmWorkbench and amm-tools)
+├── workbenchUi
+└── terminology
 ```
 
 `grammar-core`, `grammarUtils` (formerly this repo's own `bmmUtils`), and `testFixtures`
@@ -94,6 +103,23 @@ ontologies and modules, with percent-encoded path segments), and `RmOntologyIris
 ontology of a BMM model: ontology, reference model, RM types, RM attributes under their declaring
 class). Used by the IKM publisher (`bmmPublish`, package `org.splashform.app.publisher.ikm`), and
 by amm-tools for the IKM ontologies of archetype libraries, so that both mint the RM IRIs alike.
+
+### terminologyUi — views of the knowledge resources
+Package: `org.splashform.terminologyUi` (coordinate `org.splashform:terminologyUi`)
+
+The views of the terminology and units repositories (`terminology` module, from `TerminologyEnv`),
+shared by the BMM workbench and amm-tools' archetype workbench (Task20 of amm-tools): a
+`KnowledgeState` per window (the repositories, read again by `reload`, from the trees' context
+menu; the trees' states; the row to show in each resource, `focus`); `KnowledgePane`, the tree of a
+`KnowledgeKind` (Terminology: Code systems, then every issuer, empty ones too, with its number of
+resources, `openehr (21)`, and its Code sets, Terminology and Value sets, those it has; Units:
+Property-units) under the workbench's tabs, with a search
+(`KnowledgeSearch`: code systems, aliases, codes, concepts, value sets, properties, units); and the
+views of the `KnowledgeResource`s in the workbench's tabs (`knowledgeTab`, `KnowledgeView`: tables
+of the code systems and aliases, codes, concepts with their rubrics in one language (the
+workbench's, else `en`) and value sets, value set members; the properties as a flat tree-table,
+each expandable to its units), the row found by a search highlighted (`TableView.highlighted`).
+Icons in `icons/knowledge` (the `T` of the terminologies, the `U` of the units, ...).
 
 ### bmmEvaluator — evaluation of BMM routines
 Package: `org.splashform.stringEvaluator` (coordinate `org.splashform:bmmEvaluator`)

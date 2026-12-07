@@ -88,6 +88,12 @@ interface ClassActions {
 
     /** Show [bmmClass] in the current class tab instead of its class, and select it in the tree. */
     fun retarget(bmmClass: BmmClass)
+
+    /**
+     * What a click on the value constraint [spec] of a type (`issuer.id`, e.g. `openehr.setting`)
+     * does: show the resource of a terminology it refers to; null if it refers to none.
+     */
+    fun valueConstraintAction(spec: String): (() -> Unit)? = null
 }
 
 /** The context menu of a class name: Select and Retarget (see [ClassActions]). */
@@ -536,9 +542,37 @@ private fun AttributeName(name: String) {
     Text("$name:", modifier = Modifier.padding(end = 8.dp), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
 }
 
-/** [parts] as parts of a text, those naming classes links opening them, argument names subdued (see [linkedText]). */
+/**
+ * [parts] as parts of a text, those naming classes links opening them, argument names subdued (see
+ * [linkedText]); the value constraints of types (`«openehr.setting»`) that refer to a resource of a
+ * terminology links showing it (see [ClassActions.valueConstraintAction]).
+ */
 private fun ClassActions.links(parts: List<ClassNamePart>): List<TextPart> =
-    parts.map { part -> TextPart(part.text, part.bmmClass?.let { cls -> { open(cls) } }, isSubdued = part.isArgumentName) }
+    parts.flatMap { part ->
+        when {
+            part.bmmClass != null -> listOf(TextPart(part.text, { open(part.bmmClass) }))
+            part.isArgumentName -> listOf(TextPart(part.text, null, isSubdued = true))
+            else -> valueConstraintParts(part.text)
+        }
+    }
+
+/** [text] as parts, its value constraints (`«issuer.id»`) that refer to a resource of a terminology as links to it. */
+private fun ClassActions.valueConstraintParts(text: String): List<TextPart> {
+    val result = mutableListOf<TextPart>()
+    var start = 0
+    VALUE_CONSTRAINT_REGEX.findAll(text).forEach { match ->
+        val action = valueConstraintAction(match.groupValues[1]) ?: return@forEach
+        val inner = match.groups[1]!!.range
+        result.add(TextPart(text.substring(start, inner.first), null))
+        result.add(TextPart(match.groupValues[1], action))
+        start = inner.last + 1
+    }
+    result.add(TextPart(text.substring(start), null))
+    return result.filter { it -> it.text.isNotEmpty() }
+}
+
+/** A value constraint of a type, e.g. `«openehr.setting»`: its specification is the group. */
+private val VALUE_CONSTRAINT_REGEX: Regex = Regex("«([^»]+)»")
 
 /** [text] naming [bmmClass], as a link opening it, with its [classContextMenu]. */
 @Composable
