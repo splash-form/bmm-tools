@@ -84,9 +84,8 @@ object TerminologyEnv {
     private var current: TerminologyAccess? = null
 
     /**
-     * The root object of the config [file] (while there is no [DEFAULT_CONFIG_FILE], the legacy
-     * config files, see [SplashConfig.rootOf]; empty if none, or if it cannot be read), and why it
-     * cannot be read, if so.
+     * The root object of the config [file] (empty if there is none, or if it cannot be read), and
+     * why it cannot be read, if so.
      */
     private fun configRoot(file: File): Pair<JsonObject, String?> {
         val empty = JsonObject(emptyMap())

@@ -36,7 +36,7 @@ class BmmEnvTest {
 
     @Test
     fun theReferenceModelsOfTheConfigAreRegisteredNotCompiled() {
-        val file = File(directory, "bmmwb.cfg.json")
+        val file = File(directory, "splash-wb.cfg.json")
         file.writeText(
             """
             {
@@ -67,7 +67,7 @@ class BmmEnvTest {
 
     @Test
     fun aConfigFileNotReadIsAnError() {
-        val file = File(directory, "bmmwb.cfg.json")
+        val file = File(directory, "splash-wb.cfg.json")
         file.writeText("{ \"reference_models\": ")
         assertNotNull(BmmEnv.readConfig(file))
     }

@@ -134,13 +134,13 @@ class TerminologyTest {
 
     @Test
     fun configMembersAndDefaults(@TempDir dir: File) {
-        val config = File(dir, "bmmwb.cfg.json")
-        config.writeText("""{"reference_models": {}, "terminology": "/x/terminology"}""")
+        val config = File(dir, "splash-wb.cfg.json")
+        // the terminology repository only: the default units repository
+        config.writeText("""{"reference_models": {}, "terminology": {"repository": "/x/terminology"}}""")
         assertNull(TerminologyEnv.readConfig(config))
         assertEquals(File("/x/terminology"), TerminologyEnv.terminologyDir)
         assertEquals(TerminologyEnv.DEFAULT_UNITS_DIR, TerminologyEnv.unitsDir)
 
-        // the layout of now: both in the terminology object (the layout above, of an earlier version, is upgraded)
         config.writeText("""{"terminology": {"repository": "/y/terminology", "units_repository": "/y/units"}}""")
         assertNull(TerminologyEnv.readConfig(config))
         assertEquals(File("/y/terminology"), TerminologyEnv.terminologyDir)

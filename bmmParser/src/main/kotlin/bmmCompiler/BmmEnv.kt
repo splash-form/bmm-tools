@@ -53,8 +53,7 @@ object BmmEnv {
     const val REFERENCE_MODELS: String = SplashConfig.REFERENCE_MODELS
 
     /**
-     * Read the config [file] (see [DEFAULT_CONFIG_FILE]; while there is none, the legacy config
-     * files, see [SplashConfig.rootOf]), registering a repository (not compiled) for each of its
+     * Read the config [file] (see [DEFAULT_CONFIG_FILE]), registering a repository (not compiled) for each of its
      * reference models (see [registerRepository]). Returns why it could not be read, or which
      * reference models are not directories; null if all went well (or there is no file).
      */
