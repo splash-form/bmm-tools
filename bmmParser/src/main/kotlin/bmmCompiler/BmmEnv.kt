@@ -1,12 +1,11 @@
 package org.splashform.bmmCompiler
 
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerializationException
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.splashform.bmmModel.metaModel.model.BmmModel
 import org.splashform.bmmRepository.BmmRepository
+import org.splashform.grammarUtils.config.SplashConfig
 import java.io.File
 import java.io.IOException
 
@@ -47,24 +46,21 @@ object BmmEnv {
 
     // ---- Config file ----
 
-    /** The config file of the BMM tools: `~/.config/splash/bmmwb.cfg.json`. */
-    val DEFAULT_CONFIG_FILE: File = File(System.getProperty("user.home"), ".config${File.separator}splash${File.separator}bmmwb.cfg.json")
+    /** The config file of the SPLASH tools: `~/.config/splash/splash-wb.cfg.json` (see [SplashConfig]). */
+    val DEFAULT_CONFIG_FILE: File = SplashConfig.DEFAULT_FILE
 
     /** Key of the BMM repositories in the config file: a map of key to root directory. */
-    const val REFERENCE_MODELS: String = "reference_models"
+    const val REFERENCE_MODELS: String = SplashConfig.REFERENCE_MODELS
 
     /**
-     * Read the config [file] (see [DEFAULT_CONFIG_FILE]), registering a repository (not
-     * compiled) for each of its reference models (see [registerRepository]). Returns why it
-     * could not be read, or which reference models are not directories; null if all went well
-     * (or there is no file).
+     * Read the config [file] (see [DEFAULT_CONFIG_FILE]; while there is none, the legacy config
+     * files, see [SplashConfig.rootOf]), registering a repository (not compiled) for each of its
+     * reference models (see [registerRepository]). Returns why it could not be read, or which
+     * reference models are not directories; null if all went well (or there is no file).
      */
     fun readConfig(file: File): String? {
-        if (!file.isFile)
-            return null
         val root = try {
-            json.parseToJsonElement(file.readText()) as? JsonObject
-                ?: return "${file.path}: the root is not a JSON object"
+            SplashConfig.rootOf(file)
         } catch (e: SerializationException) {
             return "${file.path}: ${e.message}"
         } catch (e: IllegalArgumentException) {
@@ -81,7 +77,4 @@ object BmmEnv {
             else -> "${file.path}: not BMM repository directories: " + invalid.joinToString { (key, path) -> "$key ($path)" }
         }
     }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    private val json: Json = Json { isLenient = true }
 }

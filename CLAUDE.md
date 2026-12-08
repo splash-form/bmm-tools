@@ -114,7 +114,9 @@ and `units.csv`), all CSV (`CsvTable`, RFC 4180 quoting).
   code set ids), and gives `rubric`, `codeUri`, `hasCode` (also of a value set), `valueSet`, and the
   properties and units (`isUnitOf`).
 - `TerminologyEnv.access`: the shared instance, from the members `terminology` and `units` of
-  `~/.config/splash/bmmwb.cfg.json` (each defaulting to the directory above), or `configure(...)`;
+  the config file of the SPLASH tools, `~/.config/splash/splash-wb.cfg.json` (`SplashConfig` of
+  grammar-tools; while there is none, the legacy `bmmwb.cfg.json`; each defaulting to the
+  directory above), or `configure(...)`;
   `availableAccess`, null if there is no terminology repository.
 - `BmmModelValidator.validateValueConstraints` warns of each value-set constraint of a feature type
   that is not a namespace of the repository (skipped if there is none); `BmmValueConstraintTest`

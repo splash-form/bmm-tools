@@ -1,34 +1,33 @@
 package org.splashform.terminology
 
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerializationException
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import org.splashform.grammarUtils.config.SplashConfig
 import java.io.File
 import java.io.IOException
 
 /**
  * The terminologies and units used by the SPLASH tools ([access]), from the repositories given in
- * the config file of the BMM tools (`~/.config/splash/bmmwb.cfg.json`), by its members
+ * the config file of the SPLASH tools (`~/.config/splash/splash-wb.cfg.json`, see `SplashConfig`), by its members
  * `terminology` and `units`; or, if it has none, [DEFAULT_TERMINOLOGY_DIR] and [DEFAULT_UNITS_DIR].
  * The repositories are read on first use of [access], from the config file unless [configure] or
  * [readConfig] was called first; [configure] again makes them read afresh.
  */
 object TerminologyEnv {
 
-    /** The config file of the BMM tools, as `BmmEnv.DEFAULT_CONFIG_FILE`. */
-    val DEFAULT_CONFIG_FILE: File = File(System.getProperty("user.home"), ".config${File.separator}splash${File.separator}bmmwb.cfg.json")
+    /** The config file of the SPLASH tools: `~/.config/splash/splash-wb.cfg.json` (see [SplashConfig]). */
+    val DEFAULT_CONFIG_FILE: File = SplashConfig.DEFAULT_FILE
 
     val DEFAULT_TERMINOLOGY_DIR: File = File(System.getProperty("user.home"), "Splash${File.separator}splashlang${File.separator}terminology")
 
     val DEFAULT_UNITS_DIR: File = File(System.getProperty("user.home"), "Splash${File.separator}splashlang${File.separator}units")
 
     /** The member of the config file giving the directory of the terminology repository. */
-    const val TERMINOLOGY: String = "terminology"
+    const val TERMINOLOGY: String = SplashConfig.TERMINOLOGY
 
     /** The member of the config file giving the directory of the units repository. */
-    const val UNITS: String = "units"
+    const val UNITS: String = SplashConfig.UNITS
 
     /** The directory of the terminology repository in use. */
     var terminologyDir: File = DEFAULT_TERMINOLOGY_DIR
@@ -83,25 +82,21 @@ object TerminologyEnv {
 
     private var current: TerminologyAccess? = null
 
-    /** The root object of the config [file] (empty if none, or if it cannot be read), and why it cannot be read, if so. */
+    /**
+     * The root object of the config [file] (while there is no [DEFAULT_CONFIG_FILE], the legacy
+     * config files, see [SplashConfig.rootOf]; empty if none, or if it cannot be read), and why it
+     * cannot be read, if so.
+     */
     private fun configRoot(file: File): Pair<JsonObject, String?> {
         val empty = JsonObject(emptyMap())
-        if (!file.isFile)
-            return empty to null
         return try {
-            when (val root = json.parseToJsonElement(file.readText())) {
-                is JsonObject -> root to null
-                else -> empty to "${file.path}: the root is not a JSON object"
-            }
+            SplashConfig.rootOf(file) to null
         } catch (e: SerializationException) {
-            empty to "${file.path}: ${e.message}"
+            empty to (e.message ?: e.toString()).let { it -> if (it.startsWith(file.path)) it else "${file.path}: $it" }
         } catch (e: IOException) {
             empty to "${file.path}: ${e.message}"
         }
     }
 
     private var isConfigured: Boolean = false
-
-    @OptIn(ExperimentalSerializationApi::class)
-    private val json: Json = Json { isLenient = true }
 }
