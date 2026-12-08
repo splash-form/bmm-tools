@@ -140,6 +140,12 @@ class TerminologyTest {
         assertEquals(File("/x/terminology"), TerminologyEnv.terminologyDir)
         assertEquals(TerminologyEnv.DEFAULT_UNITS_DIR, TerminologyEnv.unitsDir)
 
+        // the layout of now: both in the terminology object (the layout above, of an earlier version, is upgraded)
+        config.writeText("""{"terminology": {"repository": "/y/terminology", "units_repository": "/y/units"}}""")
+        assertNull(TerminologyEnv.readConfig(config))
+        assertEquals(File("/y/terminology"), TerminologyEnv.terminologyDir)
+        assertEquals(File("/y/units"), TerminologyEnv.unitsDir)
+
         config.writeText("[]")
         assertTrue(TerminologyEnv.readConfig(config)!!.endsWith("the root is not a JSON object"))
         assertEquals(TerminologyEnv.DEFAULT_TERMINOLOGY_DIR, TerminologyEnv.terminologyDir)

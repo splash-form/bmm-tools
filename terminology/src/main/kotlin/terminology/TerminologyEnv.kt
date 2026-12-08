@@ -9,8 +9,8 @@ import java.io.IOException
 
 /**
  * The terminologies and units used by the SPLASH tools ([access]), from the repositories given in
- * the config file of the SPLASH tools (`~/.config/splash/splash-wb.cfg.json`, see `SplashConfig`), by its members
- * `terminology` and `units`; or, if it has none, [DEFAULT_TERMINOLOGY_DIR] and [DEFAULT_UNITS_DIR].
+ * the config file of the SPLASH tools (`~/.config/splash/splash-wb.cfg.json`, see `SplashConfig`), by the
+ * members `repository` and `units_repository` of its `terminology`; or, if it has none, [DEFAULT_TERMINOLOGY_DIR] and [DEFAULT_UNITS_DIR].
  * The repositories are read on first use of [access], from the config file unless [configure] or
  * [readConfig] was called first; [configure] again makes them read afresh.
  */
@@ -23,11 +23,11 @@ object TerminologyEnv {
 
     val DEFAULT_UNITS_DIR: File = File(System.getProperty("user.home"), "Splash${File.separator}splashlang${File.separator}units")
 
-    /** The member of the config file giving the directory of the terminology repository. */
-    const val TERMINOLOGY: String = SplashConfig.TERMINOLOGY
+    /** The member of the config file's `terminology` giving the directory of the terminology repository. */
+    const val TERMINOLOGY: String = SplashConfig.Terminology.REPOSITORY
 
-    /** The member of the config file giving the directory of the units repository. */
-    const val UNITS: String = SplashConfig.UNITS
+    /** The member of the config file's `terminology` giving the directory of the units repository. */
+    const val UNITS: String = SplashConfig.Terminology.UNITS_REPOSITORY
 
     /** The directory of the terminology repository in use. */
     var terminologyDir: File = DEFAULT_TERMINOLOGY_DIR
@@ -67,13 +67,14 @@ object TerminologyEnv {
     }
 
     /**
-     * Use the repositories given in the config [file] (its members `terminology` and `units`,
-     * each the default if absent). Returns why the file could not be read; null if it could, or
+     * Use the repositories given in the config [file] (the members `repository` and
+     * `units_repository` of its `terminology`, each the default if absent). Returns why the file could not be read; null if it could, or
      * if there is none (the defaults then being used).
      */
     fun readConfig(file: File): String? {
         val (root, error) = configRoot(file)
-        fun dir(member: String, default: File): File = (root[member] as? JsonPrimitive)?.content?.let { it -> File(it) } ?: default
+        val terminology = root[SplashConfig.TERMINOLOGY] as? JsonObject
+        fun dir(member: String, default: File): File = (terminology?.get(member) as? JsonPrimitive)?.content?.let { it -> File(it) } ?: default
         configure(dir(TERMINOLOGY, DEFAULT_TERMINOLOGY_DIR), dir(UNITS, DEFAULT_UNITS_DIR))
         return error
     }

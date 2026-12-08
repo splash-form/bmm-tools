@@ -113,8 +113,8 @@ and `units.csv`), all CSV (`CsvTable`, RFC 4180 quoting).
   `openEHR`, `ISO_639-1`, ignoring case and the version in brackets, then by the aliases, then by the
   code set ids), and gives `rubric`, `codeUri`, `hasCode` (also of a value set), `valueSet`, and the
   properties and units (`isUnitOf`).
-- `TerminologyEnv.access`: the shared instance, from the members `terminology` and `units` of
-  the config file of the SPLASH tools, `~/.config/splash/splash-wb.cfg.json` (`SplashConfig` of
+- `TerminologyEnv.access`: the shared instance, from the members `repository` and
+  `units_repository` of the `terminology` of the config file of the SPLASH tools, `~/.config/splash/splash-wb.cfg.json` (`SplashConfig` of
   grammar-tools; while there is none, the legacy `bmmwb.cfg.json`; each defaulting to the
   directory above), or `configure(...)`;
   `availableAccess`, null if there is no terminology repository.
