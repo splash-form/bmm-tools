@@ -103,7 +103,7 @@ class UmlDiagClassWriterPlantuml: BmmClassWriter() {
 
                 // we only output one parameter per function in UML
                 var funcSig = element.signatureString
-                if (funcSig.contains(",")) {
+                if (element.parameters.size > 1) {
                     funcSig = funcSig.replaceRange (
                         funcSig.indexOfFirst {it == ','} + 1,
                         funcSig.indexOfLast {it == ')'},

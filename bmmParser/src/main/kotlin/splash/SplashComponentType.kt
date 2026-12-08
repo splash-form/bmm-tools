@@ -53,7 +53,7 @@ enum class SplashComponentType(val componentName: String) {
         val topLevelDirsPatternRegex = Regex(topLevelDirsPattern)
 
         // Remove "domain-" from a Top-level model name from the SPLASH file system structure, which could be
-        // "domain-healthcare", "languages" or similar. Don't tuch anything if it is not there.
+        // "domain-healthcare", "languages" or similar. Don't touch anything if it is not there.
         fun logicalModelName(topLevelDirName: String): String = topLevelDirName.removePrefix(domainPrefix)
 
     }

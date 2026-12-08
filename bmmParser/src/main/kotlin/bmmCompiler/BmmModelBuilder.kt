@@ -44,7 +44,10 @@ class BmmModelBuilder(
 
     val srcRootDir: File = srcRootDir
     val publisherModelDir: File = publisherModelDir
-    val modelName: String = SplashComponentType.logicalModelName(topLevelModelDirName)
+
+    // first version strips 'domain-' from the top-level model directory name, e.g. 'domain-healthcare' -> 'healthcare'
+    // val modelName: String = SplashComponentType.logicalModelName(topLevelModelDirName)
+    val modelName: String = topLevelModelDirName
 
     var bmmModel: BmmModel = BmmModel(publisherModelDir.name, modelName, modelRelease, "");
     val modelId: String = bmmModel.modelId
