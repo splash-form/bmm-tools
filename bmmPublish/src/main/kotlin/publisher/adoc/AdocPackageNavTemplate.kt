@@ -14,7 +14,7 @@ object AdocPackageNavTemplate {
     private val navSpecTemplate: String = """
 include::ROOT:partial${'$'}includes.adoc[]
 
-= {{specPackageName.sc}} Specification
+= {{specPackageName.sc}}
 
 :sectnums:
 

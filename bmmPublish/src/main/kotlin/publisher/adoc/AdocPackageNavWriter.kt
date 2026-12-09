@@ -18,7 +18,6 @@ class AdocPackageNavWriter {
 
         // Generate the package sections recursively. Each BmmPackage has a BmmPackageMetadata
         // object, that may contain  list of subpackages; if it does, this gives the order.
-        //
         Logger.trace { "   -- Generating spec ${specPkg} --" }
         specPkg.doRecursivePackages { pkg ->
             buildNavPackage(component, specPkg.name, pkg.relativePath(specPkg), pkg.classes)
