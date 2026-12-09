@@ -1,51 +1,176 @@
-= bmm-tools - BMM Tools for SPLASH and openEHR
+= bmm-tools
+:toc: macro
+:toclevels: 1
 
-== Overview
+Tools for the https://specifications.openehr.org/releases/LANG/development/bmm3.html[openEHR Basic Meta-Model (BMM)^] and its language, BMML, for SPLASH and openEHR.
 
-Bmm-tools is a Kotlin software project that supplies various tools for using the https://specifications.openehr.org/releases/LANG/development/bmm3.html[openEHR BMM Language (Basic Meta-Model Language)^]. These currently include:
+Status: in active development; used by https://github.com/splash-form/amm-tools[amm-tools^] and https://github.com/splash-form/splash-wb[splash-wb^].
 
-* an Antlr4 parser for BMML;
-* a BMML serialiser (i.e. supports round-tripping);
-* a specification publisher that generates content into an https://antora.org/[Antora^] source repository, that may then be built to create a website. The publisher produces structured HTML class definitions and PlantUML source scripts, and optionally `.adoc` navigation files.
+toc::[]
 
-== Project Structure
+== The SPLASH toolchain
 
-The bmm-tools project relies on the SPLASH https://github.com/splash-form/grammar-tools[grammar-tools] project, which provides:
+The SPLASH tools are four repositories, each building on the ones before it:
 
-* Antlr4 grammars for common types, identifiers and symbols, including for openEHR;
-* an Antlr4 Expression Language (EL) parser, based on the https://specifications.openehr.org/releases/LANG/development/bmm3.html#_expressions[BMM Expression meta-model^];
-* utilities, including various common data structures used in SPLASH, and also a simple Logger;
-* some test harness common code.
+[cols="1,4"]
+|===
+| https://github.com/splash-form/grammar-tools[grammar-tools^]
+| The ANTLR grammars shared by the parsers (identifiers, primitive types and values), the ODIN parser, common utilities, and the config file of the SPLASH tools.
 
-Both bmm-tools and grammar-tools need to be cloned under the same parent directory (e.g. 'Splash' or similar). The gradle configuration provided in bmm-tools has the effect of making the grammar-tools project modules logically available in the one build space. In you use Intellij to open the bmm-tools project, you will see the combined view shown below.
+| https://github.com/splash-form/bmm-tools[bmm-tools^]
+| BMM: the meta-model, the BMML parser and compiler, the expression language, the specification and ontology publishers, and the terminology and units repositories.
 
-.bmm-tools combined project structure
-image::bmm-tools-project-structure.png[bmm-tools-proj-struct]
+| https://github.com/splash-form/amm-tools[amm-tools^]
+| Archetypes (ADL 2 / AOM 2): parsing, compiling, flattening, templates and operational templates, ADL 1.4 conversion, exports and reports; the `awb` command-line tool.
 
-== Building
+| https://github.com/splash-form/splash-wb[splash-wb^]
+| The SPLASH WorkBench, the desktop application over all of the above.
+|===
 
-This project uses https://gradle.org[Gradle^]. The gradle configuration files have been set up to do some 'tricks', including:
+Dependencies run one way: grammar-tools → bmm-tools → amm-tools → splash-wb. Each repository includes the ones before it as Gradle https://docs.gradle.org/current/userguide/composite_builds.html[composite builds^], so they are cloned side by side in one parent directory, and a change in any of them is picked up at once, with no publishing step.
 
-* making common .g4 (Antlr) files available as if in the same directory, so that imports are processed properly (on its own, manual config of the IntelliJ Antlr plugin will not achieve this);
-* taking into account edits on files in the grammar-tools project, so that no matter where edits are made (there, or in bmm-tools files), the dependencies are correctly assessed and the right things are built.
+== Contents
 
-To build and run the application, first make sure the above repositories are cloned and checked out. Then use the *Gradle* tool window by clicking the Gradle icon in the right-hand toolbar, or run it directly from the terminal:
+[cols="1,4"]
+|===
+| Module | Contents
 
-* Run `./gradlew run` to build and run the application.
-* Run `./gradlew build` to only build the application.
-* Run `./gradlew check` to run all checks, including tests.
-* Run `./gradlew clean` to clean all build outputs.
+| `bmmModel`
+| The BMM meta-model in Kotlin: models, packages, classes, features, types, and the expression language (EL) model of the routines and invariants.
 
-Note the usage of the Gradle Wrapper (`./gradlew`).
+| `elParser`
+| The ANTLR parsing framework (readers, error handling) and the grammar of the expression language, based on the https://specifications.openehr.org/releases/LANG/development/bmm3.html#_expressions[BMM expression meta-model^]; the base of the BMML and ADL parsers.
 
-This project follows the suggested multi-module setup and consists of the `app` and `bmmUtils` subprojects. The shared build logic was extracted to a convention plugin located in `buildSrc`.
+| `bmmParser`
+| The BMML parser and compiler: reading a BMM repository (models in BMML files), building and validating the models (including the value-set constraints of types, against the terminology repository), serialising them back to BMML; and the BMM repositories of the config file (`BmmEnv`).
 
-This project uses a version catalog (see `gradle/libs.versions.toml`) to declare and version dependencies and both a build cache and a configuration cache (see `gradle.properties`).
+| `bmmPublish`
+| The publishers of BMM models: a specification publisher into an https://antora.org/[Antora^] source repository (class definitions in HTML, PlantUML diagrams, optionally BMML and navigation files), and an IKM (Informatics Knowledge Model) publisher of OWL ontologies. Also the `BmmPublisher` command-line tool.
 
-Occasionally, Intellij (as users know...) will fail to build properly due to cache inconsistency. That is when the famous 'invalidate caches and restart' option (File menu) may be used.
+| `bmmOntology`
+| The IRI scheme of the IKM ontologies, shared with the IKM ontologies of archetype libraries (amm-tools).
 
-== Run Configurations
+| `bmmEvaluator`
+| Evaluators of the routines of BMM models (so far the string forms of values, the `as_string` functions).
 
-There are various test run configs for Gradle. Use the Kotlin AppKt run configuration to run the publisher. See screenshot below for example config details.
+| `terminology`
+| The SPLASH terminology and units repositories: code systems, code sets, concept terminologies and their value sets, measurable properties and units, read from CSV files.
 
-![Screenshot](/AppKt-runconfig.png)
+| `grammarTest`
+| No code: a flat directory of all the grammars the BMML parser imports, for tools (e.g. the IntelliJ ANTLR plugin) that cannot follow imports across modules.
+|===
+
+== Requirements
+
+* A JDK to run Gradle (17 or later). The build itself targets Java 17, and downloads that JDK if it is missing (Gradle toolchains, with the Foojay resolver).
+* Git.
+* A clone of https://github.com/splash-form/grammar-tools[grammar-tools^] beside this one.
+
+To use the BMM tools, you also need BMM repositories, e.g. https://github.com/splashlang/splashlang-bmm[splashlang-bmm^] (the SPLASH models) or the openEHR models (`openehr-bmm`); and, for the value-set constraints of types, the SPLASH https://github.com/splashlang/terminology[terminology^] and https://github.com/splashlang/units[units^] repositories.
+
+== Getting the source
+
+[source,shell]
+----
+mkdir splashform && cd splashform
+git clone https://github.com/splash-form/grammar-tools.git
+git clone https://github.com/splash-form/bmm-tools.git
+----
+
+== Building from source
+
+The repository includes the Gradle wrapper:
+
+[source,shell]
+----
+cd bmm-tools
+./gradlew build    # compile, generate the parsers, and run the tests (grammar-tools included)
+./gradlew test     # the tests only
+./gradlew clean
+----
+
+The build includes grammar-tools as a composite build (see `settings.gradle.kts`): the grammars of `grammar-core` are imported by those of this repository at source level, and edits in either repository are picked up by the next build. The parsers are generated from the `.g4` grammars by https://github.com/Strumenta/antlr-kotlin[antlr-kotlin^].
+
+== Running
+
+=== The BMM publisher
+
+`BmmPublisher` (module `bmmPublish`) compiles a BMM repository and publishes its models, both as Antora specification content and as IKM ontologies:
+
+[source,shell]
+----
+./gradlew :bmmPublish:run --args="-s <reference model | source directory> -o <output directory> [options]"
+----
+
+[cols="1,3"]
+|===
+| Option | Meaning
+
+| `-s`, `--source` | The BMM repository: a reference model of the config file, by name, or a directory (absolute).
+| `-o`, `--output` | The output directory (absolute).
+| `-n`, `--nav-gen` | Also generate the Antora navigation files.
+| `-b`, `--bmml-gen` | Also generate BMML files.
+| `-r`, `--compiler-reporting-level` | The compiler's reporting level: `warn` (default) or `error`.
+| `-l`, `--logging-level` | The logging level: `debug`, `trace`, `info`, `warn` (default) or `error`.
+| `--cfg` | The config file (default: `~/.config/splash/splash-wb.cfg.json`, see <<Configuration>>).
+|===
+
+In IntelliJ IDEA, the same can be run as a Kotlin run configuration of the main class `org.splashform.app.BmmPublisher` (module `bmm-tools.bmmPublish.main`), with these arguments.
+
+== Configuration
+
+The BMM tools read the config file of all the SPLASH tools, `~/.config/splash/splash-wb.cfg.json`: its `reference_models` (the BMM repositories, by name) and its `terminology` (the directories of the terminology and units repositories). For example:
+
+[source,json]
+----
+{
+  "global_logging_level": "warn",
+  "reference_models": {
+    "openehr": "/path/to/openehr-bmm"
+  },
+  "terminology": {
+    "repository": "/path/to/terminology",
+    "units_repository": "/path/to/units"
+  }
+}
+----
+
+The SPLASH WorkBench writes and maintains this file; all its keys are defined in `SplashConfig` (grammar-tools, module `grammarUtils`).
+
+== Using as a library
+
+The modules are published as `org.splashform:<module>` (version: `bmmToolsVersion` in `gradle.properties`); e.g. to read and compile a BMM repository, `bmmParser`.
+
+For development against the sources, include this repository (and grammar-tools) as composite builds, as amm-tools and splash-wb do:
+
+[source,kotlin]
+----
+includeBuild("../grammar-tools")
+includeBuild("../bmm-tools")
+----
+
+== Development
+
+* Open the repository in IntelliJ IDEA as a Gradle project: it shows the modules of grammar-tools beside its own, as in the picture below.
+* The shared build logic is in convention plugins in `buildSrc`; dependency versions are in `gradle.properties` and `gradle/libs.versions.toml`. The build uses the Gradle build and configuration caches.
+* If IntelliJ's build gets out of step with Gradle's, File > Invalidate Caches... usually resolves it.
+* `CLAUDE.md` holds detailed notes on the modules, the grammar sharing and the build.
+
+.The bmm-tools project in IntelliJ IDEA, with grammar-tools included
+image::docs/images/bmm-tools-project-structure.png[bmm-tools project structure]
+
+== Documentation
+
+* https://specifications.openehr.org/releases/LANG/development/bmm3.html[BMM specification^]
+* https://specifications.openehr.org/releases/LANG/development/bmm3.html#_expressions[BMM expressions^]
+* https://antora.org/[Antora^], the target of the specification publisher
+
+== Licence
+
+GNU Affero General Public License, version 3: see link:LICENSE[LICENSE].
+
+Copyright (c) 2026 Ars Semantica, UK.
+
+== Contributing
+
+Issues and pull requests are welcome on https://github.com/splash-form/bmm-tools[GitHub^]. Please open an issue to discuss a significant change before starting on it.
