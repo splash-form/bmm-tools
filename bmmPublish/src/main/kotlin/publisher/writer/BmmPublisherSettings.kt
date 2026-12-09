@@ -16,6 +16,14 @@ object BmmPublisherSettings {
     // will appear in a tab in the class level generated documentation
     var bmmlGen: Boolean = false
 
+    // root directory of the SPLASH terminology repository, whose code sets, terminologies and
+    // value sets are published as the module 'terminology' of the site; empty for none
+    var terminology: String = ""
+
+    // root directory of the knowledge repository, whose resources (the units) are published as
+    // the module 'knowledge' of the site; empty for none
+    var knowledge: String = ""
+
     // set logging level
     var logging: String = "warn"
 

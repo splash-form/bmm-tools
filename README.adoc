@@ -110,6 +110,8 @@ The build includes grammar-tools as a composite build (see `settings.gradle.kts`
 | `-o`, `--output` | The output directory (absolute).
 | `-n`, `--nav-gen` | Also generate the Antora navigation files.
 | `-b`, `--bmml-gen` | Also generate BMML files.
+| `--terminology` | A SPLASH terminology repository (directory) to publish as the module `terminology` of the site: the code systems, and for each issuer with content its code sets, terminology (a tab per language) and value sets. The value-set constraints, invariants and constants of the class pages then link to them.
+| `--knowledge` | A knowledge repository (directory) to publish as the module `knowledge` of the site: the units, by measurable property.
 | `-r`, `--compiler-reporting-level` | The compiler's reporting level: `warn` (default) or `error`.
 | `-l`, `--logging-level` | The logging level: `debug`, `trace`, `info`, `warn` (default) or `error`.
 | `--cfg` | The config file (default: `~/.config/splash/splash-wb.cfg.json`, see <<Configuration>>).

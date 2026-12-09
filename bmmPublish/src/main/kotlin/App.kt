@@ -53,6 +53,18 @@ fun parseArgs(args: Array<String>) {
         description = "Generate BMML files"
     ).default(false)
 
+    val terminology by parser.option(
+        type = ArgType.String,
+        fullName = "terminology",
+        description = "SPLASH terminology repository (directory) to publish as the terminology pages of the site"
+    ).default("")
+
+    val knowledge by parser.option(
+        type = ArgType.String,
+        fullName = "knowledge",
+        description = "knowledge repository (directory) to publish as the knowledge pages of the site (the units)"
+    ).default("")
+
     val compilerReporting by parser.option(
         type = ArgType.String,
         fullName = "compiler-reporting-level",
@@ -80,6 +92,8 @@ fun parseArgs(args: Array<String>) {
     BmmPublisherSettings.output = output
     BmmPublisherSettings.navGen = navGen
     BmmPublisherSettings.bmmlGen = bmmlGen
+    BmmPublisherSettings.terminology = terminology
+    BmmPublisherSettings.knowledge = knowledge
     BmmPublisherSettings.logging = logging
     BmmPublisherSettings.cfg = cfg
 
@@ -93,7 +107,7 @@ fun parseOrFail(args: Array<String>) {
         parseArgs(args)
     } catch (e: Exception) {
         val usage = "Usage:\n  $PROGRAM_NAME -s|--source <reference-model | source-dir> -o|--output <output-dir> " +
-            "[--nav-gen] [--bmml-gen] [--logging <debug | trace | info | warn | error>] [--cfg <config-file>]"
+            "[--nav-gen] [--bmml-gen] [--terminology <dir>] [--knowledge <dir>] [--logging <debug | trace | info | warn | error>] [--cfg <config-file>]"
         System.err.println("Error: ${e.message}")
         System.err.println()
         System.err.println(usage)

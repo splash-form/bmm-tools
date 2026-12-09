@@ -18,6 +18,7 @@ dependencies {
     implementation(project(":elParser"))
     implementation(project(":bmmModel"))
     implementation(project(":bmmOntology"))
+    implementation(project(":terminology"))
     implementation("org.splashform:grammarUtils:$grammarToolsVersion")
 
     testImplementation(kotlin("test"))

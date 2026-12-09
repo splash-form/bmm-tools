@@ -130,10 +130,10 @@ class BmmClassWriterAdoc() : BmmClassWriter() {
         featureDoc.append(AdocClassTemplate.makeConstRow(
             BmmSyntaxDefinitions.syntaxFeatureMetaType(element),
             element.name,
-            element.bmmType.typeSignatureAssociatedClass(AntoraDefinitions::adocLinkForClass),
+            AdocLinks.withValueSetLinks(element.bmmType.typeSignatureAssociatedClass(AntoraDefinitions::adocLinkForClass)),
             "",
             featureCmt,
-            element.generator.toString().replace("\n", " +\n"))
+            AdocLinks.withLinks(element.generator.toString()).replace("\n", " +\n"))
         )
     }
 
@@ -148,11 +148,11 @@ class BmmClassWriterAdoc() : BmmClassWriter() {
             element.isAbstract,
             BmmSyntaxDefinitions.syntaxFeatureMetaType(element),
             element.name,
-            element.parameters.values.map { p -> p.signatureTypeAssociatedClass(AntoraDefinitions::adocLinkForClass)}.toList(),
-            element.bmmType.typeSignatureAssociatedClass(AntoraDefinitions::adocLinkForClass),
+            element.parameters.values.map { p -> AdocLinks.withValueSetLinks(p.signatureTypeAssociatedClass(AntoraDefinitions::adocLinkForClass))}.toList(),
+            AdocLinks.withValueSetLinks(element.bmmType.typeSignatureAssociatedClass(AntoraDefinitions::adocLinkForClass)),
             featureCmt,
-            element.preConditions.map { it -> it.toString() }.toList(),
-            element.postConditions.map { it -> it.toString() }.toList(),
+            element.preConditions.map { it -> AdocLinks.withLinks(it.toString()) }.toList(),
+            element.postConditions.map { it -> AdocLinks.withLinks(it.toString()) }.toList(),
             if (element.operatorDefinition != null) element.operatorDefinition!!.symbols.joinToString(", ") else ""
             ))
     }
@@ -164,10 +164,10 @@ class BmmClassWriterAdoc() : BmmClassWriter() {
             element.isAbstract,
             BmmSyntaxDefinitions.syntaxFeatureMetaType(element),
             element.name,
-            element.parameters.values.map { p -> p.signatureTypeAssociatedClass(AntoraDefinitions::adocLinkForClass)}.toList(),
+            element.parameters.values.map { p -> AdocLinks.withValueSetLinks(p.signatureTypeAssociatedClass(AntoraDefinitions::adocLinkForClass))}.toList(),
             featureCmt,
-            element.preConditions.map { it -> it.toString() }.toList(),
-            element.postConditions.map { it -> it.toString() }.toList()
+            element.preConditions.map { it -> AdocLinks.withLinks(it.toString()) }.toList(),
+            element.postConditions.map { it -> AdocLinks.withLinks(it.toString()) }.toList()
         ))
     }
 
@@ -176,7 +176,7 @@ class BmmClassWriterAdoc() : BmmClassWriter() {
             element.override != null && !propertiesView && !flatView,
             if (!propertiesView) BmmSyntaxDefinitions.syntaxFeatureMetaType(element) else "",
             element.name,
-            element.bmmType.typeSignatureAssociatedClass(AntoraDefinitions::adocLinkForClass),
+            AdocLinks.withValueSetLinks(element.bmmType.typeSignatureAssociatedClass(AntoraDefinitions::adocLinkForClass)),
             if (element is BmmProperty && element.isNullable)
                                 "0..1"
                             else if (!propertiesView) "" else "1",
@@ -189,7 +189,7 @@ class BmmClassWriterAdoc() : BmmClassWriter() {
 
     override fun enterInvariant(inv: BmmTaggedExpression) {
         if (!propertiesView)
-            invariantsDoc.add(AdocClassTemplate.makeInvariant( inv.toString()))
+            invariantsDoc.add(AdocClassTemplate.makeInvariant(AdocLinks.withLinks(inv.toString())))
     }
 
 }

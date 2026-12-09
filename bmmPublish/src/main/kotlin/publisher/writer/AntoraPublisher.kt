@@ -5,12 +5,18 @@ import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.model.BmmModel
 import org.splashform.bmmModel.visitor.BmmClassIterator
 import org.splashform.grammarUtils.Logger
+import org.splashform.publisher.adoc.AdocLinks
 import org.splashform.publisher.adoc.AdocPackageNavWriter
+import org.splashform.publisher.adoc.KnowledgeSiteWriter
+import org.splashform.publisher.adoc.TerminologySiteWriter
 import org.splashform.publisher.adoc.AdocTabbedClassTemplate
 import org.splashform.publisher.adoc.BmmClassWriterAdoc
 import org.splashform.publisher.bmml.BmmClassWriterBmml
 import org.splashform.publisher.plantuml.UmlDiagClassWriterPlantuml
 import org.splashform.publisher.plantuml.UmlDiagPackageWriter
+import org.splashform.terminology.TerminologyRepository
+import org.splashform.terminology.UnitsRepository
+import org.splashform.terminology.TerminologyEnv
 import java.io.File
 import java.nio.file.Files
 import kotlin.io.path.Path
@@ -66,6 +72,11 @@ object AntoraPublisher {
             }
         }
 
+        // the terminology and knowledge resources (if any), to which the class pages link
+        val terminologySite = resourceDir(BmmPublisherSettings.terminology, "terminology")?.let { it -> TerminologySiteWriter(TerminologyRepository(it)) }
+        val knowledgeSite = resourceDir(BmmPublisherSettings.knowledge, "knowledge")?.let { it -> KnowledgeSiteWriter(UnitsRepository(File(it, TerminologyEnv.UNITS_DIR))) }
+        AdocLinks.configure(bmmModels.values, terminologySite)
+
         // publish bmml native format
         if (BmmPublisherSettings.bmmlGen)
             publishClasses(bmmModels,
@@ -80,6 +91,42 @@ object AntoraPublisher {
         // publish navigation files
         if (BmmPublisherSettings.navGen)
             publishNavigation(bmmModels)
+
+        // publish the terminology and knowledge resources
+        terminologySite?.let { it -> publishResourceSite(TerminologySiteWriter.MODULE, it.files(BmmPublisherSettings.navGen)) }
+        knowledgeSite?.let { it -> publishResourceSite(KnowledgeSiteWriter.MODULE, it.files(BmmPublisherSettings.navGen)) }
+    }
+
+    /** The directory [path] of the [kind] resources to publish; null if none ([path] empty), or not a directory (an error). */
+    private fun resourceDir(path: String, kind: String): File? {
+        val dir = File(path.trim())
+        return when {
+            path.isBlank() -> null
+            !dir.isDirectory -> {
+                Logger.error { "The $kind repository $path is not a directory: not published" }
+                null
+            }
+            else -> dir
+        }
+    }
+
+    /**
+     * Write the pages of the module [module] of resources ([files], by path from the root of the
+     * site), replacing those generated before: its `-gen` pages and navigation file, and its
+     * directory of `ROOT/examples`.
+     */
+    private fun publishResourceSite(module: String, files: Map<String, String>) {
+        val root = File(BmmPublisherSettings.output)
+        File(root, "modules/ROOT/examples/$module").deleteRecursively()
+        File(root, "modules/$module").walkTopDown()
+            .filter { it -> it.isFile && genFilePattern.matches(it.name) }
+            .forEach { it -> it.delete() }
+        files.forEach { (path, text) ->
+            val file = File(root, path)
+            file.parentFile.mkdirs()
+            file.writeText(text)
+        }
+        Logger.trace { "Published the $module module: ${files.size} files" }
     }
 
     fun publishClasses(bmmModels: Map<String, BmmModel>, bmmVisitor: BmmClassWriter, absTargDir: String, fileExt: String, includeViews: Boolean) {
