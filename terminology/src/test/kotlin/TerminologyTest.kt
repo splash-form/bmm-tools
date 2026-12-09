@@ -127,7 +127,7 @@ class TerminologyTest {
         assertEquals("Charrière, french", units.unitsOf(assertNotNull(units.property("diameter"))).single().name)
         assertTrue(access(dir).isUnitOf("cm", "122"))
         assertFalse(access(dir).isUnitOf("kg", "122"))
-        assertEquals(listOf("units.csv: unit 'x' of unknown property 9"), units.problems.map { it -> it.substringAfter("property_units/") })
+        assertEquals(listOf("units.csv: unit 'x' of unknown property 9"), units.problems)
     }
 
     // ---- Config ----
@@ -135,16 +135,18 @@ class TerminologyTest {
     @Test
     fun configMembersAndDefaults(@TempDir dir: File) {
         val config = File(dir, "splash-wb.cfg.json")
-        // the terminology repository only: the default units repository
+        // the terminology repository only: the default knowledge repository
         config.writeText("""{"reference_models": {}, "terminology": {"repository": "/x/terminology"}}""")
         assertNull(TerminologyEnv.readConfig(config))
         assertEquals(File("/x/terminology"), TerminologyEnv.terminologyDir)
-        assertEquals(TerminologyEnv.DEFAULT_UNITS_DIR, TerminologyEnv.unitsDir)
+        assertEquals(TerminologyEnv.DEFAULT_KNOWLEDGE_DIR, TerminologyEnv.knowledgeDir)
 
-        config.writeText("""{"terminology": {"repository": "/y/terminology", "units_repository": "/y/units"}}""")
+        // both; the units in the directory units of the knowledge repository
+        config.writeText("""{"terminology": {"repository": "/y/terminology"}, "knowledge": {"repository": "/y/knowledge", "windows": []}}""")
         assertNull(TerminologyEnv.readConfig(config))
         assertEquals(File("/y/terminology"), TerminologyEnv.terminologyDir)
-        assertEquals(File("/y/units"), TerminologyEnv.unitsDir)
+        assertEquals(File("/y/knowledge"), TerminologyEnv.knowledgeDir)
+        assertEquals(File("/y/knowledge/units"), TerminologyEnv.unitsDir)
 
         config.writeText("[]")
         assertTrue(TerminologyEnv.readConfig(config)!!.endsWith("the root is not a JSON object"))
@@ -156,8 +158,9 @@ class TerminologyTest {
     @Test
     fun theSplashRepositories() {
         assumeTrue(File(TerminologyEnv.DEFAULT_TERMINOLOGY_DIR, TerminologyRepository.CODE_SYSTEMS_FILE).isFile)
-        assumeTrue(File(TerminologyEnv.DEFAULT_UNITS_DIR, UnitsRepository.PROPERTIES_FILE).isFile)
-        val access = TerminologyAccess(TerminologyRepository(TerminologyEnv.DEFAULT_TERMINOLOGY_DIR), UnitsRepository(TerminologyEnv.DEFAULT_UNITS_DIR))
+        val unitsDir = File(TerminologyEnv.DEFAULT_KNOWLEDGE_DIR, TerminologyEnv.UNITS_DIR)
+        assumeTrue(File(unitsDir, UnitsRepository.PROPERTIES_FILE).isFile)
+        val access = TerminologyAccess(TerminologyRepository(TerminologyEnv.DEFAULT_TERMINOLOGY_DIR), UnitsRepository(unitsDir))
         assertEquals(emptyList(), access.problems)
 
         val openehr = assertNotNull(access.terminology("openEHR"))
@@ -179,11 +182,11 @@ class TerminologyTest {
         assertEquals("http://loinc.org/8302-2", access.codeUri("LOINC(2.65)", "8302-2"))
 
         // the namespaces of the value-set constraints of the openEHR BMM
-        listOf("iso.iso_639-1", "iso.iso_3166-1-alpha2", "iana.media-types", "iana.character-sets",
+        listOf("iso.iso_639-1", "iso.iso_3166-1-alpha2", "iana.media_types", "iana.character_sets",
             "openehr.Participation_mode", "openehr.participation_function").forEach { it -> assertNotNull(access.namespace(it), it) }
 
         assertEquals(91, access.units.properties.size)
-        assertEquals(552, access.units.units.values.sumOf { it -> it.size })
+        assertEquals(599, access.units.units.values.sumOf { it -> it.size })
         assertEquals("Length", access.property("122")?.name)
         assertEquals("m", access.units.primaryUnit(access.property("122")!!)?.symbol)
         // the openEHR concept of every property with one is a concept of the openEHR value set of properties
@@ -213,8 +216,8 @@ class TerminologyTest {
         write(terminology, "openehr/terminology/descriptions-es.csv", "concept_id,rubric\n225,domicilio\n227,atención de urgencias\n253,desconocido\n")
         write(terminology, "openehr/value_sets/setting/definition.csv", "concept\n225\n227\n")
         val units = File(dir, "units")
-        write(units, "property_units/properties.csv", "id,property,openehr_code\n0,Length,122\n1,Diameter,\n")
-        write(units, "property_units/units.csv", """
+        write(units, "properties.csv", "id,property,openehr_code\n0,Length,122\n1,Diameter,\n")
+        write(units, "units.csv", """
             property_id,unit,name,conversion,coefficient,primary,ucum
             0,cm,centimeter,1,-2,false,cm
             0,m,meter,1,,true,m

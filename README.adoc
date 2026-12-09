@@ -18,7 +18,7 @@ The SPLASH tools are four repositories, each building on the ones before it:
 | The ANTLR grammars shared by the parsers (identifiers, primitive types and values), the ODIN parser, common utilities, and the config file of the SPLASH tools.
 
 | https://github.com/splash-form/bmm-tools[bmm-tools^]
-| BMM: the meta-model, the BMML parser and compiler, the expression language, the specification and ontology publishers, and the terminology and units repositories.
+| BMM: the meta-model, the BMML parser and compiler, the expression language, the specification and ontology publishers, and the terminology and knowledge (units) repositories.
 
 | https://github.com/splash-form/amm-tools[amm-tools^]
 | Archetypes (ADL 2 / AOM 2): parsing, compiling, flattening, templates and operational templates, ADL 1.4 conversion, exports and reports; the `awb` command-line tool.
@@ -54,7 +54,7 @@ Dependencies run one way: grammar-tools → bmm-tools → amm-tools → splash-w
 | Evaluators of the routines of BMM models (so far the string forms of values, the `as_string` functions).
 
 | `terminology`
-| The SPLASH terminology and units repositories: code systems, code sets, concept terminologies and their value sets, measurable properties and units, read from CSV files.
+| The SPLASH terminology and knowledge repositories: code systems, code sets, concept terminologies and their value sets; measurable properties and units (the `units` directory of the knowledge repository); read from CSV files.
 
 | `grammarTest`
 | No code: a flat directory of all the grammars the BMML parser imports, for tools (e.g. the IntelliJ ANTLR plugin) that cannot follow imports across modules.
@@ -66,7 +66,7 @@ Dependencies run one way: grammar-tools → bmm-tools → amm-tools → splash-w
 * Git.
 * A clone of https://github.com/splash-form/grammar-tools[grammar-tools^] beside this one.
 
-To use the BMM tools, you also need BMM repositories, e.g. https://github.com/splashlang/splashlang-bmm[splashlang-bmm^] (the SPLASH models) or the openEHR models (`openehr-bmm`); and, for the value-set constraints of types, the SPLASH https://github.com/splashlang/terminology[terminology^] and https://github.com/splashlang/units[units^] repositories.
+To use the BMM tools, you also need BMM repositories, e.g. https://github.com/splashlang/splashlang-bmm[splashlang-bmm^] (the SPLASH models) or the openEHR models (`openehr-bmm`); and, for the value-set constraints of types, the SPLASH https://github.com/splashlang/terminology[terminology^] and https://github.com/splashlang/knowledge[knowledge^] (units) repositories.
 
 == Getting the source
 
@@ -119,7 +119,7 @@ In IntelliJ IDEA, the same can be run as a Kotlin run configuration of the main 
 
 == Configuration
 
-The BMM tools read the config file of all the SPLASH tools, `~/.config/splash/splash-wb.cfg.json`: its `reference_models` (the BMM repositories, by name) and its `terminology` (the directories of the terminology and units repositories). For example:
+The BMM tools read the config file of all the SPLASH tools, `~/.config/splash/splash-wb.cfg.json`: its `reference_models` (the BMM repositories, by name) its `terminology` and its `knowledge` (the directories of the terminology and knowledge repositories: their `repository`; the units are in the `units` directory of the knowledge repository). For example:
 
 [source,json]
 ----
@@ -129,8 +129,10 @@ The BMM tools read the config file of all the SPLASH tools, `~/.config/splash/sp
     "openehr": "/path/to/openehr-bmm"
   },
   "terminology": {
-    "repository": "/path/to/terminology",
-    "units_repository": "/path/to/units"
+    "repository": "/path/to/terminology"
+  },
+  "knowledge": {
+    "repository": "/path/to/knowledge"
   }
 }
 ----

@@ -98,8 +98,8 @@ Package: `org.splashform.terminology` (coordinate `org.splashform:terminology`)
 
 Reads the SPLASH terminology repository (`~/Splash/splashlang/terminology`: `code_systems.csv`,
 `code_system_aliases.csv`, and per issuer `code_sets/`, `terminology/descriptions-<lang>.csv`,
-`value_sets/`) and units repository (`~/Splash/splashlang/units`: `property_units/properties.csv`
-and `units.csv`), all CSV (`CsvTable`, RFC 4180 quoting).
+`value_sets/`) and the units of the knowledge repository (`~/Splash/splashlang/knowledge`, its
+directory `units`: `properties.csv` and `units.csv`), all CSV (`CsvTable`, RFC 4180 quoting).
 - Model: `CodeSystem` (a row of the registry; `codeUri(code)`), `CodeSet`, `Terminology` (concepts
   and their rubrics per language, e.g. openEHR's), `ValueSet`, `MeasurableProperty`, `MeasurementUnit`.
 - Namespaces: SPLASH refers to a terminology namespace as `<issuer>.<code_namespace>` (e.g. in BMM,
@@ -113,8 +113,8 @@ and `units.csv`), all CSV (`CsvTable`, RFC 4180 quoting).
   `openEHR`, `ISO_639-1`, ignoring case and the version in brackets, then by the aliases, then by the
   code set ids), and gives `rubric`, `codeUri`, `hasCode` (also of a value set), `valueSet`, and the
   properties and units (`isUnitOf`).
-- `TerminologyEnv.access`: the shared instance, from the members `repository` and
-  `units_repository` of the `terminology` of the config file of the SPLASH tools, `~/.config/splash/splash-wb.cfg.json` (`SplashConfig` of
+- `TerminologyEnv.access`: the shared instance, from the `repository` of the `terminology` and of the
+  `knowledge` (`knowledgeDir`; `unitsDir` its directory `units`) of the config file of the SPLASH tools, `~/.config/splash/splash-wb.cfg.json` (`SplashConfig` of
   grammar-tools; each defaulting to the directory above), or `configure(...)`;
   `availableAccess`, null if there is no terminology repository.
 - `BmmModelValidator.validateValueConstraints` warns of each value-set constraint of a feature type

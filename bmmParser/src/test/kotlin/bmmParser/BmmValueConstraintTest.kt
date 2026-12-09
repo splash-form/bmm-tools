@@ -32,11 +32,11 @@ class BmmValueConstraintTest {
         LoggerConfig.autoDetect(LogLevel.ERROR)
         val model = modelWith(File(resource("bmml/pass/openEHR").toURI()).absolutePath, "DV_MULTIMEDIA")
         val warnings = valueSetWarnings(model, access(dir))
-        // iso.iso_639-1 and iana.media-types are in the repository, the others not
+        // iso.iso_639-1 and iana.media_types are in the repository, the others not
         assertEquals(
-            listOf("COMPOSITION" to "iso.iso_3166-1-alpha2", "DV_ENCAPSULATED" to "iana.character-sets",
+            listOf("COMPOSITION" to "iso.iso_3166-1-alpha2", "DV_ENCAPSULATED" to "iana.character_sets",
                 "DV_MULTIMEDIA" to "iana.compression-algorithms", "DV_MULTIMEDIA" to "iana.integrity-check-algorithms",
-                "ENTRY" to "iana.character-sets", "PARTICIPATION" to "openehr.Participation_function",
+                "ENTRY" to "iana.character_sets", "PARTICIPATION" to "openehr.Participation_function",
                 "PARTICIPATION" to "openehr.Participation_mode"),
             warnings.map { it -> it.first to it.second.substringAfter('«').substringBefore('»') }.distinct().sortedBy { it -> it.toString() }
         )
@@ -80,14 +80,14 @@ class BmmValueConstraintTest {
             .map { it -> it.sourceArtefactPath.substringAfterLast(File.separator).substringBefore('.') to it.message }
     }
 
-    /** A terminology repository with the code sets `iso.iso_639-1` and `iana.media-types` only. */
+    /** A terminology repository with the code sets `iso.iso_639-1` and `iana.media_types` only. */
     private fun access(dir: File): TerminologyAccess {
         File(dir, "code_systems.csv").writeText(
             "issuer,code_namespace,terminology_uri,terminology_code_uri_root,description,map-fhir\n" +
                 "iso,iso_639-1,http://iso.org/code_sets/iso_639-1,http://iso.org/code_sets/iso_639-1/,languages,\n"
         )
-        File(dir, "iana/code_sets/media-types").mkdirs()
-        File(dir, "iana/code_sets/media-types/codes.csv").writeText("code,description\ntext/plain,\n")
+        File(dir, "iana/code_sets/media_types").mkdirs()
+        File(dir, "iana/code_sets/media_types/codes.csv").writeText("code,description\ntext/plain,\n")
         return TerminologyAccess(TerminologyRepository(dir), UnitsRepository(File(dir, "units")))
     }
 }

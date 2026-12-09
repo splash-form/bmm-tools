@@ -50,9 +50,9 @@ class MeasurementUnit(property: MeasurableProperty, symbol: String, name: String
 }
 
 /**
- * The SPLASH units repository at [rootDir]: the measurable properties
- * (`property_units/properties.csv`: `id, property, openehr_code`) and their units
- * (`property_units/units.csv`: `property_id, unit, name, conversion, coefficient, primary, ucum`).
+ * The SPLASH units at [rootDir] (the directory `units` of the knowledge repository): the measurable
+ * properties (`properties.csv`: `id, property, openehr_code`) and their units (`units.csv`:
+ * `property_id, unit, name, conversion, coefficient, primary, ucum`).
  * Rows that cannot be read are skipped, and why is in [problems].
  */
 class UnitsRepository(rootDir: File) {
@@ -137,8 +137,8 @@ class UnitsRepository(rootDir: File) {
         }
 
     companion object {
-        const val PROPERTIES_FILE: String = "property_units/properties.csv"
-        const val UNITS_FILE: String = "property_units/units.csv"
+        const val PROPERTIES_FILE: String = "properties.csv"
+        const val UNITS_FILE: String = "units.csv"
         private const val ID: String = "id"
         private const val PROPERTY: String = "property"
         private const val OPENEHR_CODE: String = "openehr_code"

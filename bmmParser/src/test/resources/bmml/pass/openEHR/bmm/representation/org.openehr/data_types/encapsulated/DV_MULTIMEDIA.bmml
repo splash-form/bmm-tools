@@ -39,7 +39,7 @@ feature_group ("access")
     | Data media type coded from openEHR code set media types (interface for the IANA MIME types
     | code set).
     |
-    prop media_type : CODE_PHRASE «iana.media-types» ;
+    prop media_type : CODE_PHRASE «iana.media_types» ;
 
     |
     | Compression type, a coded value from the openEHR Integrity check code set. Void means no
