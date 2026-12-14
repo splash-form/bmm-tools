@@ -86,7 +86,7 @@ class BmmCompiler(repo: BmmRepository) {
             // a software error, so to the process-wide logger; and to that of the repository,
             // that the compilation failed
             Logger.error { "Failed: ${e.toClickableReport()}" }
-            bmmRepo.logger.error { "Failed to compile ${bmmRepo.absSrcRepoDir}: ${e.message ?: e.toString()}" }
+            bmmRepo.logger.error { "Failed to compile ${bmmRepo.absSrcRepoDir}: ${e.toClickableReport().trimEnd()}" }
             phaseFailed = true
         }
     }
@@ -127,7 +127,7 @@ class BmmCompiler(repo: BmmRepository) {
             ?.forEach { tld ->
                 // iterate across publishers
                 tld.listFiles()
-                    ?.filter { issuer -> issuer.isDirectory }
+                    ?.filter { issuer -> issuer.isDirectory && !issuer.name.startsWith(".") }
                     ?.forEach { issuerDir ->
                         // Create a BmmModel builder for each top-level domain directory formed by
                         //  domain-<domain>, <publisher>

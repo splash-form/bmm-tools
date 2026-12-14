@@ -80,6 +80,7 @@ class BmmModelBuilder(
         // bypass the publisher directory (since we included it in the model name), and add
         // all packages found beneath the publisher directory.
         publisherModelDir.listFiles()
+            ?.filter { it -> isBmmSource(it) }
             ?.forEach {pkg ->
                 parseBmmFile(modelName, topPkg,pkg)
             }
@@ -120,11 +121,11 @@ class BmmModelBuilder(
 
             parentPkg.addPackage(newChildPackage)
             childFile.listFiles()
-                ?.filter { it.isFile && it.extension == BmmDefinitions.BMM4_MODEL_FILE_EXTENSION || it.isDirectory }
+                ?.filter { it -> isBmmSource(it) }
                 ?.forEach { file ->
                     parseBmmFile(component, newChildPackage,file)
                 }
-        } else {
+        } else try {
             val reader = BmmlReader(false, false)
             val listener = BmmClassInstantiator(childFile, bmmModelBuildContext)
 
@@ -168,9 +169,23 @@ class BmmModelBuilder(
                 bmmClass!!.component = component
                 bmmModel.addClassDefinition(bmmClass, parentPkg)
             }
+        } catch (e: BmmBuilderException) {
+            throw e
+        } catch (e: Exception) {
+            // a software error: with the file that caused it
+            throw BmmBuilderException("cannot read ${childFile.path}: ${e::class.simpleName}: ${e.message.orEmpty()}", e)
         }
         debugDepth--
     }
+
+    /**
+     * True if [file] is part of the BMML sources: a package directory or a BMML file, not hidden
+     * (e.g. `.git`, which a git submodule has); other files (e.g. `README.md`, `LICENSE`) are
+     * ignored.
+     */
+    private fun isBmmSource(file: File): Boolean =
+        !file.name.startsWith(".") &&
+            (file.isDirectory || file.isFile && file.extension == BmmDefinitions.BMM4_MODEL_FILE_EXTENSION)
 
     /**
      * Add to [parentPkg] an empty class named [className] for [file], which has syntax errors: the
