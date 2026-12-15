@@ -13,6 +13,10 @@ import kotlinx.cli.required
 import org.splashform.publisher.writer.BmmPublisherSettings
 import org.splashform.bmmCompiler.BmmEnv
 import org.splashform.grammarUtils.logger.CompilerOptions
+import org.splashform.grammarUtils.config.SplashConfig
+import org.splashform.bmmOntology.IkmIriScheme
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import org.splashform.publisher.writer.AntoraPublisher
 import org.splashform.publisher.writer.IkmPublisher
 
@@ -79,6 +83,18 @@ fun parseArgs(args: Array<String>) {
         description = "General logging level: debug | trace | info | warn | error"
     ).default("warn")
 
+    val orgRootUri by parser.option(
+        type = ArgType.String,
+        fullName = "org-root-uri",
+        description = "root URI of the organisation of the IKM ontologies (default: the config file's ${SplashConfig.KG_ORG_ROOT_URI}, else ${IkmIriScheme.DEFAULT_ORG_ROOT})"
+    ).default("")
+
+    val tirsIkmRootIri by parser.option(
+        type = ArgType.String,
+        fullName = "tirs-ikm-root-iri",
+        description = "root IRI of the tool and base ontologies, IKM and TIRS (default: the config file's ${SplashConfig.TIRS_IKM_ROOT_IRI}, else ${IkmIriScheme.DEFAULT_TIRS_IKM_ROOT})"
+    ).default("")
+
     val cfg by parser.option(
         type = ArgType.String,
         fullName = "cfg",
@@ -95,6 +111,8 @@ fun parseArgs(args: Array<String>) {
     BmmPublisherSettings.terminology = terminology
     BmmPublisherSettings.knowledge = knowledge
     BmmPublisherSettings.logging = logging
+    BmmPublisherSettings.orgRootUri = orgRootUri
+    BmmPublisherSettings.tirsIkmRootIri = tirsIkmRootIri
     BmmPublisherSettings.cfg = cfg
 
     CompilerOptions.reportingLevel = LogLevel.entries.firstOrNull { it ->
@@ -107,7 +125,8 @@ fun parseOrFail(args: Array<String>) {
         parseArgs(args)
     } catch (e: Exception) {
         val usage = "Usage:\n  $PROGRAM_NAME -s|--source <reference-model | source-dir> -o|--output <output-dir> " +
-            "[--nav-gen] [--bmml-gen] [--terminology <dir>] [--knowledge <dir>] [--logging <debug | trace | info | warn | error>] [--cfg <config-file>]"
+            "[--nav-gen] [--bmml-gen] [--terminology <dir>] [--knowledge <dir>] [--logging <debug | trace | info | warn | error>] " +
+            "[--org-root-uri <uri>] [--tirs-ikm-root-iri <iri>] [--cfg <config-file>]"
         System.err.println("Error: ${e.message}")
         System.err.println()
         System.err.println(usage)
@@ -116,6 +135,10 @@ fun parseOrFail(args: Array<String>) {
         throw IllegalArgumentException("Invalid $PROGRAM_NAME arguments: ${e.message}", e)
     }
 }
+
+/** The string of the top-level member [key] of the config [file] (e.g. [SplashConfig.KG_ORG_ROOT_URI]); empty if none, or unreadable. */
+private fun configString(file: File, key: String): String =
+    runCatching { (SplashConfig.rootOf(file)[key] as? JsonPrimitive)?.contentOrNull }.getOrNull().orEmpty()
 
 fun main(args: Array<String>) {
 
@@ -131,6 +154,12 @@ fun main(args: Array<String>) {
     // read the config file: the BMM repositories it names become known (not compiled)
     val cfgFile = BmmPublisherSettings.cfg.takeIf { it -> it.isNotEmpty() }?.let { it -> File(it) } ?: BmmEnv.DEFAULT_CONFIG_FILE
     BmmEnv.readConfig(cfgFile)?.let { it -> Logger.warn { "Config file: $it" } }
+
+    // the roots of the IKM ontologies: the command line's, else the config file's
+    if (BmmPublisherSettings.orgRootUri.isBlank())
+        BmmPublisherSettings.orgRootUri = configString(cfgFile, SplashConfig.KG_ORG_ROOT_URI)
+    if (BmmPublisherSettings.tirsIkmRootIri.isBlank())
+        BmmPublisherSettings.tirsIkmRootIri = configString(cfgFile, SplashConfig.TIRS_IKM_ROOT_IRI)
 
     // the source: a reference model of the config file, by name; else a directory (that of a
     // reference model of the config file, if any, else not in it, e.g. if there is no config

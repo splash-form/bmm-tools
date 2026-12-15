@@ -27,6 +27,15 @@ object BmmPublisherSettings {
     // set logging level
     var logging: String = "warn"
 
+    // root URI of the organisation of the IKM ontologies (see IkmIriScheme): from the command line
+    // (--org-root-uri), else the config file (kg_org_root_uri); empty for the default
+    var orgRootUri: String = ""
+
+    // root IRI of the tool and base ontologies of the IKM ontologies, IKM and TIRS (see
+    // IkmIriScheme): from the command line (--tirs-ikm-root-iri), else the config file
+    // (tirs_ikm_root_iri); empty for the default
+    var tirsIkmRootIri: String = ""
+
     // config file of the BMM tools, read first (see BmmEnv.readConfig); empty for the default
     var cfg: String = ""
 

@@ -114,19 +114,40 @@ The build includes grammar-tools as a composite build (see `settings.gradle.kts`
 | `--knowledge` | A knowledge repository (directory) to publish as the module `knowledge` of the site: the units, by measurable property.
 | `-r`, `--compiler-reporting-level` | The compiler's reporting level: `warn` (default) or `error`.
 | `-l`, `--logging-level` | The logging level: `debug`, `trace`, `info`, `warn` (default) or `error`.
+| `--org-root-uri` | The root URI of the organisation of the IKM ontologies (default: the config file's `kg_org_root_uri`, else `http://kg.uid.regionstockholm.se`), see <<IKM IRIs>>.
+| `--tirs-ikm-root-iri` | The root IRI of the tool and base ontologies, IKM and TIRS (default: the config file's `tirs_ikm_root_iri`, else `http://bki.skane.se`), see <<IKM IRIs>>.
 | `--cfg` | The config file (default: `~/.config/splash/splash-wb.cfg.json`, see <<Configuration>>).
 |===
+
+[[IKM IRIs]]
+=== IKM IRIs
+
+The IRIs of the IKM ontologies (module `bmmOntology`, `IkmIriScheme`) are those of the IKM openEHR package (its `catalog-v001.xml`, and its `check_namespaces.py`, which the generated files pass), under two roots:
+
+* the organisation root, whose ontology the openEHR catalogue (`ikmopenehr.owl`) is: `http://kg.uid.regionstockholm.se` unless set by `--org-root-uri` or the config file's `kg_org_root_uri`;
+* the root of the tool and base ontologies, IKM and TIRS, and of the individuals and ontologies made with them: `http://bki.skane.se` unless set by `--tirs-ikm-root-iri` or the config file's `tirs_ikm_root_iri`.
+
+The namespaces and IRIs:
+
+* the classes and properties of the openEHR catalogue: `<org root>/kg/ont/ikmopenehr#` (prefix `ehr`), e.g. `…/kg/ont/ikmopenehr#archetype`;
+* the catalogue ontology: `<org root>/kg/ont/ontology/ikmopenehr`, the version imported `…/ikmopenehr/_history/20261215-sandbox1`;
+* the IKM vocabulary: `<tirs ikm root>/ikm/ont/` (prefix `ikm`), its version `<tirs ikm root>/ikm/_history/20261110-openehr1`;
+* the TIRS vocabulary: `<tirs ikm root>/tirs/ont/` (prefix `tirs`), its version `…/tirs/ont/_history/20261110-openehr1`;
+* the ontologies of the RMs and archetype libraries: `<tirs ikm root>/ikm/id/ontology/<name>`, and their versions `…/<name>/_history/<version>`;
+* the individuals: `<tirs ikm root>/ikm/id/ikmopenehr:<class>/<segment>/…` (the `xml:base` of the RM ontologies being `<tirs ikm root>/ikm/id/`), e.g. `…/ikm/id/ikmopenehr:rmtype/org.openehr_healthcare/1.1.0/COMPOSITION`; the modules `<tirs ikm root>/ikm/id/kg__module/<id>`.
 
 In IntelliJ IDEA, the same can be run as a Kotlin run configuration of the main class `org.splashform.app.BmmPublisher` (module `bmm-tools.bmmPublish.main`), with these arguments.
 
 == Configuration
 
-The BMM tools read the config file of all the SPLASH tools, `~/.config/splash/splash-wb.cfg.json`: its `reference_models` (the BMM repositories, by name) its `terminology` and its `knowledge` (the directories of the terminology and knowledge repositories: their `repository`; the units are in the `units` directory of the knowledge repository). For example:
+The BMM tools read the config file of all the SPLASH tools, `~/.config/splash/splash-wb.cfg.json`: its `reference_models` (the BMM repositories, by name) its `terminology` and its `knowledge` (the directories of the terminology and knowledge repositories: their `repository`; the units are in the `units` directory of the knowledge repository), and its `kg_org_root_uri` and `tirs_ikm_root_iri` (the roots of the IKM ontologies, see <<IKM IRIs>>). For example:
 
 [source,json]
 ----
 {
   "global_logging_level": "warn",
+  "kg_org_root_uri": "http://kg.uid.regionstockholm.se",
+  "tirs_ikm_root_iri": "http://bki.skane.se",
   "reference_models": {
     "openehr": "/path/to/openehr-bmm"
   },

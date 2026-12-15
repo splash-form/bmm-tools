@@ -74,9 +74,16 @@ do. See "ANTLR Grammar Sharing" below.
 ### bmmOntology — IKM IRI scheme
 Package: `org.splashform.bmmOntology` (coordinate `org.splashform:bmmOntology`)
 
-The IRIs of the IKM (Informatics Knowledge Models) ontologies: `IkmIriScheme` (the URI root, the
-namespaces of the IKM terms and of the openEHR catalogue `ikmopenehr`, and the IRIs of individuals,
-ontologies and modules, with percent-encoded path segments), and `RmOntologyIris` (the IRIs of the
+The IRIs of the IKM (Informatics Knowledge Models) ontologies: `IkmIriScheme`, under two roots,
+each set by the config file or `BmmPublisher`'s options (`IkmIriScheme.forRoots`): the
+organisation root URI (default `http://kg.uid.regionstockholm.se`, `kg_org_root_uri`,
+`--org-root-uri`), of the openEHR catalogue only: its namespace, `kg/ont/ikmopenehr#` (`ehr`), and
+its ontology, `kg/ont/ontology/ikmopenehr` (version `CATALOGUE_VERSION`); and the root of the
+tool and base ontologies (default `http://bki.skane.se`, `tirs_ikm_root_iri`,
+`--tirs-ikm-root-iri`), of the rest: the namespaces of IKM, `ikm/ont/` (`ikm`), and TIRS,
+`tirs/ont/` (`tirs`) (version `IKM_TIRS_VERSION`), the ontologies made with the catalogue,
+`ikm/id/ontology/<name>`, the individuals, `ikm/id/ikmopenehr:<class>/…`, and modules, with
+percent-encoded path segments; as in the IKM openEHR package, see README), and `RmOntologyIris` (the IRIs of the
 ontology of a BMM model: ontology, reference model, RM types, RM attributes under their declaring
 class). Used by the IKM publisher (`bmmPublish`, package `org.splashform.app.publisher.ikm`), and
 by amm-tools for the IKM ontologies of archetype libraries, so that both mint the RM IRIs alike.
