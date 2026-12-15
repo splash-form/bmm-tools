@@ -119,7 +119,6 @@ The build includes grammar-tools as a composite build (see `settings.gradle.kts`
 | `--cfg` | The config file (default: `~/.config/splash/splash-wb.cfg.json`, see <<Configuration>>).
 |===
 
-[[IKM IRIs]]
 === IKM IRIs
 
 The IRIs of the IKM ontologies (module `bmmOntology`, `IkmIriScheme`) are those of the IKM openEHR package (its `catalog-v001.xml`, and its `check_namespaces.py`, which the generated files pass), under two roots:
