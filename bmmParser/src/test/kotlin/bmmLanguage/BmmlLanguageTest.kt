@@ -53,6 +53,36 @@ class BmmlLanguageTest {
     }
 
     @Test
+    fun testKeywordsAsNames() {
+        val text = """
+            |class C
+            |    prop values : List<String> ;
+            |    prop alias : String ;
+            |    func matches (s: String) : Boolean = True ;
+            |    func cardinality : Integer = values.count ;
+            |    func occurrences : Integer
+            |        do
+            |            assert (cardinality() > 0, "empty") ;
+            |            Result := self.existence + matches(alias) ;
+            |        ;
+            |    func check : Boolean = for_all v : values ¦ v matches {/x/} ;
+            |end
+            |""".trimMargin()
+        val tokens = BmmlTokenizer.tokens(text)
+        fun categoriesOf(name: String): List<BmmlTokenCategory> =
+            tokens.filter { it -> text.substring(it.start, it.end) == name }.map { it -> it.category }
+
+        assertEquals(listOf(BmmlTokenCategory.FEATURE_NAME_DECL, BmmlTokenCategory.KEYWORD, BmmlTokenCategory.KEYWORD), categoriesOf("values"))
+        assertEquals(listOf(BmmlTokenCategory.FEATURE_NAME_DECL, BmmlTokenCategory.KEYWORD), categoriesOf("alias"))
+        assertEquals(listOf(BmmlTokenCategory.FEATURE_NAME_DECL, BmmlTokenCategory.IDENTIFIER, BmmlTokenCategory.KEYWORD), categoriesOf("matches"))
+        assertEquals(listOf(BmmlTokenCategory.FEATURE_NAME_DECL, BmmlTokenCategory.IDENTIFIER), categoriesOf("cardinality"))
+        assertEquals(listOf(BmmlTokenCategory.FEATURE_NAME_DECL), categoriesOf("occurrences"))
+        assertEquals(listOf(BmmlTokenCategory.IDENTIFIER), categoriesOf("existence"))
+        assertEquals(listOf(BmmlTokenCategory.KEYWORD), categoriesOf("assert"))
+        assertEquals(listOf(BmmlTokenCategory.KEYWORD), categoriesOf("for_all"))
+    }
+
+    @Test
     fun testTokensDoNotOverlap() {
         val text = "class A\n    prop x : Integer ;\nend\n"
         val tokens = BmmlTokenizer.tokens(text)

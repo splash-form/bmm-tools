@@ -64,18 +64,27 @@ object BmmlTokenizer {
         val antlrTokens = lexer.allTokens
         val charIndex = charIndexOf(text)
 
+        // the token of the default channel after each token, if any
+        val nextTokens = arrayOfNulls<Token>(antlrTokens.size)
+        var following: Token? = null
+        antlrTokens.indices.reversed().forEach { it ->
+            nextTokens[it] = following
+            if (antlrTokens[it].channel == Token.DEFAULT_CHANNEL)
+                following = antlrTokens[it]
+        }
+
         val result = mutableListOf<BmmlToken>()
         var previousEnd = 0
         var previous: Token? = null
         var beforePrevious: Token? = null
-        antlrTokens.forEach { token ->
+        antlrTokens.forEachIndexed { index, token ->
             val start = charIndex(token.startIndex)
             val end = charIndex(token.stopIndex + 1)
             // anything skipped by the lexer is a character it did not recognise
             if (start > previousEnd)
                 result.add(BmmlToken(previousEnd, start, Token.INVALID_TYPE, BmmlTokenCategory.BAD_CHARACTER))
             if (end > start && token.channel != Token.HIDDEN_CHANNEL)
-                result.add(BmmlToken(start, end, token.type, category(token, previous, beforePrevious)))
+                result.add(BmmlToken(start, end, token.type, category(token, previous, beforePrevious, nextTokens[index])))
             previousEnd = maxOf(previousEnd, end)
             if (token.channel == Token.DEFAULT_CHANNEL) {
                 beforePrevious = previous
@@ -100,10 +109,11 @@ object BmmlTokenizer {
     // ---- Categories ----
 
     /**
-     * Category of [token], given the two tokens of the default channel before it (if any), which
-     * tell declared names from those used.
+     * Category of [token], given the two tokens of the default channel before it and the one after
+     * it (if any), which tell declared names from those used, and keywords used as names from
+     * keywords.
      */
-    private fun category(token: Token, previous: Token?, beforePrevious: Token?): BmmlTokenCategory =
+    private fun category(token: Token, previous: Token?, beforePrevious: Token?, next: Token?): BmmlTokenCategory =
         when {
             // the rows of `when` tables are on the comment channel, but are part of the table
             token.type == BmmlTokens.BLOCK_ROW -> BmmlTokenCategory.PUNCTUATION
@@ -111,8 +121,8 @@ object BmmlTokenizer {
             token.channel == BmmlLexer.Channels.COMMENT -> BmmlTokenCategory.COMMENT
             token.type == BmmlTokens.UC_ID && previous?.type in CLASS_DECL_KEYWORDS -> BmmlTokenCategory.CLASS_NAME_DECL
             token.type == BmmlTokens.UC_ID -> BmmlTokenCategory.TYPE
-            (token.type == BmmlTokens.LC_ID || token.type == BmmlTokens.SYM_ALIAS) && previous?.type in FEATURE_DECL_KEYWORDS ->
-                BmmlTokenCategory.FEATURE_NAME_DECL
+            token.type in FEATURE_NAME_TYPES && previous?.type in FEATURE_DECL_KEYWORDS -> BmmlTokenCategory.FEATURE_NAME_DECL
+            token.type in KEYWORD_NAME_TYPES && isKeywordUsedAsName(token, previous, next) -> BmmlTokenCategory.IDENTIFIER
             token.type in STRING_TYPES && previous?.type == BmmlTokens.SYM_LPAREN && beforePrevious?.type == BmmlTokens.SYM_FEATURE_GROUP ->
                 BmmlTokenCategory.FEATURE_GROUP_NAME
             token.type in STRING_TYPES -> BmmlTokenCategory.STRING
@@ -124,6 +134,16 @@ object BmmlTokenizer {
             }
             else -> BmmlTokenCategory.IDENTIFIER
         }
+
+    /**
+     * True if [token], a keyword that may be a name ([KEYWORD_NAME_TYPES]), is one where it is: a
+     * feature after `.`, the variable of `for_all` or `there_exists`, or a function called (before
+     * `(`, but for `assert (`, the assertion statement).
+     */
+    private fun isKeywordUsedAsName(token: Token, previous: Token?, next: Token?): Boolean =
+        previous?.type == BmmlTokens.SYM_DOT ||
+            previous?.type == BmmlTokens.SYM_FOR_ALL || previous?.type == BmmlTokens.SYM_THERE_EXISTS ||
+            (next?.type == BmmlTokens.SYM_LPAREN && token.type != BmmlTokens.SYM_ASSERT)
 
     private val symbolicNames: Array<String?> by lazy {
         val vocabulary = BmmlLexer(CharStreams.fromString("")).vocabulary
@@ -159,6 +179,19 @@ object BmmlTokenizer {
         BmmlTokens.SYM_PROPERTY, BmmlTokens.SYM_REF, BmmlTokens.SYM_FUNCTION, BmmlTokens.SYM_PROCEDURE,
         BmmlTokens.SYM_CONSTANT, BmmlTokens.SYM_SINGLETON, BmmlTokens.SYM_ABSTRACT
     )
+
+    /**
+     * The keywords that are names where a name is expected (`elLcId` of the EL grammar): matched
+     * by the lexer as keywords rather than `LC_ID`.
+     */
+    private val KEYWORD_NAME_TYPES: Set<Int> = setOf(
+        BmmlTokens.SYM_FOR_ALL, BmmlTokens.SYM_THERE_EXISTS, BmmlTokens.SYM_MATCHES, BmmlTokens.SYM_ASSERT,
+        BmmlTokens.SYM_CARDINALITY, BmmlTokens.SYM_EXISTENCE, BmmlTokens.SYM_OCCURRENCES
+    )
+
+    /** The tokens that may be the name of a feature declared (`bmmFeatureName` of the BMML grammar). */
+    private val FEATURE_NAME_TYPES: Set<Int> =
+        setOf(BmmlTokens.LC_ID, BmmlTokens.SYM_VALUES, BmmlTokens.SYM_ALIAS) + KEYWORD_NAME_TYPES
 
     private val STRING_TYPES: Set<Int> = setOf(BmmlTokens.STRING, BmmlTokens.STRING_LIT, BmmlTokens.CHARACTER, BmmlTokens.DELIMITED_REGEX)
 

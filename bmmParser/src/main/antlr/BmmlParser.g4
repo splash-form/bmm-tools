@@ -101,7 +101,11 @@ bmmFunctionExpr: SYM_EQ elExpression ;
 
 // Re-use a form of LC_ID that has some keywords allowed as well; plus we allow others defined
 // only in BmmLexer
-bmmFeatureName: elLcId | SYM_ALIAS;
+bmmFeatureName:
+      elLcId
+    | SYM_VALUES
+    | SYM_ALIAS
+    ;
 
 // nullable args not allowed - use overloads
 bmmParamsDecl: '(' bmmParamDecl ( ',' bmmParamDecl )* ')' ;
