@@ -13,6 +13,8 @@ import org.splashform.publisher.adoc.AdocTabbedClassTemplate
 import org.splashform.publisher.adoc.BmmClassWriterAdoc
 import org.splashform.publisher.bmml.BmmClassWriterBmml
 import org.splashform.publisher.plantuml.UmlDiagPackageWriter
+import org.splashform.publisher.uml.UmlRenderer
+import org.splashform.bmmRepository.BmmRepository
 import org.splashform.terminology.TerminologyRepository
 import org.splashform.terminology.UnitsRepository
 import org.splashform.terminology.TerminologyEnv
@@ -28,11 +30,14 @@ object AntoraPublisher {
     var absTargGenDir: String = ""
     var absTargSiteDir: String = ""
 
-    val umlPackageWriter: UmlDiagPackageWriter = UmlDiagPackageWriter()
     val navPackageWriter: AdocPackageNavWriter = AdocPackageNavWriter()
 
-    /** Publish [bmmModels] (keyed by model id) as an Antora site, per the [BmmPublisherSettings]. */
-    fun publishBmmModels(bmmModels: Map<String, BmmModel>) {
+    /**
+     * Publish [bmmModels] (keyed by model id) as an Antora site, per the [BmmPublisherSettings]:
+     * the models of [repository], whose UML diagrams (its directory `uml`) are those of the site,
+     * if up to date (else rendered as in [UmlDiagPackageWriter]).
+     */
+    fun publishBmmModels(bmmModels: Map<String, BmmModel>, repository: BmmRepository? = null) {
 
         // this is the location for generated class and UML files, which for an Antora
         // site, go under /modules/ROOT/examples; in our case, we add /bmm to the end,
@@ -52,10 +57,12 @@ object AntoraPublisher {
         BmmPublisherSettings.relDocRoot = "${File.separator}${targetSiteRootPath.name}"
 
 
-        // Wipe out current contents of publishing area under ROOT/examples
+        // Wipe out current contents of publishing area under ROOT/examples, and of the images
+        // generated, under ROOT/images/bmm
         File(absTargGenDir).listFiles()?.forEach { child ->
             child.deleteRecursively()
         }
+        File("${BmmPublisherSettings.output}${AntoraDefinitions.antoraRelativeImagesDir}").deleteRecursively()
 
         // Wipe out previously generated navigation files (xxx-gen.adoc) under modules/xxx
         bmmModels.forEach { (name, model) ->
@@ -85,7 +92,7 @@ object AntoraPublisher {
         publishClasses(bmmModels, BmmClassWriterAdoc(), absTargGenDir, BmmDefinitions.ADOC_MODEL_FILE_EXTENSION, true)
 
         // publish adoc format diagrams
-        publishDiagrams(bmmModels, absTargGenDir, BmmDefinitions.ADOC_MODEL_FILE_EXTENSION)
+        publishDiagrams(bmmModels, repository, absTargGenDir, BmmDefinitions.ADOC_MODEL_FILE_EXTENSION)
 
         // publish navigation files
         if (BmmPublisherSettings.navGen)
@@ -181,14 +188,16 @@ object AntoraPublisher {
         }
     }
 
-    fun publishDiagrams (bmmModels: Map<String, BmmModel>, absTargDir: String, fileExt: String) {
-        bmmModels.forEach { (name, model) ->
-            Logger.Companion.trace { "============== Generating BmmModel ${name} diagrams ===============" }
-            model.doRecursivePackages { pkg ->
-                if (!pkg.isEmpty)
-                    umlPackageWriter.publishPackageDiagram(pkg, absTargDir, fileExt)
-            }
-        }
+    /**
+     * Publish the UML diagrams of the packages of [bmmModels] (see [UmlDiagPackageWriter]): the
+     * AsciiDoc files to include in [absTargDir], their images in the images of the site.
+     */
+    fun publishDiagrams (bmmModels: Map<String, BmmModel>, repository: BmmRepository?, absTargDir: String, fileExt: String) {
+        val writer = UmlDiagPackageWriter(repository, UmlRenderer.of(BmmPublisherSettings.umlRendering))
+        writer.publishDiagrams(bmmModels.values, absTargDir, "${BmmPublisherSettings.output}${AntoraDefinitions.antoraRelativeImagesDir}", fileExt)
+        Logger.trace { "UML diagrams published: ${writer.images} images (${writer.rendered} rendered for the site), ${writer.blocks} [plantuml] blocks" }
+        if (writer.blocks > 0)
+            Logger.warn { "UML diagrams: ${writer.blocks} published as [plantuml] blocks, which need a diagram extension to build the site" }
     }
 
     private fun publishView(bmmlVisitor: BmmClassWriter, cl: BmmClass, filePath: String) {

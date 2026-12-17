@@ -198,7 +198,13 @@ directories: `<package>.class.puml`, `<package>.deps.puml`, and their `.svg`) up
 the models (`diagrams(models)`, then `update(diagrams)`): owns only the `.puml` files whose first
 line is its `MARKER` (and their images), renders any `.puml` whose SVG's recorded hash
 (`<!-- puml-sha256: ... -->`) differs; failures, cancellation and progress reported
-(`UmlUpdateReport`). `BmmPublisher --uml-update` runs it.
+(`UmlUpdateReport`). `BmmPublisher --uml-update` runs it, before publishing.
+The Antora site (`AntoraPublisher.publishBmmModels(models, repository)`, `UmlDiagPackageWriter`):
+`<package>-package-uml.adoc` (class diagram) and `-package-deps-uml.adoc` under `ROOT/examples/bmm`,
+each an `image::ROOT:bmm/<path>.svg[...,opts=interactive]` (`AntoraDefinitions.bmmImageId`), the
+SVG (the repository's if its hash matches the text, else rendered in memory) and `.puml` copied
+to `ROOT/images/bmm` (wiped on publishing), the `bmm:` links rewritten (`siteLinks`); with no
+renderer, a `[plantuml]` block of the text.
 
 ### grammarUtils — Shared Utilities (external, from grammar-tools)
 Package: `utils`

@@ -369,3 +369,20 @@ generate diagrams at all (`reference_model_settings`, default on when a renderer
   the SVG over it with the platform's fonts, each stretched to its `textLength`.
   Caution found: the workbench tests opening `~/openEHR/openehr-bmm` itself turn `uml_diagrams`
   off, or they write its `uml/`.
+* **Step 6 done**: `UmlDiagPackageWriter` (rewritten) writes `<package>-package-uml.adoc` (as
+  before, so the pages including it are unchanged) and, new, `<package>-package-deps-uml.adoc`,
+  each an `image::ROOT:bmm/<package path>/<package>-package[-deps]-uml.svg[<title>,opts=interactive]`
+  (an Antora resource id, usable from any module), the SVG and its `.puml` copied into
+  `modules/ROOT/images/bmm/` (wiped on each publication, as `ROOT/examples/bmm`). The SVG: the
+  repository's if its recorded hash is that of the text (the generated one, or the `.puml` if the
+  user's: published as it is); else rendered in memory by the renderer (`uml_rendering`, the
+  repository not written; `--uml-update` runs first if given); else (`none`, or a failure) a
+  `[plantuml]` block, with a warning. Links: `bmm:<package path>/<CLASS>` rewritten to
+  `AntoraDefinitions.htmlLinkForClass(path, name, relDocRoot)` (now also for a one-level path),
+  titles to the class names; PlantUML's `target="_top"` makes them open in the page.
+  `AntoraPublisher.publishBmmModels(models, repository)`: from `BmmPublisher` and the workbench's
+  publishing jobs (`runPublishJob(..., umlRendering)`). Checked on a copy of openehr-bmm: 89
+  images, all from the repository, 0 rendered, 0 blocks. `UmlDiagPackageWriterTest` (4 tests).
+  Not checked: building the Antora site itself (the `image::` ids and `opts=interactive` are
+  standard Antora/Asciidoctor).
+

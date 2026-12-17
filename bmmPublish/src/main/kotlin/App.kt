@@ -210,8 +210,7 @@ fun main(args: Array<String>) {
     repository.clear()
     repository.bmmCompiler.loadRepository()
     if (!repository.bmmCompiler.phaseFailed) {
-        AntoraPublisher.publishBmmModels(repository.bmmModels)
-        IkmPublisher.publishBmmModels(repository.bmmModels)
+        // the UML diagrams of the repository updated first, if asked, so that the site has them as they are
         if (BmmPublisherSettings.umlUpdate) {
             val renderer = UmlRenderer.of(BmmPublisherSettings.umlRendering)
             Logger.warn { "Updating the UML diagrams of ${repository.absSrcRepoDir}, rendered by ${renderer?.description ?: "none"}" }
@@ -220,7 +219,7 @@ fun main(args: Array<String>) {
             report.failed.forEach { (file, message) -> Logger.error { "UML diagram not rendered: ${file.path}: $message" } }
             Logger.warn { report.summary }
         }
+        AntoraPublisher.publishBmmModels(repository.bmmModels, repository)
+        IkmPublisher.publishBmmModels(repository.bmmModels)
     }
 }
-
-
