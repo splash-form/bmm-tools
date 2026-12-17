@@ -12,7 +12,6 @@ import org.splashform.publisher.adoc.TerminologySiteWriter
 import org.splashform.publisher.adoc.AdocTabbedClassTemplate
 import org.splashform.publisher.adoc.BmmClassWriterAdoc
 import org.splashform.publisher.bmml.BmmClassWriterBmml
-import org.splashform.publisher.plantuml.UmlDiagClassWriterPlantuml
 import org.splashform.publisher.plantuml.UmlDiagPackageWriter
 import org.splashform.terminology.TerminologyRepository
 import org.splashform.terminology.UnitsRepository
@@ -86,7 +85,7 @@ object AntoraPublisher {
         publishClasses(bmmModels, BmmClassWriterAdoc(), absTargGenDir, BmmDefinitions.ADOC_MODEL_FILE_EXTENSION, true)
 
         // publish adoc format diagrams
-        publishDiagrams(bmmModels, UmlDiagClassWriterPlantuml(), absTargGenDir, BmmDefinitions.ADOC_MODEL_FILE_EXTENSION)
+        publishDiagrams(bmmModels, absTargGenDir, BmmDefinitions.ADOC_MODEL_FILE_EXTENSION)
 
         // publish navigation files
         if (BmmPublisherSettings.navGen)
@@ -182,12 +181,12 @@ object AntoraPublisher {
         }
     }
 
-    fun publishDiagrams (bmmModels: Map<String, BmmModel>, bmmVisitor: BmmClassWriter, absTargDir: String, fileExt: String) {
+    fun publishDiagrams (bmmModels: Map<String, BmmModel>, absTargDir: String, fileExt: String) {
         bmmModels.forEach { (name, model) ->
             Logger.Companion.trace { "============== Generating BmmModel ${name} diagrams ===============" }
             model.doRecursivePackages { pkg ->
                 if (!pkg.isEmpty)
-                    umlPackageWriter.publishPackageDiagram(pkg, bmmVisitor, absTargDir, fileExt)
+                    umlPackageWriter.publishPackageDiagram(pkg, absTargDir, fileExt)
             }
         }
     }

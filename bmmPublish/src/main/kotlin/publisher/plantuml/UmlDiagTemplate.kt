@@ -1,14 +1,12 @@
 package org.splashform.publisher.plantuml
 
+/** The AsciiDoc block of a PlantUML diagram: its title, and the text of the diagram (see [PlantUmlPackageDiagram.text]). */
 class UmlDiagTemplate {
 
     private val classDiagTpl: String = """
 .{{diagTitle}}
 [plantuml,opts=interactive,link=self]
 ....
-skinparam groupInheritance 2
-skinparam citedClassColor #FDFDFD
-
 {{umlDiagContents}}
 ....
 """

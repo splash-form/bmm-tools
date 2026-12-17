@@ -20,21 +20,21 @@ object PlantumlClassTemplate {
     /**
      * ----------------------- Class start -----------------------
      */
-    private val classStartTpl: String = """{{abstract}}{{classMetaType}} {{className}} [[{{classLink}}]] {
+    private val classStartTpl: String = """{{abstract}}{{classMetaType}} {{className}}{{classLink}} {
 """
 
     fun makeClassStart(
         classAbstract: Boolean,
         classMetaType: String,
         className: String,
-        classLink: String
+        classLink: String?
         ): String {
         require(plantUmlMetaTypes.containsKey(classMetaType)){"BMM metatype $classMetaType does not exist"}
         return classStartTpl
             .replace("{{abstract}}", if (classAbstract) "abstract " else "")
             .replace("{{classMetaType}}", plantUmlMetaTypes[classMetaType]!!)
             .replace("{{className}}", className)
-            .replace("{{classLink}}", classLink)
+            .replace("{{classLink}}", classLink?.let { it -> " [[$it]]" } ?: "")
     }
 
     /**
@@ -183,7 +183,7 @@ object PlantumlClassTemplate {
     /**
      * ----------------------- Empty class -----------------------
      */
-    private val emptyClassTpl: String = """{{abstract}}{{classMetaType}} "{{classPackage}}.\n{{className}}" as {{className}}  [[{{classLink}}]] #FDFDFD {
+    private val emptyClassTpl: String = """{{abstract}}{{classMetaType}} "{{classPackage}}.\n{{classSignature}}" as {{className}}{{classLink}} #FDFDFD {
 }
 """
 
@@ -192,15 +192,17 @@ object PlantumlClassTemplate {
         classAbstract: Boolean,
         classMetaType: String,
         className: String,
-        classLink: String
+        classLink: String?,
+        classSignature: String = className
     ): String {
         require(plantUmlMetaTypes.containsKey(classMetaType)){"BMM metatype $classMetaType does not exist"}
         return emptyClassTpl
             .replace("{{classPackage}}", classPackage)
+            .replace("{{classSignature}}", classSignature)
             .replace("{{abstract}}", if (classAbstract) "abstract " else "")
             .replace("{{classMetaType}}", plantUmlMetaTypes[classMetaType]!!)
             .replace("{{className}}", className)
-            .replace("{{classLink}}", classLink)
+            .replace("{{classLink}}", classLink?.let { it -> "  [[$it]]" } ?: "")
     }
 
     /**
