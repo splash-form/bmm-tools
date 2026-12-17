@@ -20,6 +20,9 @@ dependencies {
     implementation(project(":bmmOntology"))
     implementation(project(":terminology"))
     implementation("org.splashform:grammarUtils:$grammarToolsVersion")
+    // the local renderer of the UML diagrams: PlantUML, its MIT build (with the Smetana layout,
+    // so no Graphviz needed)
+    implementation("net.sourceforge.plantuml:plantuml-mit:1.2026.10")
 
     testImplementation(kotlin("test"))
 }

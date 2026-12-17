@@ -12,7 +12,7 @@ interface BmmPackageContainer {
     // ------------ Access ------------
 
     /**
-     * Child packages; keys all in upper case for guaranteed matching.
+     * Child packages, keyed by their names (case-sensitive, as all BMM names).
      */
     val packages: MutableMap<String, BmmPackage>
 
@@ -21,7 +21,7 @@ interface BmmPackageContainer {
      */
     fun packageAtPath(aPath: String): BmmPackage? {
         require(hasPackagePath(aPath)) { "has_package_path (a_path)" }
-        val pkgNames = aPath.uppercase().split(BmmSyntaxDefinitions.PACKAGE_NAME_DELIMITER)
+        val pkgNames = aPath.split(BmmSyntaxDefinitions.PACKAGE_NAME_DELIMITER)
         var result: BmmPackage? = packages[pkgNames.first()]
         for (i in 1 until pkgNames.size) {
             if (result == null) break
@@ -36,7 +36,7 @@ interface BmmPackageContainer {
      * True if there is a package at the path [aPath].
      */
     fun hasPackagePath(aPath: String): Boolean {
-        val pkgNames = aPath.uppercase().split(BmmSyntaxDefinitions.PACKAGE_NAME_DELIMITER)
+        val pkgNames = aPath.split(BmmSyntaxDefinitions.PACKAGE_NAME_DELIMITER)
         var pkgCsr: BmmPackageContainer? = this
         var index = 0
         while (index < pkgNames.size && pkgCsr != null && pkgCsr.packages.containsKey(pkgNames[index])) {
@@ -71,13 +71,13 @@ interface BmmPackageContainer {
      * Add a child package.
      */
     fun addPackage(aPkg: BmmPackage) {
-        require(!packages.containsValue(aPkg) && !packages.containsKey(aPkg.name.uppercase())) {
+        require(!packages.containsValue(aPkg) && !packages.containsKey(aPkg.name)) {
             "Valid_package: not packages.has_item (a_pkg) and not packages.has (a_pkg.name.as_upper)"
         }
 
-        packages[aPkg.name.uppercase()] = aPkg
+        packages[aPkg.name] = aPkg
 
-        check(packages[aPkg.name.uppercase()] === aPkg) { "Package_added" }
+        check(packages[aPkg.name] === aPkg) { "Package_added" }
     }
 
     // ------------ Iteration ------------

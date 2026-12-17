@@ -184,6 +184,28 @@ Converts BMM models to AsciiDoc:
 - `AsciidocFormatter` / `Formatter` — Output formatting
 - `AdocRewriter` — AsciiDoc text rewriting
 
+UML diagrams (Task8, `.claude/CLAUDE-task8.md`): `publisher.plantuml` generates PlantUML documents,
+the class diagram of a package (`PlantUmlPackageDiagram`) and the package dependency diagram of a
+model or of a package with packages below (`PlantUmlDependencyDiagram`, 2 levels by default);
+`publisher.uml` renders them (`UmlRenderer.of(UmlRendering)`, failures returned, not thrown):
+`LocalUmlRenderer` (the default: the PlantUML library, its MIT build, with the Smetana layout, so
+no Graphviz), `KrokiRenderer` and `PlantUmlServerRenderer` (HTTP, the text encoded by
+`PlantUmlTextEncoder`). The settings are the config file's `uml_rendering` (`renderer`,
+`server_url`, `format`, `timeout_seconds`), the renderer and server URL overridden by
+`BmmPublisher`'s `--uml-renderer` and `--uml-server-url` (`BmmPublisherSettings.umlRendering`).
+`UmlRepositoryUpdater` keeps a repository's `uml/` directory (beside `bmm/`, mirroring its package
+directories: `<package>.class.puml`, `<package>.deps.puml`, and their `.svg`) up to date with
+the models (`diagrams(models)`, then `update(diagrams)`): owns only the `.puml` files whose first
+line is its `MARKER` (and their images), renders any `.puml` whose SVG's recorded hash
+(`<!-- puml-sha256: ... -->`) differs; failures, cancellation and progress reported
+(`UmlUpdateReport`). `BmmPublisher --uml-update` runs it, before publishing.
+The Antora site (`AntoraPublisher.publishBmmModels(models, repository)`, `UmlDiagPackageWriter`):
+`<package>-package-uml.adoc` (class diagram) and `-package-deps-uml.adoc` under `ROOT/examples/bmm`,
+each an `image::ROOT:bmm/<path>.svg[...,opts=interactive]` (`AntoraDefinitions.bmmImageId`), the
+SVG (the repository's if its hash matches the text, else rendered in memory) and `.puml` copied
+to `ROOT/images/bmm` (wiped on publishing), the `bmm:` links rewritten (`siteLinks`); with no
+renderer, a `[plantuml]` block of the text.
+
 ### grammarUtils — Shared Utilities (external, from grammar-tools)
 Package: `utils`
 

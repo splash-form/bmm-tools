@@ -13,10 +13,22 @@ import org.splashform.bmmModel.metaModel.type.BmmParameterType
 import org.splashform.bmmModel.metaModel.type.BmmType
 import org.splashform.publisher.writer.BmmClassWriter
 import org.splashform.splash.SplashComponentType
-import org.splashform.publisher.writer.AntoraDefinitions
-import org.splashform.publisher.writer.BmmPublisherSettings
 
-class UmlDiagClassWriterPlantuml: BmmClassWriter() {
+/**
+ * Writer of a class as PlantUML, for a class diagram of its package: its box (features, enumeration
+ * values), its inheritance, and its associations. The classes of other packages it refers to (its
+ * ancestors, the targets of its associations) are added to [citedClasses], for the diagram to show
+ * them in short form; each class box links to [classLink] of its class, if any.
+ */
+class UmlDiagClassWriterPlantuml(
+    classLink: (BmmClass) -> String? = { _ -> null },
+    citedClasses: MutableSet<BmmClass> = mutableSetOf()
+): BmmClassWriter() {
+
+    val classLink: (BmmClass) -> String? = classLink
+
+    /** The classes of other packages referred to by the classes written, in short form in the diagram. */
+    val citedClasses: MutableSet<BmmClass> = citedClasses
 
     // Will be performed on all meta-class types
     override fun enterBmmClass(element: BmmClass) {
@@ -26,7 +38,7 @@ class UmlDiagClassWriterPlantuml: BmmClassWriter() {
             element.isAbstract,
             element.metaTypeName,
             element.type.typeSignature,
-            AntoraDefinitions.htmlLinkForClass(element, BmmPublisherSettings.relDocRoot))
+            classLink(element))
 
         // class inheritance row(s)
         val ancList: List<BmmModelType> = element.inheritanceParents.values
@@ -43,10 +55,7 @@ class UmlDiagClassWriterPlantuml: BmmClassWriter() {
         // If the target class is not in the same package,
         // we need to output an empty class decl for it, so that the abstract status
         // shows up correctly.
-        ancList.forEach { anc ->
-            if (isUmlCitedClass(anc.definingClass))
-                UmlDiagPackageContext.addExtraClass(anc.definingClass)
-        }
+        ancList.forEach { anc -> cite(anc.definingClass, true) }
 
     }
 
@@ -116,6 +125,7 @@ class UmlDiagClassWriterPlantuml: BmmClassWriter() {
             }
             isUmlUnitaryRelationType (element.bmmType) && element.override == null -> {
                 val targBmmType = (element.bmmType as BmmModelType)
+                cite(targBmmType.definingClass)
                 relsDocSb.append(
                     PlantumlClassTemplate.makePropertyRelationSingle(
                         bmmClass.name,
@@ -126,6 +136,7 @@ class UmlDiagClassWriterPlantuml: BmmClassWriter() {
             }
             isUmlContainerRelationType (element.bmmType) && element.override == null -> {
                 val targBmmType = (element.bmmType as BmmContainerType).itemType
+                (targBmmType as? BmmModelType)?.let { it -> cite(it.definingClass) }
 
                 relsDocSb.append(
                     PlantumlClassTemplate.makePropertyRelationMultiple(bmmClass.name,
@@ -175,7 +186,7 @@ class UmlDiagClassWriterPlantuml: BmmClassWriter() {
      * just omits the Any class.
      */
     private fun outputInheritanceAncestor (bmmType: BmmModelType): Boolean {
-        return !bmmType.typeName.equals(BasicDefinitions.ANY_TYPE_NAME, ignoreCase = true)
+        return bmmType.typeName != BasicDefinitions.ANY_TYPE_NAME
     }
 
     /**
@@ -184,6 +195,15 @@ class UmlDiagClassWriterPlantuml: BmmClassWriter() {
      */
     private fun isUmlCitedClass (aClass: BmmClass): Boolean {
         return !bmmClass.bmmPackage.hasClass(aClass.name) && !aClass.isBuiltin
+    }
+
+    /**
+     * Add [aClass] to the [citedClasses] if it is from another package (see [isUmlCitedClass]); if
+     * [isAncestor], even if built-in: the inheritance is drawn to it.
+     */
+    private fun cite (aClass: BmmClass, isAncestor: Boolean = false) {
+        if (isUmlCitedClass(aClass) || isAncestor && !bmmClass.bmmPackage.hasClass(aClass.name))
+            citedClasses.add(aClass)
     }
 
 

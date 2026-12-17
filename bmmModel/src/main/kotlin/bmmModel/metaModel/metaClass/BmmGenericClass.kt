@@ -31,7 +31,7 @@ class BmmGenericClass(srcDesc: BmmSourceArtifact, name: String, documentation: S
      */
     fun genericParameterConformanceType(aName: String): String {
         require(hasGenericParameter(aName)) { "has_generic_parameter" }
-        return genericParameters[aName.uppercase()]!!.effectiveType.typeName
+        return genericParameters[aName]!!.effectiveType.typeName
     }
 
     // ------------ Status Report ------------
@@ -71,7 +71,7 @@ class BmmGenericClass(srcDesc: BmmSourceArtifact, name: String, documentation: S
             if (ancType.definingClass is BmmGenericClass) {
                 val ancGenCLass = ancType.definingClass as BmmGenericClass
                 ancGenCLass.genericParameters.values.forEach { ancGenParmType ->
-                    if (ancGenParmType.name.equals(aGenParmDef.name, ignoreCase = true)
+                    if (ancGenParmType.name == aGenParmDef.name
                         && aGenParmDef.isConstrained
                         && aGenParmDef.inheritancePrecursor != null
                         && aGenParmDef.effectiveType.typeName != aGenParmDef.inheritancePrecursor!!.effectiveType.typeName
