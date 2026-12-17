@@ -350,3 +350,22 @@ generate diagrams at all (`reference_model_settings`, default on when a renderer
   a copy of openehr-bmm: 89 diagrams written and rendered locally, no failures, a second run
   doing nothing; 2.6 MB, 178 files; the largest (`bmm_model.feature`, `test_pkg`) lay out
   well with Smetana (the open point below, answered). `UmlRepositoryUpdaterTest` (6 tests).
+* **Step 5 done** (splash-wb, branch `feat/uml-views`; grammar-tools: `SplashConfig.UML_DIAGRAMS`,
+  `uml_diagrams` in `reference_model_settings`, default true): the Model windows generate the
+  texts after each compilation (under the compiler lock, since the next compilation clears the
+  models), and update `uml/` in the background (cancelled by the next compilation), the progress
+  as a suffix of the status (so that "Saved ..." or "Moved ..." are not lost), the summary and
+  failures in the console. Tree nodes after the classes of a package, for the `.puml` files
+  present (generated or not), with icons (class diagram, package diagram, other) and badges
+  (error: not rendered; warning: out of date). The page: the SVG (Compose `loadSvgPainter`),
+  zoom (−, %, +, Fit), Copy PlantUML, Open in browser (`Platform.open`, where the links show),
+  Edit text, Open in file system; tabs kept across compilations. Tested end to end
+  (`WorkbenchStateTest.umlDiagramsAreKeptUpToDate`: a copy of openehr-bmm, a class made concrete,
+  only the diagrams citing it rendered again). Not done: the links of the SVGs are not clickable
+  in the page (they show in a browser); the publisher's rewriting of them is step 6.
+  Found on trying it: Compose's SVG painter draws no text (Skia's SVG module, built by Skiko
+  with no font manager: `SVGDOM(Data)` only), so the diagrams showed boxes and lines without
+  labels; the page uses `workbenchUi.svgPainterWithTexts`, which draws the `<text>` elements of
+  the SVG over it with the platform's fonts, each stretched to its `textLength`.
+  Caution found: the workbench tests opening `~/openEHR/openehr-bmm` itself turn `uml_diagrams`
+  off, or they write its `uml/`.
