@@ -201,10 +201,10 @@ models and packages, not among the BMML sources (keeps the sources clean, and th
 reading of them unchanged):
 
 ```
-<repository>/uml/<model id>/<package path>/<package>.class.puml   (A1)
-                                            <package>.class.svg
-                                            <package>.deps.puml    (A2, packages with packages below, and models)
-                                            <package>.deps.svg
+<repository>/uml/<package directory, as under bmm/>/<package>.class.puml   (A1)
+                                                     <package>.class.svg
+                                                     <package>.deps.puml    (A2, packages with packages below; a model's top package)
+                                                     <package>.deps.svg
 ```
 
 and other diagrams, e.g. object diagrams later (`<name>.object.puml`, made by a "Create object
@@ -289,7 +289,6 @@ generate diagrams at all (`reference_model_settings`, default on when a renderer
 
 ## Open points
 
-* Smetana on the largest packages: check when the whole of openEHR's models is rendered (step 4).
 * Object diagrams: a "Create object diagram" option on some classes, for documentation; not yet
   designed. The `uml/` layout and the updater's ownership rule leave room for them.
 
@@ -336,6 +335,18 @@ generate diagrams at all (`reference_model_settings`, default on when a renderer
   the diagrams of the openEHR test library (class and dependency) render locally, in about 2 s;
   the HTTP renderers against a stand-in server on localhost (no public server called). The
   splash-wb README's table of config keys gets `uml_rendering` with step 5.
-* Note for step 4: the scope of a model includes the packages of the models it includes (e.g.
-  `representation` in openEHR's domain-healthcare), so its diagram has many arrows to those
-  (fewer at the default depth, 2); a model-level diagram may want them left out.
+* **Step 4 done**: `UmlRepositoryUpdater` (`publisher.uml`). The layout differs from the design
+  above in one way: `uml/` mirrors the package *directories* of `bmm/` (e.g.
+  `uml/infostructure/org.openehr/versioning/versioning.class.puml`), not `<model id>/<package
+  path>`, because a model re-parses the components it imports into packages of its own (the same
+  `infostructure.versioning` is in several models), and components such as `infostructure` are
+  models of none: a diagram per package directory, from the first model (by id) having it. No
+  separate model diagram: that of a model's top package (`domain-healthcare.deps.puml`) is it,
+  the imported packages cited, pale (which settles the note of step 2 on representation
+  packages). Class links `bmm:<package path>/<CLASS>` (`classLink`), the same in every model;
+  PlantUML writes them as `href`s. Texts compared and hashed with `\r\n` as `\n`. Images always
+  SVG (the hash comment; `format` is for other uses). An owned `.puml` whose package is gone is
+  deleted with its SVG, and the directories left empty. `BmmPublisher --uml-update`. Checked on
+  a copy of openehr-bmm: 89 diagrams written and rendered locally, no failures, a second run
+  doing nothing; 2.6 MB, 178 files; the largest (`bmm_model.feature`, `test_pkg`) lay out
+  well with Smetana (the open point below, answered). `UmlRepositoryUpdaterTest` (6 tests).

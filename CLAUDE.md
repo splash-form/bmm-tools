@@ -193,6 +193,12 @@ no Graphviz), `KrokiRenderer` and `PlantUmlServerRenderer` (HTTP, the text encod
 `PlantUmlTextEncoder`). The settings are the config file's `uml_rendering` (`renderer`,
 `server_url`, `format`, `timeout_seconds`), the renderer and server URL overridden by
 `BmmPublisher`'s `--uml-renderer` and `--uml-server-url` (`BmmPublisherSettings.umlRendering`).
+`UmlRepositoryUpdater` keeps a repository's `uml/` directory (beside `bmm/`, mirroring its package
+directories: `<package>.class.puml`, `<package>.deps.puml`, and their `.svg`) up to date with
+the models (`diagrams(models)`, then `update(diagrams)`): owns only the `.puml` files whose first
+line is its `MARKER` (and their images), renders any `.puml` whose SVG's recorded hash
+(`<!-- puml-sha256: ... -->`) differs; failures, cancellation and progress reported
+(`UmlUpdateReport`). `BmmPublisher --uml-update` runs it.
 
 ### grammarUtils — Shared Utilities (external, from grammar-tools)
 Package: `utils`

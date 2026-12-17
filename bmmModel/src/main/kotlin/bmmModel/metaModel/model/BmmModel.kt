@@ -60,7 +60,7 @@ class BmmModel(issuer: String, modelName: String, release: String, documentation
     val classDefinitions: MutableMap<String, BmmClass> = mutableMapOf()
 
     /**
-     * Child packages; keys all in upper case for guaranteed matching
+     * Child packages, keyed by their names as written
      */
     override val packages: MutableMap<String, BmmPackage> = mutableMapOf()
 

@@ -21,6 +21,8 @@ import org.splashform.publisher.writer.AntoraPublisher
 import org.splashform.publisher.writer.IkmPublisher
 import org.splashform.publisher.uml.UmlRendererKind
 import org.splashform.publisher.uml.UmlRendering
+import org.splashform.publisher.uml.UmlRenderer
+import org.splashform.publisher.uml.UmlRepositoryUpdater
 
 private const val PROGRAM_NAME = "BmmPublisher"
 
@@ -107,6 +109,12 @@ fun parseArgs(args: Array<String>) {
         description = "renderer of the UML diagrams (default: the config file's ${SplashConfig.UML_RENDERING}, else ${UmlRendererKind.LOCAL.configName})"
     )
 
+    val umlUpdate by parser.option(
+        type = ArgType.Boolean,
+        fullName = "uml-update",
+        description = "Update the UML diagrams of the repository (its directory ${UmlRepositoryUpdater.UML_DIR_NAME}): write the texts changed, render their images"
+    ).default(false)
+
     val umlServerUrl by parser.option(
         type = ArgType.String,
         fullName = "uml-server-url",
@@ -133,6 +141,7 @@ fun parseArgs(args: Array<String>) {
     BmmPublisherSettings.tirsIkmRootIri = tirsIkmRootIri
     BmmPublisherSettings.umlRenderer = umlRenderer
     BmmPublisherSettings.umlServerUrl = umlServerUrl
+    BmmPublisherSettings.umlUpdate = umlUpdate
     BmmPublisherSettings.cfg = cfg
 
     CompilerOptions.reportingLevel = LogLevel.entries.firstOrNull { it ->
@@ -147,7 +156,7 @@ fun parseOrFail(args: Array<String>) {
         val usage = "Usage:\n  $PROGRAM_NAME -s|--source <reference-model | source-dir> -o|--output <output-dir> " +
             "[--nav-gen] [--bmml-gen] [--terminology <dir>] [--knowledge <dir>] [--logging <debug | trace | info | warn | error>] " +
             "[--org-root-uri <uri>] [--tirs-ikm-root-iri <iri>] " +
-            "[--uml-renderer <local | kroki | plantuml_server | none>] [--uml-server-url <url>] [--cfg <config-file>]"
+            "[--uml-update] [--uml-renderer <local | kroki | plantuml_server | none>] [--uml-server-url <url>] [--cfg <config-file>]"
         System.err.println("Error: ${e.message}")
         System.err.println()
         System.err.println(usage)
@@ -203,6 +212,14 @@ fun main(args: Array<String>) {
     if (!repository.bmmCompiler.phaseFailed) {
         AntoraPublisher.publishBmmModels(repository.bmmModels)
         IkmPublisher.publishBmmModels(repository.bmmModels)
+        if (BmmPublisherSettings.umlUpdate) {
+            val renderer = UmlRenderer.of(BmmPublisherSettings.umlRendering)
+            Logger.warn { "Updating the UML diagrams of ${repository.absSrcRepoDir}, rendered by ${renderer?.description ?: "none"}" }
+            val updater = UmlRepositoryUpdater(File(repository.absSrcRepoDir, UmlRepositoryUpdater.UML_DIR_NAME), repository.absBmmSrcDir, renderer)
+            val report = updater.update(updater.diagrams(repository.bmmModels.values))
+            report.failed.forEach { (file, message) -> Logger.error { "UML diagram not rendered: ${file.path}: $message" } }
+            Logger.warn { report.summary }
+        }
     }
 }
 

@@ -44,6 +44,9 @@ object BmmPublisherSettings {
     var umlRenderer: UmlRendererKind? = null
     var umlServerUrl: String = ""
 
+    // update the UML diagrams of the repository (its directory uml), --uml-update
+    var umlUpdate: Boolean = false
+
     // the rendering of the UML diagrams: the config file's uml_rendering, with the renderer and
     // server URL of the command line, if given
     var umlRendering: UmlRendering = UmlRendering()
