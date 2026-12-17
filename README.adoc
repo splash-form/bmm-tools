@@ -116,6 +116,8 @@ The build includes grammar-tools as a composite build (see `settings.gradle.kts`
 | `-l`, `--logging-level` | The logging level: `debug`, `trace`, `info`, `warn` (default) or `error`.
 | `--org-root-uri` | The root URI of the organisation of the IKM ontologies (default: the config file's `kg_org_root_uri`, else `http://kg.uid.regionstockholm.se`), see <<IKM IRIs>>.
 | `--tirs-ikm-root-iri` | The root IRI of the tool and base ontologies, IKM and TIRS (default: the config file's `tirs_ikm_root_iri`, else `http://bki.skane.se`), see <<IKM IRIs>>.
+| `--uml-renderer` | The renderer of the UML diagrams: `local` (PlantUML in the tools, with its built-in layout: no Graphviz needed, nothing sent), `kroki`, `plantuml_server` or `none` (default: the config file's `uml_rendering`, else `local`), see <<Configuration>>.
+| `--uml-server-url` | The URL of the Kroki or PlantUML server (default: the config file's, else `https://kroki.io` or `https://www.plantuml.com/plantuml`). Those public servers receive the texts of the diagrams, hence of the models.
 | `--cfg` | The config file (default: `~/.config/splash/splash-wb.cfg.json`, see <<Configuration>>).
 |===
 
@@ -139,7 +141,7 @@ In IntelliJ IDEA, the same can be run as a Kotlin run configuration of the main 
 
 == Configuration
 
-The BMM tools read the config file of all the SPLASH tools, `~/.config/splash/splash-wb.cfg.json`: its `reference_models` (the BMM repositories, by name) its `terminology` and its `knowledge` (the directories of the terminology and knowledge repositories: their `repository`; the units are in the `units` directory of the knowledge repository), and its `kg_org_root_uri` and `tirs_ikm_root_iri` (the roots of the IKM ontologies, see <<IKM IRIs>>). For example:
+The BMM tools read the config file of all the SPLASH tools, `~/.config/splash/splash-wb.cfg.json`: its `reference_models` (the BMM repositories, by name) its `terminology` and its `knowledge` (the directories of the terminology and knowledge repositories: their `repository`; the units are in the `units` directory of the knowledge repository), its `kg_org_root_uri` and `tirs_ikm_root_iri` (the roots of the IKM ontologies, see <<IKM IRIs>>), and its `uml_rendering` (the rendering of the UML diagrams: `renderer`, `local` by default, or `kroki`, `plantuml_server`, `none`; `server_url`; `format`, `svg` by default, or `png`; `timeout_seconds`, 20 by default). For example:
 
 [source,json]
 ----
@@ -147,6 +149,10 @@ The BMM tools read the config file of all the SPLASH tools, `~/.config/splash/sp
   "global_logging_level": "warn",
   "kg_org_root_uri": "http://kg.uid.regionstockholm.se",
   "tirs_ikm_root_iri": "http://bki.skane.se",
+  "uml_rendering": {
+    "renderer": "kroki",
+    "server_url": "http://localhost:8000"
+  },
   "reference_models": {
     "openehr": "/path/to/openehr-bmm"
   },

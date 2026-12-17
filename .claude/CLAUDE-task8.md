@@ -319,6 +319,23 @@ generate diagrams at all (`reference_model_settings`, default on when a renderer
   upper-cased). All case folding of BMM names removed (an old openEHR habit): packages and generic
   parameters keyed by their names, class names (`Any`, base types of enumerations, conformance)
   compared as written.
+* **Step 3 done**: renderers in `publisher.uml` (bmmPublish): `UmlRenderer` (`render(text,
+  format)`, a `UmlRenderResult`, `Rendered` or `Failed`, never thrown; `description` says where
+  texts go), made from the settings by `UmlRenderer.of(UmlRendering)` (null for `none`):
+  `LocalUmlRenderer` (the default), PlantUML in-process, adding `!pragma layout smetana` after
+  `@startuml` unless the text chooses a layout, errors reported by line of the text given;
+  `KrokiRenderer` (`POST <url>/plantuml/<format>`, the message of a 400 reported);
+  `PlantUmlServerRenderer` (`GET <url>/<format>/<encoded>`, `PlantUmlTextEncoder`: raw deflate,
+  PlantUML's base 64; the error from `X-PlantUML-Diagram-Error`), timeouts and unreachable servers
+  reported. PlantUML build chosen: `net.sourceforge.plantuml:plantuml-mit:1.2026.10` (MIT, so no
+  constraint from it; it has Smetana, `gen/lib/*`; about 18 MB). Config: `uml_rendering`
+  (`SplashConfig.UML_RENDERING`, `SplashConfig.UmlRendering`: `renderer`, `server_url`, `format`,
+  `timeout_seconds`), read by `UmlRendering.fromConfig` (invalid values: the default, with a
+  warning); `BmmPublisher --uml-renderer --uml-server-url` override it
+  (`BmmPublisherSettings.umlRendering`, not used yet: step 6). Tested (`UmlRendererTest`): all
+  the diagrams of the openEHR test library (class and dependency) render locally, in about 2 s;
+  the HTTP renderers against a stand-in server on localhost (no public server called). The
+  splash-wb README's table of config keys gets `uml_rendering` with step 5.
 * Note for step 4: the scope of a model includes the packages of the models it includes (e.g.
   `representation` in openEHR's domain-healthcare), so its diagram has many arrows to those
   (fewer at the default depth, 2); a model-level diagram may want them left out.

@@ -1,5 +1,8 @@
 package org.splashform.publisher.writer
 
+import org.splashform.publisher.uml.UmlRendererKind
+import org.splashform.publisher.uml.UmlRendering
+
 object BmmPublisherSettings {
     // location of BMM sources
     var source: String = "."
@@ -35,6 +38,15 @@ object BmmPublisherSettings {
     // IkmIriScheme): from the command line (--tirs-ikm-root-iri), else the config file
     // (tirs_ikm_root_iri); empty for the default
     var tirsIkmRootIri: String = ""
+
+    // renderer of the UML diagrams and URL of its server: from the command line (--uml-renderer,
+    // --uml-server-url); null and empty for the config file's (uml_rendering)
+    var umlRenderer: UmlRendererKind? = null
+    var umlServerUrl: String = ""
+
+    // the rendering of the UML diagrams: the config file's uml_rendering, with the renderer and
+    // server URL of the command line, if given
+    var umlRendering: UmlRendering = UmlRendering()
 
     // config file of the BMM tools, read first (see BmmEnv.readConfig); empty for the default
     var cfg: String = ""

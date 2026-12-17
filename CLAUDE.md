@@ -184,6 +184,16 @@ Converts BMM models to AsciiDoc:
 - `AsciidocFormatter` / `Formatter` — Output formatting
 - `AdocRewriter` — AsciiDoc text rewriting
 
+UML diagrams (Task8, `.claude/CLAUDE-task8.md`): `publisher.plantuml` generates PlantUML documents,
+the class diagram of a package (`PlantUmlPackageDiagram`) and the package dependency diagram of a
+model or of a package with packages below (`PlantUmlDependencyDiagram`, 2 levels by default);
+`publisher.uml` renders them (`UmlRenderer.of(UmlRendering)`, failures returned, not thrown):
+`LocalUmlRenderer` (the default: the PlantUML library, its MIT build, with the Smetana layout, so
+no Graphviz), `KrokiRenderer` and `PlantUmlServerRenderer` (HTTP, the text encoded by
+`PlantUmlTextEncoder`). The settings are the config file's `uml_rendering` (`renderer`,
+`server_url`, `format`, `timeout_seconds`), the renderer and server URL overridden by
+`BmmPublisher`'s `--uml-renderer` and `--uml-server-url` (`BmmPublisherSettings.umlRendering`).
+
 ### grammarUtils — Shared Utilities (external, from grammar-tools)
 Package: `utils`
 
