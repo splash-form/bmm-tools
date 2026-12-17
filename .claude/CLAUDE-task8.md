@@ -306,3 +306,19 @@ generate diagrams at all (`reference_model_settings`, default on when a renderer
   and on an inheritance path between cited classes). The Antora output of openehr-bmm is otherwise
   unchanged (33 of 71 diagrams differ, by those fixes only). `PlantUmlPackageDiagramTest`: every
   class a relation refers to is declared in the diagram, once.
+* **Step 2 done**: `PlantUmlDependencyDiagram` makes the package dependency diagram of a model, or
+  of a package with packages below it (`hasDiagram`): its packages nested, an arrow per pair of
+  packages with dependencies, labelled `n is_a, m use` (inheritance, but from `Any`; features typed
+  by the other package's classes, anywhere in the type), from a package's own classes; built-in
+  classes left out, and representation classes outside the scope; packages outside the scope
+  depended on shown pale, by path; packages deeper than `maxDepth` (default 2, `DEFAULT_MAX_DEPTH`;
+  null for all) are folded into their ancestors. No links
+  on packages yet (the class pages are the targets in the published site; packages have none).
+  Found and fixed: `BmmPackageContainer.hasPackagePath`/`packageAtPath` failed for paths below the
+  top level (the model keyed its packages in upper case, packages theirs as named, the lookup
+  upper-cased). All case folding of BMM names removed (an old openEHR habit): packages and generic
+  parameters keyed by their names, class names (`Any`, base types of enumerations, conformance)
+  compared as written.
+* Note for step 4: the scope of a model includes the packages of the models it includes (e.g.
+  `representation` in openEHR's domain-healthcare), so its diagram has many arrows to those
+  (fewer at the default depth, 2); a model-level diagram may want them left out.
