@@ -295,7 +295,7 @@ class BmmModelValidator (bmmModel: BmmModel, errorReporter: CompileStatusReporte
     // ------------ Implementation ------------
 
     private fun isAnyType(bmmType: BmmType): Boolean =
-        bmmType is BmmSimpleType && bmmType.definingClass.name.equals(BasicDefinitions.ANY_TYPE_NAME, ignoreCase = true)
+        bmmType is BmmSimpleType && bmmType.definingClass.name == BasicDefinitions.ANY_TYPE_NAME
 
     private fun classConforms(childClass: BmmClass, parentClass: BmmClass): Boolean =
         childClass.name == parentClass.name || childClass.hasAncestor(parentClass.name)

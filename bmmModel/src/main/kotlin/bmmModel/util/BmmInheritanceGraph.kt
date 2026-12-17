@@ -30,7 +30,7 @@ class BmmInheritanceGraph (rootClass: BmmClass): SimpleGraph<BmmClass>() {
     fun hasAncestor(className: String): Boolean {
         when {
             className == rootClass.name -> return false
-            className.equals(BasicDefinitions.ANY_TYPE_NAME, true) -> return true
+            className == BasicDefinitions.ANY_TYPE_NAME -> return true
             else -> return allAncestorNames.any { it -> it == className }
         }
     }

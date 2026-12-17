@@ -186,7 +186,7 @@ class UmlDiagClassWriterPlantuml(
      * just omits the Any class.
      */
     private fun outputInheritanceAncestor (bmmType: BmmModelType): Boolean {
-        return !bmmType.typeName.equals(BasicDefinitions.ANY_TYPE_NAME, ignoreCase = true)
+        return bmmType.typeName != BasicDefinitions.ANY_TYPE_NAME
     }
 
     /**

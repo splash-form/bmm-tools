@@ -513,7 +513,7 @@ class BmmModel(issuer: String, modelName: String, release: String, documentation
             val ancBaseClass = ancTypeName.name
 
             // If the descendant base class = the ancestor, keep going
-            if (descBaseClass.equals(ancBaseClass, ignoreCase = true) ||
+            if (descBaseClass == ancBaseClass ||
                 (hasClassDefinition(descBaseClass) &&
                         classDefinition(descBaseClass).hasAncestor(ancBaseClass))) {
 
@@ -620,11 +620,11 @@ class BmmModel(issuer: String, modelName: String, release: String, documentation
      * Add a package
      */
     override fun addPackage(aPkg: BmmPackage) {
-        require(!packages.containsValue(aPkg) && !packages.containsKey(aPkg.name.uppercase())) {"Valid_package"}
+        require(!packages.containsValue(aPkg) && !packages.containsKey(aPkg.name)) {"Valid_package"}
 
-        packages[aPkg.name.uppercase()] = aPkg
+        packages[aPkg.name] = aPkg
 
-        check(packages[aPkg.name.uppercase()] === aPkg) { "Package_added" }
+        check(packages[aPkg.name] === aPkg) { "Package_added" }
     }
 
     // ------------ Statistics ------------
@@ -935,7 +935,7 @@ class BmmModel(issuer: String, modelName: String, release: String, documentation
         if (hasClassDefinition(BasicDefinitions.ANY_TYPE_NAME)) {
             val bmmAnyType = classDefinition(BasicDefinitions.ANY_TYPE_NAME).type
             classDefinitions.values.forEach { cl ->
-                if (cl.inheritanceParents.isEmpty() && !cl.name.equals(BasicDefinitions.ANY_TYPE_NAME, true))
+                if (cl.inheritanceParents.isEmpty() && cl.name != BasicDefinitions.ANY_TYPE_NAME)
                     cl.addInheritanceParent(bmmAnyType)
             }
         }

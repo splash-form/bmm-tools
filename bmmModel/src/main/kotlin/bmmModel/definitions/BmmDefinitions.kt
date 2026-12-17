@@ -142,16 +142,14 @@ object BmmDefinitions {
      * Check if type name represents an integer type
      */
     fun isIntegerType(aTypeName: String): Boolean {
-        val lcName = aTypeName.lowercase()
-        return lcName.startsWith("integer") || lcName == "int"
+        return aTypeName.startsWith(BmmBuiltins.INTEGER_TYPE_NAME)
     }
 
     /**
      * Check if type name represents a real/float type
      */
     fun isRealType(aTypeName: String): Boolean {
-        val lcName = aTypeName.lowercase()
-        return lcName.startsWith("real") || lcName == "float" || lcName == "double"
+        return aTypeName.startsWith("Real") || aTypeName == "Float" || aTypeName == "Double"
     }
 
     // ------------ Conversion ------------

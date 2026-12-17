@@ -111,7 +111,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
                 val inhClassname = (bmmType.peek() as BmmModelType).definingClass.name
 
                 // Warn if Any type is included, because it messes up round tripping
-                if (inhClassname.equals(BasicDefinitions.ANY_TYPE_NAME, ignoreCase = true))
+                if (inhClassname == BasicDefinitions.ANY_TYPE_NAME)
                     reportWarning (ctx,
                         "Warning: inheritance to $inhClassname declaration ignored; recommend removal"
                     )
@@ -155,7 +155,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
             is BmmEnumerationString -> BmmEnumerationString.STRING_ENUM_TYPE_NAME
             else -> BmmEnumerationInteger.INTEGER_ENUM_TYPE_NAME
         }
-        if (!baseTypeName.equals(expectedName, ignoreCase = true))
+        if (baseTypeName != expectedName)
             reportError(ctx, "base type $baseTypeName of enumeration ${enumeration.name} not supported; " +
                 "must be ${BmmEnumerationInteger.INTEGER_ENUM_TYPE_NAME} or ${BmmEnumerationString.STRING_ENUM_TYPE_NAME}")
 
