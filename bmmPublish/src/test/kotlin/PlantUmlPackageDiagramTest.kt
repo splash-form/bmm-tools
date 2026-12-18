@@ -13,7 +13,8 @@ import java.io.File
 
 /**
  * The UML class diagrams of the packages of the openEHR BMML test library ([PlantUmlPackageDiagram]):
- * PlantUML documents, whose relations only refer to classes declared in them, once.
+ * PlantUML documents, whose relations only refer to classes declared in them, once; the inheritance
+ * first, parents before children, then the classes, then the associations.
  */
 class PlantUmlPackageDiagramTest {
 
@@ -34,6 +35,8 @@ class PlantUmlPackageDiagramTest {
         private val DECLARATION = Regex("""^(?:abstract )?(?:class|enum) (?:"[^"]*" as )?([A-Za-z0-9_]+)""")
 
         /** An association or inheritance, and the two classes it relates. */
+        private val INHERITANCE = Regex("""^([A-Za-z0-9_]+) -\[#gray]up-\|> ([A-Za-z0-9_]+)$""")
+
         private val RELATION = Regex("""^([A-Za-z0-9_]+) (?:\*--> "[^"]*"|-\[#gray]up-\|>) ([A-Za-z0-9_]+)$""")
     }
 
@@ -86,5 +89,27 @@ class PlantUmlPackageDiagramTest {
         val citing = packages().map { it -> diagram.text(it) }.filter { it -> "\\nVERSION<" in it }
         assertTrue(citing.isNotEmpty())
         citing.forEach { it -> assertTrue(Regex("""\\nVERSION<[^"]*>" as VERSION """).containsMatchIn(it), it) }
+    }
+
+    @Test
+    fun inheritanceComesFirstParentsBeforeChildren() {
+        var checked = 0
+        packages().forEach { pkg ->
+            val lines = diagram.text(pkg).lines()
+            val inheritance = lines.withIndex().filter { it -> INHERITANCE.matches(it.value) }
+            if (inheritance.isEmpty()) return@forEach
+            val lastInheritance = inheritance.last().index
+            val firstOther = lines.indexOfFirst { it -> DECLARATION.containsMatchIn(it) || "*-->" in it }
+            assertTrue(firstOther < 0 || lastInheritance < firstOther, "${pkg.name}: inheritance after classes or associations")
+            val links = inheritance.map { it -> INHERITANCE.find(it.value)!!.groupValues.let { g -> g[1] to g[2] } }
+            assertEquals(links.toSet().size, links.size, "${pkg.name}: inheritance written twice")
+            // a class's links come after those of its parents in the diagram
+            links.forEachIndexed { i, (_, parent) ->
+                val parentLinks = links.withIndex().filter { it -> it.value.first == parent }
+                parentLinks.forEach { it -> assertTrue(it.index < i, "${pkg.name}: ${links[i]} before ${it.value}") }
+                checked++
+            }
+        }
+        assertTrue(checked > 50, "only $checked links")
     }
 }
