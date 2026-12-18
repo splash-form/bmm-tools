@@ -185,7 +185,8 @@ Converts BMM models to AsciiDoc:
 - `AdocRewriter` — AsciiDoc text rewriting
 
 UML diagrams (Task8, `.claude/CLAUDE-task8.md`): `publisher.plantuml` generates PlantUML documents,
-the class diagram of a package (`PlantUmlPackageDiagram`) and the package dependency diagram of a
+the class diagram of a package (`PlantUmlPackageDiagram`: the inheritance first, parents before
+children, for it to run down the page, then the classes, then the associations) and the package dependency diagram of a
 model or of a package with packages below (`PlantUmlDependencyDiagram`, 2 levels by default);
 `publisher.uml` renders them (`UmlRenderer.of(UmlRendering)`, failures returned, not thrown):
 `LocalUmlRenderer` (the default: the PlantUML library, its MIT build, with the Smetana layout, so

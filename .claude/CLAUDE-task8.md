@@ -386,3 +386,11 @@ generate diagrams at all (`reference_model_settings`, default on when a renderer
   Not checked: building the Antora site itself (the `image::` ids and `opts=interactive` are
   standard Antora/Asciidoctor).
 
+* **Layout: inheritance down the page** (after step 6, user request). Smetana places the classes in
+  the order it reads the relations, so `PlantUmlPackageDiagram.text` now writes all the inheritance
+  first, each link once, those of a class after those of its ancestors (by depth), then the class
+  boxes (in full, then cited), then the associations and the packages below
+  (`UmlDiagClassWriterPlantuml`: `classBoxDoc`, `inheritanceLinks`, `associationsDoc`). The `up`
+  direction of the links was there already; `-[norank]->` on the associations made no difference
+  with Smetana. On the copy of openehr-bmm, 53 of the 89 diagrams changed (`complex` of AOM2 much
+  better, the others as good or better). Test: `inheritanceComesFirstParentsBeforeChildren`.

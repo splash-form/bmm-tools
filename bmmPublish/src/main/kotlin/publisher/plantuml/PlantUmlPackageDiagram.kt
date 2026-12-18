@@ -36,24 +36,45 @@ class PlantUmlPackageDiagram(classLink: (BmmClass) -> String? = { _ -> null }) {
 
     /** The diagram of [pkg]: the text of a PlantUML document, without `@startuml` and `@enduml`. */
     fun text(pkg: BmmPackage): String {
+        // In this order, for the layout (PlantUML places the classes as it reads the relations):
+        // all the inheritance, parents before children, for it to run down the page; the class
+        // boxes; the associations; the packages below.
         val classesSb = StringBuilder()
-        // the inheritance between cited classes goes first, to improve the PlantUML layout
-        val inheritanceSb = StringBuilder()
+        val associationsSb = StringBuilder()
+        val inheritance = linkedSetOf<Pair<String, String>>()
         val citedClasses = linkedSetOf<BmmClass>()
         val writer = UmlDiagClassWriterPlantuml(classLink, citedClasses)
 
         pkg.classes.forEach { cl ->
             BmmClassIterator(writer).iterate(cl)
-            classesSb.append(writer.textDoc)
+            classesSb.append(writer.classBoxDoc)
+            inheritance.addAll(writer.inheritanceLinks)
+            associationsSb.append(writer.associationsDoc)
         }
-        citedClasses.forEach { cl -> classesSb.append(citedClass(cl)) }
-        appendCitedInheritance(pkg, citedClasses, inheritanceSb)
+        // the inheritance paths between the cited classes, with the classes on them
+        val pathClasses = citedInheritance(pkg, citedClasses, inheritance)
+        (citedClasses + pathClasses).forEach { cl -> classesSb.append(citedClass(cl)) }
 
         // the packages below, by their leaf packages: PlantUML makes the nesting of their paths
         pkg.leafPackages().forEach { (pkgPath, _) ->
-            classesSb.append(PlantumlPackagesTemplate.makePackage(pkgPath))
+            associationsSb.append(PlantumlPackagesTemplate.makePackage(pkgPath))
         }
-        return "$SKIN_PARAMS$inheritanceSb$classesSb"
+        return "$SKIN_PARAMS${inheritanceText(inheritance)}$classesSb$associationsSb"
+    }
+
+    /**
+     * The [links] of inheritance, (class, ancestor), as PlantUML, those of each class after those of
+     * its ancestors (by the depth of the class in the links, then in the order given).
+     */
+    private fun inheritanceText(links: Collection<Pair<String, String>>): String {
+        val parents = links.groupBy({ it -> it.first }, { it -> it.second })
+        val depths = mutableMapOf<String, Int>()
+        fun depth(cl: String, seen: Set<String> = setOf()): Int = depths.getOrPut(cl) {
+            parents[cl].orEmpty().filter { it -> it !in seen }.maxOfOrNull { it -> depth(it, seen + cl) + 1 } ?: 0
+        }
+        return links.sortedBy { it -> depth(it.first) }.joinToString("") { (cl, anc) ->
+            PlantumlClassTemplate.makeClassInheritanceItem(anc, cl)
+        }
     }
 
     /**
@@ -64,11 +85,11 @@ class PlantUmlPackageDiagram(classLink: (BmmClass) -> String? = { _ -> null }) {
         PlantumlClassTemplate.makeEmptyClass(cl.packagePath, cl.isAbstract, cl.metaTypeName, cl.name, classLink(cl), cl.type.typeSignature)
 
     /**
-     * Append to [sb] the inheritance paths between the [citedClasses] (from one to an ancestor of
-     * it also cited), with the classes on them, cited too (but for those cited already, and those
-     * of [pkg], shown in full).
+     * Add to [inheritance] the inheritance paths between the [citedClasses] (from one to an ancestor
+     * of it also cited), as (class, ancestor); the classes on them to cite too (but for those cited
+     * already, and those of [pkg], shown in full).
      */
-    private fun appendCitedInheritance(pkg: BmmPackage, citedClasses: Set<BmmClass>, sb: StringBuilder) {
+    private fun citedInheritance(pkg: BmmPackage, citedClasses: Set<BmmClass>, inheritance: MutableSet<Pair<String, String>>): List<BmmClass> {
         val ancGraphs: MutableMap<String, BmmInheritanceGraph> = mutableMapOf()
         citedClasses.forEach { cl ->
             Logger.debug { "Build inheritance graph for  ${cl.name} class" }
@@ -96,9 +117,7 @@ class PlantUmlPackageDiagram(classLink: (BmmClass) -> String? = { _ -> null }) {
                 }
             }
         }
-        candInhClasses.filter { it -> it !in citedClasses && !pkg.hasClass(it.name) }.forEach { cl -> sb.append(citedClass(cl)) }
-        candInhLinks.forEach { (inhClass, inhTarget) ->
-            sb.append(PlantumlClassTemplate.makeClassInheritanceItem(inhTarget.name, inhClass.name))
-        }
+        candInhLinks.forEach { (inhClass, inhTarget) -> inheritance.add(inhClass.name to inhTarget.name) }
+        return candInhClasses.filter { it -> it !in citedClasses && !pkg.hasClass(it.name) }
     }
 }

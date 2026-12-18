@@ -30,6 +30,21 @@ class UmlDiagClassWriterPlantuml(
     /** The classes of other packages referred to by the classes written, in short form in the diagram. */
     val citedClasses: MutableSet<BmmClass> = citedClasses
 
+    /**
+     * The inheritance of the class written, (class name, ancestor name) for each ancestor shown: the
+     * diagram writes those of all its classes first, parents before children, for inheritance to run
+     * down the page.
+     */
+    var inheritanceLinks: List<Pair<String, String>> = listOf()
+        private set
+
+    /** The box of the class written (with its features), without its relations. */
+    var classBoxDoc: String = ""
+        private set
+
+    /** The associations of the class written. */
+    val associationsDoc: String get() = relationsDoc
+
     // Will be performed on all meta-class types
     override fun enterBmmClass(element: BmmClass) {
         bmmClass = element
@@ -46,6 +61,7 @@ class UmlDiagClassWriterPlantuml(
             .filter{it -> outputInheritanceAncestor(it)}
 
 
+        inheritanceLinks = if (outputInheritance(element)) ancList.map { it -> bmmClass.name to it.typeBaseName } else listOf()
         if (outputInheritance (element)) {
             inheritanceDoc = PlantumlClassTemplate.makeClassInheritanceBlock(
                 bmmClass.name,
@@ -81,6 +97,7 @@ class UmlDiagClassWriterPlantuml(
         // FIXME: invariants
 
         sb.append(PlantumlClassTemplate.makeClassEnd())
+        classBoxDoc = sb.toString()
 
         // in PlantUML, inheritance is a relationship between classes, so
         // we add after the class def
