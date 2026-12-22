@@ -97,6 +97,18 @@ class UmlRendererTest {
     }
 
     @Test
+    fun theLocalRendererInDarkModeMakesItsColoursAndTheCitedClassesDark() {
+        val text = "@startuml\nclass A\nclass \"p.\\nB\" as B ${LocalUmlRenderer.CITED_COLOUR} {\n}\nA --> B\n@enduml\n"
+        val light = String((LocalUmlRenderer().render(text) as UmlRenderResult.Rendered).image)
+        val dark = String((LocalUmlRenderer(dark = true).render(text) as UmlRenderResult.Rendered).image)
+        assertTrue(LocalUmlRenderer.CITED_COLOUR in light, light)
+        assertTrue(LocalUmlRenderer.CITED_COLOUR !in dark, dark)
+        assertTrue(LocalUmlRenderer.DARK_CITED_COLOUR in dark, dark)
+        // the texts light
+        assertTrue(Regex("""<text[^>]*fill="#FFF""").containsMatchIn(dark), dark)
+    }
+
+    @Test
     fun theLocalRendererReportsErrorsByLineOfTheTextGiven() {
         val result = LocalUmlRenderer().render("@startuml\nclass A\nA -->> B ((\n@enduml\n")
         assertTrue(result is UmlRenderResult.Failed, "$result")
