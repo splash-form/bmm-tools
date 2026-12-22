@@ -190,7 +190,8 @@ children, for it to run down the page, then the classes, then the associations) 
 model or of a package with packages below (`PlantUmlDependencyDiagram`, 2 levels by default);
 `publisher.uml` renders them (`UmlRenderer.of(UmlRendering)`, failures returned, not thrown):
 `LocalUmlRenderer` (the default: the PlantUML library, its MIT build, with the Smetana layout, so
-no Graphviz), `KrokiRenderer` and `PlantUmlServerRenderer` (HTTP, the text encoded by
+no Graphviz; with `dark`, PlantUML's dark mode, the cited classes' `CITED_COLOUR` made
+`DARK_CITED_COLOUR`, for the workbench's dark theme), `KrokiRenderer` and `PlantUmlServerRenderer` (HTTP, the text encoded by
 `PlantUmlTextEncoder`). The settings are the config file's `uml_rendering` (`renderer`,
 `server_url`, `format`, `timeout_seconds`), the renderer and server URL overridden by
 `BmmPublisher`'s `--uml-renderer` and `--uml-server-url` (`BmmPublisherSettings.umlRendering`).
