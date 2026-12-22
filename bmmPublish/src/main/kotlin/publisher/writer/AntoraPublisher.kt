@@ -90,6 +90,7 @@ object AntoraPublisher {
 
         // publish adoc format
         publishClasses(bmmModels, BmmClassWriterAdoc(), absTargGenDir, BmmDefinitions.ADOC_MODEL_FILE_EXTENSION, true)
+        warnOfValueSetsNotLinked()
 
         // publish adoc format diagrams
         publishDiagrams(bmmModels, repository, absTargGenDir, BmmDefinitions.ADOC_MODEL_FILE_EXTENSION)
@@ -101,6 +102,26 @@ object AntoraPublisher {
         // publish the terminology and knowledge resources
         terminologySite?.let { it -> publishResourceSite(TerminologySiteWriter.MODULE, it.files(BmmPublisherSettings.navGen)) }
         knowledgeSite?.let { it -> publishResourceSite(KnowledgeSiteWriter.MODULE, it.files(BmmPublisherSettings.navGen)) }
+    }
+
+    /**
+     * Warn if the class pages have value-set constraints (`«iana.media_types»`) not linked to
+     * their terminology pages because no terminology repository is set for the site.
+     */
+    private fun warnOfValueSetsNotLinked() {
+        val notLinked = AdocLinks.valueSetsNotLinked
+        if (notLinked.isNotEmpty())
+            Logger.warn { valueSetsNotLinkedMessage(notLinked) }
+    }
+
+    /** The number of value sets named in [valueSetsNotLinkedMessage]. */
+    private const val VALUE_SETS_NAMED: Int = 5
+
+    /** The warning that the value-set constraints [notLinked] are not linked to their pages, no terminology repository being set. */
+    fun valueSetsNotLinkedMessage(notLinked: Set<String>): String {
+        val named = notLinked.take(VALUE_SETS_NAMED).joinToString { it -> "«$it»" } + if (notLinked.size > VALUE_SETS_NAMED) ", ..." else ""
+        return "The class pages name ${notLinked.size} value sets or code sets ($named), not linked to their pages: " +
+            "no terminology repository is set (the terminology directory of the publishing profile, or --terminology)"
     }
 
     /** The directory [path] of the [kind] resources to publish; null if none ([path] empty), or not a directory (an error). */
