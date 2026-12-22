@@ -21,6 +21,16 @@ object AdocLinks {
     /** The pages of the terminology resources; null if not published. */
     private var terminology: TerminologySiteWriter? = null
 
+    /** The value-set constraints met (e.g. `iana.media_types`) while there are no pages of the terminology resources to link them to. */
+    private val notLinked: MutableSet<String> = sortedSetOf()
+
+    /**
+     * The value-set constraints met since [configure] that are not linked because no terminology
+     * resources are published (e.g. no terminology repository set for the site).
+     */
+    val valueSetsNotLinked: Set<String>
+        get() = notLinked
+
     private val VALUE_CONSTRAINT: Regex = Regex("""${BmmSyntaxDefinitions.SYM_LEFT_GUILLEMET}([^${BmmSyntaxDefinitions.SYM_RIGHT_GUILLEMET}]+)${BmmSyntaxDefinitions.SYM_RIGHT_GUILLEMET}""")
 
     /** A string literal, or an identifier, possibly qualified by a class (`TV.Code_set_id_languages`). */
@@ -30,11 +40,16 @@ object AdocLinks {
     fun configure(bmmModels: Collection<BmmModel>, terminology: TerminologySiteWriter?) {
         classes = bmmModels.flatMap { it -> it.classDefinitions.values }.associateBy { it -> it.name }
         this.terminology = terminology
+        notLinked.clear()
     }
 
     /** [signature] (a type signature, its classes already linked), its value-set constraints linked to their pages. */
     fun withValueSetLinks(signature: String): String {
-        val terminology = terminology ?: return signature
+        val terminology = terminology
+        if (terminology == null) {
+            VALUE_CONSTRAINT.findAll(signature).forEach { it -> notLinked.add(it.groupValues[1]) }
+            return signature
+        }
         return VALUE_CONSTRAINT.replace(signature) { it ->
             val ref = it.groupValues[1]
             terminology.pageOf(ref)?.let { page -> "${BmmSyntaxDefinitions.SYM_LEFT_GUILLEMET}${TerminologySiteWriter.xref(page, ref)}${BmmSyntaxDefinitions.SYM_RIGHT_GUILLEMET}" } ?: it.value

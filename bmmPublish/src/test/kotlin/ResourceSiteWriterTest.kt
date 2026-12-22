@@ -13,6 +13,7 @@ import org.splashform.publisher.adoc.AdocLinks
 import org.splashform.publisher.adoc.AdocSite
 import org.splashform.publisher.adoc.KnowledgeSiteWriter
 import org.splashform.publisher.adoc.TerminologySiteWriter
+import org.splashform.publisher.writer.AntoraPublisher
 import org.splashform.terminology.TerminologyRepository
 import org.splashform.terminology.UnitsRepository
 
@@ -136,6 +137,24 @@ class ResourceSiteWriterTest {
         assertEquals("String «xref:terminology:iso-code_sets-iso_639-1-gen.adoc[iso.iso_639-1]»", AdocLinks.withValueSetLinks("String «iso.iso_639-1»"))
         assertEquals("String «iso.iso_3166-2»", AdocLinks.withValueSetLinks("String «iso.iso_3166-2»"))
         assertEquals("x = \"xref:terminology:openehr-value_sets-setting-gen.adoc[setting]\" and y", AdocLinks.withLinks("x = \"setting\" and y"))
+    }
+
+    @Test
+    fun valueConstraintsNotLinkedForWantOfTerminologyAreKept() {
+        AdocLinks.configure(emptyList(), null)
+        assertEquals("String «iso.iso_639-1»", AdocLinks.withValueSetLinks("String «iso.iso_639-1»"))
+        AdocLinks.withValueSetLinks("List<String> «iana.media_types»")
+        AdocLinks.withValueSetLinks("String «iso.iso_639-1»")
+        assertEquals(setOf("iana.media_types", "iso.iso_639-1"), AdocLinks.valueSetsNotLinked)
+        val message = AntoraPublisher.valueSetsNotLinkedMessage(AdocLinks.valueSetsNotLinked)
+        assertContains(message, "2 value sets or code sets («iana.media_types», «iso.iso_639-1»)")
+        assertContains(message, "no terminology repository is set")
+        assertTrue(AntoraPublisher.valueSetsNotLinkedMessage((1..7).map { it -> "x.v$it" }.toSortedSet()).contains("«x.v5», ..."))
+
+        // with the terminology pages, those not found are not kept: they are not for want of a repository
+        AdocLinks.configure(emptyList(), terminology)
+        AdocLinks.withValueSetLinks("String «iso.iso_3166-2»")
+        assertTrue(AdocLinks.valueSetsNotLinked.isEmpty())
     }
 
     @Test
