@@ -2,6 +2,7 @@ package org.splashform.publisher.plantuml
 
 import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.model.BmmPackage
+import org.splashform.bmmModel.metaModel.type.BmmGenericType
 import org.splashform.bmmModel.util.BmmInheritanceGraph
 import org.splashform.bmmModel.visitor.BmmClassIterator
 import org.splashform.grammarUtils.Logger
@@ -10,7 +11,8 @@ import org.splashform.grammarUtils.Logger
  * Generator of the UML class diagram of a BMM package, in PlantUML: the classes of the package in
  * full (see [UmlDiagClassWriterPlantuml]); the classes of other packages they refer to (ancestors,
  * targets of associations), "cited", in short form (package and name, pale), with the inheritance
- * paths between them; and a box for each leaf package below. Each class box links to
+ * paths between them; the generic types the enumerations inherit from (`Enumeration<String>`),
+ * cited too; and a box for each leaf package below. Each class box links to
  * [classLink] of its class, if any (e.g. its page in a published site).
  *
  * Holds no state between diagrams: one generator can make the diagrams of any packages, but not of
@@ -43,7 +45,8 @@ class PlantUmlPackageDiagram(classLink: (BmmClass) -> String? = { _ -> null }) {
         val associationsSb = StringBuilder()
         val inheritance = linkedSetOf<Pair<String, String>>()
         val citedClasses = linkedSetOf<BmmClass>()
-        val writer = UmlDiagClassWriterPlantuml(classLink, citedClasses)
+        val citedGenericTypes = linkedMapOf<String, BmmGenericType>()
+        val writer = UmlDiagClassWriterPlantuml(classLink, citedClasses, citedGenericTypes)
 
         pkg.classes.forEach { cl ->
             BmmClassIterator(writer).iterate(cl)
@@ -54,6 +57,7 @@ class PlantUmlPackageDiagram(classLink: (BmmClass) -> String? = { _ -> null }) {
         // the inheritance paths between the cited classes, with the classes on them
         val pathClasses = citedInheritance(pkg, citedClasses, inheritance)
         (citedClasses + pathClasses).forEach { cl -> classesSb.append(citedClass(cl)) }
+        citedGenericTypes.forEach { (alias, type) -> classesSb.append(citedGenericType(alias, type)) }
 
         // the packages below, by their leaf packages: PlantUML makes the nesting of their paths
         pkg.leafPackages().forEach { (pkgPath, _) ->
@@ -83,6 +87,12 @@ class PlantUmlPackageDiagram(classLink: (BmmClass) -> String? = { _ -> null }) {
      */
     private fun citedClass(cl: BmmClass): String =
         PlantumlClassTemplate.makeEmptyClass(cl.packagePath, cl.isAbstract, cl.metaTypeName, cl.name, classLink(cl), cl.type.typeSignature)
+
+    /** The generic type [type] (`Enumeration<String>`), cited under the name [alias], linked to its class. */
+    private fun citedGenericType(alias: String, type: BmmGenericType): String {
+        val cl = type.definingClass
+        return PlantumlClassTemplate.makeEmptyClass(cl.packagePath, cl.isAbstract, cl.metaTypeName, alias, classLink(cl), type.typeName)
+    }
 
     /**
      * Add to [inheritance] the inheritance paths between the [citedClasses] (from one to an ancestor

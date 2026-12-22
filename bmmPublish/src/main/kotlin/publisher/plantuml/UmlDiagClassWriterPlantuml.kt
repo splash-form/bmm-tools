@@ -8,6 +8,7 @@ import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
 import org.splashform.bmmModel.metaModel.metaClass.BmmEnumeration
 import org.splashform.bmmModel.metaModel.metaClass.BmmFeatureGroup
 import org.splashform.bmmModel.metaModel.type.BmmContainerType
+import org.splashform.bmmModel.metaModel.type.BmmGenericType
 import org.splashform.bmmModel.metaModel.type.BmmModelType
 import org.splashform.bmmModel.metaModel.type.BmmParameterType
 import org.splashform.bmmModel.metaModel.type.BmmType
@@ -18,17 +19,28 @@ import org.splashform.splash.SplashComponentType
  * Writer of a class as PlantUML, for a class diagram of its package: its box (features, enumeration
  * values), its inheritance, and its associations. The classes of other packages it refers to (its
  * ancestors, the targets of its associations) are added to [citedClasses], for the diagram to show
- * them in short form; each class box links to [classLink] of its class, if any.
+ * them in short form; each class box links to [classLink] of its class, if any. An enumeration
+ * inherits only from the generic type of its values (`Enumeration<String>`), added to
+ * [citedGenericTypes]; not from its base type (`String`).
  */
 class UmlDiagClassWriterPlantuml(
     classLink: (BmmClass) -> String? = { _ -> null },
-    citedClasses: MutableSet<BmmClass> = mutableSetOf()
+    citedClasses: MutableSet<BmmClass> = mutableSetOf(),
+    citedGenericTypes: MutableMap<String, BmmGenericType> = mutableMapOf()
 ): BmmClassWriter() {
+
+    companion object {
+        /** The name of the box of the generic type [type] in a diagram, e.g. `Enumeration_String` for `Enumeration<String>`. */
+        fun genericTypeAlias(type: BmmGenericType): String = type.typeName.replace(Regex("[^A-Za-z0-9_]+"), "_").trimEnd('_')
+    }
 
     val classLink: (BmmClass) -> String? = classLink
 
     /** The classes of other packages referred to by the classes written, in short form in the diagram. */
     val citedClasses: MutableSet<BmmClass> = citedClasses
+
+    /** The generic types inherited by the enumerations written (`Enumeration<String>`), by their names in the diagram ([genericTypeAlias]). */
+    val citedGenericTypes: MutableMap<String, BmmGenericType> = citedGenericTypes
 
     /**
      * The inheritance of the class written, (class name, ancestor name) for each ancestor shown: the
@@ -55,6 +67,11 @@ class UmlDiagClassWriterPlantuml(
             element.type.typeSignature,
             classLink(element))
 
+        if (element is BmmEnumeration) {
+            enumerationInheritance(element)
+            return
+        }
+
         // class inheritance row(s)
         val ancList: List<BmmModelType> = element.inheritanceParents.values
             .toList()
@@ -73,6 +90,17 @@ class UmlDiagClassWriterPlantuml(
         // shows up correctly.
         ancList.forEach { anc -> cite(anc.definingClass, true) }
 
+    }
+
+    /**
+     * The inheritance of [element]: only from the generic type of its values (`Enumeration<String>`),
+     * if the model has one; its base type (`String`), also a parent, is that type's parameter.
+     */
+    private fun enumerationInheritance(element: BmmEnumeration) {
+        val parents = element.inheritanceParents.values.filterIsInstance<BmmGenericType>()
+        parents.forEach { it -> citedGenericTypes[genericTypeAlias(it)] = it }
+        inheritanceLinks = parents.map { it -> element.name to genericTypeAlias(it) }
+        inheritanceDoc = if (parents.isEmpty()) "" else PlantumlClassTemplate.makeClassInheritanceBlock(element.name, parents.map { it -> genericTypeAlias(it) })
     }
 
     // Called after enterBmmClass, before enterBmmFeatureGroup
@@ -192,10 +220,10 @@ class UmlDiagClassWriterPlantuml(
     }
 
     /**
-     * Output inheritance except for Enum types.
+     * Output inheritance (of the classes other than enumerations: see [enumerationInheritance]).
      */
     private fun outputInheritance (element: BmmClass): Boolean {
-        return element.hasAncestors() && element !is BmmEnumeration
+        return element.hasAncestors()
     }
 
     /**
