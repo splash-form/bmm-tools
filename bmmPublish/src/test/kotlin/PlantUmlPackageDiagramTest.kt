@@ -3,6 +3,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
+import org.splashform.bmmModel.metaModel.metaClass.BmmEnumeration
 import org.splashform.bmmModel.metaModel.model.BmmModel
 import org.splashform.bmmModel.metaModel.model.BmmPackage
 import org.splashform.bmmRepository.BmmRepository
@@ -89,6 +90,21 @@ class PlantUmlPackageDiagramTest {
         val citing = packages().map { it -> diagram.text(it) }.filter { it -> "\\nVERSION<" in it }
         assertTrue(citing.isNotEmpty())
         citing.forEach { it -> assertTrue(Regex("""\\nVERSION<[^"]*>" as VERSION """).containsMatchIn(it), it) }
+    }
+
+    @Test
+    fun enumerationsInheritFromTheGenericEnumerationOnly() {
+        val withEnumerations = packages().filter { pkg -> pkg.classes.any { it -> it is BmmEnumeration } }
+        assertTrue(withEnumerations.isNotEmpty())
+        withEnumerations.forEach { pkg ->
+            val text = diagram.text(pkg)
+            pkg.classes.filterIsInstance<BmmEnumeration>().forEach { it ->
+                assertTrue(Regex("""(?m)^${it.name} -\[#gray]up-\|> Enumeration_(String|Integer)$""").containsMatchIn(text), "${pkg.name}: ${it.name}\n$text")
+            }
+            assertTrue(Regex("""\\nEnumeration<(String|Integer)>" as Enumeration_(String|Integer) """).containsMatchIn(text), text)
+            // not the base types, nor Enumeration<T>, left unconnected
+            assertFalse(Regex("""" as (String|Integer|Enumeration) """).containsMatchIn(text), text)
+        }
     }
 
     @Test
