@@ -126,7 +126,7 @@ directory `units`: `properties.csv` and `units.csv`), all CSV (`CsvTable`, RFC 4
   `availableAccess`, null if there is no terminology repository.
 - `BmmModelValidator.validateValueConstraints` warns of each value-set constraint of a feature type
   that is not a namespace of the repository (skipped if there is none); `BmmValueConstraintTest`
-  prints those of the sibling openehr-bmm and splashlang-bmm checkouts.
+  prints those of the sibling openehr-bmm and splash-rm checkouts.
 
 ### bmmModel — Core Data Model
 Package: `bmmModel.*`

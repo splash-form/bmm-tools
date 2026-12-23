@@ -66,7 +66,7 @@ Dependencies run one way: grammar-tools → bmm-tools → amm-tools → splash-w
 * Git.
 * A clone of https://github.com/splash-form/grammar-tools[grammar-tools^] beside this one.
 
-To use the BMM tools, you also need BMM repositories, e.g. https://github.com/splashlang/splashlang-bmm[splashlang-bmm^] (the SPLASH models) or the openEHR models (`openehr-bmm`); and, for the value-set constraints of types, the SPLASH https://github.com/splashlang/terminology[terminology^] and https://github.com/splashlang/knowledge[knowledge^] (units) repositories.
+To use the BMM tools, you also need BMM repositories, e.g. https://github.com/splashlang/splash-rm[splash-rm^] (the SPLASH models) or the openEHR models (`openehr-bmm`); and, for the value-set constraints of types, the SPLASH https://github.com/splashlang/terminology[terminology^] and https://github.com/splashlang/knowledge[knowledge^] (units) repositories.
 
 == Getting the source
 

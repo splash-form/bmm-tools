@@ -20,7 +20,7 @@ import kotlin.test.assertTrue
  * The value-set constraints of types (`prop language : CODE_PHRASE «iso.iso_639-1»`), checked by
  * [BmmModelValidator.validateValueConstraints] against a terminology repository: the openEHR
  * models of the test resources, against a small repository written here; and the BMM models of
- * the sibling checkouts `~/openEHR/openehr-bmm` and `~/Splash/splashlang/splashlang-bmm`
+ * the sibling checkouts `~/openEHR/openehr-bmm` and `~/Splash/splashlang/splash-rm`
  * (each skipped if absent) against the SPLASH repository, if there, printing the warnings.
  */
 class BmmValueConstraintTest {
@@ -49,7 +49,7 @@ class BmmValueConstraintTest {
     fun sweepValueConstraints() {
         val terminology = TerminologyEnv.availableAccess ?: return
         val home = System.getProperty("user.home")
-        listOf("$home/openEHR/openehr-bmm", "$home/Splash/splashlang/splashlang-bmm")
+        listOf("$home/openEHR/openehr-bmm", "$home/Splash/splashlang/splash-rm")
             .filter { it -> File(it).isDirectory }
             .forEach { path ->
                 val repo = BmmRepository("value-sets-${File(path).name}", path)
