@@ -15,7 +15,7 @@ import kotlin.test.Test
 /**
  * A sweep of the warnings of name resolution, operator binding and typing in the expressions (the
  * assertions) of the BMM models of the sibling checkouts `~/openEHR/openehr-bmm` and
- * `~/Splash/splashlang/splashlang-bmm` (each skipped if absent): prints the counts of the warnings
+ * `~/Splash/splashlang/splash-rm` (each skipped if absent): prints the counts of the warnings
  * by kind, and the warnings themselves, as a picture of what is not resolved, and the numbers of
  * operators bound and not. Asserts nothing yet.
  */
@@ -24,7 +24,7 @@ class BmmAssertionSweepTest {
     @Test
     fun sweepExpressionWarnings() {
         val home = System.getProperty("user.home")
-        listOf("$home/openEHR/openehr-bmm", "$home/Splash/splashlang/splashlang-bmm")
+        listOf("$home/openEHR/openehr-bmm", "$home/Splash/splashlang/splash-rm")
             .filter { it -> File(it).isDirectory }
             .forEach { it -> sweep(it) }
     }

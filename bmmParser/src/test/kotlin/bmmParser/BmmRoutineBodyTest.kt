@@ -17,7 +17,7 @@ import kotlin.test.assertTrue
 
 /**
  * Checks the bodies of routines built by the BMM compiler (`do` blocks: their assignments), on the
- * sibling checkouts `~/openEHR/openehr-bmm` and `~/Splash/splashlang/splashlang-bmm` (skipped if
+ * sibling checkouts `~/openEHR/openehr-bmm` and `~/Splash/splashlang/splash-rm` (skipped if
  * absent): an expression (`CODE_PHRASE.as_string`), and a condition table (`when`, as an
  * `ElConditionChain`: `C_temporal.valid_value`), with no errors reported for them.
  */
@@ -34,7 +34,7 @@ class BmmRoutineBodyTest {
 
     @Test
     fun conditionTableAssignment() {
-        val (models, errors) = load("$home/Splash/splashlang/splashlang-bmm") ?: return
+        val (models, errors) = load("$home/Splash/splashlang/splash-rm") ?: return
         models.filter { it -> it.hasClassDefinition("C_temporal") }.forEach { it ->
             val source = resultSource(it, "C_temporal", "valid_value")
             assertTrue(source is ElConditionChain<*>, source.toString())

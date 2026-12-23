@@ -34,7 +34,7 @@ data class AmmTerminologyProfile(
  * organisation's reference model(s). Converted from the Eiffel `AOM_PROFILE`.
  *
  * Persisted as a single JSON file (`amm_profile.json`) at the root of a BMM repository
- * (e.g. `openehr-bmm`, `splashlang-bmm`), rather than one ODIN `.arp` file per RM schema as in
+ * (e.g. `openehr-bmm`, `splash-rm`), rather than one ODIN `.arp` file per RM schema as in
  * the Eiffel original — every [org.splashform.bmmModel.metaModel.model.BmmModel] loaded from
  * that repository is implicitly associated with this one profile. Field names are kept as the
  * original ODIN attribute names (`@SerialName`) rather than renamed to Kotlin convention, since
@@ -55,8 +55,12 @@ data class AmmProfile(
     @SerialName("profile_name") val profileName: String = "",
     @SerialName("terminology_profile") val terminologyProfile: AmmTerminologyProfile? = null,
 
-    /** Name of a parent class used within the schema to provide archetyping capability. Empty means `Any`. */
-    @SerialName("archetype_parent_class") val archetypeParentClass: String = "",
+    /**
+     * Name of the locatable class: the class of the schema whose descendants are the archetypable
+     * structure (in openEHR `LOCATABLE`), e.g. the nodes down to which archetype trees are shown. Empty
+     * means `Any`. (Formerly `archetype_parent_class`, as in the Eiffel profile files.)
+     */
+    @SerialName("locatable_class") val locatableClass: String = "",
 
     /** Name of a parent class of logical "data types" used within the schema. Empty means `Any`. */
     @SerialName("archetype_data_value_parent_class") val archetypeDataValueParentClass: String = "",

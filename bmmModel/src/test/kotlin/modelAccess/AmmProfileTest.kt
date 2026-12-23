@@ -13,7 +13,7 @@ class AmmProfileTest {
     fun roundTripsThroughJson() {
         val profile = AmmProfile(
             profileName = "openEHR",
-            archetypeParentClass = "LOCATABLE",
+            locatableClass = "LOCATABLE",
             rmPrimitiveTypeEquivalences = mapOf("Octet" to "Integer"),
             aomRmTypeSubstitutions = mapOf("INTEGER" to "Real", "Real" to "Double"),
             aomLifecycleMappings = mapOf("Draft" to "in_development")
@@ -41,7 +41,7 @@ class AmmProfileTest {
         assertNotNull(profile)
 
         assertEquals("openEHR", profile.profileName)
-        assertEquals("LOCATABLE", profile.archetypeParentClass)
+        assertEquals("LOCATABLE", profile.locatableClass)
         assertEquals("DATA_VALUE", profile.archetypeDataValueParentClass)
 
         val terminologyCodeMapping = profile.aomRmTypeMappings.getValue("Terminology_code")
