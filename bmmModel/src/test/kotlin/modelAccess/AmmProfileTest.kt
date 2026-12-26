@@ -42,7 +42,8 @@ class AmmProfileTest {
 
         assertEquals("openEHR", profile.profileName)
         assertEquals("LOCATABLE", profile.locatableClass)
-        assertEquals("DATA_VALUE", profile.archetypeDataValueParentClass)
+        assertEquals("DATA_VALUE", profile.dataValueClass)
+        assertEquals("ELEMENT", profile.infoItemClass)
 
         val terminologyCodeMapping = profile.aomRmTypeMappings.getValue("Terminology_code")
         assertEquals("CODE_PHRASE", terminologyCodeMapping.targetClassName)

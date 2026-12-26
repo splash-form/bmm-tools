@@ -62,11 +62,19 @@ data class AmmProfile(
      */
     @SerialName("locatable_class") val locatableClass: String = "",
 
-    /** Name of a parent class of logical "data types" used within the schema. Empty means `Any`. */
-    @SerialName("archetype_data_value_parent_class") val archetypeDataValueParentClass: String = "",
+    /**
+     * Name of the data value class: a parent class of the logical "data types" used within the
+     * schema (in openEHR `DATA_VALUE`). Empty means `Any`. (Formerly
+     * `archetype_data_value_parent_class`, as in the Eiffel profile files.)
+     */
+    @SerialName("data_value_class") val dataValueClass: String = "",
 
-    /** Generates the most natural tree/grid-based view of an archetype definition, from the semantic viewpoint. */
-    @SerialName("archetype_visualise_descendants_of") val archetypeVisualiseDescendantsOf: String = "",
+    /**
+     * Name of the info item class: the class whose descendants give the most natural tree/grid-based
+     * view of an archetype definition, from the semantic viewpoint (in openEHR `ELEMENT`). (Formerly
+     * `archetype_visualise_descendants_of`, as in the Eiffel profile files.)
+     */
+    @SerialName("info_item_class") val infoItemClass: String = "",
 
     /** Names of classes that represent coded terms in the RM and can have terminology value-set constraints added. */
     @SerialName("term_representation_classes") val termRepresentationClasses: List<String> = emptyList(),
