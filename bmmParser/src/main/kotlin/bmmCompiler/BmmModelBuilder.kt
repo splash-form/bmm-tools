@@ -16,7 +16,6 @@ import org.splashform.util.BmmBuilderException
 import org.splashform.grammarUtils.Logger
 import org.splashform.grammarUtils.logger.CompileStatusReporter
 import org.splashform.grammarUtils.logger.CompilerOptions
-import org.splashform.grammarUtils.packagesMatchDirectories
 import org.splashform.grammarUtils.shortPath
 import org.splashform.splash.SplashComponentType
 import org.splashform.splash.SplashDefinitions
@@ -105,19 +104,7 @@ class BmmModelBuilder(
 
             val newChildPackage = BmmPackage(childFile.path, childFile.name, childFile.name)
 
-            // look for a file named 'package.json' in the directory, and if found, parse it and
-            // create a BmmPackageMetadata object for it. We check the contents to make sure
-            // all the packages are valid.
-            val pkgMetadataFile = File ("${childFile.path}${File.separator}${SplashDefinitions.PACKAGE_META_FILE_NAME}")
-            var pkgMetadata = BmmPackageMetadata()
-            if (pkgMetadataFile.exists() && pkgMetadataFile.isFile && pkgMetadataFile.canRead()) {
-                pkgMetadata = readBmmPackageMetadata(pkgMetadataFile)
-
-                if (packagesMatchDirectories(pkgMetadata.packages, childFile))
-                    newChildPackage.metadata = pkgMetadata
-                else
-                    throw BmmBuilderException("ERROR: package metadata file ${pkgMetadataFile.path} packages list does not match directory structure")
-            }
+            packageMetadata(childFile)?.let { it -> newChildPackage.metadata = it }
 
             parentPkg.addPackage(newChildPackage)
             childFile.listFiles()
@@ -176,6 +163,33 @@ class BmmModelBuilder(
             throw BmmBuilderException("cannot read ${childFile.path}: ${e::class.simpleName}: ${e.message.orEmpty()}", e)
         }
         debugDepth--
+    }
+
+    /**
+     * The metadata of the package of the directory [packageDir], from its `package.json`, if it
+     * has one: the order of its sub-packages (in the publications, see [BmmPackage.finalise]). It
+     * is only an aid, never a reason not to load the model: if it cannot be read, a warning, and
+     * none (null); the packages it lists that are not sub-packages of [packageDir] (directories of
+     * the BMML sources, see [isBmmSource]), a warning, and they are ignored. It need not list all
+     * of them: those not listed come after those listed.
+     */
+    private fun packageMetadata(packageDir: File): BmmPackageMetadata? {
+        val file = File(packageDir, SplashDefinitions.PACKAGE_META_FILE_NAME)
+        if (!file.isFile)
+            return null
+        val metadata = try {
+            readBmmPackageMetadata(file)
+        } catch (e: Exception) {
+            errorReporter.reportWarning(PACKAGE_META_TYPE, packageDir.name, 0,
+                "cannot read ${file.path} (${e::class.simpleName}: ${e.message.orEmpty().lineSequence().first()}): the order of its packages is ignored")
+            return null
+        }
+        val subPackages = packageDir.listFiles()?.filter { it -> it.isDirectory && isBmmSource(it) }?.map { it -> it.name.lowercase() }?.toSet() ?: emptySet()
+        val missing = metadata.packages.filter { it -> it.lowercase() !in subPackages }
+        if (missing.isNotEmpty())
+            errorReporter.reportWarning(PACKAGE_META_TYPE, packageDir.name, 0,
+                "${file.path} lists packages that are not in ${packageDir.path}, ignored: ${missing.joinToString()}")
+        return metadata
     }
 
     /**
@@ -328,5 +342,8 @@ class BmmModelBuilder(
         val CS_PARSED = 1
         val CS_BUILT = 5
         val CS_VALIDATED = 10
+
+        /** The kind of artefact of the messages on the `package.json` files (see [packageMetadata]). */
+        private const val PACKAGE_META_TYPE: String = "package"
     }
 }

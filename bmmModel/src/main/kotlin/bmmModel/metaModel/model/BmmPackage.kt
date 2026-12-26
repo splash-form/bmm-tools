@@ -178,15 +178,17 @@ class BmmPackage(fileSystemPath: String, name: String, documentation: String) : 
         return "$packageFilePath${File.separator}${name}-package$variantStr$extStr"
     }
 
+    /**
+     * Order the sub-packages as the [metadata] lists them (names matched ignoring case): those
+     * listed first, in its order, then the others, as they were; the names it lists that are not
+     * sub-packages are ignored.
+     */
     fun finalise() {
-        // re-order packages according to metadata.packages order
         if (metadata.packages.isNotEmpty()) {
-            val sortedPackages: MutableMap<String, BmmPackage> = mutableMapOf()
-            metadata.packages.forEach { pkgName ->
-                sortedPackages[pkgName] = packages[pkgName]!!
-            }
+            val listed = metadata.packages.mapNotNull { name -> packages.keys.firstOrNull { it -> it.equals(name, ignoreCase = true) } }.distinct()
+            val ordered = (listed + packages.keys.filter { it -> it !in listed }).associateWith { it -> packages.getValue(it) }
             packages.clear()
-            packages.putAll(sortedPackages)
+            packages.putAll(ordered)
         }
     }
 }
