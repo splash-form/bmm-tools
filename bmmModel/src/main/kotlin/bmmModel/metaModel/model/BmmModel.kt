@@ -13,6 +13,7 @@ import org.splashform.bmmModel.metaModel.feature.BmmRoutine
 import org.splashform.bmmModel.metaModel.type.*
 import org.splashform.bmmModel.modelAccess.AmmProfile
 import org.splashform.bmmModel.util.BmmTypeNameParser
+import org.splashform.bmmModel.util.BmmFeatureGraph
 import org.splashform.grammarUtils.model.MultiplicityInterval
 import kotlin.collections.component1
 import kotlin.collections.component2
@@ -135,14 +136,36 @@ class BmmModel(issuer: String, modelName: String, release: String, documentation
         return classDefinition(aTypeName) as BmmEnumeration
     }
 
+
+    /**
+     * Retrieve the property definition for `aPropName` in flattened class corresponding to `aTypeName`
+     */
+    fun featureDefinition(aTypeName: String, aFeatName: String): BmmFeature {
+        require(hasClassDefinition(aTypeName)) { "Type_name_valid" }
+        require(hasFlatFeature(aTypeName, aFeatName)) { "Feature_valid" }
+
+        return classDefinition(typeNameToClassKey(aTypeName)).asFlat().features[aFeatName]!!
+    }
+
+    /**
+     * Retrieve the feature redefinition graph for `aFeatName` in flattened class corresponding to `aTypeName`:
+     * that feature, and its redefinitions in the descendants of the class (see [BmmFeatureGraph]).
+     */
+    fun featureRedefinitionLineage(aTypeName: String, aFeatName: String): BmmFeatureGraph {
+        require(hasClassDefinition(aTypeName)) { "Type_name_valid" }
+        require(hasFlatFeature(aTypeName, aFeatName)) { "Feature_valid" }
+
+        return BmmFeatureGraph(classDefinition(typeNameToClassKey(aTypeName)), aFeatName)
+    }
+
     /**
      * Retrieve the property definition for `aPropName` in flattened class corresponding to `aTypeName`
      */
     fun propertyDefinition(aTypeName: String, aPropName: String): BmmProperty {
         require(hasClassDefinition(aTypeName)) { "Type_name_valid" }
-        require(hasProperty(aTypeName, aPropName)) { "Property_valid" }
+        require(hasFlatProperty(aTypeName, aPropName)) { "Property_valid" }
 
-        return classDefinition(typeNameToClassKey(aTypeName)).asFlat().features[aPropName]!! as BmmProperty
+        return classDefinition(typeNameToClassKey(aTypeName)).asFlatProperties().features[aPropName]!! as BmmProperty
     }
 
     /**
@@ -165,7 +188,7 @@ class BmmModel(issuer: String, modelName: String, release: String, documentation
      */
     fun effectivePropertyType(aTypeName: String, aPropName: String): String {
         require(hasClassDefinition(aTypeName)) { "Type_name_valid" }
-        require(hasProperty(aTypeName, aPropName)) { "Property_valid" }
+        require(hasFlatProperty(aTypeName, aPropName)) { "Property_valid" }
 
         return classDefinition(typeNameToClassKey(aTypeName)).effectivePropertyType(aPropName)
     }
@@ -415,11 +438,21 @@ class BmmModel(issuer: String, modelName: String, release: String, documentation
     /**
      * True if `aTypeName` (which may contain a generic part) has a property named `aPropName`
      */
-    fun hasProperty(aTypeName: String, aPropName: String): Boolean {
+    fun hasFlatProperty(aTypeName: String, aPropName: String): Boolean {
         require(hasTypeClassDefinition(aTypeName)) { "Type_name_valid" }
         require(aPropName.isNotEmpty()) { "Property_valid" }
 
-        return classDefinition(typeNameToClassKey(aTypeName)).hasProperty(aPropName)
+        return classDefinition(typeNameToClassKey(aTypeName)).hasFlatProperty(aPropName)
+    }
+
+    /**
+     * True if `aTypeName` (which may contain a generic part) has a feature named `aFeatName`, its own or inherited
+     */
+    fun hasFlatFeature(aTypeName: String, aFeatName: String): Boolean {
+        require(hasTypeClassDefinition(aTypeName)) { "Type_name_valid" }
+        require(aFeatName.isNotEmpty()) { "Feature_name_valid" }
+
+        return classDefinition(typeNameToClassKey(aTypeName)).asFlat().hasFeature(aFeatName)
     }
 
     /**
@@ -456,9 +489,9 @@ class BmmModel(issuer: String, modelName: String, release: String, documentation
      */
     fun hasPropertyPath(aTypeName: String, aPropPath: String): Boolean {
         val pathParts = aPropPath.split("/").filter { it.isNotEmpty() }
-        if (hasClassDefinition(typeNameToClassKey(aTypeName))) {
+        if (hasClassDefinition(typeNameToClassKey(aTypeName))) 
             return doHasPropertyPath(classDefinition(typeNameToClassKey(aTypeName)), pathParts, 0)
-        }
+
         return false
     }
 
@@ -482,7 +515,7 @@ class BmmModel(issuer: String, modelName: String, release: String, documentation
      * UML sense.
      */
     fun msConformantPropertyType(aBmmTypeName: String, aBmmPropertyName: String, aMsPropertyType: String): Boolean {
-        require(hasTypeClassDefinition(aBmmTypeName) && hasProperty(aBmmTypeName, aBmmPropertyName)) { "Property_valid" }
+        require(hasTypeClassDefinition(aBmmTypeName) && hasFlatProperty(aBmmTypeName, aBmmPropertyName)) { "Property_valid" }
 
         if (hasTypeClassDefinition(aMsPropertyType)) {
             // Get the type name of the property effective type
@@ -854,7 +887,7 @@ class BmmModel(issuer: String, modelName: String, release: String, documentation
 
         val attrName = pathParts[index].substringBefore("[") // Remove any predicate
         val flatBmmClass = aBmmClass.asFlat()
-        if (flatBmmClass.hasProperty(attrName)) {
+        if (flatBmmClass.hasFlatProperty(attrName)) {
             val flatProp: BmmProperty = flatBmmClass.features[attrName] as BmmProperty
             val propTypeName = flatProp.bmmType.effectiveType.typeBaseName
             if (hasClassDefinition(propTypeName)) {
@@ -876,7 +909,7 @@ class BmmModel(issuer: String, modelName: String, release: String, documentation
     private fun doPropertyAtPath(aBmmClass: BmmClass, pathParts: List<String>, index: Int): BmmProperty {
         val attrName = pathParts[index].substringBefore("[") // Remove any predicate
 
-        if (aBmmClass.hasProperty(attrName)) {
+        if (aBmmClass.hasFlatProperty(attrName)) {
             val flatBmmClass = aBmmClass.asFlat()
             val result = flatBmmClass.features[attrName]!!
             if (index + 1 < pathParts.size) {
@@ -901,7 +934,7 @@ class BmmModel(issuer: String, modelName: String, release: String, documentation
     private fun doClassAtPath(aBmmClass: BmmClass, pathParts: List<String>, index: Int): BmmClass {
         val attrName = pathParts[index].substringBefore("[") // Remove any predicate
 
-        if (aBmmClass.hasProperty(attrName)) {
+        if (aBmmClass.hasFlatProperty(attrName)) {
             val flatBmmClass = aBmmClass.asFlat()
             val prop = flatBmmClass.features[attrName]!!
             if (index + 1 < pathParts.size) {

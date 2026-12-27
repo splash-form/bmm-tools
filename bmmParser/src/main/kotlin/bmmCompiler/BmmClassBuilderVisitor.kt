@@ -21,7 +21,6 @@ import org.splashform.bmmModel.metaModel.feature.BmmProperty
 import org.splashform.bmmModel.metaModel.feature.BmmTaggedExpression
 import org.splashform.bmmModel.metaModel.feature.BmmSingleton
 import org.splashform.bmmModel.metaModel.feature.BmmUnitaryProperty
-import org.splashform.bmmModel.metaModel.metaClass.BmmClass
 import org.splashform.bmmModel.metaModel.metaClass.BmmEnumerationInteger
 import org.splashform.bmmModel.metaModel.metaClass.BmmEnumerationString
 import org.splashform.bmmModel.metaModel.metaClass.BmmGenericClass
@@ -214,7 +213,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
             else -> value is BmmIntegerValue
         }
         when {
-            enumeration.hasFeatureWithName(name) ->
+            enumeration.hasFeature(name) ->
                 reportError(ctx, "value $name of enumeration ${enumeration.name} already defined")
             !isOfBaseType ->
                 reportError(ctx, "value $name ($value) of enumeration ${enumeration.name} is not of its base type ${enumeration.underlyingTypeName}")
@@ -255,8 +254,8 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
     private fun addFeature(ctx: ParserRuleContext, feature: BmmFeature) {
         val bmmClass = bmmClassBuildCtx.bmmClass
         when {
-            bmmClass.hasFeatureWithName(feature.name) -> {
-                val group = bmmClass.featureGroupOf(bmmClass.featureWithName(feature.name))?.name
+            bmmClass.hasFeature(feature.name) -> {
+                val group = bmmClass.featureGroupOf(bmmClass.feature(feature.name))?.name
                 reportError(ctx, "feature '${feature.name}' already declared in class ${bmmClass.name}" +
                     (group?.let { it -> " (in feature group \"$it\")" } ?: ""))
             }
@@ -291,7 +290,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
             featureName, bmmClassBuildCtx.featureDoc[featureName] ?: "",
             featBmmType))
 
-        val bmmProperty = bmmClassBuildCtx.bmmClass.featureWithName(featureName) as BmmAbstractProperty
+        val bmmProperty = bmmClassBuildCtx.bmmClass.feature(featureName) as BmmAbstractProperty
         bmmProperty.sourceLine = sourceLine(ctx.bmmFeatureName())
 
         popBmmType("visitBmmAbstractProperty(1): POP")
@@ -378,7 +377,7 @@ class BmmClassBuilderVisitor(bmmModelBuildContext: BmmModelBuildContext, errorRe
             }
         }
 
-        val bmmProperty = bmmClassBuildCtx.bmmClass.featureWithName(featureName) as BmmProperty
+        val bmmProperty = bmmClassBuildCtx.bmmClass.feature(featureName) as BmmProperty
         bmmProperty.sourceLine = sourceLine(ctx.bmmFeatureName())
 
         // If the property represents a reference, set the appropriate flag

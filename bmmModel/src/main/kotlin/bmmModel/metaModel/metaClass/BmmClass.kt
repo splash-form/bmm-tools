@@ -2,7 +2,6 @@ package org.splashform.bmmModel.metaModel.metaClass
 
 import org.splashform.bmmModel.definitions.BasicDefinitions
 import org.splashform.bmmModel.definitions.BmmSyntaxDefinitions
-import org.splashform.bmmModel.metaModel.model.BmmModelElement
 import org.splashform.bmmModel.definitions.BmmDefinitions
 import org.splashform.bmmModel.metaModel.feature.BmmFeature
 import org.splashform.bmmModel.metaModel.feature.BmmProperty
@@ -93,7 +92,7 @@ abstract class BmmClass(srcDesc: BmmSourceArtifact, name: String, documentation:
     /**
      * Return true if the feature with 'name' exists in this class.
      */
-    fun hasFeatureWithName(featureName: String): Boolean {
+    fun hasFeature(featureName: String): Boolean {
         return features.containsKey(featureName)
     }
 
@@ -101,8 +100,8 @@ abstract class BmmClass(srcDesc: BmmSourceArtifact, name: String, documentation:
      * Return the feature with 'name', if it exists in this class. If not, a
      * pre-condition violation will be triggered.
      */
-    fun featureWithName(featureName: String): BmmFeature {
-        require(hasFeatureWithName(featureName)) { "Feature_valid" }
+    fun feature(featureName: String): BmmFeature {
+        require(hasFeature(featureName)) { "Feature_valid" }
 
         return features[featureName]!!
     }
@@ -110,7 +109,7 @@ abstract class BmmClass(srcDesc: BmmSourceArtifact, name: String, documentation:
     /**
      * Return true if the feature object 'feature' exists in this class.
      */
-    fun hasFeature(feature: BmmFeature): Boolean {
+    fun hasBmmFeature(feature: BmmFeature): Boolean {
         return features.containsValue(feature)
     }
 
@@ -119,7 +118,7 @@ abstract class BmmClass(srcDesc: BmmSourceArtifact, name: String, documentation:
      * this class; if not, a precondition violation is triggered.
      */
     fun featureGroupOf(feature: BmmFeature): BmmFeatureGroup? {
-        require(hasFeature(feature)) { "Feature_valid" }
+        require(hasBmmFeature(feature)) { "Feature_valid" }
 
         var result: BmmFeatureGroup? = null
         for (group in featureGroups.values) {
@@ -312,7 +311,7 @@ abstract class BmmClass(srcDesc: BmmSourceArtifact, name: String, documentation:
     /**
      * True if [aPropName] valid in this type
      */
-    fun hasProperty(aPropName: String): Boolean {
+    fun hasFlatProperty(aPropName: String): Boolean {
         require(aPropName.isNotEmpty()) { "Attr_name_valid" }
 
         return asFlat().features.containsKey(aPropName) && asFlat().features[aPropName] is BmmProperty
@@ -322,7 +321,7 @@ abstract class BmmClass(srcDesc: BmmSourceArtifact, name: String, documentation:
      * Determine the property type for [aPropName] in type corresponding to this class
      */
     fun effectivePropertyType(aPropName: String): String {
-        require(hasProperty(aPropName)) { "Property_valid" }
+        require(hasFlatProperty(aPropName)) { "Property_valid" }
 
         return asFlat().features[aPropName]?.bmmType?.typeName ?: BmmDefinitions.UNKNOWN_TYPE_NAME
     }
@@ -385,9 +384,9 @@ abstract class BmmClass(srcDesc: BmmSourceArtifact, name: String, documentation:
     fun addFeature(groupName: String, feature: BmmFeature) {
         require (!isBuilt) {"class is already built"}
         require(hasFeatureGroup(groupName)) { "Feature_group_valid" }
-        require(!hasFeatureWithName(feature.name)
-                || featureGroupOf(featureWithName(feature.name))!!.name == groupName)
-        { "Feature_in_same_group: class $name: feature with name ${feature.name} already exists in group ${featureGroupOf(featureWithName(feature.name))!!.name}" }
+        require(!hasFeature(feature.name)
+                || featureGroupOf(feature(feature.name))!!.name == groupName)
+        { "Feature_in_same_group: class $name: feature with name ${feature.name} already exists in group ${featureGroupOf(feature(feature.name))!!.name}" }
 
         featureGroup(groupName).add(feature)
         // the features a flat form inherits keep the scope of the class that defines them
@@ -400,7 +399,7 @@ abstract class BmmClass(srcDesc: BmmSourceArtifact, name: String, documentation:
      */
     fun replaceFeature(feature: BmmFeature) {
         require (!isBuilt) {"class is already built"}
-        require(hasFeatureWithName(feature.name)) { "Feature_valid" }
+        require(hasFeature(feature.name)) { "Feature_valid" }
 
         val fg = featureGroupOf(feature)
         fg!!.add(feature)
@@ -411,7 +410,7 @@ abstract class BmmClass(srcDesc: BmmSourceArtifact, name: String, documentation:
      */
     fun removeFeature(groupName: String, feature: BmmFeature) {
         require (!isBuilt) {"class is already built"}
-        require(hasFeature(feature)) { "Feature_valid" }
+        require(hasBmmFeature(feature)) { "Feature_valid" }
         require(featureGroupOf(feature)!!.name == groupName) { "Feature_group_valid" }
 
         featureGroup(groupName).remove(feature)
