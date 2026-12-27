@@ -27,7 +27,12 @@ fragment MINUTE_PATTERN : 'mm' | 'MM' | '??' | 'XX' | 'xx'  ;
 fragment SECOND_PATTERN : 'ss' | 'SS' | '??' | 'XX' | 'xx'  ;
 fragment TZ_PATTERN     : '±' ('hh' | 'HH') (':'? ('mm' | 'MM'))? | 'Z' ;
 
-DURATION_CONSTRAINT_PATTERN  : 'P' [yY]?[mM]?[Ww]?[dD]? ( 'T' [hH]?[mM]?[sS]? )? ;
+// At least one unit after the 'P' (and after the 'T' if no date units): a bare 'P' (or 'PT')
+// constrains nothing, and would otherwise be lexed as this rather than as an identifier (UC_ID,
+// of equal length, defined later), e.g. a generic parameter 'P' in BMML, whose lexer imports this.
+DURATION_CONSTRAINT_PATTERN  : 'P' ( DURATION_DATE_UNITS ( 'T' [hH]?[mM]?[sS]? )? | 'T' DURATION_TIME_UNITS ) ;
+fragment DURATION_DATE_UNITS : [yY][mM]?[Ww]?[dD]? | [mM][Ww]?[dD]? | [Ww][dD]? | [dD] ;
+fragment DURATION_TIME_UNITS : [hH][mM]?[sS]? | [mM][sS]? | [sS] ;
 
 // ---------- Delimited Regex matcher ------------
 // This matches a regex and performs a small trick by matching
