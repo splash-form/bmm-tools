@@ -395,25 +395,76 @@ abstract class BmmClass(srcDesc: BmmSourceArtifact, name: String, documentation:
     }
 
     /**
-     * During the building phase, replace a feature in a feature group.
+     * Update a feature in its feature group with a new definition of the same name (during the
+     * building phase, or of a class built: see [clearFeatureCaches]).
      */
-    fun replaceFeature(feature: BmmFeature) {
-        require (!isBuilt) {"class is already built"}
+    fun updateFeature(feature: BmmFeature) {
         require(hasFeature(feature.name)) { "Feature_valid" }
 
-        val fg = featureGroupOf(feature)
-        fg!!.add(feature)
+        featureGroupOf(feature(feature.name))!!.add(feature)
+        clearFeatureCaches()
     }
 
     /**
-     * During the building phase, remove a feature.
+     * Replace the feature [oldFeat] by [newFeature], in the same feature group (see
+     * [clearFeatureCaches]).
+     */
+    fun replaceFeature(oldFeat: String, newFeature: BmmFeature) {
+        require(hasFeature(oldFeat)) { "Old_feature_valid" }
+        require(newFeature.name == oldFeat || !hasFeature(newFeature.name)) { "New_feature_valid" }
+
+        val fg = featureGroupOf(feature(oldFeat))!!
+        fg.remove(feature(oldFeat))
+        fg.add(newFeature)
+        if (!isFlat)
+            newFeature.scope = this
+        clearFeatureCaches()
+    }
+
+    /**
+     * Rename the feature [oldFeat] of this class to [newFeat], keeping its place in its feature
+     * group (the feature object is the same, renamed; the maps keyed by its name are rebuilt).
+     * The class's own feature only: its redefinitions in descendants, or the feature it
+     * redefines, are not renamed (see `BmmModel.renameFeature`). See [clearFeatureCaches].
+     */
+    fun renameFeature(oldFeat: String, newFeat: String) {
+        require(hasFeature(oldFeat)) { "Old_feature_valid" }
+        require(newFeat.isNotEmpty() && (newFeat == oldFeat || !hasFeature(newFeat))) { "New_feature_valid" }
+
+        val feature = feature(oldFeat)
+        featureGroupOf(feature)!!.rename(feature, newFeat)
+        clearFeatureCaches()
+    }
+
+    /**
+     * Remove a feature from its feature group [groupName] (see [clearFeatureCaches]).
      */
     fun removeFeature(groupName: String, feature: BmmFeature) {
-        require (!isBuilt) {"class is already built"}
         require(hasBmmFeature(feature)) { "Feature_valid" }
         require(featureGroupOf(feature)!!.name == groupName) { "Feature_group_valid" }
 
         featureGroup(groupName).remove(feature)
+        clearFeatureCaches()
+    }
+
+    /**
+     * Remove the feature [featureName] of this class (see [clearFeatureCaches]).
+     */
+    fun removeFeature(featureName: String) {
+        require(hasFeature(featureName)) { "Feature_valid" }
+
+        val feature = feature(featureName)
+        removeFeature(featureGroupOf(feature)!!.name, feature)
+    }
+
+    /**
+     * Clear the caches holding the features of this class after a change of them: its flat and
+     * properties forms, and those of all its descendants, whose flat forms hold its features
+     * (keyed by name).
+     */
+    fun clearFeatureCaches() {
+        clearClassCaches()
+        allDescendants.forEach { it -> it.clearClassCaches() }
     }
 
     /**

@@ -312,9 +312,15 @@ class BmmModel(issuer: String, modelName: String, release: String, documentation
 
     /**
      * The features referring to each class, by its name (see [clients]), found in one pass over
-     * the classes when first asked for, then kept (a model is not changed once built).
+     * the classes when first asked for, then kept until the features of a class change (a
+     * refactoring: [renameFeature], [removeFeature]).
      */
-    private val clientIndex: Map<String, List<BmmClientFeature>> by lazy {
+    private val clientIndex: Map<String, List<BmmClientFeature>>
+        get() = _clientIndex ?: buildClientIndex().also { it -> _clientIndex = it }
+
+    private var _clientIndex: Map<String, List<BmmClientFeature>>? = null
+
+    private fun buildClientIndex(): Map<String, List<BmmClientFeature>> {
         val result = linkedMapOf<String, MutableList<BmmClientFeature>>()
         classDefinitions.values.sortedBy { it -> it.name }.forEach { cl ->
             val classParams = (cl as? BmmGenericClass)?.genericParameters ?: emptyMap()
@@ -325,7 +331,7 @@ class BmmModel(issuer: String, modelName: String, release: String, documentation
                 }
             }
         }
-        result
+        return result
     }
 
     /**
@@ -489,7 +495,7 @@ class BmmModel(issuer: String, modelName: String, release: String, documentation
      */
     fun hasPropertyPath(aTypeName: String, aPropPath: String): Boolean {
         val pathParts = aPropPath.split("/").filter { it.isNotEmpty() }
-        if (hasClassDefinition(typeNameToClassKey(aTypeName))) 
+        if (hasClassDefinition(typeNameToClassKey(aTypeName)))
             return doHasPropertyPath(classDefinition(typeNameToClassKey(aTypeName)), pathParts, 0)
 
         return false
@@ -504,6 +510,126 @@ class BmmModel(issuer: String, modelName: String, release: String, documentation
     fun doAllClassesDo (cl: BmmClass, inhDepth: Int, proc: (cl: BmmClass, inhDepth: Int) -> Unit) {
         proc (cl, inhDepth)
         cl.immediateDescendants.forEach { doAllClassesDo(it, inhDepth + 1, proc) }
+    }
+
+    // -------------------------- Refactoring --------------------------
+
+    /**
+     * The original declaration of the feature `aFeatName` of `aTypeName` (its own or inherited):
+     * the feature of the class followed up through the features it redefines
+     * ([BmmFeature.override]) to the first, declared by an ancestor (or the class) that does not
+     * redefine it.
+     */
+    fun featureOriginalDeclaration(aTypeName: String, aFeatName: String): BmmFeature {
+        require(hasTypeClassDefinition(aTypeName)) { "Type_name_valid" }
+        require(hasFlatFeature(aTypeName, aFeatName)) { "Feature_valid" }
+
+        var result = classDefinition(typeNameToClassKey(aTypeName)).asFlat().features.getValue(aFeatName)
+        val seen = mutableSetOf<BmmFeature>()
+        while (seen.add(result))
+            result = result.override ?: break
+        return result
+    }
+
+    /**
+     * The classes whose own features a renaming of the feature `aFeatName` of `aTypeName` renames
+     * (see [renameFeature]): the class of its original declaration
+     * ([featureOriginalDeclaration]) and its descendants that redefine it, in the order of
+     * [BmmClass.allDescendants] after the first.
+     */
+    fun featureRenameClasses(aTypeName: String, aFeatName: String): List<BmmClass> {
+        val root = featureOriginalDeclaration(aTypeName, aFeatName).scope
+        return (listOf(root) + root.allDescendants).filter { it -> it.hasFeature(aFeatName) }
+    }
+
+    /**
+     * Why the feature `aOldFeatName` of `aTypeName` cannot be renamed `aNewFeatName` (see
+     * [renameFeature]); null if it can be: the new name is empty, or the same; a class of the
+     * lineage renamed (the class of the original declaration and its descendants) has a
+     * feature of that name already (its own or inherited); or one of them also inherits the
+     * feature from an ancestor outside the lineage (multiple inheritance), whose feature would
+     * not be renamed.
+     */
+    fun featureRenameRefusal(aTypeName: String, aOldFeatName: String, aNewFeatName: String): String? {
+        require(hasTypeClassDefinition(aTypeName)) { "Type_name_valid" }
+        require(hasFlatFeature(aTypeName, aOldFeatName)) { "Feature_valid" }
+
+        if (aNewFeatName.isEmpty())
+            return "No name"
+        if (aNewFeatName == aOldFeatName)
+            return "$aOldFeatName is its name already"
+        val root = featureOriginalDeclaration(aTypeName, aOldFeatName).scope
+        val lineage = listOf(root) + root.allDescendants
+        lineage.firstOrNull { it -> it.asFlat().hasFeature(aNewFeatName) }?.let { it ->
+            return "${it.name} has a feature $aNewFeatName already"
+        }
+        // a parent outside the lineage (not a descendant of the class of the original
+        // declaration) has a feature of the name from another declaration
+        val lineageNames = lineage.map { it -> it.name }.toSet()
+        lineage.forEach { cl ->
+            cl.inheritanceParents.values.map { it -> it.definingClass }
+                .firstOrNull { it -> it.name !in lineageNames && it.asFlat().hasFeature(aOldFeatName) }
+                ?.let { parent -> return "${cl.name} also inherits $aOldFeatName from ${parent.name}, which would not be renamed" }
+        }
+        return null
+    }
+
+    /**
+     * Rename the feature `aOldFeatName` of `aTypeName` (its own or inherited) to `aNewFeatName`
+     * throughout its redefinition lineage, so that the classes stay consistent: its original
+     * declaration ([featureOriginalDeclaration]) and all its redefinitions in the descendants of
+     * the class declaring it ([featureRenameClasses]), siblings of `aTypeName` included. The
+     * feature objects are renamed in place (references to them, e.g. [BmmFeature.override],
+     * stay valid); the caches holding them by name are cleared. Not the texts of expressions
+     * using the name. Refused as by [featureRenameRefusal].
+     */
+    fun renameFeature(aTypeName: String, aOldFeatName: String, aNewFeatName: String) {
+        require(hasTypeClassDefinition(aTypeName)) { "Type_name_valid" }
+        require(aOldFeatName.isNotEmpty()) { "Feature_valid" }
+        require(aNewFeatName.isNotEmpty()) { "Feature_valid" }
+        featureRenameRefusal(aTypeName, aOldFeatName, aNewFeatName)?.let { it -> throw IllegalArgumentException("New_feature_valid: $it") }
+
+        featureRenameClasses(aTypeName, aOldFeatName).forEach { it -> it.renameFeature(aOldFeatName, aNewFeatName) }
+        _clientIndex = null
+    }
+
+    /**
+     * The classes whose own features a removal of the feature `aFeatName` of the class
+     * `aTypeName` (its own) removes (see [removeFeature]): if it redefines an inherited feature,
+     * just the class, which then inherits that feature again; else (its original declaration)
+     * the class and its descendants that redefine it, which would otherwise redefine nothing.
+     */
+    fun featureRemovalClasses(aTypeName: String, aFeatName: String): List<BmmClass> {
+        require(hasTypeClassDefinition(aTypeName)) { "Type_name_valid" }
+        val cl = classDefinition(typeNameToClassKey(aTypeName))
+        require(cl.hasFeature(aFeatName)) { "Feature_valid: not a feature of ${cl.name} itself" }
+
+        return when (cl.feature(aFeatName).override) {
+            null -> (listOf(cl) + cl.allDescendants).filter { it -> it.hasFeature(aFeatName) }
+            else -> listOf(cl)
+        }
+    }
+
+    /**
+     * Remove the feature `aFeatName` of the class `aTypeName` (its own, not one it inherits),
+     * and, if it is the original declaration of the feature, its redefinitions in the
+     * descendants (see [featureRemovalClasses]). A redefinition removed: the class inherits the
+     * feature it redefined again, and the redefinitions below it redefine that one
+     * ([BmmFeature.override]). The caches holding the features by name are cleared. Not the
+     * expressions using the feature.
+     */
+    fun removeFeature(aTypeName: String, aFeatName: String) {
+        require(hasTypeClassDefinition(aTypeName)) { "Type_name_valid" }
+        require(aFeatName.isNotEmpty()) { "Feature_valid" }
+
+        val cl = classDefinition(typeNameToClassKey(aTypeName))
+        val removed = cl.feature(aFeatName)
+        val classes = featureRemovalClasses(aTypeName, aFeatName)
+        removed.override?.let { redefined ->
+            cl.allDescendants.mapNotNull { it -> it.features[aFeatName] }.filter { it -> it.override === removed }.forEach { it -> it.override = redefined }
+        }
+        classes.forEach { it -> it.removeFeature(aFeatName) }
+        _clientIndex = null
     }
 
     // -------------------------- Conformance --------------------------

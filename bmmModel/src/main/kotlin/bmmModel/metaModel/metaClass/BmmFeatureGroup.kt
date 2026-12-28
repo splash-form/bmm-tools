@@ -21,6 +21,20 @@ class BmmFeatureGroup (name: String) {
         features.remove(feature.name)
     }
 
+    /**
+     * Rename [feature] (one of [features]) to [newName], keeping its place among the features:
+     * the map is keyed by name, so it is rebuilt in the same order with the new key.
+     */
+    internal fun rename(feature: BmmFeature, newName: String) {
+        require(features[feature.name] === feature) { "Feature_valid" }
+        require(newName == feature.name || !features.containsKey(newName)) { "New_name_valid" }
+
+        val entries = features.values.toList()
+        features.clear()
+        feature.setName(newName)
+        entries.forEach { it -> features[it.name] = it }
+    }
+
     fun setFeatures(newFeatures: List<BmmFeature>) {
         features.clear()
         newFeatures.forEach { add(it) }

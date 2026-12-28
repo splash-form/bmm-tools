@@ -10,7 +10,8 @@ abstract class BmmModelElement(name: String, documentation: String) {
     /**
      * Name of this model element.
      */
-    open val name: String = name
+    open val name: String
+        get() = _name
 
     /**
      * Optional documentation of this element.
@@ -37,4 +38,13 @@ abstract class BmmModelElement(name: String, documentation: String) {
     fun markNotBuilt() {
         _isBuilt = false
     }
+
+    // ------------ Modification ------------
+
+    private var _name: String = name
+
+    fun setName(name: String) {
+        _name = name
+    }
+
 }

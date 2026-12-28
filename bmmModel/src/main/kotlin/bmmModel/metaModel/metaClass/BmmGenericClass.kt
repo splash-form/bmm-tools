@@ -82,7 +82,7 @@ class BmmGenericClass(srcDesc: BmmSourceArtifact, name: String, documentation: S
                             ) {
                                 // create a new property with the synthesised generic parameter type
                                 val newProp: BmmUnitaryProperty = prop.createDuplicate()
-                                replaceFeature(newProp)
+                                updateFeature(newProp)
                             }
                         }
                 }
